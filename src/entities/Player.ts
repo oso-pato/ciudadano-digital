@@ -172,6 +172,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (amount > 0) {
       this.hitstopTimerMs = this.hitstopDurationMs; // 150ms hitstop
       SoundFX.getInstance().playHitstop();
+      // Add screen shake effect
+      this.scene.cameras.main.shake(100, 0.02);
     }
     if (knockbackX !== 0) {
       this.arcadeBody.setVelocity(knockbackX, -220);
