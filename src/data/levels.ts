@@ -43,7 +43,8 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     minions: [
       { x: 640, y: 450, kind: 'inspector_maltratador', patrolMinX: 550, patrolMaxX: 810 },
       { x: 1140, y: 450, kind: 'inspector_maltratador', patrolMinX: 1030, patrolMaxX: 1250 },
-      { x: 1520, y: 270, kind: 'inspector_maltratador', patrolMinX: 1420, patrolMaxX: 1550 }
+      { x: 1520, y: 270, kind: 'inspector_maltratador', patrolMinX: 1420, patrolMaxX: 1550 },
+      { x: 900, y: 450, kind: 'cajero_impaciente', patrolMinX: 800, patrolMaxX: 1000 }
     ],
     boss: {
       kind: 'tax_monster',

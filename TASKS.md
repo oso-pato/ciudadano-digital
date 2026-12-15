@@ -12,7 +12,7 @@
 - [x] Añadir tokens coleccionables de "Firma Digital / QR" en el Nivel 1 que reduzcan el cooldown del dash o descuenten `-0.5s` al cronómetro speedrun
 - [x] Mejorar el ataque **Deudas Infinitas** del Monstruo de Impuestos para que los proyectiles de factura reboten en el suelo con física realista y texto/icono visible
 - [x] Mejorar el ataque **Congelamiento de Cuentas** para mostrar un indicador visual de hielo sobre el jugador y partículas al liberarse
-- [ ] Añadir un segundo tipo de esbirro en Impuestos: **Cajero Impaciente** (empuja hacia atrás con onda de "Vuelva mañana")
+- [x] Añadir un segundo tipo de esbirro en Impuestos: **Cajero Impaciente** (empuja hacia atrás con onda de "Vuelva mañana")
 - [ ] Agregar plataformas temporales ("Plazo por Vencer") que parpadean antes de desaparecer y reaparecen a los 2s
 
 ## Fase 2: Profundización del Nivel 2 (Derechos Reales)

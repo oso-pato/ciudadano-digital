@@ -6,4 +6,4 @@
   - Ejecutado `npm install` (19 paquetes instalados, 0 vulnerabilidades) y confirmado Chromium de Playwright disponible.
   - Corregido `tsconfig.json` (`"moduleDetection": true` -> `"moduleDetection": "force"`) para resolver error `TS5024`.
   - Validado `npm run verify` (`typecheck`, `build` y `playwright test`: 1/1 smoke test E2E en verde).
-- **Tarea completada:** Mejorar el ataque **Congelamiento de Cuentas** del Monstruo de Impuestos para que muestre un indicador visual de hielo sobre el jugador y partículas al liberarse.
+- **Tarea completada:** Añadir un segundo tipo de esbirro en Impuestos: **Cajero Impaciente** (empuja hacia atrás con onda de "Vuelva mañana")

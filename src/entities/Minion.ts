@@ -21,15 +21,25 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     patrolMaxX: number,
     enemyShots: Phaser.Physics.Arcade.Group
   ) {
-    const textureKey =
-      kind === 'inspector_maltratador' ? 'minion_inspector' : 'minion_archivador';
+    let textureKey;
+    switch (kind) {
+      case 'inspector_maltratador':
+        textureKey = 'minion_inspector';
+        break;
+      case 'archivador_hostil':
+        textureKey = 'minion_archivador';
+        break;
+      case 'cajero_impaciente':
+        textureKey = 'minion_cajero';
+        break;
+    }
     super(scene, x, y, textureKey);
 
     this.kind = kind;
     this.patrolMinX = patrolMinX;
     this.patrolMaxX = patrolMaxX;
     this.enemyShots = enemyShots;
-    this.hp = kind === 'inspector_maltratador' ? 3 : 4;
+    this.hp = kind === 'inspector_maltratador' ? 3 : kind === 'cajero_impaciente' ? 5 : 4;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -70,7 +80,8 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
       this.direction = distX >= 0 ? 1 : -1;
       this.setFlipX(this.direction < 0);
 
-      const moveSpeed = this.kind === 'inspector_maltratador' ? 85 : 55;
+      const moveSpeed = this.kind === 'inspector_maltratador' ? 85 : 
+                        this.kind === 'cajero_impaciente' ? 70 : 55;
       if (absDist > 120 && this.x > this.patrolMinX && this.x < this.patrolMaxX) {
         this.arcadeBody.setVelocityX(this.direction * moveSpeed);
       } else {
@@ -78,8 +89,19 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
       }
 
       if (this.attackCooldownMs <= 0) {
-        this.fireStamp(player);
-        this.attackCooldownMs = this.kind === 'inspector_maltratador' ? 1650 : 1950;
+        switch (this.kind) {
+          case 'inspector_maltratador':
+            this.fireStamp(player);
+            this.attackCooldownMs = 1650;
+            break;
+          case 'cajero_impaciente':
+            this.firePushWave(player);
+            this.attackCooldownMs = 2200;
+            break;
+          default:
+            this.fireStamp(player);
+            this.attackCooldownMs = 1950;
+        }
       }
       return;
     }
@@ -109,5 +131,38 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
     shot.setData('kind', 'stamp');
     shot.setData('bornAt', this.scene.time.now);
+  }
+
+  private firePushWave(_player: Player): void {
+    // Create a wave that pushes the player back
+    const wave = this.enemyShots.create(
+      this.x,
+      this.y,
+      'enemy_push_wave'
+    ) as Phaser.Physics.Arcade.Sprite | undefined;
+    if (!wave) return;
+
+    const body = wave.body as Phaser.Physics.Arcade.Body;
+    body.setAllowGravity(false);
+    body.setSize(60, 60);
+    body.setOffset(-30, -30);
+    wave.setData('kind', 'push_wave');
+    wave.setData('bornAt', this.scene.time.now);
+
+    // Add a visual indicator for the push wave
+    const indicator = this.scene.add.rectangle(wave.x, wave.y, 60, 60, 0xffa500);
+    indicator.setOrigin(0.5);
+    indicator.setAlpha(0.4);
+    indicator.setDepth(100); // Ensure it's below the player
+    this.scene.tweens.add({
+      targets: indicator,
+      alpha: 0,
+      duration: 800,
+      onComplete: () => {
+        if (indicator.active) {
+          indicator.destroy();
+        }
+      }
+    });
   }
 }

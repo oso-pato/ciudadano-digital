@@ -4,7 +4,7 @@ export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
 export type HazardKind = 'slow_queue' | 'fine_spikes' | 'ink_puddle';
 
-export type MinionKind = 'inspector_maltratador' | 'archivador_hostil';
+export type MinionKind = 'inspector_maltratador' | 'archivador_hostil' | 'cajero_impaciente';
 
 export type BossKind = 'tax_monster' | 'registry_seal';
 
