@@ -167,24 +167,6 @@ export class TaxMonsterBoss extends BaseBoss {
     });
     
     // Add visual effect when player is freed from freeze
-    const freeIndicator = this.scene.add.rectangle(player.x, player.y - 40, 25, 25, 0x38bdf8);
-    freeIndicator.setOrigin(0.5);
-    freeIndicator.setAlpha(0.7);
-    freeIndicator.setDepth(1002); // Ensure it's on top
-    
-    this.scene.tweens.add({
-      targets: freeIndicator,
-      alpha: 0,
-      scale: 1.5,
-      duration: 600,
-      onComplete: () => {
-        if (unfreezeIndicator.active) {
-          unfreezeIndicator.destroy();
-        }
-      }
-    });
-    
-    // Add visual effect when player is freed from freeze
     const unfreezeIndicator = this.scene.add.rectangle(player.x, player.y - 40, 25, 25, 0x38bdf8);
     unfreezeIndicator.setOrigin(0.5);
     unfreezeIndicator.setAlpha(0.7);
