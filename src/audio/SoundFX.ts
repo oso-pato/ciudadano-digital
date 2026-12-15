@@ -86,6 +86,23 @@ export class SoundFX {
     
     oscillator.start(this.audioContext.currentTime);
     oscillator.stop(this.audioContext.currentTime + 0.1);
+    
+    // Add a subtle impact sound for better feedback
+    const impactOscillator = this.audioContext.createOscillator();
+    const impactGainNode = this.audioContext.createGain();
+    
+    impactOscillator.connect(impactGainNode);
+    impactGainNode.connect(this.audioContext.destination);
+    
+    impactOscillator.type = 'square';
+    impactOscillator.frequency.setValueAtTime(200, this.audioContext.currentTime + 0.05);
+    impactOscillator.frequency.exponentialRampToValueAtTime(100, this.audioContext.currentTime + 0.1);
+    
+    impactGainNode.gain.setValueAtTime(0.05, this.audioContext.currentTime + 0.05);
+    impactGainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+    
+    impactOscillator.start(this.audioContext.currentTime + 0.05);
+    impactOscillator.stop(this.audioContext.currentTime + 0.1);
   }
 
   /**

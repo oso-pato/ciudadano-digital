@@ -341,5 +341,23 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     shotBody.setVelocityX(this.facing * 640);
     shot.setFlipX(this.facing < 0);
     shot.setData('bornAt', this.scene.time.now);
+    
+    // Add visual effect for shot
+    const shotEffect = this.scene.add.rectangle(shot.x, shot.y, 10, 10, 0xffd700);
+    shotEffect.setOrigin(0.5);
+    shotEffect.setAlpha(0.8);
+    shotEffect.setDepth(1000); // Ensure it's on top
+    
+    this.scene.tweens.add({
+      targets: shotEffect,
+      alpha: 0,
+      scale: 2,
+      duration: 300,
+      onComplete: () => {
+        if (shotEffect.active) {
+          shotEffect.destroy();
+        }
+      }
+    });
   }
 }
