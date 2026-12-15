@@ -258,6 +258,25 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.createAfterimage();
       SoundFX.getInstance().playDash();
       this.setTexture('player_dash');
+      
+      // Add visual dash effect
+      const dashEffect = this.scene.add.rectangle(this.x, this.y, 40, 15, 0x00f5d4);
+      dashEffect.setOrigin(0.5);
+      dashEffect.setAlpha(0.6);
+      dashEffect.setDepth(1000); // Ensure it's on top
+      
+      this.scene.tweens.add({
+        targets: dashEffect,
+        alpha: 0,
+        scale: 2,
+        duration: 200,
+        onComplete: () => {
+          if (dashEffect.active) {
+            dashEffect.destroy();
+          }
+        }
+      });
+      
       return;
     }
 
