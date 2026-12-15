@@ -230,7 +230,14 @@ export class LevelScene extends Phaser.Scene {
       shotObj.destroy();
       this.boss.takeDamage(1);
       
-      // Hitstop is already handled in the player's update method
+      // Apply hitstop using a time-based counter instead of pausing timeScale
+      // to prevent freezing the game when multiple impacts occur
+      const hitstopDurationMs = 150;
+      if (this.player.hitstopTimerMs <= 0) {
+        this.player.hitstopTimerMs = hitstopDurationMs;
+      } else {
+        this.player.hitstopTimerMs = Math.max(this.player.hitstopTimerMs, hitstopDurationMs);
+      }
     });
 
     // Player vs Minion body

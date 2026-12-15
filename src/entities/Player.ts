@@ -33,7 +33,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private frozenTimerMs = 0;
   private slowTimerMs = 0;
   private afterimageTimerMs = 0;
-  private hitstopTimerMs = 0;
+  public hitstopTimerMs = 0;
   private readonly hitstopDurationMs = 150;
 
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
