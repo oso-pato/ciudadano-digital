@@ -30,6 +30,51 @@ export function generateProceduralTextures(scene: Phaser.Scene): void {
     g.fillRect(18, 38, 7, 6);
   });
 
+  // Animación de caminando (idle)
+  createTexture(scene, 'player_idle', 32, 44, (g) => {
+    g.fillStyle(0x1f6feb, 1);
+    g.fillRoundedRect(4, 14, 24, 24, 5);
+    g.fillStyle(0x58a6ff, 1);
+    g.fillRoundedRect(6, 2, 20, 14, 4);
+    // Visor digital
+    g.fillStyle(0x00f5d4, 1);
+    g.fillRect(14, 6, 10, 5);
+    // Piernas (caminando)
+    g.fillStyle(0x0d419d, 1);
+    g.fillRect(7, 38, 7, 6);
+    g.fillRect(18, 38, 7, 6);
+  });
+
+  // Animación de salto
+  createTexture(scene, 'player_jump', 32, 44, (g) => {
+    g.fillStyle(0x1f6feb, 1);
+    g.fillRoundedRect(4, 14, 24, 24, 5);
+    g.fillStyle(0x58a6ff, 1);
+    g.fillRoundedRect(6, 2, 20, 14, 4);
+    // Visor digital
+    g.fillStyle(0x00f5d4, 1);
+    g.fillRect(14, 6, 10, 5);
+    // Piernas (en el aire)
+    g.fillStyle(0x0d419d, 1);
+    g.fillRect(7, 38, 7, 6);
+    g.fillRect(18, 38, 7, 6);
+  });
+
+  // Animación de dash
+  createTexture(scene, 'player_dash', 32, 44, (g) => {
+    g.fillStyle(0x00f5d4, 1);
+    g.fillRoundedRect(4, 14, 24, 24, 5);
+    g.fillStyle(0x58a6ff, 1);
+    g.fillRoundedRect(6, 2, 20, 14, 4);
+    // Visor digital
+    g.fillStyle(0x00f5d4, 1);
+    g.fillRect(14, 6, 10, 5);
+    // Piernas (en dash)
+    g.fillStyle(0x0d419d, 1);
+    g.fillRect(7, 38, 7, 6);
+    g.fillRect(18, 38, 7, 6);
+  });
+
   // Disparo del jugador (Firma Digital)
   createTexture(scene, 'player_shot', 16, 8, (g) => {
     g.fillStyle(0x00f5d4, 1);

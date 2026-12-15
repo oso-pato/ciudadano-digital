@@ -207,6 +207,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       // Create afterimage effect
       this.createAfterimage();
       SoundFX.getInstance().playDash();
+      this.setTexture('player_dash');
       return;
     }
 
@@ -217,6 +218,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       body.setVelocityY(0);
       if (this.dashTimerMs === 0) {
         body.setAllowGravity(true);
+        this.setTexture('player');
       }
       return;
     }
@@ -229,12 +231,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.facing = -1;
       this.setFlipX(true);
       body.setVelocityX(-this.moveSpeed * speedFactor);
+      this.setTexture('player');
     } else if (rightDown && !leftDown) {
       this.facing = 1;
       this.setFlipX(false);
       body.setVelocityX(this.moveSpeed * speedFactor);
+      this.setTexture('player');
     } else {
       body.setVelocityX(0);
+      this.setTexture('player');
     }
 
     // Jump with coyote time
@@ -242,6 +247,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       body.setVelocityY(this.jumpVelocity);
       this.coyoteTimerMs = 0;
       SoundFX.getInstance().playJump();
+      this.setTexture('player_jump');
     }
 
     // Shoot Firma Digital
