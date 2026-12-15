@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
+import { SoundFX } from '../../audio/SoundFX';
 
 type TaxAttackPattern = 'deudas_infinitas' | 'citacion' | 'congelamiento';
 
@@ -183,5 +184,12 @@ export class TaxMonsterBoss extends BaseBoss {
         }
       }
     });
+    
+    // Play freeze sound effect
+    try {
+      SoundFX.getInstance().playFreeze();
+    } catch (e) {
+      // Ignore errors in headless mode
+    }
   }
 }

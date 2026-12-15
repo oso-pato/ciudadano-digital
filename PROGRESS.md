@@ -7,3 +7,6 @@
   - Corregido `tsconfig.json` (`"moduleDetection": true` -> `"moduleDetection": "force"`) para resolver error `TS5024`.
   - Validado `npm run verify` (`typecheck`, `build` y `playwright test`: 1/1 smoke test E2E en verde).
 - **Tarea completada:** Añadir un segundo tipo de esbirro en Impuestos: **Cajero Impaciente** (empuja hacia atrás con onda de "Vuelva mañana")
+
+## Iteración Actual
+- **Mejora implementada:** Añadido efecto de sonido para el congelamiento del Monstruo de Impuestos.
