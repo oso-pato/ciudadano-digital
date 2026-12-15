@@ -74,6 +74,14 @@ export class LevelScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scene.stop('HudScene');
+      // Ensure physics world is resumed on shutdown to prevent freezing
+      if (this.physics && this.physics.world) {
+        try {
+          this.physics.world.resume();
+        } catch (e) {
+          // Ignore errors during shutdown
+        }
+      }
     });
 
     this.emitHudAndDebug();
