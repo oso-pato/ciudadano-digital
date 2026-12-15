@@ -186,6 +186,10 @@ export class TaxMonsterBoss extends BaseBoss {
     });
     
     // Play freeze sound effect
-    SoundFX.getInstance().playFreezeAttack();
+    try {
+      SoundFX.getInstance().playFreezeAttack();
+    } catch (e) {
+      console.warn('Failed to play freeze attack sound:', e);
+    }
   }
 }
