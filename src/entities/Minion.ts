@@ -56,8 +56,9 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
 
   public takeDamage(amount = 1): boolean {
     this.hp -= amount;
-    this.setTint(0xffffff);
-    this.scene.time.delayedCall(90, () => {
+    // Apply a more prominent visual effect for damage
+    this.setTint(0xff4444);
+    this.scene.time.delayedCall(120, () => {
       if (this.active) this.clearTint();
     });
 
