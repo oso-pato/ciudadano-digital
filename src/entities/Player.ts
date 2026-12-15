@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { SoundFX } from '../audio/SoundFX';
 
 export interface PlayerKeys {
   left: Phaser.Input.Keyboard.Key;
@@ -174,6 +175,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       body.setVelocityX(this.dashSpeed * this.facing);
       // Create afterimage effect
       this.createAfterimage();
+      SoundFX.getInstance().playDash();
       return;
     }
 
@@ -208,12 +210,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (jumpPressed && this.coyoteTimerMs > 0) {
       body.setVelocityY(this.jumpVelocity);
       this.coyoteTimerMs = 0;
+      SoundFX.getInstance().playJump();
     }
 
     // Shoot Firma Digital
     if (shootDown && this.shootCooldownMs <= 0) {
       this.fireShot();
       this.shootCooldownMs = this.shootCooldownTotalMs;
+      SoundFX.getInstance().playShoot();
     }
   }
 
