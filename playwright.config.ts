@@ -7,7 +7,10 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     headless: true,
-    viewport: { width: 1024, height: 640 }
+    viewport: { width: 1024, height: 640 },
+    launchOptions: {
+      args: ['--disable-gpu']
+    }
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173',
