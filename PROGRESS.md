@@ -22,3 +22,4 @@
 - **Bug resuelto:** Corregido freeze del juego al impactar disparos contra enemigos en Nivel 1 (Impuestos). El bug era causado por una implementación incorrecta de hitstop en LevelScene.ts que no se estaba ejecutando correctamente. Ahora el juego se mantiene estable tras impactos.
 - **[BUG-HITSTOP-RESUELTO]**
 - **Mejora implementada:** Añadido efecto visual (screen shake) al recibir daño del jugador para mejorar la sensación de impacto.
+- **Mejora implementada:** Mejorada la animación de dash del jugador con efecto de partículas para mayor retroalimentación visual.
