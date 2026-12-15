@@ -203,20 +203,47 @@ export class SoundFX {
   public playHitstop() {
     if (!this.audioContext) return;
     
+    // Create a more pronounced hitstop effect with additional frequency modulation
     const oscillator = this.audioContext.createOscillator();
     const gainNode = this.audioContext.createGain();
+    const modulationOscillator = this.audioContext.createOscillator();
     
     oscillator.connect(gainNode);
     gainNode.connect(this.audioContext.destination);
     
+    // Modulation oscillator for a more impactful effect
+    modulationOscillator.connect(gainNode);
+    
     oscillator.type = 'square';
     oscillator.frequency.setValueAtTime(400, this.audioContext.currentTime);
     oscillator.frequency.exponentialRampToValueAtTime(200, this.audioContext.currentTime + 0.05);
+    
+    // Add modulation to make it more noticeable
+    modulationOscillator.type = 'sine';
+    modulationOscillator.frequency.setValueAtTime(10, this.audioContext.currentTime);
+    modulationOscillator.frequency.exponentialRampToValueAtTime(1, this.audioContext.currentTime + 0.05);
     
     gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.05);
     
     oscillator.start(this.audioContext.currentTime);
     oscillator.stop(this.audioContext.currentTime + 0.05);
+    
+    // Play a quick low-frequency pulse for better tactile feedback
+    const pulseOscillator = this.audioContext.createOscillator();
+    const pulseGainNode = this.audioContext.createGain();
+    
+    pulseOscillator.connect(pulseGainNode);
+    pulseGainNode.connect(this.audioContext.destination);
+    
+    pulseOscillator.type = 'sine';
+    pulseOscillator.frequency.setValueAtTime(50, this.audioContext.currentTime);
+    pulseOscillator.frequency.exponentialRampToValueAtTime(30, this.audioContext.currentTime + 0.05);
+    
+    pulseGainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+    pulseGainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.05);
+    
+    pulseOscillator.start(this.audioContext.currentTime);
+    pulseOscillator.stop(this.audioContext.currentTime + 0.05);
   }
 }
