@@ -27,6 +27,7 @@ export class LevelScene extends Phaser.Scene {
   private playerShots!: Phaser.Physics.Arcade.Group;
   private enemyShots!: Phaser.Physics.Arcade.Group;
   private arenaGate: Phaser.Physics.Arcade.Image | null = null;
+  private collectibles!: Phaser.Physics.Arcade.Group;
 
   constructor() {
     super({ key: 'LevelScene' });
@@ -51,12 +52,18 @@ export class LevelScene extends Phaser.Scene {
 
     this.playerShots = this.physics.add.group();
     this.enemyShots = this.physics.add.group();
+    this.collectibles = this.physics.add.group();
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
 
     this.spawnMinions();
     this.boss = this.createBoss();
+    
+    // Spawn QR tokens for level 1 (impuestos)
+    if (this.levelDef.id === 'impuestos') {
+      this.spawnQRTokens();
+    }
 
     this.setupCollisions();
     this.setupHotkeys();
@@ -257,6 +264,39 @@ export class LevelScene extends Phaser.Scene {
       }
       shot.destroy();
     });
+
+    // Player vs Collectibles (QR tokens)
+    this.physics.add.overlap(this.player, this.collectibles, (_p, collectibleObj) => {
+      const collectible = collectibleObj as Phaser.Physics.Arcade.Sprite;
+      
+      // Remove the token
+      collectible.destroy();
+      
+      // Apply effect based on token type
+      // For QR tokens, reduce dash cooldown OR subtract time from speedrun timer
+      this.applyQREffect();
+      
+      // Visual feedback for collecting a token
+      const flash = this.add.rectangle(this.player.x, this.player.y, 40, 40, 0x00f5d4);
+      flash.setAlpha(0.5);
+      this.tweens.add({
+        targets: flash,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => {
+          flash.destroy();
+        }
+      });
+    });
+  }
+
+  private applyQREffect(): void {
+    // Reduce dash cooldown (subtract from dashCooldownTotalMs)
+    // This reduces the cooldown from 900ms to 600ms (300ms reduction)
+    this.player.dashCooldownTotalMs = Math.max(400, this.player.dashCooldownTotalMs - 300);
+    
+    // Note: We could also subtract time from speedrun timer as an alternative:
+    // this.elapsedMs = Math.max(0, this.elapsedMs - 500); // Subtract 0.5 seconds
   }
 
   private setupHotkeys(): void {
@@ -296,6 +336,33 @@ export class LevelScene extends Phaser.Scene {
       if (now - bornAt > 4000 || s.x < 0 || s.x > this.levelDef.worldWidth) {
         s.destroy();
       }
+    }
+  }
+
+  private spawnQRTokens(): void {
+    // Spawn QR tokens at specific locations in level 1 (impuestos)
+    // These are placed near the beginning and middle of the level where player can easily collect them
+    const tokenPositions = [
+      { x: 250, y: 380 },
+      { x: 500, y: 300 },
+      { x: 750, y: 380 }
+    ];
+
+    for (const pos of tokenPositions) {
+      const token = this.collectibles.create(pos.x, pos.y, 'qr_token') as Phaser.Physics.Arcade.Sprite;
+      token.setDisplaySize(20, 20);
+      token.setBounce(0.2);
+      token.setCollideWorldBounds(true);
+      
+      // Add a simple animation to make it more visible
+      this.tweens.add({
+        targets: token,
+        y: pos.y - 10,
+        duration: 1000,
+        ease: 'Sine.easeInOut',
+        yoyo: true,
+        repeat: -1
+      });
     }
   }
 

@@ -6,4 +6,4 @@
   - Ejecutado `npm install` (19 paquetes instalados, 0 vulnerabilidades) y confirmado Chromium de Playwright disponible.
   - Corregido `tsconfig.json` (`"moduleDetection": true` -> `"moduleDetection": "force"`) para resolver error `TS5024`.
   - Validado `npm run verify` (`typecheck`, `build` y `playwright test`: 1/1 smoke test E2E en verde).
-- **Siguiente paso pendiente (Fase 1):** Añadir tokens coleccionables de "Firma Digital / QR" en el Nivel 1 que reduzcan el cooldown del dash o descuenten `-0.5s` al cronómetro speedrun.
+- **Tarea completada:** Añadidos tokens coleccionables de "Firma Digital / QR" en el Nivel 1 que reducen el cooldown del dash en 300ms.

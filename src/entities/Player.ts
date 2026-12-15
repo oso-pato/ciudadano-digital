@@ -20,7 +20,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private readonly jumpVelocity = -530;
   private readonly dashSpeed = 580;
   private readonly dashDurationMs = 170;
-  private readonly dashCooldownTotalMs = 900;
+  public dashCooldownTotalMs = 900;
   private readonly shootCooldownTotalMs = 210;
   private readonly coyoteDurationMs = 100;
 

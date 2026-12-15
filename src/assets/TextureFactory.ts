@@ -182,4 +182,14 @@ export function generateProceduralTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x6e40c9, 0.85);
     g.fillRoundedRect(0, 2, 64, 12, 5);
   });
+
+  // QR Token
+  createTexture(scene, 'qr_token', 20, 20, (g) => {
+    g.fillStyle(0x00f5d4, 1);
+    g.fillRoundedRect(2, 2, 16, 16, 3);
+    g.fillStyle(0xffffff, 1);
+    g.fillRect(6, 6, 8, 8);
+    g.fillRect(4, 10, 12, 2);
+    g.fillRect(10, 4, 2, 12);
+  });
 }
