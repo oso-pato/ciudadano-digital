@@ -1,0 +1,23 @@
+{
+  "name": "ciudadano-digital",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Speedrun arcade 2D: Ciudadano Digital contra la Burocracia (Vite + TypeScript + Phaser 3)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "verify": "npm run typecheck && npm run build && npm run test:e2e"
+  },
+  "dependencies": {
+    "phaser": "^3.87.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

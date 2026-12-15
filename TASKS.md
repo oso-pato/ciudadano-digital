@@ -1,0 +1,33 @@
+# Backlog de Tareas — Ciudadano Digital
+
+## Fase 0: Esqueleto Base
+- [x] Inicializar proyecto Vite + TypeScript + Phaser 3
+- [x] Crear `GAME_DESIGN.md`, `ARCHITECTURE.md`, `AGENT_LOOP.md`
+- [x] Implementar `TextureFactory`, `Player`, `Minion`, `TaxMonsterBoss`, `RegistrySealBoss`
+- [x] Implementar `BootScene`, `MenuScene`, `LevelScene`, `HudScene`
+- [x] Configurar pruebas E2E base con Playwright (`tests/smoke.spec.ts`)
+- [x] Ejecutar `npm install`, instalar Chromium de Playwright y validar `npm run verify`
+
+## Fase 1: Pulido del Núcleo Speedrun y Nivel 1 (Impuestos)
+- [ ] Añadir tokens coleccionables de "Firma Digital / QR" en el Nivel 1 que reduzcan el cooldown del dash o descuenten `-0.5s` al cronómetro speedrun
+- [ ] Mejorar el ataque **Deudas Infinitas** del Monstruo de Impuestos para que los proyectiles de factura reboten en el suelo con física realista y texto/icono visible
+- [ ] Mejorar el ataque **Congelamiento de Cuentas** para mostrar un indicador visual de hielo sobre el jugador y partículas al liberarse
+- [ ] Añadir un segundo tipo de esbirro en Impuestos: **Cajero Impaciente** (empuja hacia atrás con onda de "Vuelva mañana")
+- [ ] Agregar plataformas temporales ("Plazo por Vencer") que parpadean antes de desaparecer y reaparecen a los 2s
+
+## Fase 2: Profundización del Nivel 2 (Derechos Reales)
+- [ ] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
+- [ ] Añadir ataque **Requisito Faltante** en Fase 2 (<50% HP): el Boss activa un escudo invulnerable hasta que el jugador destruye un "Folio Verde" en la arena
+- [ ] Añadir segundo esbirro en Derechos Reales: **Tramoyista con Escudo Frontal** (solo recibe daño por la espalda o tras atravesarlo con Dash)
+- [ ] Añadir prensas mecánicas rítmicas de "Sello Denegado" en el tramo speedrun del Nivel 2
+
+## Fase 3: Sistema Speedrun Completo y Feedback
+- [ ] Implementar sistema de medallas (Oro / Plata / Bronce) según `targetTimes` de cada nivel y mostrarlas en `MenuScene` y pantalla de victoria
+- [ ] Implementar modo "Run Completo" (jugar Nivel 1 -> Nivel 2 seguidos con tiempo acumulado total)
+- [ ] Añadir efectos de sonido procedurales con Web Audio API (`src/audio/SoundFX.ts`: salto, dash, disparo, golpe, sello, congelamiento, victoria) sin archivos MP3 externos
+- [ ] Añadir *screen shake* sutil, *hitstop* corto en golpes críticos y partículas al derrotar esbirros y bosses
+
+## Fase 4: Expansión de Nuevos Niveles (Casos de Uso)
+- [ ] Implementar **Nivel 3: Tránsito y Licencias** con mecánica de semáforos (luz roja castiga movimiento) y Boss **Radar Blindado**
+- [ ] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
+- [ ] Implementar **Nivel 5: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**

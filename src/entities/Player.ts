@@ -1,0 +1,230 @@
+import Phaser from 'phaser';
+
+export interface PlayerKeys {
+  left: Phaser.Input.Keyboard.Key;
+  right: Phaser.Input.Keyboard.Key;
+  up: Phaser.Input.Keyboard.Key;
+  jumpSpace: Phaser.Input.Keyboard.Key;
+  dashShift: Phaser.Input.Keyboard.Key;
+  dashAlt: Phaser.Input.Keyboard.Key;
+  shootPrimary: Phaser.Input.Keyboard.Key;
+  shootAlt: Phaser.Input.Keyboard.Key;
+}
+
+export class Player extends Phaser.Physics.Arcade.Sprite {
+  public hp = 5;
+  public readonly maxHp = 5;
+  public facing: 1 | -1 = 1;
+
+  private readonly moveSpeed = 270;
+  private readonly jumpVelocity = -530;
+  private readonly dashSpeed = 580;
+  private readonly dashDurationMs = 170;
+  private readonly dashCooldownTotalMs = 900;
+  private readonly shootCooldownTotalMs = 210;
+  private readonly coyoteDurationMs = 100;
+
+  private dashTimerMs = 0;
+  private dashCooldownMs = 0;
+  private shootCooldownMs = 0;
+  private coyoteTimerMs = 0;
+  private invulnTimerMs = 0;
+  private frozenTimerMs = 0;
+  private slowTimerMs = 0;
+
+  private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
+  private keys: PlayerKeys | null = null;
+  private readonly shotsGroup: Phaser.Physics.Arcade.Group;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    shotsGroup: Phaser.Physics.Arcade.Group
+  ) {
+    super(scene, x, y, 'player');
+    this.shotsGroup = shotsGroup;
+
+    scene.add.existing(this);
+    scene.physics.add.existing(this);
+
+    const body = this.arcadeBody;
+    body.setSize(22, 40);
+    body.setOffset(5, 4);
+    body.setCollideWorldBounds(true);
+
+    if (scene.input.keyboard) {
+      this.cursors = scene.input.keyboard.createCursorKeys();
+      this.keys = {
+        left: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+        right: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+        up: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+        jumpSpace: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
+        dashShift: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
+        dashAlt: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K),
+        shootPrimary: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.J),
+        shootAlt: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F)
+      };
+    }
+  }
+
+  public get arcadeBody(): Phaser.Physics.Arcade.Body {
+    return this.body as Phaser.Physics.Arcade.Body;
+  }
+
+  public get isFrozen(): boolean {
+    return this.frozenTimerMs > 0;
+  }
+
+  public get isDashing(): boolean {
+    return this.dashTimerMs > 0;
+  }
+
+  public get dashReadyRatio(): number {
+    if (this.dashCooldownMs <= 0) return 1;
+    return Math.max(0, 1 - this.dashCooldownMs / this.dashCooldownTotalMs);
+  }
+
+  public applySlow(durationMs = 150): void {
+    this.slowTimerMs = Math.max(this.slowTimerMs, durationMs);
+  }
+
+  public applyFreeze(durationMs = 1200): void {
+    if (this.isDashing) return;
+    this.frozenTimerMs = Math.max(this.frozenTimerMs, durationMs);
+  }
+
+  public takeDamage(amount = 1, knockbackX = 0): boolean {
+    if (this.invulnTimerMs > 0 || this.isDashing || this.hp <= 0) {
+      return false;
+    }
+    this.hp = Math.max(0, this.hp - amount);
+    this.invulnTimerMs = 850;
+    if (knockbackX !== 0) {
+      this.arcadeBody.setVelocity(knockbackX, -220);
+    }
+    return true;
+  }
+
+  public updatePlayer(deltaMs: number): void {
+    if (this.hp <= 0) {
+      this.arcadeBody.setVelocityX(0);
+      return;
+    }
+
+    this.dashCooldownMs = Math.max(0, this.dashCooldownMs - deltaMs);
+    this.shootCooldownMs = Math.max(0, this.shootCooldownMs - deltaMs);
+    this.invulnTimerMs = Math.max(0, this.invulnTimerMs - deltaMs);
+    this.frozenTimerMs = Math.max(0, this.frozenTimerMs - deltaMs);
+    this.slowTimerMs = Math.max(0, this.slowTimerMs - deltaMs);
+
+    const body = this.arcadeBody;
+    const onFloor = body.blocked.down || body.touching.down;
+    if (onFloor) {
+      this.coyoteTimerMs = this.coyoteDurationMs;
+    } else {
+      this.coyoteTimerMs = Math.max(0, this.coyoteTimerMs - deltaMs);
+    }
+
+    // Visual state feedback
+    if (this.isFrozen) {
+      this.setTint(0x38bdf8);
+      body.setVelocityX(0);
+      body.setAllowGravity(true);
+      return;
+    }
+
+    if (this.invulnTimerMs > 0) {
+      this.setAlpha(Math.floor(this.invulnTimerMs / 80) % 2 === 0 ? 0.45 : 1);
+    } else {
+      this.setAlpha(1);
+    }
+
+    if (this.slowTimerMs > 0 && !this.isDashing) {
+      this.setTint(0xd29922);
+    } else if (this.isDashing) {
+      this.setTint(0x00f5d4);
+    } else {
+      this.clearTint();
+    }
+
+    const leftDown = Boolean(this.cursors?.left.isDown || this.keys?.left.isDown);
+    const rightDown = Boolean(this.cursors?.right.isDown || this.keys?.right.isDown);
+    const jumpPressed = Boolean(
+      (this.cursors && Phaser.Input.Keyboard.JustDown(this.cursors.up)) ||
+        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.up)) ||
+        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.jumpSpace))
+    );
+    const dashPressed = Boolean(
+      (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.dashShift)) ||
+        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.dashAlt))
+    );
+    const shootDown = Boolean(
+      this.keys?.shootPrimary.isDown || this.keys?.shootAlt.isDown
+    );
+
+    // Start dash
+    if (dashPressed && this.dashCooldownMs <= 0 && !this.isDashing) {
+      this.dashTimerMs = this.dashDurationMs;
+      this.dashCooldownMs = this.dashCooldownTotalMs;
+      body.setAllowGravity(false);
+      body.setVelocityY(0);
+      body.setVelocityX(this.dashSpeed * this.facing);
+      return;
+    }
+
+    // Active dash
+    if (this.dashTimerMs > 0) {
+      this.dashTimerMs = Math.max(0, this.dashTimerMs - deltaMs);
+      body.setVelocityX(this.dashSpeed * this.facing);
+      body.setVelocityY(0);
+      if (this.dashTimerMs === 0) {
+        body.setAllowGravity(true);
+      }
+      return;
+    }
+
+    body.setAllowGravity(true);
+
+    // Horizontal movement
+    const speedFactor = this.slowTimerMs > 0 ? 0.55 : 1;
+    if (leftDown && !rightDown) {
+      this.facing = -1;
+      this.setFlipX(true);
+      body.setVelocityX(-this.moveSpeed * speedFactor);
+    } else if (rightDown && !leftDown) {
+      this.facing = 1;
+      this.setFlipX(false);
+      body.setVelocityX(this.moveSpeed * speedFactor);
+    } else {
+      body.setVelocityX(0);
+    }
+
+    // Jump with coyote time
+    if (jumpPressed && this.coyoteTimerMs > 0) {
+      body.setVelocityY(this.jumpVelocity);
+      this.coyoteTimerMs = 0;
+    }
+
+    // Shoot Firma Digital
+    if (shootDown && this.shootCooldownMs <= 0) {
+      this.fireShot();
+      this.shootCooldownMs = this.shootCooldownTotalMs;
+    }
+  }
+
+  private fireShot(): void {
+    const shot = this.shotsGroup.create(
+      this.x + this.facing * 20,
+      this.y - 2,
+      'player_shot'
+    ) as Phaser.Physics.Arcade.Sprite | undefined;
+
+    if (!shot) return;
+    const shotBody = shot.body as Phaser.Physics.Arcade.Body;
+    shotBody.setAllowGravity(false);
+    shotBody.setVelocityX(this.facing * 640);
+    shot.setFlipX(this.facing < 0);
+    shot.setData('bornAt', this.scene.time.now);
+  }
+}

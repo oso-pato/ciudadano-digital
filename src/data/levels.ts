@@ -1,0 +1,117 @@
+import type { LevelDefinition, LevelId } from '../types/game';
+
+export const LEVELS: Record<LevelId, LevelDefinition> = {
+  impuestos: {
+    id: 'impuestos',
+    order: 1,
+    title: 'Nivel 1: El Laberinto Fiscal',
+    institution: 'Ministerio de Impuestos',
+    description: 'Esquiva filas lentas y multas. Derrota al Monstruo de Impuestos.',
+    worldWidth: 2800,
+    worldHeight: 540,
+    backgroundColor: '#12161f',
+    accentColor: 0xd29922,
+    spawnX: 90,
+    spawnY: 420,
+    targetTimes: {
+      goldMs: 28000,
+      silverMs: 42000,
+      bronzeMs: 65000
+    },
+    platforms: [
+      // Suelo principal y arena del boss
+      { x: 450, y: 516, width: 900, height: 48 },
+      { x: 1400, y: 516, width: 820, height: 48 },
+      { x: 2350, y: 516, width: 900, height: 48 },
+      // Plataformas de ruta speedrun
+      { x: 340, y: 410, width: 160, height: 22 },
+      { x: 580, y: 345, width: 170, height: 22 },
+      { x: 890, y: 405, width: 150, height: 22 },
+      { x: 1180, y: 365, width: 180, height: 22 },
+      { x: 1480, y: 325, width: 170, height: 22 },
+      { x: 1750, y: 400, width: 160, height: 22 },
+      // Plataformas dentro de la arena del boss
+      { x: 2130, y: 385, width: 150, height: 20 },
+      { x: 2430, y: 345, width: 150, height: 20 }
+    ],
+    hazards: [
+      { x: 470, y: 486, width: 180, height: 14, kind: 'slow_queue', label: 'FILA LENTA' },
+      { x: 950, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'MULTAS' },
+      { x: 1290, y: 486, width: 210, height: 14, kind: 'slow_queue', label: 'AUDITORÍA' },
+      { x: 1640, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'RECARGOS' }
+    ],
+    minions: [
+      { x: 640, y: 450, kind: 'inspector_maltratador', patrolMinX: 550, patrolMaxX: 810 },
+      { x: 1140, y: 450, kind: 'inspector_maltratador', patrolMinX: 1030, patrolMaxX: 1250 },
+      { x: 1520, y: 270, kind: 'inspector_maltratador', patrolMinX: 1420, patrolMaxX: 1550 }
+    ],
+    boss: {
+      kind: 'tax_monster',
+      name: 'EL MONSTRUO DE IMPUESTOS',
+      subtitle: 'Deudas Infinitas • Citaciones • Congelamiento',
+      maxHp: 22,
+      spawnX: 2660,
+      spawnY: 430,
+      triggerX: 1960,
+      arenaLeftX: 1900,
+      arenaRightX: 2780
+    }
+  },
+  derechos_reales: {
+    id: 'derechos_reales',
+    order: 2,
+    title: 'Nivel 2: La Torre del Folio',
+    institution: 'Derechos Reales',
+    description: 'Cruza archivos hostiles y enfrenta al Sello-Tentáculo.',
+    worldWidth: 2800,
+    worldHeight: 540,
+    backgroundColor: '#151221',
+    accentColor: 0xa371f7,
+    spawnX: 90,
+    spawnY: 420,
+    targetTimes: {
+      goldMs: 32000,
+      silverMs: 48000,
+      bronzeMs: 75000
+    },
+    platforms: [
+      { x: 400, y: 516, width: 800, height: 48 },
+      { x: 1320, y: 516, width: 760, height: 48 },
+      { x: 2320, y: 516, width: 960, height: 48 },
+      // Plataformas tipo estantería
+      { x: 300, y: 415, width: 150, height: 22 },
+      { x: 540, y: 345, width: 150, height: 22 },
+      { x: 790, y: 290, width: 170, height: 22 },
+      { x: 1060, y: 380, width: 180, height: 22 },
+      { x: 1370, y: 320, width: 180, height: 22 },
+      { x: 1680, y: 390, width: 160, height: 22 },
+      // Plataformas de arena del Boss Sello-Tentáculo
+      { x: 2080, y: 385, width: 150, height: 20 },
+      { x: 2420, y: 385, width: 150, height: 20 }
+    ],
+    hazards: [
+      { x: 520, y: 486, width: 180, height: 14, kind: 'ink_puddle', label: 'TINTA DENSA' },
+      { x: 860, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'FOLIO ROTO' },
+      { x: 1210, y: 486, width: 190, height: 14, kind: 'ink_puddle', label: 'SELLO RECHAZO' },
+      { x: 1560, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'TIMBRE VENCIDO' }
+    ],
+    minions: [
+      { x: 780, y: 235, kind: 'archivador_hostil', patrolMinX: 720, patrolMaxX: 860 },
+      { x: 1090, y: 450, kind: 'archivador_hostil', patrolMinX: 980, patrolMaxX: 1180 },
+      { x: 1420, y: 265, kind: 'inspector_maltratador', patrolMinX: 1300, patrolMaxX: 1440 }
+    ],
+    boss: {
+      kind: 'registry_seal',
+      name: 'GUARDIÁN DE DERECHOS REALES',
+      subtitle: 'Sello-Tentáculo Aplastante • Barrido de Escritura',
+      maxHp: 26,
+      spawnX: 2640,
+      spawnY: 420,
+      triggerX: 1940,
+      arenaLeftX: 1880,
+      arenaRightX: 2780
+    }
+  }
+};
+
+export const LEVEL_ORDER: LevelId[] = ['impuestos', 'derechos_reales'];
