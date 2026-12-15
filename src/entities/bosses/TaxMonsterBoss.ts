@@ -191,5 +191,8 @@ export class TaxMonsterBoss extends BaseBoss {
     } catch (e) {
       console.warn('Failed to play freeze attack sound:', e);
     }
+    
+    // Add screen shake on freeze attack
+    this.scene.cameras.main.shake(150, 0.02);
   }
 }
