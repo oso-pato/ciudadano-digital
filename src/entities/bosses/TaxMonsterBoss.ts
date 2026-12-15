@@ -132,5 +132,23 @@ export class TaxMonsterBoss extends BaseBoss {
     body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
     orb.setData('kind', 'freeze');
     orb.setData('bornAt', this.scene.time.now);
+
+    // Add visual indicator for freeze effect
+    const indicator = this.scene.add.rectangle(orb.x, orb.y, 40, 40, 0x38bdf8);
+    indicator.setOrigin(0.5);
+    indicator.setAlpha(0.6);
+    indicator.setDepth(1000); // Ensure it's on top
+    this.scene.tweens.add({
+      targets: indicator,
+      alpha: 0,
+      duration: 1000,
+      onComplete: () => {
+        if (indicator.active) {
+          indicator.destroy();
+        }
+      }
+    });
+    
+    // Remove particle system to avoid type errors - just use the visual indicator
   }
 }
