@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { SoundFX } from '../audio/SoundFX';
+import { spawnBurst, spawnFloatingText } from '../effects/GameJuice';
 import type { MinionKind } from '../types/game';
 import type { Player } from './Player';
 
@@ -10,7 +12,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   private readonly patrolMaxX: number;
   private readonly enemyShots: Phaser.Physics.Arcade.Group;
   private direction: 1 | -1 = 1;
-  private attackCooldownMs = 1200;
+  private attackCooldownMs = 1100;
 
   constructor(
     scene: Phaser.Scene,
@@ -21,28 +23,24 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     patrolMaxX: number,
     enemyShots: Phaser.Physics.Arcade.Group
   ) {
-    let textureKey;
-    switch (kind) {
-      case 'inspector_maltratador':
-        textureKey = 'minion_inspector';
-        break;
-      case 'archivador_hostil':
-        textureKey = 'minion_archivador';
-        break;
-      case 'cajero_impaciente':
-        textureKey = 'minion_cajero';
-        break;
-    }
+    const textureKey =
+      kind === 'inspector_maltratador'
+        ? 'minion_inspector'
+        : kind === 'cajero_impaciente'
+          ? 'minion_cajero'
+          : 'minion_archivador';
+
     super(scene, x, y, textureKey);
 
     this.kind = kind;
     this.patrolMinX = patrolMinX;
     this.patrolMaxX = patrolMaxX;
     this.enemyShots = enemyShots;
-    this.hp = kind === 'inspector_maltratador' ? 3 : kind === 'cajero_impaciente' ? 5 : 4;
+    this.hp = kind === 'inspector_maltratador' ? 3 : kind === 'cajero_impaciente' ? 4 : 4;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    this.setDepth(18);
 
     const body = this.arcadeBody;
     body.setSize(26, 38);
@@ -55,14 +53,20 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   }
 
   public takeDamage(amount = 1): boolean {
+    if (!this.active) return false;
     this.hp -= amount;
-    // Apply a more prominent visual effect for damage
-    this.setTint(0xff4444);
-    this.scene.time.delayedCall(120, () => {
+    this.setTint(0xff6b6b);
+    spawnBurst(this.scene, this.x, this.y, 0xffa657, 6, 95, 4);
+    SoundFX.getInstance().playImpact();
+
+    this.scene.time.delayedCall(100, () => {
       if (this.active) this.clearTint();
     });
 
     if (this.hp <= 0) {
+      spawnBurst(this.scene, this.x, this.y, 0x00f5d4, 14, 160, 6);
+      spawnFloatingText(this.scene, this.x, this.y - 24, '¡TRÁMITE OK!', '#00f5d4');
+      this.scene.cameras.main.shake(70, 0.004);
       this.destroy();
       return true;
     }
@@ -76,38 +80,35 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     const distX = player.x - this.x;
     const absDist = Math.abs(distX);
 
-    if (absDist < 340) {
-      // Face player and shoot stamp periodically
+    if (absDist < 360) {
       this.direction = distX >= 0 ? 1 : -1;
       this.setFlipX(this.direction < 0);
 
-      const moveSpeed = this.kind === 'inspector_maltratador' ? 85 : 
-                        this.kind === 'cajero_impaciente' ? 70 : 55;
-      if (absDist > 120 && this.x > this.patrolMinX && this.x < this.patrolMaxX) {
+      const moveSpeed =
+        this.kind === 'inspector_maltratador'
+          ? 85
+          : this.kind === 'cajero_impaciente'
+            ? 70
+            : 55;
+
+      if (absDist > 125 && this.x > this.patrolMinX && this.x < this.patrolMaxX) {
         this.arcadeBody.setVelocityX(this.direction * moveSpeed);
       } else {
         this.arcadeBody.setVelocityX(0);
       }
 
       if (this.attackCooldownMs <= 0) {
-        switch (this.kind) {
-          case 'inspector_maltratador':
-            this.fireStamp(player);
-            this.attackCooldownMs = 1650;
-            break;
-          case 'cajero_impaciente':
-            this.firePushWave(player);
-            this.attackCooldownMs = 2200;
-            break;
-          default:
-            this.fireStamp(player);
-            this.attackCooldownMs = 1950;
+        if (this.kind === 'cajero_impaciente') {
+          this.firePushWave();
+          this.attackCooldownMs = 2100;
+        } else {
+          this.fireStamp(player);
+          this.attackCooldownMs = this.kind === 'inspector_maltratador' ? 1600 : 1900;
         }
       }
       return;
     }
 
-    // Standard patrol
     if (this.x <= this.patrolMinX) {
       this.direction = 1;
     } else if (this.x >= this.patrolMaxX) {
@@ -128,42 +129,31 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     const body = shot.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     const angle = Phaser.Math.Angle.Between(this.x, this.y, player.x, player.y);
-    const speed = 250;
+    const speed = 260;
     body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
+    shot.setDepth(22);
     shot.setData('kind', 'stamp');
     shot.setData('bornAt', this.scene.time.now);
   }
 
-  private firePushWave(_player: Player): void {
-    // Create a wave that pushes the player back
+  private firePushWave(): void {
     const wave = this.enemyShots.create(
-      this.x,
-      this.y,
+      this.x + this.direction * 20,
+      this.y - 2,
       'enemy_push_wave'
     ) as Phaser.Physics.Arcade.Sprite | undefined;
     if (!wave) return;
 
     const body = wave.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body.setSize(60, 60);
-    body.setOffset(-30, -30);
+    body.setVelocityX(this.direction * 310);
+    wave.setFlipX(this.direction < 0);
+    wave.setDepth(22);
     wave.setData('kind', 'push_wave');
+    wave.setData('pushDir', this.direction);
     wave.setData('bornAt', this.scene.time.now);
 
-    // Add a visual indicator for the push wave
-    const indicator = this.scene.add.rectangle(wave.x, wave.y, 60, 60, 0xffa500);
-    indicator.setOrigin(0.5);
-    indicator.setAlpha(0.4);
-    indicator.setDepth(100); // Ensure it's below the player
-    this.scene.tweens.add({
-      targets: indicator,
-      alpha: 0,
-      duration: 800,
-      onComplete: () => {
-        if (indicator.active) {
-          indicator.destroy();
-        }
-      }
-    });
+    SoundFX.getInstance().playPushWave();
+    spawnFloatingText(this.scene, this.x, this.y - 28, 'VUELVA MAÑANA!', '#ffa657', '11px');
   }
 }

@@ -6,10 +6,10 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     order: 1,
     title: 'Nivel 1: El Laberinto Fiscal',
     institution: 'Ministerio de Impuestos',
-    description: 'Esquiva filas lentas y multas. Derrota al Monstruo de Impuestos.',
+    description: 'Esquiva filas lentas, plazos por vencer y multas. Derrota al Monstruo de Impuestos.',
     worldWidth: 2800,
     worldHeight: 540,
-    backgroundColor: '#12161f',
+    backgroundColor: '#101520',
     accentColor: 0xd29922,
     spawnX: 90,
     spawnY: 420,
@@ -23,16 +23,23 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 450, y: 516, width: 900, height: 48 },
       { x: 1400, y: 516, width: 820, height: 48 },
       { x: 2350, y: 516, width: 900, height: 48 },
-      // Plataformas de ruta speedrun
+      // Plataformas de ruta speedrun (fijas + temporales "Plazo por Vencer")
       { x: 340, y: 410, width: 160, height: 22 },
-      { x: 580, y: 345, width: 170, height: 22 },
+      { x: 580, y: 345, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
       { x: 890, y: 405, width: 150, height: 22 },
-      { x: 1180, y: 365, width: 180, height: 22 },
-      { x: 1480, y: 325, width: 170, height: 22 },
-      { x: 1750, y: 400, width: 160, height: 22 },
+      { x: 1180, y: 355, width: 165, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
+      { x: 1480, y: 315, width: 170, height: 22 },
+      { x: 1745, y: 390, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
       // Plataformas dentro de la arena del boss
       { x: 2130, y: 385, width: 150, height: 20 },
       { x: 2430, y: 345, width: 150, height: 20 }
+    ],
+    tokens: [
+      { x: 340, y: 365, bonusMs: 500 },
+      { x: 580, y: 300, bonusMs: 500 },
+      { x: 890, y: 360, bonusMs: 500 },
+      { x: 1480, y: 270, bonusMs: 500 },
+      { x: 1745, y: 345, bonusMs: 500 }
     ],
     hazards: [
       { x: 470, y: 486, width: 180, height: 14, kind: 'slow_queue', label: 'FILA LENTA' },
@@ -42,9 +49,9 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     ],
     minions: [
       { x: 640, y: 450, kind: 'inspector_maltratador', patrolMinX: 550, patrolMaxX: 810 },
+      { x: 900, y: 450, kind: 'cajero_impaciente', patrolMinX: 820, patrolMaxX: 980 },
       { x: 1140, y: 450, kind: 'inspector_maltratador', patrolMinX: 1030, patrolMaxX: 1250 },
-      { x: 1520, y: 270, kind: 'inspector_maltratador', patrolMinX: 1420, patrolMaxX: 1550 },
-      { x: 900, y: 450, kind: 'cajero_impaciente', patrolMinX: 800, patrolMaxX: 1000 }
+      { x: 1520, y: 260, kind: 'inspector_maltratador', patrolMinX: 1420, patrolMaxX: 1550 }
     ],
     boss: {
       kind: 'tax_monster',
@@ -90,6 +97,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 2080, y: 385, width: 150, height: 20 },
       { x: 2420, y: 385, width: 150, height: 20 }
     ],
+    tokens: [],
     hazards: [
       { x: 520, y: 486, width: 180, height: 14, kind: 'ink_puddle', label: 'TINTA DENSA' },
       { x: 860, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'FOLIO ROTO' },

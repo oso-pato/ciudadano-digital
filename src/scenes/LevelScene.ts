@@ -1,5 +1,13 @@
 import Phaser from 'phaser';
+import { buildLevelBackground } from '../assets/EnvironmentFactory';
+import { SoundFX } from '../audio/SoundFX';
 import { LEVEL_ORDER, LEVELS } from '../data/levels';
+import {
+  getMedalForTime,
+  spawnBurst,
+  spawnFloatingText,
+  spawnShockwaveRing
+} from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
@@ -7,6 +15,7 @@ import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, HudSnapshot, LevelDefinition, LevelId } from '../types/game';
 import { getBestTimeMs, saveBestTimeMs } from '../utils/storage';
+import { buildLevelGeometry, triggerTemporaryPlatform } from './LevelBuilders';
 
 interface LevelSceneData {
   levelId?: LevelId;
@@ -16,17 +25,18 @@ export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
   private status: GameStatus = 'playing';
   private elapsedMs = 0;
+  private tokensCollected = 0;
 
   private player!: Player;
   private boss!: BaseBoss;
   private minions: Minion[] = [];
 
   private platforms!: Phaser.Physics.Arcade.StaticGroup;
+  private tempPlatforms!: Phaser.Physics.Arcade.StaticGroup;
   private slowZones!: Phaser.Physics.Arcade.StaticGroup;
   private spikeZones!: Phaser.Physics.Arcade.StaticGroup;
   private playerShots!: Phaser.Physics.Arcade.Group;
   private enemyShots!: Phaser.Physics.Arcade.Group;
-  private arenaGate: Phaser.Physics.Arcade.Image | null = null;
   private collectibles!: Phaser.Physics.Arcade.Group;
 
   constructor() {
@@ -38,8 +48,8 @@ export class LevelScene extends Phaser.Scene {
     this.levelDef = LEVELS[levelId];
     this.status = 'playing';
     this.elapsedMs = 0;
+    this.tokensCollected = 0;
     this.minions = [];
-    this.arenaGate = null;
   }
 
   public create(): void {
@@ -47,41 +57,30 @@ export class LevelScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, this.levelDef.worldWidth, this.levelDef.worldHeight);
     this.cameras.main.setBounds(0, 0, this.levelDef.worldWidth, this.levelDef.worldHeight);
 
-    this.buildPlatforms();
-    this.buildHazards();
+    buildLevelBackground(this, this.levelDef);
+    const geom = buildLevelGeometry(this, this.levelDef);
+    this.platforms = geom.platforms;
+    this.tempPlatforms = geom.tempPlatforms;
+    this.slowZones = geom.slowZones;
+    this.spikeZones = geom.spikeZones;
+    this.collectibles = geom.collectibles;
 
     this.playerShots = this.physics.add.group();
     this.enemyShots = this.physics.add.group();
-    this.collectibles = this.physics.add.group();
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
 
     this.spawnMinions();
     this.boss = this.createBoss();
-    
-    // Spawn QR tokens for level 1 (impuestos)
-    if (this.levelDef.id === 'impuestos') {
-      this.spawnQRTokens();
-    }
-
     this.setupCollisions();
     this.setupHotkeys();
 
     if (!this.scene.isActive('HudScene')) {
       this.scene.launch('HudScene');
     }
-
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scene.stop('HudScene');
-      // Ensure physics world is resumed on shutdown to prevent freezing
-      if (this.physics && this.physics.world) {
-        try {
-          this.physics.world.resume();
-        } catch (e) {
-          // Ignore errors during shutdown
-        }
-      }
     });
 
     this.emitHudAndDebug();
@@ -93,24 +92,18 @@ export class LevelScene extends Phaser.Scene {
       this.player.updatePlayer(delta);
 
       for (const minion of this.minions) {
-        if (minion.active) {
-          minion.updateMinion(delta, this.player);
-        }
+        if (minion.active) minion.updateMinion(delta, this.player);
       }
 
       if (!this.boss.isBossActive && !this.boss.isDefeated && this.player.x >= this.levelDef.boss.triggerX) {
         this.activateBossArena();
       }
-
       if (this.boss.isBossActive) {
         this.boss.updateBoss(delta, this.player);
       }
-
-      // Pit fall check
       if (this.player.y > this.levelDef.worldHeight - 10) {
         this.player.hp = 0;
       }
-
       if (this.player.hp <= 0) {
         this.status = 'defeat';
       }
@@ -120,52 +113,11 @@ export class LevelScene extends Phaser.Scene {
     this.emitHudAndDebug();
   }
 
-  private buildPlatforms(): void {
-    this.platforms = this.physics.add.staticGroup();
-    for (const p of this.levelDef.platforms) {
-      const tile = this.platforms.create(p.x, p.y, 'tile_floor') as Phaser.Physics.Arcade.Image;
-      tile.setDisplaySize(p.width, p.height);
-      if (p.tint !== undefined) tile.setTint(p.tint);
-      tile.refreshBody();
-    }
-  }
-
-  private buildHazards(): void {
-    this.slowZones = this.physics.add.staticGroup();
-    this.spikeZones = this.physics.add.staticGroup();
-
-    for (const h of this.levelDef.hazards) {
-      if (h.kind === 'fine_spikes') {
-        const spikes = this.spikeZones.create(h.x, h.y, 'tile_spikes') as Phaser.Physics.Arcade.Image;
-        spikes.setDisplaySize(h.width, h.height);
-        spikes.refreshBody();
-      } else {
-        const tex = h.kind === 'ink_puddle' ? 'tile_ink' : 'tile_slow';
-        const zone = this.slowZones.create(h.x, h.y, tex) as Phaser.Physics.Arcade.Image;
-        zone.setDisplaySize(h.width, h.height);
-        zone.refreshBody();
-      }
-
-      if (h.label) {
-        this.add
-          .text(h.x, h.y - 18, h.label, { fontSize: '10px', color: '#8b949e' })
-          .setOrigin(0.5);
-      }
-    }
-  }
-
   private spawnMinions(): void {
     for (const m of this.levelDef.minions) {
-      const minion = new Minion(
-        this,
-        m.x,
-        m.y,
-        m.kind,
-        m.patrolMinX,
-        m.patrolMaxX,
-        this.enemyShots
+      this.minions.push(
+        new Minion(this, m.x, m.y, m.kind, m.patrolMinX, m.patrolMaxX, this.enemyShots)
       );
-      this.minions.push(minion);
     }
   }
 
@@ -173,8 +125,8 @@ export class LevelScene extends Phaser.Scene {
     const onDefeated = (): void => {
       this.status = 'victory';
       saveBestTimeMs(this.levelDef.id, this.elapsedMs);
+      SoundFX.getInstance().playVictory();
     };
-
     if (this.levelDef.boss.kind === 'registry_seal') {
       return new RegistrySealBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
     }
@@ -185,211 +137,121 @@ export class LevelScene extends Phaser.Scene {
     this.status = 'boss';
     this.boss.activate();
 
-    // Lock left side of arena
     const gate = this.platforms.create(
       this.levelDef.boss.arenaLeftX - 16,
       270,
       'tile_floor'
     ) as Phaser.Physics.Arcade.Image;
-    gate.setDisplaySize(32, 540).setTint(0xf85149).refreshBody();
-    this.arenaGate = gate;
-    this.arenaGate.setAlpha(0.65);
+    gate.setDisplaySize(32, 540).setTint(0xf85149).setAlpha(0.65).refreshBody();
 
     this.cameras.main.stopFollow();
-    this.cameras.main.pan(
-      this.levelDef.boss.arenaLeftX + 440,
-      270,
-      400,
-      'Power2'
-    );
+    this.cameras.main.pan(this.levelDef.boss.arenaLeftX + 440, 270, 400, 'Power2');
+    spawnFloatingText(this, this.player.x + 120, 140, `¡${this.levelDef.boss.name}!`, '#ff7b72', '18px');
   }
 
   private setupCollisions(): void {
     this.physics.add.collider(this.player, this.platforms);
+    this.physics.add.collider(this.player, this.tempPlatforms, (_p, platObj) => {
+      if (this.player.arcadeBody.touching.down) {
+        triggerTemporaryPlatform(this, platObj as Phaser.Physics.Arcade.Image);
+      }
+    });
     this.physics.add.collider(this.minions, this.platforms);
-    this.physics.add.collider(this.enemyShots, this.platforms, (shotObj) => {
+    this.physics.add.collider(this.minions, this.tempPlatforms);
+
+    const onEnemyShotGround = (shotObj: unknown): void => {
       const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-      if (shot.getData('kind') !== 'debt') {
+      if (shot.getData('kind') === 'debt') {
+        spawnBurst(this, shot.x, shot.y + 8, 0xffd33d, 3, 45, 3);
+      } else {
         shot.destroy();
       }
-    });
+    };
+    this.physics.add.collider(this.enemyShots, this.platforms, onEnemyShotGround);
+    this.physics.add.collider(this.enemyShots, this.tempPlatforms, onEnemyShotGround);
 
-    // Player vs Slow zones
-    this.physics.add.overlap(this.player, this.slowZones, () => {
-      this.player.applySlow(150);
-    });
-
-    // Player vs Spikes
+    this.physics.add.overlap(this.player, this.slowZones, () => this.player.applySlow(150));
     this.physics.add.overlap(this.player, this.spikeZones, () => {
-      const kb = this.player.facing * -220;
-      this.player.takeDamage(1, kb);
+      this.player.takeDamage(1, this.player.facing * -220);
     });
 
-    // Player shots vs Minions
     this.physics.add.overlap(this.playerShots, this.minions, (shotObj, minionObj) => {
       shotObj.destroy();
-      const minion = minionObj as Minion;
-      minion.takeDamage(1);
-      
-      // Apply hitstop using a time-based counter instead of pausing timeScale
-      // to prevent freezing the game when multiple impacts occur
-      const hitstopDurationMs = 150;
-      if (this.player.hitstopTimerMs <= 0) {
-        this.player.hitstopTimerMs = hitstopDurationMs;
-      } else {
-        this.player.hitstopTimerMs = Math.max(this.player.hitstopTimerMs, hitstopDurationMs);
-      }
+      (minionObj as Minion).takeDamage(1);
     });
 
-    // Player shots vs Boss
     this.physics.add.overlap(this.playerShots, this.boss, (shotObj) => {
       if (!this.boss.isBossActive) return;
       shotObj.destroy();
       this.boss.takeDamage(1);
-      
-      // Apply hitstop using a time-based counter instead of pausing timeScale
-      // to prevent freezing the game when multiple impacts occur
-      const hitstopDurationMs = 150;
-      if (this.player.hitstopTimerMs <= 0) {
-        this.player.hitstopTimerMs = hitstopDurationMs;
-      } else {
-        this.player.hitstopTimerMs = Math.max(this.player.hitstopTimerMs, hitstopDurationMs);
-      }
     });
 
-    // Player vs Minion body
     this.physics.add.overlap(this.player, this.minions, (_p, minionObj) => {
       const minion = minionObj as Minion;
-      const kb = this.player.x < minion.x ? -220 : 220;
-      this.player.takeDamage(1, kb);
+      this.player.takeDamage(1, this.player.x < minion.x ? -220 : 220);
     });
 
-    // Player vs Boss body
     this.physics.add.overlap(this.player, this.boss, () => {
-      if (!this.boss.isBossActive) return;
-      this.player.takeDamage(1, -260);
+      if (this.boss.isBossActive) this.player.takeDamage(1, -260);
     });
 
-    // Special hitbox for Boss 2 Sello-Tentáculo
     if (this.boss instanceof RegistrySealBoss) {
       this.physics.add.overlap(this.player, this.boss.getSealHitbox(), () => {
-        if (!this.boss.isBossActive) return;
-        this.player.takeDamage(1, -240);
+        if (this.boss.isBossActive) this.player.takeDamage(1, -240);
       });
     }
 
-    // Enemy shots vs Player
     this.physics.add.overlap(this.player, this.enemyShots, (_p, shotObj) => {
       const shot = shotObj as Phaser.Physics.Arcade.Sprite;
       const kind = shot.getData('kind') as string | undefined;
       if (kind === 'freeze') {
         this.player.applyFreeze(1200);
+      } else if (kind === 'push_wave') {
+        const dir = (shot.getData('pushDir') as number | undefined) ?? -1;
+        this.player.applyKnockback(dir * 340, -180);
+        spawnShockwaveRing(this, shot.x, shot.y, 0xffa657, 36);
+        spawnFloatingText(this, this.player.x, this.player.y - 30, '¡EMPUJADO!', '#ffa657', '12px');
       } else {
-        const kb = shot.x > this.player.x ? -200 : 200;
-        this.player.takeDamage(1, kb);
+        this.player.takeDamage(1, shot.x > this.player.x ? -200 : 200);
       }
       shot.destroy();
     });
 
-    // Player vs Collectibles (QR tokens)
-    this.physics.add.overlap(this.player, this.collectibles, (_p, collectibleObj) => {
-      const collectible = collectibleObj as Phaser.Physics.Arcade.Sprite;
-      
-      // Remove the token
-      collectible.destroy();
-      
-      // Apply effect based on token type
-      // For QR tokens, reduce dash cooldown OR subtract time from speedrun timer
-      this.applyQREffect();
-      
-      // Visual feedback for collecting a token
-      const flash = this.add.rectangle(this.player.x, this.player.y, 40, 40, 0x00f5d4);
-      flash.setAlpha(0.5);
-      this.tweens.add({
-        targets: flash,
-        alpha: 0,
-        duration: 300,
-        onComplete: () => {
-          flash.destroy();
-        }
-      });
+    this.physics.add.overlap(this.player, this.collectibles, (_p, tokenObj) => {
+      const token = tokenObj as Phaser.Physics.Arcade.Sprite;
+      const bonusMs = (token.getData('bonusMs') as number | undefined) ?? 500;
+      const { x, y } = token;
+      token.destroy();
+      this.tokensCollected += 1;
+      this.elapsedMs = Math.max(0, this.elapsedMs - bonusMs);
+      this.player.dashCooldownTotalMs = Math.max(450, this.player.dashCooldownTotalMs - 90);
+      SoundFX.getInstance().playPickup();
+      spawnBurst(this, x, y, 0x00f5d4, 10, 120, 5);
+      spawnFloatingText(this, x, y - 16, `-${(bonusMs / 1000).toFixed(1)}s ⚡ QR`, '#00f5d4');
     });
-  }
-
-  private applyQREffect(): void {
-    // Reduce dash cooldown (subtract from dashCooldownTotalMs)
-    // This reduces the cooldown from 900ms to 600ms (300ms reduction)
-    this.player.dashCooldownTotalMs = Math.max(400, this.player.dashCooldownTotalMs - 300);
-    
-    // Note: We could also subtract time from speedrun timer as an alternative:
-    // this.elapsedMs = Math.max(0, this.elapsedMs - 500); // Subtract 0.5 seconds
   }
 
   private setupHotkeys(): void {
-    this.input.keyboard?.on('keydown-R', () => {
-      this.scene.restart({ levelId: this.levelDef.id });
-    });
-
-    this.input.keyboard?.on('keydown-ESC', () => {
-      this.scene.start('MenuScene');
-    });
-
+    this.input.keyboard?.on('keydown-R', () => this.scene.restart({ levelId: this.levelDef.id }));
+    this.input.keyboard?.on('keydown-ESC', () => this.scene.start('MenuScene'));
     this.input.keyboard?.on('keydown-N', () => {
       if (this.status !== 'victory') return;
-      const idx = LEVEL_ORDER.indexOf(this.levelDef.id);
-      const nextId = LEVEL_ORDER[idx + 1];
-      if (nextId) {
-        this.scene.start('LevelScene', { levelId: nextId });
-      } else {
-        this.scene.start('MenuScene');
-      }
+      const nextId = LEVEL_ORDER[LEVEL_ORDER.indexOf(this.levelDef.id) + 1];
+      this.scene.start(nextId ? 'LevelScene' : 'MenuScene', nextId ? { levelId: nextId } : undefined);
     });
   }
 
   private cleanupProjectiles(): void {
     const now = this.time.now;
-    for (const child of this.playerShots.getChildren()) {
-      const s = child as Phaser.Physics.Arcade.Sprite;
-      const bornAt = (s.getData('bornAt') as number | undefined) ?? now;
-      if (now - bornAt > 1400 || s.x < 0 || s.x > this.levelDef.worldWidth) {
-        s.destroy();
+    const sweep = (group: Phaser.Physics.Arcade.Group, ttlMs: number): void => {
+      for (const child of group.getChildren()) {
+        const s = child as Phaser.Physics.Arcade.Sprite;
+        const bornAt = (s.getData('bornAt') as number | undefined) ?? now;
+        if (now - bornAt > ttlMs || s.x < 0 || s.x > this.levelDef.worldWidth) s.destroy();
       }
-    }
-
-    for (const child of this.enemyShots.getChildren()) {
-      const s = child as Phaser.Physics.Arcade.Sprite;
-      const bornAt = (s.getData('bornAt') as number | undefined) ?? now;
-      if (now - bornAt > 4000 || s.x < 0 || s.x > this.levelDef.worldWidth) {
-        s.destroy();
-      }
-    }
-  }
-
-  private spawnQRTokens(): void {
-    // Spawn QR tokens at specific locations in level 1 (impuestos)
-    // These are placed near the beginning and middle of the level where player can easily collect them
-    const tokenPositions = [
-      { x: 250, y: 380 },
-      { x: 500, y: 300 },
-      { x: 750, y: 380 }
-    ];
-
-    for (const pos of tokenPositions) {
-      const token = this.collectibles.create(pos.x, pos.y, 'qr_token') as Phaser.Physics.Arcade.Sprite;
-      token.setDisplaySize(20, 20);
-      token.setBounce(0.2);
-      token.setCollideWorldBounds(true);
-      
-      // Add a simple animation to make it more visible
-      this.tweens.add({
-        targets: token,
-        y: pos.y - 10,
-        duration: 1000,
-        ease: 'Sine.easeInOut',
-        yoyo: true,
-        repeat: -1
-      });
-    }
+    };
+    sweep(this.playerShots, 1400);
+    sweep(this.enemyShots, 4000);
   }
 
   private emitHudAndDebug(): void {
@@ -407,9 +269,11 @@ export class LevelScene extends Phaser.Scene {
       bossHp: this.boss.hp,
       bossMaxHp: this.boss.maxHp,
       status: this.status,
-      bestMs: getBestTimeMs(this.levelDef.id)
+      bestMs: getBestTimeMs(this.levelDef.id),
+      medal: getMedalForTime(this.elapsedMs, this.levelDef.targetTimes),
+      tokensCollected: this.tokensCollected,
+      tokensTotal: this.levelDef.tokens?.length ?? 0
     };
-
     this.game.events.emit('hud:update', snapshot);
 
     window.__GAME_DEBUG__ = {
@@ -423,7 +287,8 @@ export class LevelScene extends Phaser.Scene {
       bossActive: this.boss.isBossActive,
       bossHp: this.boss.hp,
       elapsedMs: Math.round(this.elapsedMs),
-      minionCount: this.minions.filter((m) => m.active).length
+      minionCount: this.minions.filter((m) => m.active).length,
+      tokensCollected: this.tokensCollected
     };
   }
 }

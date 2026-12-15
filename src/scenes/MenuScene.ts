@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { LEVEL_ORDER, LEVELS } from '../data/levels';
+import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
 import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
 
@@ -31,7 +32,11 @@ export class MenuScene extends Phaser.Scene {
       const def = LEVELS[levelId];
       const y = 205 + idx * 108;
       const best = getBestTimeMs(levelId);
-      const bestLabel = best ? `Mejor tiempo: ${formatSpeedrunTime(best)}` : 'Sin récord todavía';
+      const badge = best !== null ? formatMedalBadge(getMedalForTime(best, def.targetTimes)) : null;
+      const bestLabel =
+        best !== null && badge
+          ? `Mejor tiempo: ${formatSpeedrunTime(best)}  (${badge.label})`
+          : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(def.targetTimes.goldMs)}`;
 
       const card = this.add
         .rectangle(width / 2, y, 640, 86, 0x161b22)
@@ -51,7 +56,7 @@ export class MenuScene extends Phaser.Scene {
 
       this.add.text(width / 2 - 295, y + 18, bestLabel, {
         fontSize: '13px',
-        color: '#00f5d4'
+        color: badge ? badge.color : '#00f5d4'
       });
 
       this.add

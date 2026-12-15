@@ -8,12 +8,22 @@ export type MinionKind = 'inspector_maltratador' | 'archivador_hostil' | 'cajero
 
 export type BossKind = 'tax_monster' | 'registry_seal';
 
+export type MedalKind = 'gold' | 'silver' | 'bronze' | null;
+
 export interface PlatformDef {
   x: number;
   y: number;
   width: number;
   height: number;
   tint?: number;
+  temporary?: boolean;
+  label?: string;
+}
+
+export interface TokenDef {
+  x: number;
+  y: number;
+  bonusMs?: number;
 }
 
 export interface HazardDef {
@@ -65,6 +75,7 @@ export interface LevelDefinition {
   spawnY: number;
   targetTimes: TargetTimes;
   platforms: PlatformDef[];
+  tokens?: TokenDef[];
   hazards: HazardDef[];
   minions: MinionSpawnDef[];
   boss: BossDef;
@@ -85,6 +96,9 @@ export interface HudSnapshot {
   bossMaxHp: number;
   status: GameStatus;
   bestMs: number | null;
+  medal: MedalKind;
+  tokensCollected: number;
+  tokensTotal: number;
 }
 
 export interface GameDebugState {
@@ -99,6 +113,7 @@ export interface GameDebugState {
   bossHp: number;
   elapsedMs: number;
   minionCount: number;
+  tokensCollected?: number;
 }
 
 declare global {

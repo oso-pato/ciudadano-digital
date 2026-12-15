@@ -1,15 +1,17 @@
 /**
- * Sound effects manager for procedural audio in Ciudadano Digital
+ * Procedural Web Audio synthesizer for Ciudadano Digital.
+ * Safe in headless browsers (Playwright) and resumes cleanly on user gesture.
  */
+interface WebkitWindow extends Window {
+  webkitAudioContext?: typeof AudioContext;
+}
+
 export class SoundFX {
   private static instance: SoundFX;
-  private audioContext: AudioContext | null = null;
+  private ctx: AudioContext | null = null;
 
   private constructor() {
-    // Initialize audio context on first use
-    if (typeof window !== 'undefined' && !window.__GAME_DEBUG__) {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    }
+    // Lazy init on first sound call so user gestures unlock audio cleanly.
   }
 
   public static getInstance(): SoundFX {
@@ -19,231 +21,111 @@ export class SoundFX {
     return SoundFX.instance;
   }
 
-  /**
-   * Play a procedural jump sound
-   */
-  public playJump() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(200, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(800, this.audioContext.currentTime + 0.1);
-    
-    gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.1);
+  private getContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      if (!this.ctx) {
+        const AudioCtor = window.AudioContext || (window as WebkitWindow).webkitAudioContext;
+        if (!AudioCtor) return null;
+        this.ctx = new AudioCtor();
+      }
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume().catch(() => undefined);
+      }
+      return this.ctx;
+    } catch {
+      return null;
+    }
   }
 
-  /**
-   * Play a procedural dash sound
-   */
-  public playDash() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(300, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(600, this.audioContext.currentTime + 0.05);
-    
-    gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.05);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.05);
+  private tone(
+    type: OscillatorType,
+    startFreq: number,
+    endFreq: number,
+    durationSec: number,
+    gainPeak: number,
+    delaySec = 0
+  ): void {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + delaySec;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, startFreq), now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + durationSec);
+
+      gain.gain.setValueAtTime(gainPeak, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+      osc.start(now);
+      osc.stop(now + durationSec);
+    } catch {
+      // Ignore audio errors in restricted/headless contexts
+    }
   }
 
-  /**
-   * Play a procedural shoot sound
-   */
-  public playShoot() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'sawtooth';
-    oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(400, this.audioContext.currentTime + 0.1);
-    
-    gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.1);
-    
-    // Add a subtle impact sound for better feedback
-    const impactOscillator = this.audioContext.createOscillator();
-    const impactGainNode = this.audioContext.createGain();
-    
-    impactOscillator.connect(impactGainNode);
-    impactGainNode.connect(this.audioContext.destination);
-    
-    impactOscillator.type = 'square';
-    impactOscillator.frequency.setValueAtTime(200, this.audioContext.currentTime + 0.05);
-    impactOscillator.frequency.exponentialRampToValueAtTime(100, this.audioContext.currentTime + 0.1);
-    
-    impactGainNode.gain.setValueAtTime(0.05, this.audioContext.currentTime + 0.05);
-    impactGainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
-    
-    impactOscillator.start(this.audioContext.currentTime + 0.05);
-    impactOscillator.stop(this.audioContext.currentTime + 0.1);
+  public playJump(): void {
+    this.tone('sine', 240, 680, 0.11, 0.16);
   }
 
-  /**
-   * Play a procedural impact sound
-   */
-  public playImpact() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(150, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(30, this.audioContext.currentTime + 0.2);
-    
-    gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.2);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.2);
+  public playLand(): void {
+    this.tone('triangle', 130, 55, 0.06, 0.08);
   }
 
-  /**
-   * Play a boss attack sound
-   */
-  public playBossAttack() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'sawtooth';
-    oscillator.frequency.setValueAtTime(100, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(20, this.audioContext.currentTime + 0.3);
-    
-    gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.3);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.3);
+  public playDash(): void {
+    this.tone('sawtooth', 520, 190, 0.09, 0.12);
+    this.tone('sine', 780, 1100, 0.07, 0.07, 0.02);
   }
 
-  /**
-   * Play a freeze attack sound
-   */
-  public playFreezeAttack() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(150, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(80, this.audioContext.currentTime + 0.4);
-    
-    gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.4);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.4);
+  public playShoot(): void {
+    this.tone('square', 920, 420, 0.07, 0.07);
+    this.tone('triangle', 460, 260, 0.06, 0.05, 0.02);
   }
 
-  /**
-   * Play a freeze sound
-   */
-  public playFreeze() {
-    if (!this.audioContext) return;
-    
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(150, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(80, this.audioContext.currentTime + 0.4);
-    
-    gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.4);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.4);
+  public playImpact(): void {
+    this.tone('triangle', 180, 52, 0.12, 0.14);
   }
 
-  /**
-   * Play a hitstop sound
-   */
-  public playHitstop() {
-    if (!this.audioContext) return;
-    
-    // Create a more pronounced hitstop effect with additional frequency modulation
-    const oscillator = this.audioContext.createOscillator();
-    const gainNode = this.audioContext.createGain();
-    const modulationOscillator = this.audioContext.createOscillator();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(this.audioContext.destination);
-    
-    // Modulation oscillator for a more impactful effect
-    modulationOscillator.connect(gainNode);
-    
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(400, this.audioContext.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(200, this.audioContext.currentTime + 0.05);
-    
-    // Add modulation to make it more noticeable
-    modulationOscillator.type = 'sine';
-    modulationOscillator.frequency.setValueAtTime(10, this.audioContext.currentTime);
-    modulationOscillator.frequency.exponentialRampToValueAtTime(1, this.audioContext.currentTime + 0.05);
-    
-    gainNode.gain.setValueAtTime(0.3, this.audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.05);
-    
-    oscillator.start(this.audioContext.currentTime);
-    oscillator.stop(this.audioContext.currentTime + 0.05);
-    
-    // Play a quick low-frequency pulse for better tactile feedback
-    const pulseOscillator = this.audioContext.createOscillator();
-    const pulseGainNode = this.audioContext.createGain();
-    
-    pulseOscillator.connect(pulseGainNode);
-    pulseGainNode.connect(this.audioContext.destination);
-    
-    pulseOscillator.type = 'sine';
-    pulseOscillator.frequency.setValueAtTime(50, this.audioContext.currentTime);
-    pulseOscillator.frequency.exponentialRampToValueAtTime(30, this.audioContext.currentTime + 0.05);
-    
-    pulseGainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
-    pulseGainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.05);
-    
-    pulseOscillator.start(this.audioContext.currentTime);
-    pulseOscillator.stop(this.audioContext.currentTime + 0.05);
+  public playPickup(): void {
+    this.tone('sine', 660, 880, 0.08, 0.12);
+    this.tone('sine', 990, 1320, 0.11, 0.12, 0.06);
+  }
+
+  public playPushWave(): void {
+    this.tone('sawtooth', 260, 95, 0.18, 0.12);
+  }
+
+  public playPlatformCrack(): void {
+    this.tone('square', 440, 220, 0.07, 0.07);
+  }
+
+  public playBossAttack(): void {
+    this.tone('sawtooth', 140, 55, 0.22, 0.16);
+  }
+
+  public playFreezeAttack(): void {
+    this.tone('sine', 820, 340, 0.22, 0.12);
+    this.tone('triangle', 1200, 620, 0.18, 0.08, 0.04);
+  }
+
+  public playFreeze(): void {
+    this.tone('sine', 620, 210, 0.28, 0.16);
+    this.tone('triangle', 980, 420, 0.24, 0.1, 0.05);
+  }
+
+  public playHitstop(): void {
+    this.tone('square', 220, 80, 0.08, 0.14);
+  }
+
+  public playVictory(): void {
+    this.tone('triangle', 523.25, 523.25, 0.12, 0.15, 0);
+    this.tone('triangle', 659.25, 659.25, 0.12, 0.15, 0.1);
+    this.tone('triangle', 783.99, 783.99, 0.14, 0.15, 0.2);
+    this.tone('sine', 1046.5, 1046.5, 0.32, 0.18, 0.32);
   }
 }

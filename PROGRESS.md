@@ -23,3 +23,16 @@
 - **[BUG-HITSTOP-RESUELTO]**
 - **Mejora implementada:** Añadido efecto visual (screen shake) al recibir daño del jugador para mejorar la sensación de impacto.
 - **Mejora implementada:** Mejorada la animación de dash del jugador con efecto de partículas para mayor retroalimentación visual.
+
+## Auditoría y Salto Integral Nivel 1 (Antigravity)
+- **Arte y atmósfera (`src/assets/TextureFactory.ts`, `WorldTextures.ts`, `EnvironmentFactory.ts`):**
+  - Creado fondo parallax burocrático de 3 capas (ventanales, tubos fluorescentes, archiveros, ventanillas, relojes, carteles satíricos como *"VENTANILLA 1: CERRADA"*, *"SISTEMA CAÍDO"*, *"VUELVA MAÑANA"* y marco de despacho del Boss).
+  - Rediseñados sprites procedurales del jugador (`player`, `player_walk_1`, `player_walk_2`, `player_jump`, `player_dash`), Monstruo de Impuestos, tokens QR reales y proyectiles.
+  - Corregidas texturas faltantes (`minion_cajero` y `enemy_push_wave`) que renderizaban cajas verdes rotas.
+- **Mecánicas, jugabilidad y audio (`Player.ts`, `Minion.ts`, `TaxMonsterBoss.ts`, `LevelScene.ts`, `LevelBuilders.ts`, `SoundFX.ts`, `GameJuice.ts`):**
+  - Implementadas plataformas temporales **"Plazo por Vencer"** (parpadean al pisarlas, desaparecen y reaparecen a los 2s).
+  - Tokens QR ahora son data-driven en `levels.ts`, flotan sin conflicto de gravedad y otorgan `-0.5s` al cronómetro + reducción de cooldown de dash + texto flotante `"-0.5s ⚡ QR"`.
+  - Corregido `SoundFX.ts` (antes silenciado siempre por `!window.__GAME_DEBUG__`) con síntesis Web Audio segura para Playwright.
+  - Añadido *jump buffer*, ciclo de animación real de caminar/salto/dash, polvo al aterrizar, coraza de hielo real solo mientras estás congelado, onda expansiva móvil del Cajero Impaciente, Fase 2 (<50% HP) del Monstruo de Impuestos y medallas **Oro/Plata/Bronce** en `HudScene` y `MenuScene`.
+  - Eliminado el bloqueo de controles de 150ms al impactar balas del jugador contra enemigos y refactorizados `LevelScene.ts` (294 líneas), `Player.ts` (288 líneas) y `TextureFactory.ts` (207 líneas) para cumplir 100% con el límite ≤300 líneas.
+  - Limpiado `tests/smoke.spec.ts` para probar disparos reales (`KeyJ`) sin congelamiento.
