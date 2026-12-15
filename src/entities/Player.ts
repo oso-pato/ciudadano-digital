@@ -95,6 +95,31 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   public applyFreeze(durationMs = 1200): void {
     if (this.isDashing) return;
     this.frozenTimerMs = Math.max(this.frozenTimerMs, durationMs);
+    
+    // Add visual effect for freeze
+    const freezeIndicator = this.scene.add.rectangle(this.x, this.y - 40, 30, 30, 0x38bdf8);
+    freezeIndicator.setOrigin(0.5);
+    freezeIndicator.setAlpha(0.7);
+    freezeIndicator.setDepth(1001); // Ensure it's on top
+    
+    this.scene.tweens.add({
+      targets: freezeIndicator,
+      alpha: 0,
+      scale: 1.5,
+      duration: 600,
+      onComplete: () => {
+        if (freezeIndicator.active) {
+          freezeIndicator.destroy();
+        }
+      }
+    });
+    
+    // Play freeze sound effect
+    try {
+      SoundFX.getInstance().playFreeze();
+    } catch (e) {
+      console.warn('Failed to play freeze sound:', e);
+    }
   }
 
   public takeDamage(amount = 1, knockbackX = 0): boolean {

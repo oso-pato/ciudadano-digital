@@ -13,3 +13,4 @@
 - **Mejora implementada:** Implementado efecto de hitstop y screen shake en impactos fuertes del jugador en Player.ts.
 - **Mejora implementada:** Añadido efecto de sonido para el ataque de congelamiento del Monstruo de Impuestos en TaxMonsterBoss.ts (SoundFX).
 - **Mejora implementada:** Envuelto `playFreezeAttack()` en try/catch para evitar fallos en Playwright headless.
+- **Mejora implementada:** Añadido efecto visual y de sonido al jugador cuando es congelado por el Monstruo de Impuestos en Player.ts.
