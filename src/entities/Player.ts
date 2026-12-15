@@ -198,7 +198,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.hitstopTimerMs > 0) {
       this.hitstopTimerMs = Math.max(0, this.hitstopTimerMs - deltaMs);
       // During hitstop, prevent all player actions to avoid freezing
-      this.arcadeBody.setVelocityX(0);
+      // Do not set velocity to zero here; instead, allow movement but ignore input
       return;
     }
 
