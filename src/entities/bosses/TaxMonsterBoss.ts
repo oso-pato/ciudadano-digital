@@ -81,6 +81,21 @@ export class TaxMonsterBoss extends BaseBoss {
       body.setVelocity(v.vx, v.vy);
       debt.setData('kind', 'debt');
       debt.setData('bornAt', this.scene.time.now);
+      
+      // Add visual indicator for bounce
+      this.scene.time.delayedCall(100, () => {
+        if (debt.active) {
+          const indicator = this.scene.add.rectangle(debt.x, debt.y, 24, 24, 0xff0000);
+          indicator.setOrigin(0.5);
+          indicator.setAlpha(0.6);
+          this.scene.tweens.add({
+            targets: indicator,
+            alpha: 0,
+            duration: 300,
+            onComplete: () => indicator.destroy()
+          });
+        }
+      });
     }
   }
 
