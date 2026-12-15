@@ -16,3 +16,4 @@
 - **Mejora implementada:** Añadido efecto visual y de sonido al jugador cuando es congelado por el Monstruo de Impuestos en Player.ts.
 - **Mejora implementada:** Implementar animaciones de jugador (caminar, saltar, dash) en TextureFactory.ts.
 - **Mejora implementada:** Añadido efecto de screen shake en el ataque de congelamiento del Monstruo de Impuestos (TaxMonsterBoss.ts) y sonido asociado en SoundFX.ts.
+- **Mejora implementada:** Mejoradas animaciones de jugador (caminar, saltar, dash) en Player.ts para mayor fluidez visual.

@@ -193,6 +193,6 @@ export class TaxMonsterBoss extends BaseBoss {
     }
     
     // Add screen shake on freeze attack
-    this.scene.cameras.main.shake(150, 0.02);
+    this.scene.cameras.main.shake(200, 0.03);
   }
 }

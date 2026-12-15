@@ -69,6 +69,45 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         shootAlt: scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.F)
       };
     }
+
+    // Create animations
+    const anims = scene.anims;
+    anims.create({
+      key: 'player_idle',
+      frames: [{ key: 'player', frame: 'player_idle' }],
+      frameRate: 1,
+      repeat: -1
+    });
+
+    anims.create({
+      key: 'player_walk',
+      frames: [
+        { key: 'player', frame: 'player_walk' },
+        { key: 'player', frame: 'player_idle' }
+      ],
+      frameRate: 8,
+      repeat: -1
+    });
+
+    anims.create({
+      key: 'player_jump',
+      frames: [
+        { key: 'player', frame: 'player_jump' },
+        { key: 'player', frame: 'player_idle' }
+      ],
+      frameRate: 8,
+      repeat: -1
+    });
+
+    anims.create({
+      key: 'player_dash',
+      frames: [
+        { key: 'player', frame: 'player_dash' },
+        { key: 'player', frame: 'player_idle' }
+      ],
+      frameRate: 8,
+      repeat: -1
+    });
   }
 
   public get arcadeBody(): Phaser.Physics.Arcade.Body {
