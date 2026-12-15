@@ -30,6 +30,7 @@ export class LevelScene extends Phaser.Scene {
   private player!: Player;
   private boss!: BaseBoss;
   private minions: Minion[] = [];
+  private minionsGroup!: Phaser.Physics.Arcade.Group;
 
   private platforms!: Phaser.Physics.Arcade.StaticGroup;
   private tempPlatforms!: Phaser.Physics.Arcade.StaticGroup;
@@ -67,6 +68,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.playerShots = this.physics.add.group();
     this.enemyShots = this.physics.add.group();
+    this.minionsGroup = this.physics.add.group();
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -115,9 +117,9 @@ export class LevelScene extends Phaser.Scene {
 
   private spawnMinions(): void {
     for (const m of this.levelDef.minions) {
-      this.minions.push(
-        new Minion(this, m.x, m.y, m.kind, m.patrolMinX, m.patrolMaxX, this.enemyShots)
-      );
+      const minion = new Minion(this, m.x, m.y, m.kind, m.patrolMinX, m.patrolMaxX, this.enemyShots);
+      this.minions.push(minion);
+      this.minionsGroup.add(minion);
     }
   }
 
@@ -137,11 +139,7 @@ export class LevelScene extends Phaser.Scene {
     this.status = 'boss';
     this.boss.activate();
 
-    const gate = this.platforms.create(
-      this.levelDef.boss.arenaLeftX - 16,
-      270,
-      'tile_floor'
-    ) as Phaser.Physics.Arcade.Image;
+    const gate = this.platforms.create(this.levelDef.boss.arenaLeftX - 16, 270, 'tile_floor') as Phaser.Physics.Arcade.Image;
     gate.setDisplaySize(32, 540).setTint(0xf85149).setAlpha(0.65).refreshBody();
 
     this.cameras.main.stopFollow();
@@ -156,16 +154,13 @@ export class LevelScene extends Phaser.Scene {
         triggerTemporaryPlatform(this, platObj as Phaser.Physics.Arcade.Image);
       }
     });
-    this.physics.add.collider(this.minions, this.platforms);
-    this.physics.add.collider(this.minions, this.tempPlatforms);
+    this.physics.add.collider(this.minionsGroup, this.platforms);
+    this.physics.add.collider(this.minionsGroup, this.tempPlatforms);
 
     const onEnemyShotGround = (shotObj: unknown): void => {
       const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-      if (shot.getData('kind') === 'debt') {
-        spawnBurst(this, shot.x, shot.y + 8, 0xffd33d, 3, 45, 3);
-      } else {
-        shot.destroy();
-      }
+      if (shot.getData('kind') === 'debt') spawnBurst(this, shot.x, shot.y + 8, 0xffd33d, 3, 45, 3);
+      else shot.destroy();
     };
     this.physics.add.collider(this.enemyShots, this.platforms, onEnemyShotGround);
     this.physics.add.collider(this.enemyShots, this.tempPlatforms, onEnemyShotGround);
@@ -175,19 +170,26 @@ export class LevelScene extends Phaser.Scene {
       this.player.takeDamage(1, this.player.facing * -220);
     });
 
-    this.physics.add.overlap(this.playerShots, this.minions, (shotObj, minionObj) => {
-      shotObj.destroy();
-      (minionObj as Minion).takeDamage(1);
+    // Group vs Group mantiene orden (shot, minion) y limpia minions destruidos automáticamente
+    this.physics.add.overlap(this.playerShots, this.minionsGroup, (shotObj, minionObj) => {
+      const shot = shotObj as Phaser.Physics.Arcade.Sprite;
+      const minion = minionObj as Minion;
+      if (!shot.active || !minion.active) return;
+      shot.destroy();
+      minion.takeDamage(1);
     });
 
-    this.physics.add.overlap(this.playerShots, this.boss, (shotObj) => {
-      if (!this.boss.isBossActive) return;
-      shotObj.destroy();
+    // Sprite vs Group siempre pasa (boss, shot) en Phaser
+    this.physics.add.overlap(this.boss, this.playerShots, (_bossObj, shotObj) => {
+      const shot = shotObj as Phaser.Physics.Arcade.Sprite;
+      if (!this.boss.isBossActive || !shot.active) return;
+      shot.destroy();
       this.boss.takeDamage(1);
     });
 
-    this.physics.add.overlap(this.player, this.minions, (_p, minionObj) => {
+    this.physics.add.overlap(this.player, this.minionsGroup, (_p, minionObj) => {
       const minion = minionObj as Minion;
+      if (!minion.active) return;
       this.player.takeDamage(1, this.player.x < minion.x ? -220 : 220);
     });
 
