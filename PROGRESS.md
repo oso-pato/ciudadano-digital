@@ -9,4 +9,4 @@
 - **Tarea completada:** Añadir un segundo tipo de esbirro en Impuestos: **Cajero Impaciente** (empuja hacia atrás con onda de "Vuelva mañana")
 
 ## Iteración Actual
-- **Mejora implementada:** Añadido efecto de sonido para el ataque de congelamiento del Monstruo de Impuestos en TaxMonsterBoss.ts.
+- **Mejora implementada:** Añadido efecto visual y de sonido para el ataque de congelamiento del Monstruo de Impuestos en TaxMonsterBoss.ts (partículas, emisores).
