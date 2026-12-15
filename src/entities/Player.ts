@@ -33,6 +33,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private frozenTimerMs = 0;
   private slowTimerMs = 0;
   private afterimageTimerMs = 0;
+  private hitstopTimerMs = 0;
 
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
   private keys: PlayerKeys | null = null;
@@ -102,6 +103,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
     this.hp = Math.max(0, this.hp - amount);
     this.invulnTimerMs = 850;
+    // Apply hitstop and screen shake on damage
+    if (amount > 0) {
+      this.hitstopTimerMs = 150; // 150ms hitstop
+    }
     if (knockbackX !== 0) {
       this.arcadeBody.setVelocity(knockbackX, -220);
     }
@@ -120,6 +125,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.frozenTimerMs = Math.max(0, this.frozenTimerMs - deltaMs);
     this.slowTimerMs = Math.max(0, this.slowTimerMs - deltaMs);
     this.afterimageTimerMs = Math.max(0, this.afterimageTimerMs - deltaMs);
+    this.hitstopTimerMs = Math.max(0, this.hitstopTimerMs - deltaMs);
 
     const body = this.arcadeBody;
     const onFloor = body.blocked.down || body.touching.down;

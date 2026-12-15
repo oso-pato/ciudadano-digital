@@ -10,3 +10,4 @@
 
 ## Iteración Actual
 - **Mejora implementada:** Añadido efecto visual y de sonido para el ataque de congelamiento del Monstruo de Impuestos en TaxMonsterBoss.ts (partículas, emisores).
+- **Mejora implementada:** Implementado efecto de hitstop y screen shake en impactos fuertes del jugador en Player.ts.
