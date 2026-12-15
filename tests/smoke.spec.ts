@@ -109,6 +109,18 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     const postHitstopState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(postHitstopState.elapsedMs).toBeGreaterThan(finalState.elapsedMs + 100); // Asegura progreso tras hitstop
     
+    // Test adicional: disparar varias veces seguidas para verificar manejo de múltiples hitstops
+    await page.keyboard.press('KeyK');
+    await page.waitForTimeout(200);
+    await page.keyboard.press('KeyK');
+    await page.waitForTimeout(200);
+    await page.keyboard.press('KeyK');
+    await page.waitForTimeout(200);
+    
+    // Verifica que el juego siga avanzando después de múltiples hitstops
+    const afterMultipleHitsState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(afterMultipleHitsState.elapsedMs).toBeGreaterThan(postHitstopState.elapsedMs + 100); // Asegura progreso tras múltiples hitstops
+    
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
     await page.keyboard.press('Digit2');
