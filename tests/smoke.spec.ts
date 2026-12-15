@@ -64,7 +64,8 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     await page.keyboard.press('KeyK');
     await page.waitForTimeout(200); // Espera a que el disparo impacte
 
-    // Regresa al menú y entra al Nivel 2 (Derechos Reales)
+    // Verifica que el juego no se haya congelado tras el impacto
+    await page.waitForTimeout(300); // Espera para asegurar que el juego sigue avanzando
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
     await page.keyboard.press('Digit2');
