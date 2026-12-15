@@ -31,6 +31,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private invulnTimerMs = 0;
   private frozenTimerMs = 0;
   private slowTimerMs = 0;
+  private afterimageTimerMs = 0;
 
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
   private keys: PlayerKeys | null = null;
@@ -117,6 +118,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.invulnTimerMs = Math.max(0, this.invulnTimerMs - deltaMs);
     this.frozenTimerMs = Math.max(0, this.frozenTimerMs - deltaMs);
     this.slowTimerMs = Math.max(0, this.slowTimerMs - deltaMs);
+    this.afterimageTimerMs = Math.max(0, this.afterimageTimerMs - deltaMs);
 
     const body = this.arcadeBody;
     const onFloor = body.blocked.down || body.touching.down;
@@ -170,6 +172,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       body.setAllowGravity(false);
       body.setVelocityY(0);
       body.setVelocityX(this.dashSpeed * this.facing);
+      // Create afterimage effect
+      this.createAfterimage();
       return;
     }
 
@@ -211,6 +215,30 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.fireShot();
       this.shootCooldownMs = this.shootCooldownTotalMs;
     }
+  }
+
+  private createAfterimage(): void {
+    if (this.scene.time.now < (this.getData('lastAfterimageTime') || 0) + 50) return;
+    
+    this.setData('lastAfterimageTime', this.scene.time.now);
+    
+    const afterimage = this.scene.add.sprite(this.x, this.y, 'player');
+    afterimage.setTint(0x00f5d4);
+    afterimage.setAlpha(0.4);
+    afterimage.setScale(this.scaleX, this.scaleY);
+    afterimage.setRotation(this.rotation);
+    afterimage.setFlipX(this.flipX);
+    
+    this.scene.tweens.add({
+      targets: afterimage,
+      alpha: 0,
+      duration: 300,
+      onComplete: () => {
+        if (afterimage.active) {
+          afterimage.destroy();
+        }
+      }
+    });
   }
 
   private fireShot(): void {
