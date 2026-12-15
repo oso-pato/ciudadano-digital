@@ -149,6 +149,23 @@ export class TaxMonsterBoss extends BaseBoss {
       }
     });
     
+    // Add ice indicator above player when freeze effect is applied
+    const iceIndicator = this.scene.add.rectangle(player.x, player.y - 30, 30, 15, 0x38bdf8);
+    iceIndicator.setOrigin(0.5);
+    iceIndicator.setAlpha(0.7);
+    iceIndicator.setDepth(1001); // Ensure it's on top of player
+    
+    this.scene.tweens.add({
+      targets: iceIndicator,
+      alpha: 0,
+      duration: 800,
+      onComplete: () => {
+        if (iceIndicator.active) {
+          iceIndicator.destroy();
+        }
+      }
+    });
+    
     // Remove particle system to avoid type errors - just use the visual indicator
   }
 }
