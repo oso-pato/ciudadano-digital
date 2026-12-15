@@ -193,11 +193,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.frozenTimerMs = Math.max(0, this.frozenTimerMs - deltaMs);
     this.slowTimerMs = Math.max(0, this.slowTimerMs - deltaMs);
     this.afterimageTimerMs = Math.max(0, this.afterimageTimerMs - deltaMs);
+    
+    // Apply hitstop logic
     if (this.hitstopTimerMs > 0) {
       this.hitstopTimerMs = Math.max(0, this.hitstopTimerMs - deltaMs);
-      // Only skip update during hitstop, but don't freeze game state
-      // Do NOT return early to prevent freezing the whole game.
-      // Instead, we rely on timeScale being preserved for all updates to proceed normally.
+      // During hitstop, prevent all player actions to avoid freezing
+      this.arcadeBody.setVelocityX(0);
+      return;
     }
 
     const body = this.arcadeBody;
