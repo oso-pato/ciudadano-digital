@@ -81,6 +81,10 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     // Verifica que el juego no se haya congelado tras el tercer impacto
     await page.waitForTimeout(300);
     
+    // Verifica que el juego no se haya congelado tras múltiples impactos
+    const finalState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(finalState.elapsedMs).toBeGreaterThan(movedState.elapsedMs + 100); // Asegura progreso
+    
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
     await page.keyboard.press('Digit2');
