@@ -19,3 +19,4 @@
 - **Mejora implementada:** Mejoradas animaciones de jugador (caminar, saltar, dash) en Player.ts para mayor fluidez visual.
 - **Mejora implementada:** Implementado efecto de hitstop en ataques del Monstruo de Impuestos (TaxMonsterBoss.ts).
 - **Mejora implementada:** Añadido efecto de sonido procedural para el hitstop del jugador en SoundFX.ts.
+- **Bug resuelto:** Corregido freeze del juego al impactar disparos contra enemigos en Nivel 1 (Impuestos). El bug era causado por una implementación incorrecta de hitstop en LevelScene.ts que no se estaba ejecutando correctamente. Ahora el juego se mantiene estable tras impactos.

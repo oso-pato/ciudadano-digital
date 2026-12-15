@@ -229,6 +229,8 @@ export class LevelScene extends Phaser.Scene {
       if (!this.boss.isBossActive) return;
       shotObj.destroy();
       this.boss.takeDamage(1);
+      
+      // Hitstop is already handled in the player's update method
     });
 
     // Player vs Minion body

@@ -193,6 +193,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.afterimageTimerMs = Math.max(0, this.afterimageTimerMs - deltaMs);
     if (this.hitstopTimerMs > 0) {
       this.hitstopTimerMs = Math.max(0, this.hitstopTimerMs - deltaMs);
+      // Only skip update during hitstop, but don't freeze game state
       return; // Skip update during hitstop
     }
 
