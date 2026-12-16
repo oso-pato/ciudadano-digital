@@ -7,7 +7,11 @@ const GENERATED_SPRITES: Array<{ key: string; path: string }> = [
   { key: 'player_walk_2', path: 'assets/sprites/player_walk_2.png' },
   { key: 'player_jump', path: 'assets/sprites/player_jump.png' },
   { key: 'player_dash', path: 'assets/sprites/player_dash.png' },
-  { key: 'boss_taxes', path: 'assets/sprites/boss_taxes.png' }
+  { key: 'boss_taxes', path: 'assets/sprites/boss_taxes.png' },
+  { key: 'boss_registry', path: 'assets/sprites/boss_registry.png' },
+  { key: 'minion_inspector', path: 'assets/sprites/minion_inspector.png' },
+  { key: 'minion_cajero', path: 'assets/sprites/minion_cajero.png' },
+  { key: 'minion_tramoyista', path: 'assets/sprites/minion_tramoyista.png' }
 ];
 
 export class BootScene extends Phaser.Scene {

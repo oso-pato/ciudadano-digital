@@ -53,7 +53,7 @@ export class RegistrySealBoss extends BaseBoss {
     body.setAllowGravity(false);
     body.setImmovable(true);
     body.setSize(60, 76);
-    body.setOffset(8, 6);
+    body.setOffset(Math.round((this.width - 60) / 2), Math.round((this.height - 76) / 2));
 
     for (let i = 0; i < 8; i += 1) {
       const seg = scene.add.image(this.x, this.y, 'tentacle_segment').setDepth(17).setVisible(false);

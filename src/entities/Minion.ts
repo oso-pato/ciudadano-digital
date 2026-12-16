@@ -56,8 +56,9 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(this.direction < 0);
 
     const body = this.arcadeBody;
-    body.setSize(kind === 'tramoyista_escudo' ? 30 : 26, 38);
-    body.setOffset(kind === 'tramoyista_escudo' ? 5 : 3, 4);
+    const hitW = kind === 'tramoyista_escudo' ? 30 : 26;
+    body.setSize(hitW, 38);
+    body.setOffset(Math.round((this.width - hitW) / 2), Math.max(0, this.height - 38));
     body.setCollideWorldBounds(true);
   }
 
