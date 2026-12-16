@@ -80,10 +80,10 @@ export class StampPressManager {
     for (const press of this.presses) {
       if (press.plate.active) press.plate.destroy();
       if (press.column.active) press.column.destroy();
+      if (press.zone.active) press.zone.destroy();
       press.label?.destroy();
     }
     this.presses.length = 0;
-    if (this.zones.active) this.zones.clear(true, true);
   }
 
   private buildPress(def: StampPressDef, index: number): RuntimePress {
@@ -148,14 +148,17 @@ export class StampPressManager {
   }
 
   private onPhaseChange(press: RuntimePress, phase: StampPressPhase): void {
+    const isNearPlayer = Math.abs(this.player.x - press.def.x) < 620;
     if (phase === 'telegraph') {
-      SoundFX.getInstance().playStampPressTelegraph();
+      if (isNearPlayer) SoundFX.getInstance().playStampPressTelegraph();
       return;
     }
     if (phase !== 'slam') return;
 
-    SoundFX.getInstance().playStampPressSlam();
-    this.scene.cameras.main.shake(90, 0.004);
+    if (isNearPlayer) {
+      SoundFX.getInstance().playStampPressSlam();
+      this.scene.cameras.main.shake(90, 0.004);
+    }
     spawnBurst(this.scene, press.def.x, press.def.floorY, 0xffd33d, 8, 110, 4);
     spawnShockwaveRing(this.scene, press.def.x, press.def.floorY, 0xf85149, 46);
     spawnFloatingText(this.scene, press.def.x, press.def.floorY - 62, '¡DENEGADO!', '#ff7b72', '11px');
