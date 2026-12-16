@@ -53,7 +53,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const body = this.arcadeBody;
     body.setSize(22, 40);
-    body.setOffset(5, 4);
+    body.setOffset(Math.round((this.width - 22) / 2), Math.max(0, this.height - 40));
     body.setCollideWorldBounds(true);
 
     if (scene.input.keyboard) {

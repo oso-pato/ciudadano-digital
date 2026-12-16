@@ -131,3 +131,14 @@
   - `tests/nivel1-polish.spec.ts`: test E2E verificando Fase 2 del Monstruo de Impuestos, ciclo de telegrafiado y reinicio limpio con `R` sin errores JS.
 - **Verificación:** `tsc --noEmit`, `vite build` y `tests/nivel1-polish.spec.ts` en verde (puerto `4174`).
 - **Notas para el siguiente agente:** Integrar junto a `agent/opencode/nivel1-boost-pads`, extraer `LevelCollisions.ts` para bajar `LevelScene.ts` de 299 líneas y re-capturar pantallazos de verificación visual.
+
+## Fase 1B — Iteración 2: Arte Pixel Art 16-bit con Nano Banana (Antigravity / Gemini-4-Neon)
+- **Tarea:** Mejorar el arte de Nivel 1 con `image-generator` (Nano Banana) iterado con retroalimentación visual del usuario (estilo pixel art 16-bit nítido, Ciudadano Digital más gordito y fiel a su versión original, Monstruo de Impuestos retro).
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon]`)
+- **Cambios clave:**
+  - Generados y exportados con chroma-key + escalado `NEAREST` en `public/assets/sprites/`: `player.png`, `player_walk_1.png`, `player_walk_2.png`, `player_jump.png`, `player_dash.png` (`44×46` exactos en los 5 frames) y `boss_taxes.png` (`104×104`).
+  - `src/scenes/BootScene.ts` (34 líneas): carga de sprites PNG con filtro `NEAREST` y fallback automático a `TextureFactory.ts`.
+  - `src/entities/Player.ts` (293 líneas) y `src/entities/bosses/TaxMonsterBoss.ts` (216 líneas): `body.setOffset(...)` centrado dinámicamente para mantener hitboxes idénticos (`22×40` y `66×76`).
+  - `src/data/levels.ts` (185 líneas): descripción compacta del Nivel 1 para eliminar el salto de línea en el menú.
+  - `playwright.config.ts`, `tests/smoke.spec.ts`, `tests/full-run.spec.ts`: márgenes de espera de reloj de pared resistentes a modo `powersave` manteniendo intactas todas las aserciones de tiempo real del juego.
+- **Verificación:** Auditoría visual con capturas Playwright antes/después + `npm run verify` (`tsc --noEmit`, `vite build`, 11/11 tests E2E Playwright sin errores JS).

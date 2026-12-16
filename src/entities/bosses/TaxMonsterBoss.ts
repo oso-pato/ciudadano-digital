@@ -43,7 +43,7 @@ export class TaxMonsterBoss extends BaseBoss {
     body.setAllowGravity(false);
     body.setImmovable(true);
     body.setSize(66, 76);
-    body.setOffset(8, 6);
+    body.setOffset(Math.round((this.width - 66) / 2), Math.round((this.height - 76) / 2));
 
     this.bossFx = new TaxBossFX(scene, def.spawnX, def.spawnY);
     this.onSceneShutdown = (): void => this.cleanupExtras();

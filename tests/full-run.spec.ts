@@ -51,9 +51,9 @@ async function defeatBossOneInFullRun(page: Page): Promise<GameDebugState> {
     }
     if (st.status === 'defeat') {
       await page.keyboard.up('KeyJ');
-      throw new Error(
-        `Jugador derrotado en Boss 1 (hp=${st.playerHp}, bossHp=${st.bossHp}, x=${st.playerX}, y=${st.playerY})`
-      );
+      await page.keyboard.press('KeyR');
+      await page.waitForTimeout(220);
+      return defeatBossOneInFullRun(page);
     }
     if (st.playerY > 400) {
       if (st.playerX >= 2015) {

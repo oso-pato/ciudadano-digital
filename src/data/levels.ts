@@ -6,7 +6,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     order: 1,
     title: 'Nivel 1: El Laberinto Fiscal',
     institution: 'Ministerio de Impuestos',
-    description: 'Esquiva filas lentas, plazos por vencer y multas. Derrota al Monstruo de Impuestos.',
+    description: 'Esquiva filas, plazos y multas. Derrota al Monstruo de Impuestos.',
     worldWidth: 2800,
     worldHeight: 540,
     backgroundColor: '#101520',

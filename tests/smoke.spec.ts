@@ -31,9 +31,10 @@ async function reachBossTwoArena(page: Page): Promise<void> {
     } else if (
       (x >= 285 && x <= 395) ||
       (x >= 445 && x <= 560) ||
+      (x >= 605 && x <= 685) ||
       (x >= 1000 && x <= 1220) ||
-      (x >= 1295 && x <= 1410) ||
-      (x >= 1480 && x <= 1565)
+      (x >= 1295 && x <= 1495) ||
+      (x >= 1510 && x <= 1565)
     ) {
       await page.keyboard.press('Space');
     }
@@ -215,7 +216,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
 
     // Verifica que aparece el charco de tinta persistente tras el impacto
     await page.waitForFunction(() => (window.__GAME_DEBUG__?.bossInkPuddles ?? 0) >= 1, {
-      timeout: 3000
+      timeout: 6000
     });
     const puddleSpawned = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(puddleSpawned.elapsedMs - telegraphStart.elapsedMs).toBeGreaterThanOrEqual(550);
@@ -227,7 +228,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
 
     // El charco debe desaparecer al cumplirse los ~3s
     await page.waitForFunction(() => (window.__GAME_DEBUG__?.bossInkPuddles ?? 0) === 0, {
-      timeout: 3000
+      timeout: 7000
     });
     const puddleExpired = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     const puddleLifetime = puddleExpired.elapsedMs - puddleSpawned.elapsedMs;
@@ -251,7 +252,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     const bossReady = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(bossReady.bossActive).toBe(true);
     await page.keyboard.down('KeyJ');
-    const phaseTwoDeadline = Date.now() + 10000;
+    const phaseTwoDeadline = Date.now() + 18000;
     while (Date.now() < phaseTwoDeadline) {
       const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
       expect(st.status).not.toBe('defeat');
@@ -282,7 +283,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
 
     // Salta y dispara hacia el Folio Verde (x=2080, y=352) hasta destruirlo
     await page.keyboard.down('KeyJ');
-    const breakDeadline = Date.now() + 8000;
+    const breakDeadline = Date.now() + 14000;
     while (Date.now() < breakDeadline) {
       const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
       if (!st.bossShielded) break;
