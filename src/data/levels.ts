@@ -53,6 +53,25 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 1140, y: 450, kind: 'inspector_maltratador', patrolMinX: 1030, patrolMaxX: 1250 },
       { x: 1520, y: 260, kind: 'inspector_maltratador', patrolMinX: 1420, patrolMaxX: 1550 }
     ],
+    // Impulsores "Trámite Express": columnas libres que conectan con la ruta alta de tokens QR
+    boostPads: [
+      {
+        x: 478,
+        floorY: 492,
+        launchVelocityY: -900,
+        width: 52,
+        cooldownMs: 700,
+        label: 'TRÁMITE EXPRESS'
+      },
+      {
+        x: 1586,
+        floorY: 492,
+        launchVelocityY: -900,
+        width: 48,
+        cooldownMs: 700,
+        label: 'TRÁMITE EXPRESS'
+      }
+    ],
     boss: {
       kind: 'tax_monster',
       name: 'EL MONSTRUO DE IMPUESTOS',

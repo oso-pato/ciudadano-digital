@@ -5,6 +5,7 @@ import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import type { Minion } from '../entities/Minion';
 import type { Player } from '../entities/Player';
+import type { BoostPadManager } from '../entities/BoostPad';
 import type { StampPressManager } from '../entities/StampPress';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
@@ -21,6 +22,7 @@ export interface TelemetryParams {
   boss: BaseBoss;
   minions: Minion[];
   stampPresses?: StampPressManager;
+  boostPads?: BoostPadManager;
   fullRun: boolean;
   accumulatedMs: number;
   fullRunCompleted: boolean;
@@ -38,6 +40,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     boss,
     minions,
     stampPresses,
+    boostPads,
     fullRun,
     accumulatedMs,
     fullRunCompleted
@@ -78,6 +81,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
   const pressTelemetry = stampPresses?.getTelemetry();
+  const boostPadTelemetry = boostPads?.getTelemetry();
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
@@ -103,6 +107,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     stampPressTelegraph: pressTelemetry?.telegraph,
     stampPressSlam: pressTelemetry?.slam,
     stampPressHits: pressTelemetry?.hits,
+    boostPadCount: boostPadTelemetry?.count,
+    boostPadUses: boostPadTelemetry?.uses,
     fullRun,
     fullRunTotalMs: Math.round(fullRunTotalMs),
     fullRunStageIndex,

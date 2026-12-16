@@ -103,3 +103,20 @@
   - `tests/full-run.spec.ts`: prueba E2E completa (inicio con `[F]`, reinicio limpio `[R]`, derrota real del Boss 1, transición a Nivel 2 preservando el tiempo acumulado y reinicio al inicio del Run).
 - **Verificación:** `PLAYWRIGHT_PORT=4174 npm run verify` en verde (`tsc --noEmit`, `vite build`, 6/6 tests E2E Playwright sin errores JS).
 - **Notas para el siguiente agente:** Integrar `agent/opencode/fase2-prensas` + `agent/antigravity/run-completo` en `main` y refactorizar preventivamente `RegistrySealBoss.ts` (299) y `Player.ts` (293).
+
+## Fase 1B — Iteración 1 (OpenCode / DeepSeek)
+- **Tarea:** Añadir impulsores speedrun **"Trámite Express"** (`BoostPad`) en Nivel 1 que lancen al jugador hacia la ruta alta de tokens QR con VFX y SFX.
+- **Rama / Commit:** `agent/opencode/nivel1-boost-pads` @ commit atómico de esta iteración.
+- **Cambios clave:**
+  - Creado `src/entities/BoostPad.ts` (189 líneas): `BoostPadManager` con pads procedurales, pulso de resplandor determinista guiado por `delta` (sin tweens), impulso vertical diferido a `update()` para que el collider jugador-suelo no cancele la velocidad, cooldown por pad y guardas (`grounded`, `isDashing`, `isFrozen`, `hp > 0`). Registra su propio `overlap` y limpia sprite a sprite en `SHUTDOWN` (sin `staticGroup.clear(true, true)`).
+  - Añadido `BoostPadDef` y `LevelDefinition.boostPads` en `src/types/game.ts`, más telemetría **aditiva** en `GameDebugState`: `boostPadCount`, `boostPadUses` (ningún campo existente renombrado).
+  - Configuración 100% data-driven en `src/data/levels.ts`: 2 impulsores en Nivel 1 (`x=478` y `x=1586`, `floorY=492`, `launchVelocityY=-900`, `cooldownMs=700`) situados en columnas verticales libres: el primero encamina hacia el token QR de `x=890`, el segundo hacia las plataformas altas de `x=1480`/`x=1745`.
+  - Texturas procedurales nuevas en `src/assets/WorldTextures.ts`: `boost_pad_base` (base metálica con chevrones) y `boost_pad_glow` (resplandor y flechas ascendentes). SFX procedural `playBoostPad()` en `src/audio/SoundFX.ts`.
+  - VFX al pisar: burst de chispas, anillo de onda, texto flotante `¡TRÁMITE EXPRESS!` y *screen shake* sutil.
+  - Cableado mínimo en `src/scenes/LevelScene.ts` (**299 líneas**, +5) y `src/scenes/LevelTelemetry.ts` (117 líneas).
+  - Nuevo `tests/boost-pad.spec.ts` (124 líneas): impulso vertical real (el jugador sube ≥140px y alcanza `y≤320`, franja de la ruta alta), incremento de `boostPadUses`, rebote sobre el pad y reinicio limpio con `R` reutilizando los pads sin `console.error`/`pageerror`.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 10/10 tests E2E Playwright sin errores JS). `wc -l` confirma que ningún archivo de `src/` supera 300 líneas.
+- **Notas para el siguiente agente:**
+  - El primer pad (`x=478`) se movió desde `x=170` porque su lanzamiento hacía aterrizar al jugador sobre la plataforma de tokens (`x=260..420`) y rompía la ruta del smoke test que dispara al Inspector desde el suelo (`tests/smoke.spec.ts:136`). Evitar colocar pads delante de esa plataforma.
+  - `BoostPadManager` acepta nuevos pads solo añadiendo entradas en `levels.ts`; mantén columnas verticales libres sobre cada pad (sin plataformas a menos de ~40px del centro) y deja la zona de disparo estrecha (`≤30px`) para no activarse con roces accidentales.
+  - Pendiente de auditoría visual (Antigravity): comprobar en pantalla el cartel de `x=478` sobre la zona `FILA LENTA` y el pequeño solape del pad de `x=1586` con las espinas `RECARGOS`.
