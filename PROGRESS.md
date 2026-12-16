@@ -202,7 +202,7 @@
 
 ## Fase 1B — Iteración 3 (Hermes Agent / Nous-Welcome)
 - **Tarea:** Mostrar feedback claro cuando el jugador entra en una zona lenta del Nivel 1.
-- **Rama / Commit:** `main` @ pendiente de commit `[HERMES/Nous-Welcome]`.
+- **Rama / Commit:** `main` @ `e170dc4` (`[HERMES/Nous-Welcome] feat(nivel1): avisar al jugador de zonas lentas`).
 - **Cambios clave:**
   - `src/entities/Player.ts`: expone estado `isSlowed` sin cambiar la aplicación de la mecánica.
   - `src/scenes/LevelTelemetry.ts` y `src/types/game.ts`: añaden `playerSlowed` y `hudStatusNotice` de forma opcional, más el texto `statusNotice` en el snapshot compartido del HUD.
