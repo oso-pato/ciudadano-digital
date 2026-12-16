@@ -17,7 +17,7 @@
 - [x] Agregar plataformas temporales ("Plazo por Vencer") que parpadean antes de desaparecer y reaparecen a los 2s
 
 ## Fase 2: Profundización del Nivel 2 (Derechos Reales)
-- [ ] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
+- [x] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
 - [ ] Añadir ataque **Requisito Faltante** en Fase 2 (<50% HP): el Boss activa un escudo invulnerable hasta que el jugador destruye un "Folio Verde" en la arena
 - [ ] Añadir segundo esbirro en Derechos Reales: **Tramoyista con Escudo Frontal** (solo recibe daño por la espalda o tras atravesarlo con Dash)
 - [ ] Añadir prensas mecánicas rítmicas de "Sello Denegado" en el tramo speedrun del Nivel 2

@@ -108,6 +108,16 @@ export class SoundFX {
     this.tone('sawtooth', 140, 55, 0.22, 0.16);
   }
 
+  public playSealTelegraph(): void {
+    this.tone('triangle', 260, 420, 0.14, 0.09);
+    this.tone('sine', 340, 520, 0.14, 0.07, 0.16);
+  }
+
+  public playSealSlam(): void {
+    this.tone('sawtooth', 120, 38, 0.24, 0.19);
+    this.tone('triangle', 220, 65, 0.14, 0.12, 0.03);
+  }
+
   public playFreezeAttack(): void {
     this.tone('sine', 820, 340, 0.22, 0.12);
     this.tone('triangle', 1200, 620, 0.18, 0.08, 0.04);

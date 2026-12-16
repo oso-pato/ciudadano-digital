@@ -2,12 +2,7 @@ import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { SoundFX } from '../audio/SoundFX';
 import { LEVEL_ORDER, LEVELS } from '../data/levels';
-import {
-  getMedalForTime,
-  spawnBurst,
-  spawnFloatingText,
-  spawnShockwaveRing
-} from '../effects/GameJuice';
+import { getMedalForTime, spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
@@ -201,6 +196,9 @@ export class LevelScene extends Phaser.Scene {
       this.physics.add.overlap(this.player, this.boss.getSealHitbox(), () => {
         if (this.boss.isBossActive) this.player.takeDamage(1, -240);
       });
+      this.physics.add.overlap(this.player, this.boss.getInkPuddles(), () => {
+        this.player.applySlow(180);
+      });
     }
 
     this.physics.add.overlap(this.player, this.enemyShots, (_p, shotObj) => {
@@ -278,6 +276,7 @@ export class LevelScene extends Phaser.Scene {
     };
     this.game.events.emit('hud:update', snapshot);
 
+    const sealBoss = this.boss instanceof RegistrySealBoss ? this.boss : null;
     window.__GAME_DEBUG__ = {
       scene: 'LevelScene',
       levelId: this.levelDef.id,
@@ -290,7 +289,10 @@ export class LevelScene extends Phaser.Scene {
       bossHp: this.boss.hp,
       elapsedMs: Math.round(this.elapsedMs),
       minionCount: this.minions.filter((m) => m.active).length,
-      tokensCollected: this.tokensCollected
+      tokensCollected: this.tokensCollected,
+      bossState: sealBoss?.getSealState(),
+      bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
+      bossInkPuddles: sealBoss?.getActiveInkPuddleCount()
     };
   }
 }

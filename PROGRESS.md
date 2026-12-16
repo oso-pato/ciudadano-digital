@@ -36,3 +36,14 @@
   - Añadido *jump buffer*, ciclo de animación real de caminar/salto/dash, polvo al aterrizar, coraza de hielo real solo mientras estás congelado, onda expansiva móvil del Cajero Impaciente, Fase 2 (<50% HP) del Monstruo de Impuestos y medallas **Oro/Plata/Bronce** en `HudScene` y `MenuScene`.
   - Eliminado el bloqueo de controles de 150ms al impactar balas del jugador contra enemigos y refactorizados `LevelScene.ts` (294 líneas), `Player.ts` (288 líneas) y `TextureFactory.ts` (207 líneas) para cumplir 100% con el límite ≤300 líneas.
   - Limpiado `tests/smoke.spec.ts` para probar disparos reales (`KeyJ`) sin congelamiento.
+
+## Fase 2 — Iteración 1: Sello-Tentáculo (Derechos Reales)
+- **Tarea completada:** Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s.
+- **Cambios clave:**
+  - Añadido `RegistrySealConfig` data-driven (`telegraphMs: 700`, `inkPuddleDurationMs: 3000`, `inkPuddleWidth: 104`) en `src/types/game.ts` y `src/data/levels.ts`.
+  - Creado `src/entities/bosses/SealSlamFX.ts` (164 líneas) para encapsular el telegrafiado en el suelo (zona roja pulsante, barra de llenado progresiva, columna guía vertical, etiqueta `⚠ SELLO`), impacto (`¡DENEGADO!`, partículas, *shockwave*, *screen shake*) y charcos de tinta persistentes de 3s con desvanecimiento limpio.
+  - Refactorizado `src/entities/bosses/RegistrySealBoss.ts` (242 líneas) corrigiendo `depth` del boss/tentáculo, integrando `SealSlamFX`, limpieza en `SHUTDOWN` y VFX de daño/derrota.
+  - Añadida textura procedural `boss_ink_puddle` en `src/assets/WorldTextures.ts` y SFX procedurales `playSealTelegraph()` / `playSealSlam()` en `src/audio/SoundFX.ts`.
+  - Conectados charcos dinámicos al slow del jugador y telemetría debug (`bossState`, `bossTelegraphActive`, `bossInkPuddles`) en `src/scenes/LevelScene.ts` (298 líneas).
+  - Añadido test E2E en `tests/smoke.spec.ts` verificando telegrafiado de 0.7s, aparición y persistencia/expiración de 3s del charco de tinta en Nivel 2.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 3/3 tests E2E Playwright sin errores JS).

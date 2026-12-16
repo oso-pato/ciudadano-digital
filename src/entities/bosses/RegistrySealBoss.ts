@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
+import { SoundFX } from '../../audio/SoundFX';
+import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../../effects/GameJuice';
 import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
+import { SealSlamFX } from './SealSlamFX';
 
 type SealState = 'idle' | 'telegraph_slam' | 'slamming' | 'sweep_floor' | 'retracting';
 
@@ -9,13 +12,18 @@ export class RegistrySealBoss extends BaseBoss {
   private sealState: SealState = 'idle';
   private stateTimerMs = 1100;
   private nextAttackIsSweep = false;
+  private slamImpacted = false;
+  private cleanedUp = false;
 
   private targetX = 0;
   private readonly floorY = 474;
+  private readonly floorSurfaceY = 492;
+  private readonly telegraphMs: number;
 
   private readonly sealHead: Phaser.Physics.Arcade.Image;
   private readonly segments: Phaser.GameObjects.Image[] = [];
-  private readonly telegraphRect: Phaser.GameObjects.Rectangle;
+  private readonly slamFx: SealSlamFX;
+  private readonly onSceneShutdown: () => void;
 
   constructor(
     scene: Phaser.Scene,
@@ -24,6 +32,11 @@ export class RegistrySealBoss extends BaseBoss {
     onDefeated: () => void
   ) {
     super(scene, def, 'boss_registry', enemyShots, onDefeated);
+    this.setDepth(19);
+
+    this.telegraphMs = def.registrySeal?.telegraphMs ?? 700;
+    const puddleWidth = def.registrySeal?.inkPuddleWidth ?? 104;
+    const puddleDurationMs = def.registrySeal?.inkPuddleDurationMs ?? 3000;
 
     const body = this.arcadeBody;
     body.setAllowGravity(false);
@@ -31,43 +44,73 @@ export class RegistrySealBoss extends BaseBoss {
     body.setSize(60, 76);
     body.setOffset(8, 6);
 
-    // Tentacle segments connecting boss body to the giant stamp head
     for (let i = 0; i < 8; i += 1) {
-      const seg = scene.add.image(this.x, this.y, 'tentacle_segment').setDepth(4);
-      seg.setVisible(false);
+      const seg = scene.add.image(this.x, this.y, 'tentacle_segment').setDepth(17).setVisible(false);
       this.segments.push(seg);
     }
 
     this.sealHead = scene.physics.add
       .image(this.x, this.y, 'tentacle_seal')
-      .setDepth(5)
+      .setDepth(21)
       .setVisible(false);
     const sealBody = this.sealHead.body as Phaser.Physics.Arcade.Body;
     sealBody.setAllowGravity(false);
     sealBody.setImmovable(true);
     sealBody.enable = false;
 
-    this.telegraphRect = scene.add
-      .rectangle(this.x, this.floorY + 8, 70, 22, 0xf85149, 0.35)
-      .setDepth(3)
-      .setVisible(false);
+    this.slamFx = new SealSlamFX(scene, this.x, this.floorSurfaceY, puddleWidth, puddleDurationMs);
+    this.onSceneShutdown = () => this.cleanupExtras();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
   }
 
   public getSealHitbox(): Phaser.Physics.Arcade.Image {
     return this.sealHead;
   }
 
-  protected override cleanupExtras(): void {
-    this.telegraphRect.destroy();
-    this.sealHead.destroy();
-    for (const seg of this.segments) {
-      seg.destroy();
+  public getInkPuddles(): Phaser.Physics.Arcade.Group {
+    return this.slamFx.getInkPuddlesGroup();
+  }
+
+  public getSealState(): SealState {
+    return this.sealState;
+  }
+
+  public isTelegraphingSlam(): boolean {
+    return this.sealState === 'telegraph_slam';
+  }
+
+  public getActiveInkPuddleCount(): number {
+    return this.slamFx.getActiveInkPuddleCount();
+  }
+
+  public override takeDamage(amount = 1): boolean {
+    const defeated = super.takeDamage(amount);
+    spawnBurst(this.scene, this.x, this.y, 0xa371f7, 7, 110, 5);
+    SoundFX.getInstance().playImpact();
+
+    if (defeated) {
+      spawnBurst(this.scene, this.x, this.y, 0xa371f7, 22, 210, 7);
+      spawnShockwaveRing(this.scene, this.x, this.y, 0x00f5d4, 96);
+      spawnFloatingText(this.scene, this.x, this.y - 40, '¡FOLIO LIBERADO!', '#00f5d4', '16px');
+      this.scene.cameras.main.shake(220, 0.014);
     }
+    return defeated;
+  }
+
+  protected override cleanupExtras(): void {
+    if (this.cleanedUp) return;
+    this.cleanedUp = true;
+    this.scene?.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
+
+    this.slamFx.destroy();
+    this.sealHead.destroy();
+    for (const seg of this.segments) seg.destroy();
   }
 
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
 
+    this.slamFx.updatePuddles(deltaMs);
     this.stateTimerMs -= deltaMs;
     const sealBody = this.sealHead.body as Phaser.Physics.Arcade.Body;
 
@@ -80,15 +123,7 @@ export class RegistrySealBoss extends BaseBoss {
             this.stateTimerMs = 1500;
             this.showTentacle(this.x - 40, this.floorY);
           } else {
-            this.targetX = Phaser.Math.Clamp(
-              player.x,
-              this.bossDef.arenaLeftX + 60,
-              this.bossDef.arenaRightX - 150
-            );
-            this.sealState = 'telegraph_slam';
-            this.stateTimerMs = 650;
-            this.telegraphRect.setPosition(this.targetX, this.floorY + 6).setVisible(true);
-            this.showTentacle(this.targetX, 170);
+            this.beginSlamTelegraph(player.x);
           }
           this.nextAttackIsSweep = !this.nextAttackIsSweep;
         }
@@ -96,14 +131,20 @@ export class RegistrySealBoss extends BaseBoss {
       }
 
       case 'telegraph_slam': {
-        this.telegraphRect.setAlpha(0.25 + 0.35 * Math.abs(Math.sin(this.scene.time.now * 0.02)));
+        const progress = Phaser.Math.Clamp(1 - this.stateTimerMs / this.telegraphMs, 0, 1);
+        const pulse = this.slamFx.updateTelegraph(progress);
+        const jitterX = (pulse - 0.5) * 6 * progress;
+        this.sealHead.setPosition(this.targetX + jitterX, 168 - progress * 10);
         this.syncTentacleChain();
+
         if (this.stateTimerMs <= 0) {
-          this.telegraphRect.setVisible(false);
+          this.slamFx.hideTelegraph();
           this.sealState = 'slamming';
-          this.stateTimerMs = 500;
+          this.slamImpacted = false;
+          this.stateTimerMs = 520;
+          this.sealHead.setX(this.targetX);
           sealBody.enable = true;
-          sealBody.setVelocity(0, 920);
+          sealBody.setVelocity(0, 980);
         }
         break;
       }
@@ -112,6 +153,10 @@ export class RegistrySealBoss extends BaseBoss {
         if (this.sealHead.y >= this.floorY) {
           this.sealHead.y = this.floorY;
           sealBody.setVelocity(0, 0);
+          if (!this.slamImpacted) {
+            this.slamImpacted = true;
+            this.slamFx.triggerImpact(this.sealHead.x, this.floorY - 34);
+          }
         }
         this.syncTentacleChain();
         if (this.stateTimerMs <= 0) {
@@ -127,10 +172,7 @@ export class RegistrySealBoss extends BaseBoss {
         const sweepStart = this.x - 40;
         const sweepEnd = this.bossDef.arenaLeftX + 60;
         const pingPong = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
-        this.sealHead.setPosition(
-          Phaser.Math.Linear(sweepStart, sweepEnd, pingPong),
-          this.floorY
-        );
+        this.sealHead.setPosition(Phaser.Math.Linear(sweepStart, sweepEnd, pingPong), this.floorY);
         this.syncTentacleChain();
 
         if (this.stateTimerMs <= 0) {
@@ -155,11 +197,21 @@ export class RegistrySealBoss extends BaseBoss {
     }
   }
 
+  private beginSlamTelegraph(playerX: number): void {
+    this.targetX = Phaser.Math.Clamp(
+      playerX,
+      this.bossDef.arenaLeftX + 70,
+      this.bossDef.arenaRightX - 150
+    );
+    this.sealState = 'telegraph_slam';
+    this.stateTimerMs = this.telegraphMs;
+    this.slamFx.showTelegraph(this.targetX);
+    this.showTentacle(this.targetX, 168);
+  }
+
   private showTentacle(headX: number, headY: number): void {
     this.sealHead.setPosition(headX, headY).setVisible(true);
-    for (const seg of this.segments) {
-      seg.setVisible(true);
-    }
+    for (const seg of this.segments) seg.setVisible(true);
     this.syncTentacleChain();
   }
 
@@ -168,9 +220,7 @@ export class RegistrySealBoss extends BaseBoss {
     const sealBody = this.sealHead.body as Phaser.Physics.Arcade.Body;
     sealBody.enable = false;
     sealBody.setVelocity(0, 0);
-    for (const seg of this.segments) {
-      seg.setVisible(false);
-    }
+    for (const seg of this.segments) seg.setVisible(false);
   }
 
   private syncTentacleChain(): void {

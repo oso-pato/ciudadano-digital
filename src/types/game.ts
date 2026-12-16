@@ -43,6 +43,12 @@ export interface MinionSpawnDef {
   patrolMaxX: number;
 }
 
+export interface RegistrySealConfig {
+  telegraphMs: number;
+  inkPuddleDurationMs: number;
+  inkPuddleWidth: number;
+}
+
 export interface BossDef {
   kind: BossKind;
   name: string;
@@ -53,6 +59,7 @@ export interface BossDef {
   triggerX: number;
   arenaLeftX: number;
   arenaRightX: number;
+  registrySeal?: RegistrySealConfig;
 }
 
 export interface TargetTimes {
@@ -114,6 +121,9 @@ export interface GameDebugState {
   elapsedMs: number;
   minionCount: number;
   tokensCollected?: number;
+  bossState?: string;
+  bossTelegraphActive?: boolean;
+  bossInkPuddles?: number;
 }
 
 declare global {

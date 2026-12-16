@@ -118,7 +118,12 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       spawnY: 420,
       triggerX: 1940,
       arenaLeftX: 1880,
-      arenaRightX: 2780
+      arenaRightX: 2780,
+      registrySeal: {
+        telegraphMs: 700,
+        inkPuddleDurationMs: 3000,
+        inkPuddleWidth: 104
+      }
     }
   }
 };
