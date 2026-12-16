@@ -121,6 +121,24 @@
   - `BoostPadManager` acepta nuevos pads solo añadiendo entradas en `levels.ts`; mantén columnas verticales libres sobre cada pad (sin plataformas a menos de ~40px del centro) y deja la zona de disparo estrecha (`≤30px`) para no activarse con roces accidentales.
   - Pendiente de auditoría visual (Antigravity): comprobar en pantalla el cartel de `x=478` sobre la zona `FILA LENTA` y el pequeño solape del pad de `x=1586` con las espinas `RECARGOS`.
 
+## Fase 1B — Iteración 2 (OpenCode / DeepSeek)
+- **Tarea:** Añadir segundo tramo de riesgo/recompensa en Nivel 1: **Ventanilla de Turno Extra** (botón/palanca o token dorado de `-1.5s` protegido en plataforma elevada) y recolocar espinas `MULTAS` sobre suelo firme.
+- **Rama / Commit:** `agent/opencode/nivel1-mejora-2` @ commit atómico `[OC/deepseek-v4.1-flash-free] feat(nivel1): añadir Ventanilla de Turno Extra (-1.5s) y fijar espinas MULTAS en suelo firme`.
+- **Cambios clave:**
+  - `src/types/game.ts` (201 líneas): `TokenDef` gana `golden?: boolean` y `label?: string`; telemetría **aditiva** `goldenTokensCollected` en `GameDebugState` (ningún campo existente renombrado).
+  - `src/assets/WorldTextures.ts` (262 líneas): texturas procedurales `token_qr_gold` (QR premium dorado) y `token_gold_glow` (halo pulsante).
+  - `src/scenes/LevelBuilders.ts` (192 líneas): `buildToken()` construye tokens normales y dorados (textura, halo, tween y etiqueta persistente `TURNO EXTRA -1.5s`), y `collectToken()` centraliza la recogida devolviendo `{ bonusMs, dashCutMs, golden }` con VFX/SFX diferenciados (burst + shockwave + shake en el dorado). Las etiquetas de plataforma ahora se renderizan también para plataformas fijas.
+  - `src/data/levels.ts` (191 líneas): nueva repisa elevada `VENTANILLA TURNO EXTRA` (`x=350, y=250, 160x22`, tint dorado) y token dorado `{ x: 300, y: 205, bonusMs: 1500, golden: true, label: 'TURNO EXTRA -1.5s' }`. Las espinas `MULTAS` pasan de flotar sobre el foso (`x=950`) a suelo firme en `x=1706`, junto al segundo `TRÁMITE EXPRESS` y bajo el `PLAZO POR VENCER` de `x=1745` (caer de la plataforma temporal ahora castiga).
+  - `src/scenes/LevelScene.ts` (296 líneas, **sin crecer**): el bloque de recogida se reduce a 6 líneas delegando en `collectToken()`; se elimina el import de `SoundFX` (ya no se usa) y se añade el contador `goldenTokensCollected` (campo + reset en `init` + paso a telemetría).
+  - `src/scenes/LevelTelemetry.ts` (120 líneas): expone `goldenTokensCollected` en `window.__GAME_DEBUG__`.
+  - `tests/turno-extra.spec.ts` (nuevo, 2 casos): (1) ruta real **solo con input**: caminar hasta el primer pad (`x≈478`), esperar el impulso, derivar a la izquierda pasado el apex y aterrizar en la repisa; mide con un muestreador `requestAnimationFrame` que el salto de `elapsedMs` en el frame de la recogida está entre `-1650` y `-1250` (≈`-1500`) y que `tokensCollected`/`goldenTokensCollected` suben; (2) reinicio con `R` que reconstruye repisa/token (`goldenTokensCollected === 0`, `boostPadUses === 0`, `tokensCollected === 0`) y permite repetir la ruta, todo sin `console.error` ni `pageerror`.
+- **Verificación:** `PLAYWRIGHT_PORT=4174 npm run verify` en verde (`tsc --noEmit`, `vite build`, **13/13** tests E2E Playwright sin errores JS). `wc -l` confirma que ningún archivo de `src/` supera 300 líneas (máximos: `RegistrySealBoss.ts` 299, `LevelScene.ts` 296, `Player.ts` 293).
+- **Notas para el siguiente agente:**
+  - La repisa dorada (`x=270..430`, `y=250`) queda **fuera del alcance del salto desde el suelo a propósito**: solo se llega dominando el `BoostPad` de `x=478` (impulso + deriva al apex hacia la izquierda) o con un salto desde la plataforma temporal `PLAZO POR VENCER` de `x=580` (`y=345`). Evitar colocar plataformas nuevas bajo su columna de ascenso (el pad lanza a ~352px de altura).
+  - El test usa `page.waitForFunction(playerY <= 140)` antes de derivar a la izquierda; si en el futuro se baja `launchVelocityY` del pad, recalcular ese umbral y la ventana de aterrizaje.
+  - `MULTAS` en `x=1706` queda junto a `RECARGOS` (`x=1640`): las rutas E2E existentes cruzan esa franja por el aire (salto desde `1540..1655` o impulso del pad de `1586`), pero si se reajusta el trazado conviene revisar que no se pise en suelo.
+  - Pendiente de auditoría visual (Antigravity): captura de la repisa dorada + etiquetas `VENTANILLA TURNO EXTRA` / `TURNO EXTRA -1.5s` y comprobar que el halo no tapa el HUD en el tramo inicial.
+
 ## Fase 1B — Iteración 1 (Antigravity / Gemini-4-Neon)
 - **Tarea:** Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
 - **Rama / Commit:** `agent/antigravity/nivel1-visual-boss` @ `29ca9a0` (`[AG/Gemini-4-Neon]`)

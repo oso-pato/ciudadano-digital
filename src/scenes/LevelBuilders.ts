@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SoundFX } from '../audio/SoundFX';
-import { spawnBurst } from '../effects/GameJuice';
-import type { LevelDefinition } from '../types/game';
+import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
+import type { LevelDefinition, TokenDef } from '../types/game';
 
 export interface BuiltLevelGeometry {
   platforms: Phaser.Physics.Arcade.StaticGroup;
@@ -10,6 +10,16 @@ export interface BuiltLevelGeometry {
   spikeZones: Phaser.Physics.Arcade.StaticGroup;
   collectibles: Phaser.Physics.Arcade.Group;
 }
+
+export interface TokenPickup {
+  bonusMs: number;
+  dashCutMs: number;
+  golden: boolean;
+}
+
+const QR_BONUS_MS = 500;
+const QR_DASH_CUT_MS = 90;
+const GOLDEN_DASH_CUT_MS = 180;
 
 export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition): BuiltLevelGeometry {
   const platforms = scene.physics.add.staticGroup();
@@ -26,14 +36,13 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
     if (p.tint !== undefined) tile.setTint(p.tint);
     tile.refreshBody();
 
-    if (p.temporary) {
-      tile.setData('crumbling', false);
-      if (p.label) {
-        scene.add
-          .text(p.x, p.y + 18, p.label, { fontSize: '9px', fontStyle: 'bold', color: '#ffd33d' })
-          .setOrigin(0.5)
-          .setDepth(9);
-      }
+    if (p.temporary) tile.setData('crumbling', false);
+    if (p.label) {
+      const color = p.temporary ? '#ffd33d' : '#f2cc60';
+      scene.add
+        .text(p.x, p.y + 18, p.label, { fontSize: '9px', fontStyle: 'bold', color })
+        .setOrigin(0.5)
+        .setDepth(9);
     }
   }
 
@@ -58,24 +67,100 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
   }
 
   for (const t of level.tokens ?? []) {
-    const token = collectibles.create(t.x, t.y, 'qr_token') as Phaser.Physics.Arcade.Sprite;
-    token.setDepth(16);
-    token.setData('bonusMs', t.bonusMs ?? 500);
-    const body = token.body as Phaser.Physics.Arcade.Body;
-    body.setAllowGravity(false);
-    body.setImmovable(true);
+    buildToken(scene, collectibles, t);
+  }
 
+  return { platforms, tempPlatforms, slowZones, spikeZones, collectibles };
+}
+
+function buildToken(
+  scene: Phaser.Scene,
+  collectibles: Phaser.Physics.Arcade.Group,
+  def: TokenDef
+): void {
+  const golden = def.golden === true;
+  const texture = golden ? 'token_qr_gold' : 'qr_token';
+  const token = collectibles.create(def.x, def.y, texture) as Phaser.Physics.Arcade.Sprite;
+  token.setDepth(golden ? 18 : 16);
+  token.setData('bonusMs', def.bonusMs ?? QR_BONUS_MS);
+  token.setData('dashCutMs', golden ? GOLDEN_DASH_CUT_MS : QR_DASH_CUT_MS);
+  token.setData('golden', golden);
+  if (def.label) token.setData('pickupLabel', def.label);
+
+  const body = token.body as Phaser.Physics.Arcade.Body;
+  body.setAllowGravity(false);
+  body.setImmovable(true);
+
+  if (golden) {
+    const glow = scene.add.image(def.x, def.y, 'token_gold_glow').setDepth(15).setAlpha(0.55);
     scene.tweens.add({
-      targets: token,
-      y: t.y - 8,
-      duration: 850,
+      targets: glow,
+      alpha: 0.9,
+      scale: 1.22,
+      duration: 700,
       ease: 'Sine.easeInOut',
       yoyo: true,
       repeat: -1
     });
+    if (def.label) {
+      scene.add
+        .text(def.x, def.y + 28, def.label, {
+          fontSize: '9px',
+          fontStyle: 'bold',
+          color: '#ffd33d',
+          stroke: '#0d1117',
+          strokeThickness: 2
+        })
+        .setOrigin(0.5)
+        .setDepth(17);
+    }
   }
 
-  return { platforms, tempPlatforms, slowZones, spikeZones, collectibles };
+  scene.tweens.add({
+    targets: token,
+    y: def.y - (golden ? 10 : 8),
+    duration: golden ? 780 : 850,
+    ease: 'Sine.easeInOut',
+    yoyo: true,
+    repeat: -1
+  });
+}
+
+/**
+ * Resuelve la recogida de un token (QR normal o dorado "Turno Extra"): aplica
+ * VFX/SFX diferenciados y devuelve los datos que la escena necesita para
+ * descontar tiempo del cronómetro y del cooldown del dash.
+ */
+export function collectToken(
+  scene: Phaser.Scene,
+  token: Phaser.Physics.Arcade.Sprite
+): TokenPickup {
+  const golden = token.getData('golden') === true;
+  const bonusMs = (token.getData('bonusMs') as number | undefined) ?? QR_BONUS_MS;
+  const dashCutMs = (token.getData('dashCutMs') as number | undefined) ?? QR_DASH_CUT_MS;
+  const label = token.getData('pickupLabel') as string | undefined;
+  const { x, y } = token;
+  token.destroy();
+
+  SoundFX.getInstance().playPickup();
+  if (golden) {
+    spawnBurst(scene, x, y, 0xffd33d, 16, 170, 6);
+    spawnShockwaveRing(scene, x, y, 0xffd33d, 56);
+    spawnFloatingText(
+      scene,
+      x,
+      y - 22,
+      label ?? `¡TURNO EXTRA! -${(bonusMs / 1000).toFixed(1)}s`,
+      '#ffd33d',
+      '14px'
+    );
+    scene.cameras.main.shake(90, 0.005);
+  } else {
+    spawnBurst(scene, x, y, 0x00f5d4, 10, 120, 5);
+    spawnFloatingText(scene, x, y - 16, `-${(bonusMs / 1000).toFixed(1)}s ⚡ QR`, '#00f5d4');
+  }
+
+  return { bonusMs, dashCutMs, golden };
 }
 
 export function triggerTemporaryPlatform(

@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
-import { SoundFX } from '../audio/SoundFX';
 import { LEVELS } from '../data/levels';
 import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
@@ -12,7 +11,7 @@ import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
 import type { LevelSceneData } from '../utils/fullRun';
-import { buildLevelGeometry, triggerTemporaryPlatform } from './LevelBuilders';
+import { buildLevelGeometry, collectToken, triggerTemporaryPlatform } from './LevelBuilders';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
 
@@ -21,6 +20,7 @@ export class LevelScene extends Phaser.Scene {
   private status: GameStatus = 'playing';
   private elapsedMs = 0;
   private tokensCollected = 0;
+  private goldenTokensCollected = 0;
   private frontShieldBlocks = 0;
   private stampPresses?: StampPressManager;
   private boostPads?: BoostPadManager;
@@ -52,6 +52,7 @@ export class LevelScene extends Phaser.Scene {
     this.status = 'playing';
     this.elapsedMs = 0;
     this.tokensCollected = 0;
+    this.goldenTokensCollected = 0;
     this.frontShieldBlocks = 0;
     this.stampPresses = undefined;
     this.fullRun = Boolean(data?.fullRun);
@@ -254,16 +255,11 @@ export class LevelScene extends Phaser.Scene {
     });
 
     this.physics.add.overlap(this.player, this.collectibles, (_p, tokenObj) => {
-      const token = tokenObj as Phaser.Physics.Arcade.Sprite;
-      const bonusMs = (token.getData('bonusMs') as number | undefined) ?? 500;
-      const { x, y } = token;
-      token.destroy();
+      const pickup = collectToken(this, tokenObj as Phaser.Physics.Arcade.Sprite);
       this.tokensCollected += 1;
-      this.elapsedMs = Math.max(0, this.elapsedMs - bonusMs);
-      this.player.dashCooldownTotalMs = Math.max(450, this.player.dashCooldownTotalMs - 90);
-      SoundFX.getInstance().playPickup();
-      spawnBurst(this, x, y, 0x00f5d4, 10, 120, 5);
-      spawnFloatingText(this, x, y - 16, `-${(bonusMs / 1000).toFixed(1)}s ⚡ QR`, '#00f5d4');
+      if (pickup.golden) this.goldenTokensCollected += 1;
+      this.elapsedMs = Math.max(0, this.elapsedMs - pickup.bonusMs);
+      this.player.dashCooldownTotalMs = Math.max(450, this.player.dashCooldownTotalMs - pickup.dashCutMs);
     });
   }
 
@@ -285,6 +281,7 @@ export class LevelScene extends Phaser.Scene {
       status: this.status,
       elapsedMs: this.elapsedMs,
       tokensCollected: this.tokensCollected,
+      goldenTokensCollected: this.goldenTokensCollected,
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,

@@ -32,18 +32,24 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 1745, y: 390, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
       // Plataformas dentro de la arena del boss
       { x: 2130, y: 385, width: 150, height: 20 },
-      { x: 2430, y: 345, width: 150, height: 20 }
+      { x: 2430, y: 345, width: 150, height: 20 },
+      // "Ventanilla de Turno Extra": repisa elevada de riesgo/recompensa sobre el primer
+      // "Trámite Express" (x=478). Solo se alcanza dominando el impulso y derivando al
+      // apex hacia la izquierda, o con salto+dash desde la ruta alta de tokens QR.
+      { x: 350, y: 250, width: 160, height: 22, tint: 0xd29922, label: 'VENTANILLA TURNO EXTRA' }
     ],
     tokens: [
       { x: 340, y: 365, bonusMs: 500 },
       { x: 580, y: 300, bonusMs: 500 },
       { x: 890, y: 360, bonusMs: 500 },
       { x: 1480, y: 270, bonusMs: 500 },
-      { x: 1745, y: 345, bonusMs: 500 }
+      { x: 1745, y: 345, bonusMs: 500 },
+      // Token dorado protegido en la repisa elevada: recompensa de -1.5s
+      { x: 300, y: 205, bonusMs: 1500, golden: true, label: 'TURNO EXTRA -1.5s' }
     ],
     hazards: [
       { x: 470, y: 486, width: 180, height: 14, kind: 'slow_queue', label: 'FILA LENTA' },
-      { x: 950, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'MULTAS' },
+      { x: 1706, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'MULTAS' },
       { x: 1290, y: 486, width: 210, height: 14, kind: 'slow_queue', label: 'AUDITORÍA' },
       { x: 1640, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'RECARGOS' }
     ],
