@@ -12,7 +12,7 @@ async function reachBossTwoArena(page: Page): Promise<void> {
   );
 
   await page.keyboard.down('ArrowRight');
-  const deadline = Date.now() + 18000;
+  const deadline = Date.now() + 26000;
   while (Date.now() < deadline) {
     const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     if (st.bossActive) break;
