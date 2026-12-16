@@ -1,0 +1,105 @@
+import type Phaser from 'phaser';
+import { createTexture } from './WorldTextures';
+
+/**
+ * Texturas procedurales del Nivel 3 (Tránsito y Licencias): semáforos,
+ * conos de infracción y el Radar Blindado.
+ */
+export function generateTransitTextures(scene: Phaser.Scene): void {
+  createTexture(scene, 'traffic_light_pole', 12, 150, (g) => {
+    g.fillStyle(0x1b2028, 1);
+    g.fillRect(3, 0, 6, 150);
+    g.fillStyle(0x394453, 1);
+    g.fillRect(4, 0, 2, 150);
+    g.fillStyle(0x0d1117, 1);
+    g.fillRect(1, 142, 10, 8);
+  });
+
+  createTexture(scene, 'traffic_light_housing', 44, 100, (g) => {
+    g.fillStyle(0x0d1117, 1);
+    g.fillRoundedRect(0, 0, 44, 100, 8);
+    g.fillStyle(0x1b2028, 1);
+    g.fillRoundedRect(2, 2, 40, 96, 7);
+    g.lineStyle(2, 0x394453, 1);
+    g.strokeRoundedRect(2, 2, 40, 96, 7);
+    g.fillStyle(0x05070a, 1);
+    g.fillCircle(22, 22, 13);
+    g.fillCircle(22, 50, 13);
+    g.fillCircle(22, 78, 13);
+    g.fillStyle(0xf0883e, 0.85);
+    g.fillRect(8, 94, 28, 3);
+  });
+
+  createTexture(scene, 'traffic_lamp_red', 24, 24, (g) => {
+    g.fillStyle(0xf85149, 0.22);
+    g.fillCircle(12, 12, 12);
+    g.fillStyle(0xf85149, 0.55);
+    g.fillCircle(12, 12, 8);
+    g.fillStyle(0xffb3ad, 1);
+    g.fillCircle(12, 12, 4);
+  });
+
+  createTexture(scene, 'traffic_lamp_yellow', 24, 24, (g) => {
+    g.fillStyle(0xffd33d, 0.22);
+    g.fillCircle(12, 12, 12);
+    g.fillStyle(0xffd33d, 0.55);
+    g.fillCircle(12, 12, 8);
+    g.fillStyle(0xfff5cc, 1);
+    g.fillCircle(12, 12, 4);
+  });
+
+  createTexture(scene, 'traffic_lamp_green', 24, 24, (g) => {
+    g.fillStyle(0x3fb950, 0.22);
+    g.fillCircle(12, 12, 12);
+    g.fillStyle(0x3fb950, 0.55);
+    g.fillCircle(12, 12, 8);
+    g.fillStyle(0xb7f7c2, 1);
+    g.fillCircle(12, 12, 4);
+  });
+
+  createTexture(scene, 'traffic_cone_shot', 18, 24, (g) => {
+    g.fillStyle(0xf0883e, 1);
+    g.fillTriangle(1, 22, 9, 1, 17, 22);
+    g.fillStyle(0xffd7b0, 1);
+    g.fillRect(5, 12, 8, 3);
+    g.fillStyle(0x0d1117, 1);
+    g.fillRect(0, 21, 18, 3);
+  });
+
+  createTexture(scene, 'boss_traffic_radar', 92, 96, (g) => {
+    g.fillStyle(0x1b2028, 1);
+    g.fillRect(20, 68, 10, 28);
+    g.fillRect(62, 68, 10, 28);
+    g.fillStyle(0x2a3646, 1);
+    g.fillRoundedRect(10, 14, 72, 62, 8);
+    g.fillStyle(0x3d4d61, 1);
+    g.fillRoundedRect(16, 20, 60, 50, 6);
+    g.fillStyle(0x6b7c92, 1);
+    g.fillRoundedRect(16, 20, 60, 10, 4);
+    g.fillStyle(0x0d1117, 1);
+    g.fillCircle(46, 46, 20);
+    g.lineStyle(3, 0xf0883e, 1);
+    g.strokeCircle(46, 46, 20);
+    g.fillStyle(0xf85149, 1);
+    g.fillCircle(46, 46, 9);
+    g.fillStyle(0xffb3ad, 0.9);
+    g.fillCircle(43, 43, 3);
+    g.fillStyle(0xffd33d, 1);
+    for (let x = 18; x < 72; x += 14) {
+      g.fillRect(x, 62, 8, 5);
+    }
+    g.lineStyle(2, 0x8b98a9, 1);
+    g.lineBetween(46, 6, 46, 14);
+    g.fillStyle(0xf0883e, 1);
+    g.fillCircle(46, 5, 4);
+  });
+
+  createTexture(scene, 'fx_radar_ring', 64, 64, (g) => {
+    g.lineStyle(3, 0x3fb950, 0.85);
+    g.strokeCircle(32, 32, 28);
+    g.lineStyle(2, 0x3fb950, 0.5);
+    g.strokeCircle(32, 32, 18);
+    g.fillStyle(0x3fb950, 0.18);
+    g.fillCircle(32, 32, 28);
+  });
+}
