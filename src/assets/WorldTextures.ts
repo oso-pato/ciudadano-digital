@@ -120,6 +120,52 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
     g.strokeRoundedRect(3, 4, 24, 31, 4);
   });
 
+  // Prensa mecánica "Sello Denegado": columna, cabezal y zona de peligro
+  createTexture(scene, 'stamp_press_frame', 44, 150, (g) => {
+    g.fillStyle(0x20262f, 1);
+    g.fillRect(5, 0, 34, 150);
+    g.fillStyle(0x151a21, 1);
+    g.fillRect(0, 0, 5, 150);
+    g.fillRect(39, 0, 5, 150);
+    g.fillStyle(0x58a6ff, 0.35);
+    for (let y = 10; y < 132; y += 26) {
+      g.fillRect(12, y, 20, 5);
+    }
+    g.fillStyle(0xd29922, 1);
+    g.fillRect(0, 141, 44, 9);
+    g.fillStyle(0x161b22, 1);
+    g.fillRect(6, 143, 32, 5);
+  });
+
+  createTexture(scene, 'stamp_press_plate', 96, 34, (g) => {
+    g.fillStyle(0x161b22, 1);
+    g.fillRoundedRect(0, 0, 96, 34, 5);
+    g.fillStyle(0xf85149, 1);
+    g.fillRoundedRect(3, 3, 90, 12, 3);
+    g.fillStyle(0xffd33d, 0.85);
+    for (let x = 8; x < 88; x += 16) {
+      g.fillRect(x, 5, 8, 8);
+    }
+    g.fillStyle(0x2b1416, 1);
+    g.fillRect(3, 18, 90, 13);
+    g.fillStyle(0xffffff, 0.9);
+    g.fillRect(12, 21, 72, 2);
+    g.fillRect(12, 25, 52, 2);
+    g.lineStyle(2, 0xff7b72, 0.95);
+    g.strokeRoundedRect(1, 1, 94, 32, 5);
+  });
+
+  createTexture(scene, 'stamp_press_zone', 96, 30, (g) => {
+    g.fillStyle(0xf85149, 0.16);
+    g.fillRect(0, 0, 96, 30);
+    g.fillStyle(0xffd33d, 0.5);
+    for (let x = -14; x < 96; x += 18) {
+      g.fillTriangle(x, 30, x + 9, 30, x + 23, 0);
+    }
+    g.lineStyle(2, 0xf85149, 0.95);
+    g.strokeRect(1, 1, 94, 28);
+  });
+
   // Token QR ("Firma Digital") con patrón QR reconocible
   createTexture(scene, 'qr_token', 24, 24, (g) => {
     g.fillStyle(0x0d1117, 1);

@@ -4,6 +4,7 @@ import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import type { Minion } from '../entities/Minion';
 import type { Player } from '../entities/Player';
+import type { StampPressManager } from '../entities/StampPress';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestTimeMs } from '../utils/storage';
 
@@ -17,6 +18,7 @@ export interface TelemetryParams {
   player: Player;
   boss: BaseBoss;
   minions: Minion[];
+  stampPresses?: StampPressManager;
 }
 
 export function emitLevelTelemetry(params: TelemetryParams): void {
@@ -29,7 +31,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     frontShieldBlocks,
     player,
     boss,
-    minions
+    minions,
+    stampPresses
   } = params;
 
   const snapshot: HudSnapshot = {
@@ -54,6 +57,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   game.events.emit('hud:update', snapshot);
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
+  const pressTelemetry = stampPresses?.getTelemetry();
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
@@ -74,6 +78,10 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossFolioActive: sealBoss?.isFolioActive(),
     bossFolioHp: sealBoss?.getFolioHp(),
     frontShieldBlocks,
-    tramoyistaCount: minions.filter((m) => m.active && m.kind === 'tramoyista_escudo').length
+    tramoyistaCount: minions.filter((m) => m.active && m.kind === 'tramoyista_escudo').length,
+    stampPressCount: pressTelemetry?.count,
+    stampPressTelegraph: pressTelemetry?.telegraph,
+    stampPressSlam: pressTelemetry?.slam,
+    stampPressHits: pressTelemetry?.hits
   };
 }

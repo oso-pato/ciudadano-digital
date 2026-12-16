@@ -47,6 +47,25 @@ export interface MinionSpawnDef {
   patrolMaxX: number;
 }
 
+export interface StampPressDef {
+  /** Centro horizontal de la prensa. */
+  x: number;
+  /** Y del punto de impacto contra el suelo (centro de la zona de peligro). */
+  floorY: number;
+  /** Duración total de un ciclo rítmico completo. */
+  periodMs: number;
+  /** Tiempo de aviso (zona pulsante) antes del golpe. */
+  telegraphMs: number;
+  /** Ventana en la que el sello está abajo y hace daño. */
+  slamMs: number;
+  /** Desfase de fase para encadenar varias prensas sin solaparse. */
+  offsetMs?: number;
+  plateWidth?: number;
+  travel?: number;
+  damage?: number;
+  label?: string;
+}
+
 export interface RegistrySealConfig {
   telegraphMs: number;
   inkPuddleDurationMs: number;
@@ -92,6 +111,7 @@ export interface LevelDefinition {
   tokens?: TokenDef[];
   hazards: HazardDef[];
   minions: MinionSpawnDef[];
+  stampPresses?: StampPressDef[];
   boss: BossDef;
 }
 
@@ -136,6 +156,10 @@ export interface GameDebugState {
   bossFolioHp?: number;
   frontShieldBlocks?: number;
   tramoyistaCount?: number;
+  stampPressCount?: number;
+  stampPressTelegraph?: number;
+  stampPressSlam?: number;
+  stampPressHits?: number;
 }
 
 declare global {
