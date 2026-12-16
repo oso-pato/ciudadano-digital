@@ -123,6 +123,38 @@ export function generateProceduralTextures(scene: Phaser.Scene): void {
     g.fillCircle(22, 6, 3);
   });
 
+  // Esbirro 4: Tramoyista con Escudo Frontal (el escudo va en el lado derecho, flipX lo invierte)
+  createTexture(scene, 'minion_tramoyista', 40, 44, (g) => {
+    // Cuerpo y uniforme oscuro de Derechos Reales
+    g.fillStyle(0x3b2f63, 1);
+    g.fillRoundedRect(4, 15, 22, 22, 4);
+    g.fillStyle(0x6e40c9, 0.75);
+    g.fillRect(6, 17, 16, 5);
+    // Casco / cabeza
+    g.fillStyle(0x8b949e, 1);
+    g.fillRoundedRect(6, 3, 18, 12, 4);
+    g.fillStyle(0xa371f7, 1);
+    g.fillRect(7, 2, 16, 4);
+    // Visor
+    g.fillStyle(0x0d1117, 1);
+    g.fillRect(14, 7, 9, 4);
+    g.fillStyle(0xff7b72, 1);
+    g.fillRect(18, 8, 4, 2);
+    // Piernas
+    g.fillStyle(0x21262d, 1);
+    g.fillRect(6, 37, 7, 7);
+    g.fillRect(16, 37, 7, 7);
+    // Escudo frontal blindado (carpeta metálica de registro)
+    g.fillStyle(0x58a6ff, 0.3);
+    g.fillRoundedRect(27, 6, 12, 34, 4);
+    g.fillStyle(0x30363d, 1);
+    g.fillRoundedRect(29, 8, 9, 30, 3);
+    g.lineStyle(2, 0x79c0ff, 1);
+    g.strokeRoundedRect(29, 8, 9, 30, 3);
+    g.fillStyle(0xa5d6ff, 0.9);
+    g.fillRect(32, 12, 3, 22);
+  });
+
   // Proyectiles enemigos
   createTexture(scene, 'enemy_stamp', 16, 16, (g) => {
     g.fillStyle(0xf85149, 1);

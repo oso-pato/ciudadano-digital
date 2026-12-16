@@ -294,4 +294,67 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     expect(afterVulnerable.bossHp).toBeLessThan(hpWhileShielded);
     expect(errors).toEqual([]);
   });
+
+  test('Nivel 2 Tramoyista bloquea disparos frontales y cae tras atravesarlo con Dash', async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(`console.error: ${msg.text()}`);
+      }
+    });
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+    await page.keyboard.press('Digit2');
+    await page.waitForFunction(
+      () =>
+        window.__GAME_DEBUG__?.scene === 'LevelScene' &&
+        window.__GAME_DEBUG__?.levelId === 'derechos_reales'
+    );
+
+    const initial = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(initial.tramoyistaCount).toBe(2);
+    expect(initial.frontShieldBlocks).toBe(0);
+
+    // Acércate un poco y dispara de frente al primer Tramoyista (x~370): el escudo debe bloquear
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(350);
+    await page.keyboard.up('ArrowRight');
+
+    await page.keyboard.down('KeyJ');
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.frontShieldBlocks ?? 0) >= 2, {
+      timeout: 4000
+    });
+    await page.keyboard.up('KeyJ');
+
+    const afterFrontal = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(afterFrontal.frontShieldBlocks).toBeGreaterThanOrEqual(2);
+    expect(afterFrontal.tramoyistaCount).toBe(2);
+
+    // Avanza y atraviesa al Tramoyista con Dash (ShiftLeft), luego gira a la izquierda y dispárale
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) >= 210, {
+      timeout: 3000
+    });
+    await page.keyboard.press('ShiftLeft');
+    await page.waitForTimeout(320);
+    await page.keyboard.up('ArrowRight');
+
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(80);
+    await page.keyboard.up('ArrowLeft');
+
+    await page.keyboard.down('KeyJ');
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.tramoyistaCount ?? 99) < 2, {
+      timeout: 5000
+    });
+    await page.keyboard.up('KeyJ');
+
+    const afterFlank = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(afterFlank.tramoyistaCount).toBe(1);
+    expect(errors).toEqual([]);
+  });
 });

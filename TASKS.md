@@ -19,7 +19,7 @@
 ## Fase 2: Profundización del Nivel 2 (Derechos Reales)
 - [x] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
 - [x] Añadir ataque **Requisito Faltante** en Fase 2 (<50% HP): el Boss activa un escudo invulnerable hasta que el jugador destruye un "Folio Verde" en la arena
-- [ ] Añadir segundo esbirro en Derechos Reales: **Tramoyista con Escudo Frontal** (solo recibe daño por la espalda o tras atravesarlo con Dash)
+- [x] Añadir segundo esbirro en Derechos Reales: **Tramoyista con Escudo Frontal** (solo recibe daño por la espalda o tras atravesarlo con Dash)
 - [ ] Añadir prensas mecánicas rítmicas de "Sello Denegado" en el tramo speedrun del Nivel 2
 
 ## Fase 3: Sistema Speedrun Completo y Feedback

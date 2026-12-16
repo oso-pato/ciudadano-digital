@@ -105,8 +105,10 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 1560, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'TIMBRE VENCIDO' }
     ],
     minions: [
+      { x: 370, y: 450, kind: 'tramoyista_escudo', patrolMinX: 250, patrolMaxX: 420 },
       { x: 780, y: 235, kind: 'archivador_hostil', patrolMinX: 720, patrolMaxX: 860 },
       { x: 1090, y: 450, kind: 'archivador_hostil', patrolMinX: 980, patrolMaxX: 1180 },
+      { x: 1380, y: 450, kind: 'tramoyista_escudo', patrolMinX: 1310, patrolMaxX: 1490 },
       { x: 1420, y: 265, kind: 'inspector_maltratador', patrolMinX: 1300, patrolMaxX: 1440 }
     ],
     boss: {

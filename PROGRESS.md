@@ -59,3 +59,14 @@
   - Añadido test E2E completo en `tests/smoke.spec.ts` validando activación de Fase 2 (<50% HP), bloqueo invulnerable del escudo, destrucción del Folio Verde y daño posterior al Boss.
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 4/4 tests E2E Playwright sin errores JS).
 
+## Fase 2 — Iteración 3: Tramoyista con Escudo Frontal (Derechos Reales)
+- **Tarea completada:** Añadir segundo esbirro en Derechos Reales: **Tramoyista con Escudo Frontal** (solo recibe daño por la espalda o tras atravesarlo con Dash).
+- **Cambios clave:**
+  - Añadido `MinionKind = 'tramoyista_escudo'` y telemetría debug (`frontShieldBlocks`, `tramoyistaCount`) en `src/types/game.ts`, más 2 spawns data-driven en `src/data/levels.ts` (Nivel 2).
+  - Creada textura procedural `minion_tramoyista` con escudo metálico frontal en `src/assets/TextureFactory.ts` (239 líneas).
+  - Implementada lógica de escudo frontal, retardo natural de giro (`650ms`) para ataques por la espalda y vulnerabilidad al atravesarlo con Dash (`exposeFromDash(2200)`, texto `¡ESCUDO ABIERTO!`, SFX `playShieldBlock`/`playShieldBreak`) en `src/entities/Minion.ts` (267 líneas).
+  - Conectada la dirección del disparo (`shotVx`) y la exposición por Dash en `src/scenes/LevelScene.ts` (287 líneas) y `src/scenes/LevelTelemetry.ts` (79 líneas).
+  - Añadido test E2E en `tests/smoke.spec.ts` verificando bloqueo frontal y eliminación tras atravesar con Dash.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 5/5 tests E2E Playwright sin errores JS).
+
+

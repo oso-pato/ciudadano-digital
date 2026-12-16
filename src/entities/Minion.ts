@@ -4,6 +4,11 @@ import { spawnBurst, spawnFloatingText } from '../effects/GameJuice';
 import type { MinionKind } from '../types/game';
 import type { Player } from './Player';
 
+export interface MinionHitResult {
+  killed: boolean;
+  blocked: boolean;
+}
+
 export class Minion extends Phaser.Physics.Arcade.Sprite {
   public hp: number;
   public readonly kind: MinionKind;
@@ -11,8 +16,12 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   private readonly patrolMinX: number;
   private readonly patrolMaxX: number;
   private readonly enemyShots: Phaser.Physics.Arcade.Group;
-  private direction: 1 | -1 = 1;
+  private direction: 1 | -1;
   private attackCooldownMs = 1100;
+  private exposedTimerMs = 0;
+  private turnDelayMs = 0;
+  private blockTextCooldownMs = 0;
+  private hitFlashTimerMs = 0;
 
   constructor(
     scene: Phaser.Scene,
@@ -28,7 +37,9 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
         ? 'minion_inspector'
         : kind === 'cajero_impaciente'
           ? 'minion_cajero'
-          : 'minion_archivador';
+          : kind === 'tramoyista_escudo'
+            ? 'minion_tramoyista'
+            : 'minion_archivador';
 
     super(scene, x, y, textureKey);
 
@@ -36,15 +47,17 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     this.patrolMinX = patrolMinX;
     this.patrolMaxX = patrolMaxX;
     this.enemyShots = enemyShots;
-    this.hp = kind === 'inspector_maltratador' ? 3 : kind === 'cajero_impaciente' ? 4 : 4;
+    this.direction = kind === 'tramoyista_escudo' ? -1 : 1;
+    this.hp = kind === 'inspector_maltratador' || kind === 'tramoyista_escudo' ? 3 : 4;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(18);
+    this.setFlipX(this.direction < 0);
 
     const body = this.arcadeBody;
-    body.setSize(26, 38);
-    body.setOffset(3, 4);
+    body.setSize(kind === 'tramoyista_escudo' ? 30 : 26, 38);
+    body.setOffset(kind === 'tramoyista_escudo' ? 5 : 3, 4);
     body.setCollideWorldBounds(true);
   }
 
@@ -52,31 +65,78 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     return this.body as Phaser.Physics.Arcade.Body;
   }
 
-  public takeDamage(amount = 1): boolean {
-    if (!this.active) return false;
+  public get isExposed(): boolean {
+    return this.exposedTimerMs > 0;
+  }
+
+  public exposeFromDash(durationMs = 2200): void {
+    if (!this.active || this.kind !== 'tramoyista_escudo') return;
+    const freshlyExposed = this.exposedTimerMs < durationMs - 300;
+    this.exposedTimerMs = Math.max(this.exposedTimerMs, durationMs);
+    this.turnDelayMs = 0;
+    if (freshlyExposed) {
+      SoundFX.getInstance().playShieldBreak();
+      spawnBurst(this.scene, this.x, this.y, 0x00f5d4, 10, 130, 5);
+      spawnFloatingText(this.scene, this.x, this.y - 28, '¡ESCUDO ABIERTO!', '#00f5d4', '11px');
+    }
+  }
+
+  public takeDamage(amount = 1, shotVx?: number): MinionHitResult {
+    if (!this.active) return { killed: false, blocked: false };
+
+    if (
+      this.kind === 'tramoyista_escudo' &&
+      this.exposedTimerMs <= 0 &&
+      shotVx !== undefined &&
+      shotVx !== 0 &&
+      Math.sign(shotVx) === -this.direction
+    ) {
+      SoundFX.getInstance().playShieldBlock();
+      spawnBurst(this.scene, this.x + this.direction * 16, this.y, 0x79c0ff, 6, 95, 4);
+      if (this.blockTextCooldownMs <= 0) {
+        this.blockTextCooldownMs = 450;
+        spawnFloatingText(this.scene, this.x, this.y - 28, '¡ESCUDO!', '#79c0ff', '11px');
+      }
+      return { killed: false, blocked: true };
+    }
+
     this.hp -= amount;
+    this.hitFlashTimerMs = 110;
     this.setTint(0xff6b6b);
     spawnBurst(this.scene, this.x, this.y, 0xffa657, 6, 95, 4);
     SoundFX.getInstance().playImpact();
-
-    this.scene.time.delayedCall(100, () => {
-      if (this.active) this.clearTint();
-    });
 
     if (this.hp <= 0) {
       spawnBurst(this.scene, this.x, this.y, 0x00f5d4, 14, 160, 6);
       spawnFloatingText(this.scene, this.x, this.y - 24, '¡TRÁMITE OK!', '#00f5d4');
       this.scene.cameras.main.shake(70, 0.004);
       this.destroy();
-      return true;
+      return { killed: true, blocked: false };
     }
-    return false;
+    return { killed: false, blocked: false };
   }
 
   public updateMinion(deltaMs: number, player: Player): void {
     if (!this.active) return;
 
     this.attackCooldownMs = Math.max(0, this.attackCooldownMs - deltaMs);
+    this.exposedTimerMs = Math.max(0, this.exposedTimerMs - deltaMs);
+    this.blockTextCooldownMs = Math.max(0, this.blockTextCooldownMs - deltaMs);
+    this.hitFlashTimerMs = Math.max(0, this.hitFlashTimerMs - deltaMs);
+
+    if (this.hitFlashTimerMs > 0) {
+      this.setTint(0xff6b6b);
+    } else if (this.exposedTimerMs > 0) {
+      this.setTint(Math.floor(this.scene.time.now / 90) % 2 === 0 ? 0x00f5d4 : 0xffd33d);
+    } else {
+      this.clearTint();
+    }
+
+    if (this.kind === 'tramoyista_escudo') {
+      this.updateShieldTramoyista(deltaMs, player);
+      return;
+    }
+
     const distX = player.x - this.x;
     const absDist = Math.abs(distX);
 
@@ -109,13 +169,61 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
       return;
     }
 
+    this.patrol(65);
+  }
+
+  private updateShieldTramoyista(deltaMs: number, player: Player): void {
+    if (this.exposedTimerMs > 0) {
+      this.arcadeBody.setVelocityX(0);
+      return;
+    }
+
+    const distX = player.x - this.x;
+    const absDist = Math.abs(distX);
+
+    if (absDist < 360) {
+      const desiredDir: 1 | -1 = distX >= 0 ? 1 : -1;
+      if (desiredDir !== this.direction) {
+        if (this.turnDelayMs <= 0) {
+          this.turnDelayMs = 650;
+        } else {
+          this.turnDelayMs -= deltaMs;
+          if (this.turnDelayMs <= 0) {
+            this.direction = desiredDir;
+            this.setFlipX(this.direction < 0);
+          }
+        }
+        this.arcadeBody.setVelocityX(0);
+        return;
+      }
+
+      this.turnDelayMs = 0;
+      this.setFlipX(this.direction < 0);
+      const canAdvance =
+        absDist > 75 &&
+        ((this.direction > 0 && this.x < this.patrolMaxX) ||
+          (this.direction < 0 && this.x > this.patrolMinX));
+      this.arcadeBody.setVelocityX(canAdvance ? this.direction * 62 : 0);
+
+      if (this.attackCooldownMs <= 0) {
+        this.fireStamp(player);
+        this.attackCooldownMs = 2200;
+      }
+      return;
+    }
+
+    this.turnDelayMs = 0;
+    this.patrol(55);
+  }
+
+  private patrol(speed: number): void {
     if (this.x <= this.patrolMinX) {
       this.direction = 1;
     } else if (this.x >= this.patrolMaxX) {
       this.direction = -1;
     }
     this.setFlipX(this.direction < 0);
-    this.arcadeBody.setVelocityX(this.direction * 65);
+    this.arcadeBody.setVelocityX(this.direction * speed);
   }
 
   private fireStamp(player: Player): void {

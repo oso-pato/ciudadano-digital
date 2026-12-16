@@ -22,6 +22,7 @@ export class LevelScene extends Phaser.Scene {
   private status: GameStatus = 'playing';
   private elapsedMs = 0;
   private tokensCollected = 0;
+  private frontShieldBlocks = 0;
 
   private player!: Player;
   private boss!: BaseBoss;
@@ -46,6 +47,7 @@ export class LevelScene extends Phaser.Scene {
     this.status = 'playing';
     this.elapsedMs = 0;
     this.tokensCollected = 0;
+    this.frontShieldBlocks = 0;
     this.minions = [];
   }
 
@@ -171,8 +173,10 @@ export class LevelScene extends Phaser.Scene {
       const shot = shotObj as Phaser.Physics.Arcade.Sprite;
       const minion = minionObj as Minion;
       if (!shot.active || !minion.active) return;
+      const shotVx = (shot.body as Phaser.Physics.Arcade.Body).velocity.x;
       shot.destroy();
-      minion.takeDamage(1);
+      const result = minion.takeDamage(1, shotVx);
+      if (result.blocked) this.frontShieldBlocks += 1;
     });
 
     // Sprite vs Group siempre pasa (boss, shot) en Phaser
@@ -186,6 +190,10 @@ export class LevelScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.minionsGroup, (_p, minionObj) => {
       const minion = minionObj as Minion;
       if (!minion.active) return;
+      if (this.player.isDashing && minion.kind === 'tramoyista_escudo') {
+        minion.exposeFromDash(2200);
+        return;
+      }
       this.player.takeDamage(1, this.player.x < minion.x ? -220 : 220);
     });
 
@@ -270,6 +278,7 @@ export class LevelScene extends Phaser.Scene {
       status: this.status,
       elapsedMs: this.elapsedMs,
       tokensCollected: this.tokensCollected,
+      frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,
       minions: this.minions

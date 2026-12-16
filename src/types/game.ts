@@ -4,7 +4,11 @@ export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
 export type HazardKind = 'slow_queue' | 'fine_spikes' | 'ink_puddle';
 
-export type MinionKind = 'inspector_maltratador' | 'archivador_hostil' | 'cajero_impaciente';
+export type MinionKind =
+  | 'inspector_maltratador'
+  | 'archivador_hostil'
+  | 'cajero_impaciente'
+  | 'tramoyista_escudo';
 
 export type BossKind = 'tax_monster' | 'registry_seal';
 
@@ -130,6 +134,8 @@ export interface GameDebugState {
   bossShielded?: boolean;
   bossFolioActive?: boolean;
   bossFolioHp?: number;
+  frontShieldBlocks?: number;
+  tramoyistaCount?: number;
 }
 
 declare global {

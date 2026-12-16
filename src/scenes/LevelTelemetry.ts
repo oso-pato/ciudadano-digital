@@ -13,13 +13,24 @@ export interface TelemetryParams {
   status: GameStatus;
   elapsedMs: number;
   tokensCollected: number;
+  frontShieldBlocks: number;
   player: Player;
   boss: BaseBoss;
   minions: Minion[];
 }
 
 export function emitLevelTelemetry(params: TelemetryParams): void {
-  const { game, levelDef, status, elapsedMs, tokensCollected, player, boss, minions } = params;
+  const {
+    game,
+    levelDef,
+    status,
+    elapsedMs,
+    tokensCollected,
+    frontShieldBlocks,
+    player,
+    boss,
+    minions
+  } = params;
 
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
@@ -61,6 +72,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossInkPuddles: sealBoss?.getActiveInkPuddleCount(),
     bossShielded: sealBoss?.isShieldActive(),
     bossFolioActive: sealBoss?.isFolioActive(),
-    bossFolioHp: sealBoss?.getFolioHp()
+    bossFolioHp: sealBoss?.getFolioHp(),
+    frontShieldBlocks,
+    tramoyistaCount: minions.filter((m) => m.active && m.kind === 'tramoyista_escudo').length
   };
 }
