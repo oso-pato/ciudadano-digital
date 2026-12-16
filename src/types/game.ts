@@ -28,6 +28,10 @@ export interface TokenDef {
   x: number;
   y: number;
   bonusMs?: number;
+  /** Token dorado de la "Ventanilla de Turno Extra" (recompensa grande en plataforma elevada). */
+  golden?: boolean;
+  /** Etiqueta flotante opcional que acompaña al token (ej.: "TURNO EXTRA -1.5s"). */
+  label?: string;
 }
 
 export interface HazardDef {
@@ -183,6 +187,7 @@ export interface GameDebugState {
   stampPressHits?: number;
   boostPadCount?: number;
   boostPadUses?: number;
+  goldenTokensCollected?: number;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunStageIndex?: number;

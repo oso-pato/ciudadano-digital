@@ -214,6 +214,36 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
     g.fillRect(17, 17, 3, 3);
   });
 
+  // Token dorado "Ventanilla de Turno Extra": QR premium con halo propio
+  createTexture(scene, 'token_qr_gold', 26, 26, (g) => {
+    g.fillStyle(0x2b1d02, 1);
+    g.fillRoundedRect(0, 0, 26, 26, 6);
+    g.lineStyle(2, 0xffd33d, 1);
+    g.strokeRoundedRect(1, 1, 24, 24, 5);
+    g.fillStyle(0xffd33d, 1);
+    g.fillRect(4, 4, 6, 6);
+    g.fillRect(16, 4, 6, 6);
+    g.fillRect(4, 16, 6, 6);
+    g.fillStyle(0x2b1d02, 1);
+    g.fillRect(6, 6, 2, 2);
+    g.fillRect(18, 6, 2, 2);
+    g.fillRect(6, 18, 2, 2);
+    g.fillStyle(0xfff5cc, 1);
+    g.fillRect(14, 14, 3, 3);
+    g.fillRect(15, 19, 6, 3);
+    g.fillStyle(0xffffff, 0.85);
+    g.fillRect(16, 15, 2, 1);
+  });
+
+  createTexture(scene, 'token_gold_glow', 44, 44, (g) => {
+    g.fillStyle(0xffd33d, 0.1);
+    g.fillCircle(22, 22, 21);
+    g.fillStyle(0xffd33d, 0.16);
+    g.fillCircle(22, 22, 15);
+    g.fillStyle(0xffd33d, 0.26);
+    g.fillCircle(22, 22, 9);
+  });
+
   // Partícula suave y coraza de hielo
   createTexture(scene, 'fx_spark', 8, 8, (g) => {
     g.fillStyle(0xffffff, 1);

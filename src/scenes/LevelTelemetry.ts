@@ -17,6 +17,7 @@ export interface TelemetryParams {
   status: GameStatus;
   elapsedMs: number;
   tokensCollected: number;
+  goldenTokensCollected: number;
   frontShieldBlocks: number;
   player: Player;
   boss: BaseBoss;
@@ -35,6 +36,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     status,
     elapsedMs,
     tokensCollected,
+    goldenTokensCollected,
     frontShieldBlocks,
     player,
     boss,
@@ -95,6 +97,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     elapsedMs: Math.round(elapsedMs),
     minionCount: minions.filter((m) => m.active).length,
     tokensCollected,
+    goldenTokensCollected,
     bossState: sealBoss?.getSealState(),
     bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
     bossInkPuddles: sealBoss?.getActiveInkPuddleCount(),
