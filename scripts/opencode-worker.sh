@@ -1,12 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Subagente/Worker local con OpenCode: rota automáticamente entre los modelos -free.
-# Uso:
-#   ./scripts/opencode-worker.sh "Descripción de la tarea"
-#   ./scripts/opencode-worker.sh --prompt-file scripts/loop-prompt.txt
-#   OPENCODE_START_INDEX=2 ./scripts/opencode-worker.sh --prompt-file scripts/loop-prompt.txt
-
+# Subagente/Worker local con OpenCode: detecta y rota dinámicamente entre todos los modelos -free.
 export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
 export OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER=1
 
@@ -18,20 +13,14 @@ fi
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-MODELS=(
-  "opencode/deepseek-v4.1-flash-free"
-  "opencode/glm-5.3-flash-free"
-  "opencode/mimo-v2.6-flash-free"
-  "opencode/nemotron-3.5-lightning-free"
-  "opencode/big-pickle"
-  "opencode/flint-40b-free"
-  "opencode/longcat-2.5-free"
-  "opencode/hy4-flash-free"
-  "opencode/beam-free"
-  "opencode/iceman-free"
-  "opencode/inkling-2-small-free"
-  "opencode/nemotron-3.5-super-vl-free"
-)
+MODELS=()
+while IFS= read -r m; do
+  [ -n "$m" ] && MODELS+=("$m")
+done < <(bash "$REPO_ROOT/scripts/opencode-cli.sh" --models | awk '/^  \[/{print $2}')
+
+if [ "${#MODELS[@]}" -eq 0 ]; then
+  MODELS=("opencode/deepseek-v4.1-flash-free" "opencode/glm-5.3-flash-free" "opencode/big-pickle")
+fi
 
 TURN_TIMEOUT="${TURN_TIMEOUT:-900}"
 START_INDEX="${OPENCODE_START_INDEX:-0}"

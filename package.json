@@ -10,7 +10,11 @@
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "verify": "npm run typecheck && npm run build && npm run test:e2e"
+    "verify": "npm run typecheck && npm run build && npm run test:e2e",
+    "opencode": "bash scripts/opencode-cli.sh",
+    "opencode:loop": "bash scripts/opencode-cli.sh --loop",
+    "opencode:once": "bash scripts/opencode-cli.sh --once",
+    "opencode:models": "bash scripts/opencode-cli.sh --models"
   },
   "dependencies": {
     "phaser": "^3.87.0"
