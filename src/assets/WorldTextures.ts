@@ -166,6 +166,35 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
     g.strokeRect(1, 1, 94, 28);
   });
 
+  // Impulsor speedrun "Trámite Express": base metálica + resplandor pulsante
+  createTexture(scene, 'boost_pad_base', 72, 16, (g) => {
+    g.fillStyle(0x0d1117, 1);
+    g.fillRoundedRect(0, 0, 72, 16, 5);
+    g.fillStyle(0x1b2a33, 1);
+    g.fillRoundedRect(2, 2, 68, 12, 4);
+    g.fillStyle(0x00f5d4, 0.9);
+    for (let x = 6; x < 66; x += 16) {
+      g.fillTriangle(x, 12, x + 5, 4, x + 10, 12);
+    }
+    g.fillStyle(0xbaf7f0, 0.75);
+    for (let x = 6; x < 66; x += 16) {
+      g.fillRect(x + 4, 6, 2, 6);
+    }
+    g.lineStyle(1.5, 0x00f5d4, 0.85);
+    g.strokeRoundedRect(1, 1, 70, 14, 5);
+  });
+
+  createTexture(scene, 'boost_pad_glow', 72, 24, (g) => {
+    g.fillStyle(0x00f5d4, 0.16);
+    g.fillRoundedRect(0, 0, 72, 24, 7);
+    g.fillStyle(0x00f5d4, 0.32);
+    g.fillTriangle(10, 20, 18, 4, 26, 20);
+    g.fillTriangle(28, 20, 36, 4, 44, 20);
+    g.fillTriangle(46, 20, 54, 4, 62, 20);
+    g.lineStyle(2, 0x7ff7ea, 0.55);
+    g.strokeRoundedRect(1, 1, 70, 22, 7);
+  });
+
   // Token QR ("Firma Digital") con patrón QR reconocible
   createTexture(scene, 'qr_token', 24, 24, (g) => {
     g.fillStyle(0x0d1117, 1);

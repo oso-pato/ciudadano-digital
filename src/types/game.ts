@@ -66,6 +66,20 @@ export interface StampPressDef {
   label?: string;
 }
 
+export interface BoostPadDef {
+  /** Centro horizontal del impulsor "Trámite Express". */
+  x: number;
+  /** Y del borde superior del suelo firme donde se apoya el impulsor. */
+  floorY: number;
+  /** Velocidad vertical del impulso (negativa = hacia arriba). */
+  launchVelocityY: number;
+  width?: number;
+  height?: number;
+  /** Tiempo mínimo entre dos impulsos del mismo pad. */
+  cooldownMs?: number;
+  label?: string;
+}
+
 export interface RegistrySealConfig {
   telegraphMs: number;
   inkPuddleDurationMs: number;
@@ -112,6 +126,7 @@ export interface LevelDefinition {
   hazards: HazardDef[];
   minions: MinionSpawnDef[];
   stampPresses?: StampPressDef[];
+  boostPads?: BoostPadDef[];
   boss: BossDef;
 }
 
@@ -166,6 +181,8 @@ export interface GameDebugState {
   stampPressTelegraph?: number;
   stampPressSlam?: number;
   stampPressHits?: number;
+  boostPadCount?: number;
+  boostPadUses?: number;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunStageIndex?: number;

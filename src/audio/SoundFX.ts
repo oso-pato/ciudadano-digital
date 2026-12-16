@@ -128,6 +128,11 @@ export class SoundFX {
     this.tone('square', 90, 48, 0.12, 0.12, 0.02);
   }
 
+  public playBoostPad(): void {
+    this.tone('sine', 320, 980, 0.18, 0.13);
+    this.tone('sawtooth', 180, 640, 0.12, 0.07, 0.03);
+  }
+
   public playShieldUp(): void {
     this.tone('sine', 300, 740, 0.18, 0.12);
     this.tone('triangle', 480, 960, 0.16, 0.09, 0.06);

@@ -5,6 +5,7 @@ import { LEVELS } from '../data/levels';
 import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
+import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
 import { createStampPresses, type StampPressManager } from '../entities/StampPress';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
@@ -22,6 +23,7 @@ export class LevelScene extends Phaser.Scene {
   private tokensCollected = 0;
   private frontShieldBlocks = 0;
   private stampPresses?: StampPressManager;
+  private boostPads?: BoostPadManager;
   private fullRun = false;
   private accumulatedMs = 0;
   private fullRunCompleted = false;
@@ -79,6 +81,7 @@ export class LevelScene extends Phaser.Scene {
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
+    this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
 
     this.spawnMinions();
     this.boss = this.createBoss();
@@ -101,6 +104,7 @@ export class LevelScene extends Phaser.Scene {
       this.elapsedMs += delta;
       this.player.updatePlayer(delta);
       this.stampPresses?.update(delta);
+      this.boostPads?.update(delta);
 
       for (const minion of this.minions) {
         if (minion.active) minion.updateMinion(delta, this.player);
@@ -286,6 +290,7 @@ export class LevelScene extends Phaser.Scene {
       boss: this.boss,
       minions: this.minions,
       stampPresses: this.stampPresses,
+      boostPads: this.boostPads,
       fullRun: this.fullRun,
       accumulatedMs: this.accumulatedMs,
       fullRunCompleted: this.fullRunCompleted
