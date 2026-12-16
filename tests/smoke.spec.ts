@@ -144,7 +144,11 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     await page.keyboard.up('ArrowRight');
 
     await page.keyboard.down('KeyJ');
-    await page.waitForTimeout(1450);
+    await page.waitForFunction(
+      (initial) => (window.__GAME_DEBUG__?.minionCount ?? 99) < initial,
+      start.minionCount,
+      { timeout: 5000 }
+    );
     await page.keyboard.up('KeyJ');
 
     const afterKill = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
