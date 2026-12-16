@@ -82,6 +82,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return this.frozenTimerMs > 0;
   }
 
+  public get isSlowed(): boolean { return this.slowTimerMs > 0; }
+
   public get isDashing(): boolean {
     return this.dashTimerMs > 0;
   }

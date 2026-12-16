@@ -131,7 +131,7 @@ export class HudScene extends Phaser.Scene {
       this.medalText.setText(badge.label).setColor(badge.color);
     }
 
-    this.statusNotice.setText(s.frozen ? '❄ ¡CUENTA CONGELADA! ❄' : '');
+    this.statusNotice.setText(s.statusNotice);
 
     if (s.bossActive && s.status === 'boss') {
       this.bossGroup.setVisible(true);

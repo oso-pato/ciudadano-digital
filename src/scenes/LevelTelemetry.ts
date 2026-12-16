@@ -61,6 +61,11 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const medal = fullRun
     ? getMedalForTime(fullRunTotalMs, getFullRunTargetTimes())
     : getMedalForTime(elapsedMs, levelDef.targetTimes);
+  const statusNotice = player.isFrozen
+    ? '❄ ¡CUENTA CONGELADA! ❄'
+    : player.isSlowed
+      ? '¡MARCHA LENTA! SALTA O USA DASH'
+      : '';
 
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
@@ -70,6 +75,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     maxHp: player.maxHp,
     dashReadyRatio: player.dashReadyRatio,
     frozen: player.isFrozen,
+    slowed: player.isSlowed,
+    statusNotice,
     elapsedMs,
     bossActive: boss.isBossActive,
     bossName: levelDef.boss.name,
@@ -104,6 +111,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     playerX: Math.round(player.x),
     playerY: Math.round(player.y),
     frozen: player.isFrozen,
+    playerSlowed: player.isSlowed,
+    hudStatusNotice: statusNotice,
     bossActive: boss.isBossActive,
     bossHp: boss.hp,
     elapsedMs: Math.round(elapsedMs),

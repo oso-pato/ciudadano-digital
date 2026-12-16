@@ -199,3 +199,14 @@
   - Las cintas se aplican manualmente en `ConveyorBeltManager.update()` tras `Player.updatePlayer()`; si se mueve ese orden, el arrastre se pierde porque el jugador sobrescribe `velocity.x`.
   - `bossState` en `window.__GAME_DEBUG__` ya expone los estados del Retenedor (`slam_telegraph`, `slamming`, `burst`); en Fase 2 la ráfaga pasa a 5 proyectiles con un contenedor pesado final.
   - Pendiente de auditoría visual (Antigravity): revisar el menú con 4 tarjetas compactas + Run Completo, la animación de las cintas y el sprite del Retenedor en arena.
+
+## Fase 1B — Iteración 3 (Hermes Agent / Nous-Welcome)
+- **Tarea:** Mostrar feedback claro cuando el jugador entra en una zona lenta del Nivel 1.
+- **Rama / Commit:** `main` @ pendiente de commit `[HERMES/Nous-Welcome]`.
+- **Cambios clave:**
+  - `src/entities/Player.ts`: expone estado `isSlowed` sin cambiar la aplicación de la mecánica.
+  - `src/scenes/LevelTelemetry.ts` y `src/types/game.ts`: añaden `playerSlowed` y `hudStatusNotice` de forma opcional, más el texto `statusNotice` en el snapshot compartido del HUD.
+  - `src/scenes/HudScene.ts`: muestra `¡MARCHA LENTA! SALTA O USA DASH` mientras aplica el efecto; el aviso de congelamiento conserva prioridad.
+  - `tests/slow-zone-feedback.spec.ts`: verifica E2E el estado al entrar y salir de la zona y falla ante errores de consola.
+- **Verificación:** `PLAYWRIGHT_PORT=4174 npm run verify` en verde (`tsc --noEmit`, `vite build`, 18/18 tests E2E Playwright sin `console.error` ni `pageerror`). Vite conserva la advertencia existente de bundle principal >500 kB.
+- **Notas para el siguiente agente:** Validar legibilidad del aviso en pantalla móvil; revisar la siguiente propuesta del HUD de tokens dorados.

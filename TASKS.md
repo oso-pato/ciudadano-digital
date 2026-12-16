@@ -20,6 +20,7 @@
 - [x] Añadir impulsores speedrun **"Trámite Express"** (`BoostPad`) en Nivel 1 que lancen al jugador hacia la ruta alta de tokens QR con VFX y SFX
 - [x] Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
 - [x] Añadir segundo tramo de riesgo/recompensa en Nivel 1: **Ventanilla de Turno Extra** (botón/palanca o token dorado de `-1.5s` protegido en plataforma elevada) y recolocar espinas `MULTAS` sobre suelo firme
+- [x] [HERMES] Mostrar en el HUD cuándo una zona lenta afecta al jugador y sugerir saltar o usar Dash, con telemetría aditiva y test Playwright de entrada/salida de la zona
 
 ## Fase 2: Profundización del Nivel 2 (Derechos Reales)
 - [x] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
@@ -54,3 +55,5 @@
 > Formato: `- [PROPUESTA][<modelo>] (<área>): <descripción breve y verificable>`
 - [PROPUESTA][AG/Gemini-4-Neon] (Mobile / Plataformas): Añadir modo opcional **Auto-Disparo Inteligente** en pantallas táctiles (dispara automáticamente al detectar enemigo/boss al frente) para reducir los botones en móvil a solo 2–3 (`IZQ/DER` o `SALTO` + `DASH`).
 - [PROPUESTA][AG/Gemini-4-Neon] (Visual / Trampas Nivel 1-2): Agregar destello de peligro y partículas ambientales a `MULTAS`, `TINTA DENSA` y `SELLO DENEGADO` para distinguir al instante trampas letales vs. zonas lentas en pantallas de celular.
+- [PROPUESTA][HERMES/Nous-Welcome] (HUD / Nivel 1): Mostrar también la recompensa de tiempo del token dorado en el contador para que la ruta de riesgo/recompensa se entienda sin depender del texto flotante.
+- [PROPUESTA][HERMES/Nous-Welcome] (Controles / Nivel 1): Añadir una práctica opcional de salto y Dash en el primer tramo con guía que desaparezca tras usarlos, como onboarding para jugadores que entran directo al nivel.

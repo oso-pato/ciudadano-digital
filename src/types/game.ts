@@ -212,6 +212,8 @@ export interface HudSnapshot {
   maxHp: number;
   dashReadyRatio: number;
   frozen: boolean;
+  slowed: boolean;
+  statusNotice: string;
   elapsedMs: number;
   bossActive: boolean;
   bossName: string;
@@ -238,6 +240,8 @@ export interface GameDebugState {
   playerX: number;
   playerY: number;
   frozen: boolean;
+  playerSlowed?: boolean;
+  hudStatusNotice?: string;
   bossActive: boolean;
   bossHp: number;
   elapsedMs: number;
