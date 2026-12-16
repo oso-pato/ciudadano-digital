@@ -92,7 +92,9 @@ function buildToken(
   body.setImmovable(true);
 
   if (golden) {
+    const aux: Phaser.GameObjects.GameObject[] = [];
     const glow = scene.add.image(def.x, def.y, 'token_gold_glow').setDepth(15).setAlpha(0.55);
+    aux.push(glow);
     scene.tweens.add({
       targets: glow,
       alpha: 0.9,
@@ -103,7 +105,7 @@ function buildToken(
       repeat: -1
     });
     if (def.label) {
-      scene.add
+      const labelObj = scene.add
         .text(def.x, def.y + 28, def.label, {
           fontSize: '9px',
           fontStyle: 'bold',
@@ -113,7 +115,9 @@ function buildToken(
         })
         .setOrigin(0.5)
         .setDepth(17);
+      aux.push(labelObj);
     }
+    token.setData('auxObjects', aux);
   }
 
   scene.tweens.add({
@@ -139,6 +143,12 @@ export function collectToken(
   const bonusMs = (token.getData('bonusMs') as number | undefined) ?? QR_BONUS_MS;
   const dashCutMs = (token.getData('dashCutMs') as number | undefined) ?? QR_DASH_CUT_MS;
   const label = token.getData('pickupLabel') as string | undefined;
+  const aux = token.getData('auxObjects') as Phaser.GameObjects.GameObject[] | undefined;
+  if (aux) {
+    for (const obj of aux) {
+      if (obj.active) obj.destroy();
+    }
+  }
   const { x, y } = token;
   token.destroy();
 
