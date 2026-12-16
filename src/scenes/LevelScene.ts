@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { LEVELS } from '../data/levels';
-import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
+import { spawnFloatingText } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
 import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
@@ -11,7 +11,8 @@ import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
 import type { LevelSceneData } from '../utils/fullRun';
-import { buildLevelGeometry, collectToken, triggerTemporaryPlatform } from './LevelBuilders';
+import { buildLevelGeometry } from './LevelBuilders';
+import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
 
@@ -166,100 +167,27 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private setupCollisions(): void {
-    this.physics.add.collider(this.player, this.platforms);
-    this.physics.add.collider(this.player, this.tempPlatforms, (_p, platObj) => {
-      if (this.player.arcadeBody.touching.down) {
-        triggerTemporaryPlatform(this, platObj as Phaser.Physics.Arcade.Image);
+    bindLevelCollisions({
+      scene: this,
+      player: this.player,
+      boss: this.boss,
+      minionsGroup: this.minionsGroup,
+      platforms: this.platforms,
+      tempPlatforms: this.tempPlatforms,
+      slowZones: this.slowZones,
+      spikeZones: this.spikeZones,
+      playerShots: this.playerShots,
+      enemyShots: this.enemyShots,
+      collectibles: this.collectibles,
+      onFrontShieldBlocked: () => {
+        this.frontShieldBlocks += 1;
+      },
+      onTokenPicked: (pickup) => {
+        this.tokensCollected += 1;
+        if (pickup.golden) this.goldenTokensCollected += 1;
+        this.elapsedMs = Math.max(0, this.elapsedMs - pickup.bonusMs);
+        this.player.dashCooldownTotalMs = Math.max(450, this.player.dashCooldownTotalMs - pickup.dashCutMs);
       }
-    });
-    this.physics.add.collider(this.minionsGroup, this.platforms);
-    this.physics.add.collider(this.minionsGroup, this.tempPlatforms);
-
-    const onEnemyShotGround = (shotObj: unknown): void => {
-      const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-      if (shot.getData('kind') === 'debt') spawnBurst(this, shot.x, shot.y + 8, 0xffd33d, 3, 45, 3);
-      else shot.destroy();
-    };
-    this.physics.add.collider(this.enemyShots, this.platforms, onEnemyShotGround);
-    this.physics.add.collider(this.enemyShots, this.tempPlatforms, onEnemyShotGround);
-
-    this.physics.add.overlap(this.player, this.slowZones, () => this.player.applySlow(150));
-    this.physics.add.overlap(this.player, this.spikeZones, () => {
-      this.player.takeDamage(1, this.player.facing * -220);
-    });
-
-    // Group vs Group mantiene orden (shot, minion) y limpia minions destruidos automáticamente
-    this.physics.add.overlap(this.playerShots, this.minionsGroup, (shotObj, minionObj) => {
-      const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-      const minion = minionObj as Minion;
-      if (!shot.active || !minion.active) return;
-      const shotVx = (shot.body as Phaser.Physics.Arcade.Body).velocity.x;
-      shot.destroy();
-      const result = minion.takeDamage(1, shotVx);
-      if (result.blocked) this.frontShieldBlocks += 1;
-    });
-
-    // Sprite vs Group siempre pasa (boss, shot) en Phaser
-    this.physics.add.overlap(this.boss, this.playerShots, (_bossObj, shotObj) => {
-      const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-      if (!this.boss.isBossActive || !shot.active) return;
-      shot.destroy();
-      this.boss.takeDamage(1);
-    });
-
-    this.physics.add.overlap(this.player, this.minionsGroup, (_p, minionObj) => {
-      const minion = minionObj as Minion;
-      if (!minion.active) return;
-      if (this.player.isDashing && minion.kind === 'tramoyista_escudo') {
-        minion.exposeFromDash(2200);
-        return;
-      }
-      this.player.takeDamage(1, this.player.x < minion.x ? -220 : 220);
-    });
-
-    this.physics.add.overlap(this.player, this.boss, () => {
-      if (this.boss.isBossActive) this.player.takeDamage(1, -260);
-    });
-
-    if (this.boss instanceof RegistrySealBoss) {
-      const sealBoss = this.boss;
-      this.physics.add.overlap(this.player, sealBoss.getSealHitbox(), () => {
-        if (sealBoss.isBossActive) this.player.takeDamage(1, -240);
-      });
-      this.physics.add.overlap(this.player, sealBoss.getInkPuddles(), () => {
-        this.player.applySlow(180);
-      });
-      this.physics.add.overlap(this.playerShots, sealBoss.getFolioGroup(), (shotObj, folioObj) => {
-        const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-        const folio = folioObj as Phaser.Physics.Arcade.Sprite;
-        if (!shot.active || !folio.active) return;
-        shot.destroy();
-        sealBoss.damageFolio(1);
-      });
-    }
-
-    this.physics.add.overlap(this.player, this.enemyShots, (_p, shotObj) => {
-      const shot = shotObj as Phaser.Physics.Arcade.Sprite;
-      const kind = shot.getData('kind') as string | undefined;
-      if (kind === 'freeze') {
-        this.player.applyFreeze(1200);
-      } else if (kind === 'push_wave') {
-        const dir = (shot.getData('pushDir') as number | undefined) ?? -1;
-        this.player.applyKnockback(dir * 340, -180);
-        spawnShockwaveRing(this, shot.x, shot.y, 0xffa657, 36);
-        spawnFloatingText(this, this.player.x, this.player.y - 30, '¡EMPUJADO!', '#ffa657', '12px');
-      } else {
-        this.player.takeDamage(1, shot.x > this.player.x ? -200 : 200);
-      }
-      shot.destroy();
-    });
-
-    this.physics.add.overlap(this.player, this.collectibles, (_p, tokenObj) => {
-      const pickup = collectToken(this, tokenObj as Phaser.Physics.Arcade.Sprite);
-      this.tokensCollected += 1;
-      if (pickup.golden) this.goldenTokensCollected += 1;
-      this.elapsedMs = Math.max(0, this.elapsedMs - pickup.bonusMs);
-      this.player.dashCooldownTotalMs = Math.max(450, this.player.dashCooldownTotalMs - pickup.dashCutMs);
     });
   }
 
