@@ -181,3 +181,21 @@
   - El ciclo es determinista respecto al `delta` acumulado del manager; si se reajustan `greenMs/yellowMs/redMs`, revisar el helper `waitForFreshGreen` del spec (espera un flanco no-verde → verde).
   - Pendiente de auditoría visual (Antigravity): el flash de fotomulta es un rectángulo blanco de 300x110 que puede resultar muy plano; valorar convertirlo en cono con degradado. Capturas de referencia: menú con 4 tarjetas limpias, semáforo verde y arena del Radar con barra de boss.
   - Siguiente tarea sugerida: Nivel 4: Aduana e Importaciones (cintas transportadoras + Boss Retenedor de Carga).
+
+## Fase 4 — Iteración 2: Nivel 4 Aduana e Importaciones (OpenCode / DeepSeek)
+- **Tarea:** Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**.
+- **Rama / Commit:** `main` @ commit atómico `[OC/deepseek-v4.1-flash-free] feat(nivel4): implementar Aduana e Importaciones con cintas transportadoras y Boss Retenedor de Carga`.
+- **Cambios clave:**
+  - `src/entities/ConveyorBelt.ts` (121 líneas): `ConveyorBeltManager` con textura procedural `conveyor_belt` animada por `tilePosition` guiada por `delta`, arrastre horizontal del jugador solo si está de pie sobre la cinta (aplicado tras `player.updatePlayer`), cooldown de entrada por cinta y limpieza total en `SHUTDOWN`.
+  - `src/entities/bosses/CustomsHolderBoss.ts` (247 líneas): hereda de `BaseBoss`; máquina de estados determinista `idle → slam_telegraph → slamming → burst`, telegrafiado de carga en el suelo (`customs_slam_zone`), impacto con daño/knockback, ráfagas de cajas físicas (`customs_crate`) y Fase 2 (<50% HP) con contenedores pesados (`customs_container`). Captura referencias antes de `super.takeDamage` y limpia extras en `SHUTDOWN`.
+  - `src/types/game.ts` (275 líneas): `'aduana'` en `LevelId`, `'customs_holder'` en `BossKind`, `ConveyorBeltDef`, `CustomsHolderConfig`, `LevelDefinition.conveyors` y telemetría **aditiva** `conveyorBeltCount` / `conveyorBeltPushes` (sin renombrar campos existentes).
+  - `src/data/levelDefs/aduana.ts` (87 líneas) y `src/data/levelDefs/transito.ts` (108 líneas): definiciones data-driven extraídas para mantener `src/data/levels.ts` (195 líneas) por debajo de 300; `'aduana'` añadido a `LEVEL_ORDER` (Run Completo pasa a 4 trámites).
+  - `src/assets/CustomsTextures.ts` (114 líneas, invocado desde `WorldTextures.ts`): cinta transportadora, caja, contenedor, zona de impacto y sprite `boss_customs_holder`. `src/assets/EnvironmentFactory.ts` (243 líneas) gana tema y carteles de aduana.
+  - `src/audio/SoundFX.ts` (209 líneas): `playCustomsTelegraph`, `playCustomsThrow`, `playCustomsSlam`.
+  - `src/scenes/LevelScene.ts` (245 líneas), `src/scenes/LevelTelemetry.ts` (137 líneas) y `src/scenes/MenuScene.ts` (200 líneas): cableado del manager y del boss, `bossState` compartido, tarjetas compactadas para 4 niveles + Run Completo y tecla `[4]`.
+  - `tests/nivel4-aduana.spec.ts` (nuevo, 2 casos): (1) acceso con `[4]`, arrastre real de la cinta con el jugador en reposo y reinicio limpio con `R`; (2) llegada al Boss Retenedor de Carga, patrón de ataque activo, daño real al boss y reinicio con `R` sin `console.error` ni `pageerror`.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, **17/17** tests E2E Playwright sin errores JS). `wc -l` confirma que ningún archivo de `src/` supera 300 líneas (máximos: `RegistrySealBoss.ts` 299, `Player.ts` 297, `types/game.ts` 275).
+- **Notas para el siguiente agente:**
+  - Las cintas se aplican manualmente en `ConveyorBeltManager.update()` tras `Player.updatePlayer()`; si se mueve ese orden, el arrastre se pierde porque el jugador sobrescribe `velocity.x`.
+  - `bossState` en `window.__GAME_DEBUG__` ya expone los estados del Retenedor (`slam_telegraph`, `slamming`, `burst`); en Fase 2 la ráfaga pasa a 5 proyectiles con un contenedor pesado final.
+  - Pendiente de auditoría visual (Antigravity): revisar el menú con 4 tarjetas compactas + Run Completo, la animación de las cintas y el sprite del Retenedor en arena.

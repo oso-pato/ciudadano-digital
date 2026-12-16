@@ -30,6 +30,15 @@ const TRANSIT_SIGNS = [
   'SIN LICENCIA NO HAY PASO'
 ];
 
+const CUSTOMS_SIGNS = [
+  'ADUANA NACIONAL',
+  'DECLARE MERCANCÍA',
+  'RETENIDO POR REVISIÓN',
+  'ARANCEL PENDIENTE',
+  'SIN FACTURA NO PASA',
+  'ZONA PRIMARIA'
+];
+
 interface LevelTheme {
   farTint: number;
   midTint: number;
@@ -58,6 +67,16 @@ function getLevelTheme(level: LevelDefinition): LevelTheme {
       signTextColor: '#8ef0a5',
       markerColor: '#4f9e66',
       signs: TRANSIT_SIGNS
+    };
+  }
+  if (level.id === 'aduana') {
+    return {
+      farTint: 0x14232c,
+      midTint: 0x1b303c,
+      lightTint: 0x2dd4bf,
+      signTextColor: '#99f6e4',
+      markerColor: '#2c8f86',
+      signs: CUSTOMS_SIGNS
     };
   }
   return {

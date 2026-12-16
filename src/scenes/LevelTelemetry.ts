@@ -2,10 +2,12 @@ import type Phaser from 'phaser';
 import { LEVEL_ORDER } from '../data/levels';
 import { getMedalForTime } from '../effects/GameJuice';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
+import { CustomsHolderBoss } from '../entities/bosses/CustomsHolderBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import type { Minion } from '../entities/Minion';
 import type { Player } from '../entities/Player';
 import type { BoostPadManager } from '../entities/BoostPad';
+import type { ConveyorBeltManager } from '../entities/ConveyorBelt';
 import type { StampPressManager } from '../entities/StampPress';
 import type { TrafficLightManager } from '../entities/TrafficLight';
 import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
@@ -27,6 +29,7 @@ export interface TelemetryParams {
   stampPresses?: StampPressManager;
   boostPads?: BoostPadManager;
   trafficLights?: TrafficLightManager;
+  conveyors?: ConveyorBeltManager;
   fullRun: boolean;
   accumulatedMs: number;
   fullRunCompleted: boolean;
@@ -47,6 +50,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     stampPresses,
     boostPads,
     trafficLights,
+    conveyors,
     fullRun,
     accumulatedMs,
     fullRunCompleted
@@ -87,9 +91,11 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
   const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
+  const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
   const pressTelemetry = stampPresses?.getTelemetry();
   const boostPadTelemetry = boostPads?.getTelemetry();
   const trafficTelemetry = trafficLights?.getTelemetry();
+  const conveyorTelemetry = conveyors?.getTelemetry();
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
@@ -104,7 +110,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     minionCount: minions.filter((m) => m.active).length,
     tokensCollected,
     goldenTokensCollected,
-    bossState: sealBoss?.getSealState() ?? radarBoss?.getRadarState(),
+    bossState:
+      sealBoss?.getSealState() ?? radarBoss?.getRadarState() ?? customsBoss?.getCustomsState(),
     bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
     bossInkPuddles: sealBoss?.getActiveInkPuddleCount(),
     bossShielded: sealBoss?.isShieldActive(),
@@ -120,6 +127,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     boostPadUses: boostPadTelemetry?.uses,
     trafficLightState: trafficTelemetry?.state ?? undefined,
     trafficLightViolations: trafficTelemetry?.violations ?? 0,
+    conveyorBeltCount: conveyorTelemetry?.count ?? 0,
+    conveyorBeltPushes: conveyorTelemetry?.pushes ?? 0,
     fullRun,
     fullRunTotalMs: Math.round(fullRunTotalMs),
     fullRunStageIndex,

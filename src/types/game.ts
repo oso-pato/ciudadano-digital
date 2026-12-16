@@ -1,4 +1,4 @@
-export type LevelId = 'impuestos' | 'derechos_reales' | 'transito';
+export type LevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
 
 export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
@@ -10,7 +10,7 @@ export type MinionKind =
   | 'cajero_impaciente'
   | 'tramoyista_escudo';
 
-export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar';
+export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder';
 
 export type TrafficLightState = 'green' | 'yellow' | 'red';
 
@@ -125,6 +125,31 @@ export interface TrafficRadarConfig {
   sweepDamage: number;
 }
 
+export interface ConveyorBeltDef {
+  /** Centro horizontal de la cinta transportadora. */
+  x: number;
+  /** Y del borde superior del suelo donde se apoya la cinta. */
+  floorY: number;
+  width: number;
+  /** Velocidad de arrastre en px/s (positiva = hacia la derecha, negativa = izquierda). */
+  speed: number;
+  height?: number;
+  label?: string;
+}
+
+export interface CustomsHolderConfig {
+  /** Aviso previo antes de estampar la carga en el suelo. */
+  slamTelegraphMs: number;
+  /** Daño del impacto de carga sobre el jugador. */
+  slamDamage: number;
+  /** Ancho de la zona de impacto del contenedor. */
+  slamWidth: number;
+  /** Crates lanzados en ráfaga por el boss. */
+  burstCount: number;
+  /** Crates lanzados en ráfaga durante la Fase 2 (<50% HP). */
+  phaseTwoBurstCount: number;
+}
+
 export interface RegistrySealConfig {
   telegraphMs: number;
   inkPuddleDurationMs: number;
@@ -146,6 +171,7 @@ export interface BossDef {
   arenaRightX: number;
   registrySeal?: RegistrySealConfig;
   trafficRadar?: TrafficRadarConfig;
+  customsHolder?: CustomsHolderConfig;
 }
 
 export interface TargetTimes {
@@ -174,6 +200,7 @@ export interface LevelDefinition {
   stampPresses?: StampPressDef[];
   boostPads?: BoostPadDef[];
   trafficLights?: TrafficLightDef[];
+  conveyors?: ConveyorBeltDef[];
   boss: BossDef;
 }
 
@@ -232,6 +259,8 @@ export interface GameDebugState {
   boostPadUses?: number;
   trafficLightState?: TrafficLightState;
   trafficLightViolations?: number;
+  conveyorBeltCount?: number;
+  conveyorBeltPushes?: number;
   goldenTokensCollected?: number;
   fullRun?: boolean;
   fullRunTotalMs?: number;

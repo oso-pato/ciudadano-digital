@@ -5,9 +5,11 @@ import { spawnFloatingText } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
 import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
+import { createConveyors, type ConveyorBeltManager } from '../entities/ConveyorBelt';
 import { createStampPresses, type StampPressManager } from '../entities/StampPress';
 import { createTrafficLights, type TrafficLightManager } from '../entities/TrafficLight';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
+import { CustomsHolderBoss } from '../entities/bosses/CustomsHolderBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
@@ -28,6 +30,7 @@ export class LevelScene extends Phaser.Scene {
   private stampPresses?: StampPressManager;
   private boostPads?: BoostPadManager;
   private trafficLights?: TrafficLightManager;
+  private conveyors?: ConveyorBeltManager;
   private fullRun = false;
   private accumulatedMs = 0;
   private fullRunCompleted = false;
@@ -61,6 +64,7 @@ export class LevelScene extends Phaser.Scene {
     this.stampPresses = undefined;
     this.boostPads = undefined;
     this.trafficLights = undefined;
+    this.conveyors = undefined;
     this.fullRun = Boolean(data?.fullRun);
     this.accumulatedMs = this.fullRun ? Math.max(0, data?.accumulatedMs ?? 0) : 0;
     this.fullRunCompleted = false;
@@ -90,6 +94,7 @@ export class LevelScene extends Phaser.Scene {
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
     this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
+    this.conveyors = createConveyors(this, this.levelDef.conveyors, this.player);
 
     this.spawnMinions();
     this.boss = this.createBoss();
@@ -111,6 +116,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.status === 'playing' || this.status === 'boss') {
       this.elapsedMs += delta;
       this.player.updatePlayer(delta);
+      this.conveyors?.update(delta);
       this.stampPresses?.update(delta);
       this.boostPads?.update(delta);
       this.trafficLights?.update(delta);
@@ -160,6 +166,9 @@ export class LevelScene extends Phaser.Scene {
     }
     if (this.levelDef.boss.kind === 'traffic_radar') {
       return new TrafficRadarBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
+    }
+    if (this.levelDef.boss.kind === 'customs_holder') {
+      return new CustomsHolderBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
     }
     return new TaxMonsterBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
   }
@@ -227,6 +236,7 @@ export class LevelScene extends Phaser.Scene {
       stampPresses: this.stampPresses,
       boostPads: this.boostPads,
       trafficLights: this.trafficLights,
+      conveyors: this.conveyors,
       fullRun: this.fullRun,
       accumulatedMs: this.accumulatedMs,
       fullRunCompleted: this.fullRunCompleted

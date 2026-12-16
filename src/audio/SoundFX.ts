@@ -185,6 +185,21 @@ export class SoundFX {
     this.tone('sine', 640, 320, 0.26, 0.07, 0.06);
   }
 
+  public playCustomsTelegraph(): void {
+    this.tone('square', 300, 420, 0.08, 0.06);
+    this.tone('triangle', 380, 520, 0.09, 0.05, 0.12);
+  }
+
+  public playCustomsThrow(): void {
+    this.tone('triangle', 460, 220, 0.12, 0.1);
+    this.tone('sawtooth', 260, 140, 0.1, 0.06, 0.04);
+  }
+
+  public playCustomsSlam(): void {
+    this.tone('sawtooth', 140, 40, 0.22, 0.18);
+    this.tone('square', 210, 70, 0.14, 0.11, 0.03);
+  }
+
   public playVictory(): void {
     this.tone('triangle', 523.25, 523.25, 0.12, 0.15, 0);
     this.tone('triangle', 659.25, 659.25, 0.12, 0.15, 0.1);

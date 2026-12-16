@@ -35,5 +35,5 @@
 
 ## Fase 4: Expansión de Nuevos Niveles (Casos de Uso)
 - [x] Implementar **Nivel 3: Tránsito y Licencias** con mecánica de semáforos (luz roja castiga movimiento) y Boss **Radar Blindado**
-- [ ] [OC] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
+- [x] [REVIEW] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
 - [ ] [AG] Implementar **Nivel 5: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
