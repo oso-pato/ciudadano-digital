@@ -13,5 +13,6 @@ Sigue estrictamente `COLLABORATION.md`, `AGENT_LOOP.md` y `.opencode/commands/lo
 5. Añade o actualiza un test E2E en `tests/` verificando la mecánica sin `console.error` ni `pageerror`.
 6. Ejecuta `npm run verify`. Cuando pase al 100%:
    - Marca la tarea en `TASKS.md` como `[x] [REVIEW]` (si venía de `TASKS.md`).
+   - Agrega **1–2 sugerencias concretas de mejora continua** en la sección `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` (sin duplicar las existentes; enfocadas en jugabilidad móvil de 2–3 botones, mejora visual de trampas/escenarios o pulido de los primeros niveles) para que puedan promoverse a futuras tareas.
    - Agrega el bloque de handoff en `PROGRESS.md` (plantilla de `COLLABORATION.md`).
    - Haz 1 commit atómico con el prefijo obligatorio `[OC/<modelo-activo>] <tipo>(<alcance>): <resumen>`.

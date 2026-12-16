@@ -1,0 +1,29 @@
+# Guía de Sprites Animados Externos (Nano Banana)
+
+Especificación para integrar sprites animados generados con **Nano Banana** dentro de `public/assets/sprites/` con *fallback* automático a las texturas procedurales de `src/assets/TextureFactory.ts` y `src/assets/WorldTextures.ts`.
+
+## Reglas Generales de Exportación
+- **Formato:** PNG con fondo **100% transparente** (sin sombras difusas cortadas ni fondo ajedrezado).
+- **Layout:** *Spritesheet* horizontal en una sola fila (`width = frameWidth * frameCount`, `height = frameHeight`), todos los frames alineados al mismo eje base (pies/ruedas apoyados en la parte inferior del frame).
+- **Estilo:** Pixel art / arcade 16-bit limpio, contorno oscuro (`#0d1117`), paleta de alto contraste para verse nítido en pantallas de celular.
+- **Orientación:**
+  - Personajes y enemigos de niveles laterales (Niveles 1–4): mirando hacia la **derecha (`→`)** (Phaser voltea con `flipX` automáticamente).
+  - Vehículos y obstáculos del Nivel 5 (Tránsito Vertical): vista cenital / ¾ mirando hacia **arriba (`↑`)**.
+
+## Tabla de Sprites Recomendados
+
+| Archivo en `public/assets/sprites/` | Uso | Tamaño por frame | Frames | Animación |
+|---|---|---:|---:|---|
+| `player_sheet.png` | Ciudadano Digital (Niveles 1–4) | `48x48` | `6` | `0`: idle, `1-2`: correr, `3`: salto, `4`: dash, `5`: daño |
+| `minibus_player.png` | Minibús Ciudadano Digital (Nivel 5) | `48x72` | `4` | `0-1`: marcha, `2`: turbo/bocina, `3`: daño/frenazo |
+| `cop_corrupt.png` | Policía Corrupto / Retén (Nivel 5) | `48x48` | `4` | `0-1`: señal de alto/coima, `2-3`: alerta con silbato |
+| `trap_spikes.png` | Trampa de Multas / Pinchos | `64x32` | `2` | `0-1`: brillo metálico/advertencia |
+| `trap_ink_puddle.png` | Charco de Tinta / Sello Rechazo | `96x24` | `3` | `0-2`: burbujeo lento |
+| `trap_stamp_press.png` | Cabezal Prensa "Sello Denegado" | `96x48` | `3` | `0`: reposo, `1`: telegrafiado rojo, `2`: impacto |
+| `trap_traffic_light.png` | Semáforo (Niveles 3 y 5) | `32x64` | `3` | `0`: verde, `1`: amarillo, `2`: rojo |
+| `minion_inspector.png` | Inspector Maltratador | `48x48` | `4` | `0-2`: patrulla, `3`: ataque |
+| `minion_tramoyista.png` | Tramoyista con Escudo | `48x48` | `4` | `0-1`: avance con escudo, `2-3`: vulnerable |
+| `boss_tax_monster.png` | Monstruo de Impuestos (Boss 1) | `96x96` | `4` | `0-1`: idle, `2`: ataque, `3`: Fase 2 furia |
+| `boss_registry_seal.png` | Sello-Tentáculo (Boss 2) | `96x96` | `4` | `0-1`: idle, `2`: golpe sello, `3`: escudo Fase 2 |
+
+> **Nota:** Puedes ir pasando los sprites de uno en uno. El cargador en `BootScene` usará el PNG si existe y mantendrá el sprite procedural automáticamente para los que aún falten.

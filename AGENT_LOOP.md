@@ -13,8 +13,9 @@ Si un agente autónomo ejecuta iteraciones en bucle sobre este proyecto, **debe 
    (`npm run typecheck && npm run build && npm run test:e2e`)
 5. **Si pasa todo:**
    - Marca la tarea como `[x]` en `TASKS.md`.
+   - Añade **1–2 propuestas concretas** en `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` (especialmente al iterar sobre Nivel 1 y Nivel 2: jugabilidad móvil de 2–3 botones, mejora visual de trampas/sprites o pulido speedrun) para futuras tareas.
    - Anota brevemente qué se hizo en `PROGRESS.md`.
-   - Haz `git add -A && git commit -m "feat/fix: <resumen>"`.
+   - Haz `git add -A && git commit -m "[OC/<modelo>] feat/fix: <resumen>"`.
    - Finaliza la iteración para reiniciar con contexto fresco.
 6. **Si falla:**
    - Lee el error exacto de TypeScript, Vite o Playwright y corrígelo.

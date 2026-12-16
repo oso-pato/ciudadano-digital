@@ -35,5 +35,22 @@
 
 ## Fase 4: Expansión de Nuevos Niveles (Casos de Uso)
 - [x] Implementar **Nivel 3: Tránsito y Licencias** con mecánica de semáforos (luz roja castiga movimiento) y Boss **Radar Blindado**
-- [x] [REVIEW] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
-- [ ] [AG] Implementar **Nivel 5: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+- [x] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
+- [ ] [OC] Implementar **Nivel 5: Tránsito Vertical — Minibús del Ciudadano Digital** (avance vertical conduciendo el minibús por carriles, sorteando semáforos en rojo/amarillo, mala señalización / desvíos engañosos, policías corruptos con retenes/coimas, controles simples de 2–3 botones `IZQ`/`DER` + `TURBO/BOCINA`, accesible con `[5]` desde `MenuScene`, telemetría aditiva en `window.__GAME_DEBUG__` y cobertura E2E en `tests/nivel5-minibus.spec.ts`)
+
+## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
+- [ ] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas 2–3 botones con auto-disparo / asistencia táctil y en Nivel 5 vertical `IZQ` + `DER` + `TURBO`, layout responsivo para pantalla de celular, multi-touch y cero regresión en controles de teclado PC)
+- [ ] [OC] Adaptar `MenuScene` y `HudScene` para pantallas móviles pequeñas (tarjetas táctiles grandes, tipografía legible, safe-area y botón rápido de reinicio/pausa sin solapamientos)
+
+## Fase 6: Mejora Visual de Trampas y Pipeline de Sprites Externos (Nano Banana)
+- [ ] [OC] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
+- [ ] [AG] Implementar pipeline de spritesheets animados externos (`public/assets/sprites/`) con fallback automático a texturas procedurales según [SPRITE_SPEC.md](./SPRITE_SPEC.md) para integrar los sprites generados con Nano Banana
+
+## Fase 7: Expansión Futura
+- [ ] [OC] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+
+## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
+> Al cerrar cada iteración del loop (en especial al revisar Nivel 1 y Nivel 2), los agentes deben proponer aquí **1–2 mejoras concretas** que el Arquitecto (`[AG]`) o el usuario podrán promover a tareas oficiales `[ ] [OC]` / `[ ] [AG]`.
+> Formato: `- [PROPUESTA][<modelo>] (<área>): <descripción breve y verificable>`
+- [PROPUESTA][AG/Gemini-4-Neon] (Mobile / Plataformas): Añadir modo opcional **Auto-Disparo Inteligente** en pantallas táctiles (dispara automáticamente al detectar enemigo/boss al frente) para reducir los botones en móvil a solo 2–3 (`IZQ/DER` o `SALTO` + `DASH`).
+- [PROPUESTA][AG/Gemini-4-Neon] (Visual / Trampas Nivel 1-2): Agregar destello de peligro y partículas ambientales a `MULTAS`, `TINTA DENSA` y `SELLO DENEGADO` para distinguir al instante trampas letales vs. zonas lentas en pantallas de celular.

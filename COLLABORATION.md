@@ -79,7 +79,8 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
    - Commitea con prefijo obligatorio de agente y modelo (`[OC/<modelo>] feat(nivel3): ...`, ej. `[OC/deepseek-v4.1-flash-free]`; Antigravity usa `[AG/<modelo>]`, ej. `[AG/Gemini-4-Neon]`) y anota el resumen en `PROGRESS.md`.
 2. **Ronda de auditoría y diseño (1 iteración — Antigravity):**
    - Revisa `git log` y diffs de los últimos 3 commits de OpenCode.
-   - Verifica calidad visual (capturas Playwright), *game feel*, estabilidad de tests y deuda técnica.
+   - Verifica calidad visual (capturas Playwright), *game feel* (incluyendo jugabilidad **mobile-first de 2–3 botones**), estabilidad de tests y deuda técnica.
+   - Revisa la sección `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` y promueve las mejores propuestas a tareas `[ ] [OC]` o `[ ] [AG]`.
    - Refactoriza si algún archivo roza las 300 líneas o hay lógica duplicada.
    - Diseña y etiqueta las siguientes 3 tareas `[OC]` en `TASKS.md` con contratos claros en `src/types/game.ts`.
 
