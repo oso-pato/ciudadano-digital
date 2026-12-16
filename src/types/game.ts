@@ -47,6 +47,9 @@ export interface RegistrySealConfig {
   telegraphMs: number;
   inkPuddleDurationMs: number;
   inkPuddleWidth: number;
+  folioMaxHp: number;
+  folioReshieldMs: number;
+  folioSpawns: Array<{ x: number; y: number }>;
 }
 
 export interface BossDef {
@@ -124,6 +127,9 @@ export interface GameDebugState {
   bossState?: string;
   bossTelegraphActive?: boolean;
   bossInkPuddles?: number;
+  bossShielded?: boolean;
+  bossFolioActive?: boolean;
+  bossFolioHp?: number;
 }
 
 declare global {

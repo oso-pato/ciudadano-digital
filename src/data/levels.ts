@@ -112,17 +112,23 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     boss: {
       kind: 'registry_seal',
       name: 'GUARDIÁN DE DERECHOS REALES',
-      subtitle: 'Sello-Tentáculo Aplastante • Barrido de Escritura',
+      subtitle: 'Sello-Tentáculo • Barrido • Requisito Faltante',
       maxHp: 26,
       spawnX: 2640,
-      spawnY: 420,
+      spawnY: 436,
       triggerX: 1940,
       arenaLeftX: 1880,
       arenaRightX: 2780,
       registrySeal: {
         telegraphMs: 700,
         inkPuddleDurationMs: 3000,
-        inkPuddleWidth: 104
+        inkPuddleWidth: 104,
+        folioMaxHp: 3,
+        folioReshieldMs: 11000,
+        folioSpawns: [
+          { x: 2080, y: 352 },
+          { x: 2420, y: 352 }
+        ]
       }
     }
   }

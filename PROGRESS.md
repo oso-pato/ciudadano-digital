@@ -47,3 +47,15 @@
   - Conectados charcos dinámicos al slow del jugador y telemetría debug (`bossState`, `bossTelegraphActive`, `bossInkPuddles`) en `src/scenes/LevelScene.ts` (298 líneas).
   - Añadido test E2E en `tests/smoke.spec.ts` verificando telegrafiado de 0.7s, aparición y persistencia/expiración de 3s del charco de tinta en Nivel 2.
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 3/3 tests E2E Playwright sin errores JS).
+
+## Fase 2 — Iteración 2: Requisito Faltante y Folio Verde (Derechos Reales)
+- **Tarea completada:** Añadir ataque **Requisito Faltante** en Fase 2 (<50% HP): el Boss activa un escudo invulnerable hasta que el jugador destruye un "Folio Verde" en la arena.
+- **Cambios clave:**
+  - Extendido `RegistrySealConfig` (`folioMaxHp: 3`, `folioReshieldMs: 11000`, `folioSpawns`) y `GameDebugState` (`bossShielded`, `bossFolioActive`, `bossFolioHp`) en `src/types/game.ts` y `src/data/levels.ts`.
+  - Creado `src/entities/bosses/GreenFolioShield.ts` (218 líneas) para el escudo invulnerable pulsante del Boss, el objetivo flotante **Folio Verde** con contador de HP, bloqueo con feedback (`¡ESCUDO! FALTA FOLIO VERDE`) y ruptura con partículas/*shockwave*.
+  - Integrada Fase 2 (<50% HP) y re-invocación periódica del escudo en `src/entities/bosses/RegistrySealBoss.ts` (297 líneas), añadiendo textura `green_folio` en `src/assets/WorldTextures.ts` y SFX de escudo en `src/audio/SoundFX.ts`.
+  - Extraído `src/scenes/LevelTelemetry.ts` (66 líneas) para mantener `src/scenes/LevelScene.ts` en 278 líneas y conectada la colisión `playerShots` <-> `folioGroup`.
+  - Mejorada la respuesta de disparo en `src/entities/Player.ts` (293 líneas) incorporando `JustDown` junto a `isDown` para que pulsaciones breves nunca se pierdan entre frames.
+  - Añadido test E2E completo en `tests/smoke.spec.ts` validando activación de Fase 2 (<50% HP), bloqueo invulnerable del escudo, destrucción del Folio Verde y daño posterior al Boss.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 4/4 tests E2E Playwright sin errores JS).
+

@@ -103,6 +103,23 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
     g.fillCircle(78, 8, 2);
   });
 
+  createTexture(scene, 'green_folio', 30, 38, (g) => {
+    g.fillStyle(0x2ea043, 0.32);
+    g.fillRoundedRect(0, 0, 30, 38, 6);
+    g.fillStyle(0x238636, 1);
+    g.fillRoundedRect(3, 4, 24, 31, 4);
+    g.fillStyle(0x3fb950, 1);
+    g.fillRoundedRect(5, 6, 20, 27, 3);
+    g.fillStyle(0xffd33d, 1);
+    g.fillRoundedRect(9, 2, 12, 5, 2);
+    g.fillStyle(0xecfdf5, 0.95);
+    g.fillRect(8, 12, 14, 3);
+    g.fillRect(8, 18, 14, 2);
+    g.fillRect(8, 23, 10, 2);
+    g.lineStyle(2, 0x7ee787, 0.95);
+    g.strokeRoundedRect(3, 4, 24, 31, 4);
+  });
+
   // Token QR ("Firma Digital") con patrón QR reconocible
   createTexture(scene, 'qr_token', 24, 24, (g) => {
     g.fillStyle(0x0d1117, 1);

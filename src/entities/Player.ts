@@ -179,7 +179,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.dashShift)) ||
         (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.dashAlt))
     );
-    const shootDown = Boolean(this.keys?.shootPrimary.isDown || this.keys?.shootAlt.isDown);
+    const shootDown = Boolean(
+      this.keys?.shootPrimary.isDown ||
+        this.keys?.shootAlt.isDown ||
+        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.shootPrimary)) ||
+        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.shootAlt))
+    );
 
     if (jumpPressed) this.jumpBufferTimerMs = 110;
 

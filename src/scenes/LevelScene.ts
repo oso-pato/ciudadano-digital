@@ -2,15 +2,16 @@ import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { SoundFX } from '../audio/SoundFX';
 import { LEVEL_ORDER, LEVELS } from '../data/levels';
-import { getMedalForTime, spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
+import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
-import type { GameStatus, HudSnapshot, LevelDefinition, LevelId } from '../types/game';
-import { getBestTimeMs, saveBestTimeMs } from '../utils/storage';
+import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
+import { saveBestTimeMs } from '../utils/storage';
 import { buildLevelGeometry, triggerTemporaryPlatform } from './LevelBuilders';
+import { emitLevelTelemetry } from './LevelTelemetry';
 
 interface LevelSceneData {
   levelId?: LevelId;
@@ -193,11 +194,19 @@ export class LevelScene extends Phaser.Scene {
     });
 
     if (this.boss instanceof RegistrySealBoss) {
-      this.physics.add.overlap(this.player, this.boss.getSealHitbox(), () => {
-        if (this.boss.isBossActive) this.player.takeDamage(1, -240);
+      const sealBoss = this.boss;
+      this.physics.add.overlap(this.player, sealBoss.getSealHitbox(), () => {
+        if (sealBoss.isBossActive) this.player.takeDamage(1, -240);
       });
-      this.physics.add.overlap(this.player, this.boss.getInkPuddles(), () => {
+      this.physics.add.overlap(this.player, sealBoss.getInkPuddles(), () => {
         this.player.applySlow(180);
+      });
+      this.physics.add.overlap(this.playerShots, sealBoss.getFolioGroup(), (shotObj, folioObj) => {
+        const shot = shotObj as Phaser.Physics.Arcade.Sprite;
+        const folio = folioObj as Phaser.Physics.Arcade.Sprite;
+        if (!shot.active || !folio.active) return;
+        shot.destroy();
+        sealBoss.damageFolio(1);
       });
     }
 
@@ -255,44 +264,15 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private emitHudAndDebug(): void {
-    const snapshot: HudSnapshot = {
-      levelId: this.levelDef.id,
-      levelTitle: this.levelDef.title,
-      institution: this.levelDef.institution,
-      hp: this.player.hp,
-      maxHp: this.player.maxHp,
-      dashReadyRatio: this.player.dashReadyRatio,
-      frozen: this.player.isFrozen,
+    emitLevelTelemetry({
+      game: this.game,
+      levelDef: this.levelDef,
+      status: this.status,
       elapsedMs: this.elapsedMs,
-      bossActive: this.boss.isBossActive,
-      bossName: this.levelDef.boss.name,
-      bossHp: this.boss.hp,
-      bossMaxHp: this.boss.maxHp,
-      status: this.status,
-      bestMs: getBestTimeMs(this.levelDef.id),
-      medal: getMedalForTime(this.elapsedMs, this.levelDef.targetTimes),
       tokensCollected: this.tokensCollected,
-      tokensTotal: this.levelDef.tokens?.length ?? 0
-    };
-    this.game.events.emit('hud:update', snapshot);
-
-    const sealBoss = this.boss instanceof RegistrySealBoss ? this.boss : null;
-    window.__GAME_DEBUG__ = {
-      scene: 'LevelScene',
-      levelId: this.levelDef.id,
-      status: this.status,
-      playerHp: this.player.hp,
-      playerX: Math.round(this.player.x),
-      playerY: Math.round(this.player.y),
-      frozen: this.player.isFrozen,
-      bossActive: this.boss.isBossActive,
-      bossHp: this.boss.hp,
-      elapsedMs: Math.round(this.elapsedMs),
-      minionCount: this.minions.filter((m) => m.active).length,
-      tokensCollected: this.tokensCollected,
-      bossState: sealBoss?.getSealState(),
-      bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
-      bossInkPuddles: sealBoss?.getActiveInkPuddleCount()
-    };
+      player: this.player,
+      boss: this.boss,
+      minions: this.minions
+    });
   }
 }

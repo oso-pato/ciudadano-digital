@@ -118,6 +118,20 @@ export class SoundFX {
     this.tone('triangle', 220, 65, 0.14, 0.12, 0.03);
   }
 
+  public playShieldUp(): void {
+    this.tone('sine', 300, 740, 0.18, 0.12);
+    this.tone('triangle', 480, 960, 0.16, 0.09, 0.06);
+  }
+
+  public playShieldBlock(): void {
+    this.tone('square', 680, 520, 0.07, 0.08);
+  }
+
+  public playShieldBreak(): void {
+    this.tone('sawtooth', 620, 140, 0.24, 0.15);
+    this.tone('sine', 880, 1240, 0.16, 0.12, 0.05);
+  }
+
   public playFreezeAttack(): void {
     this.tone('sine', 820, 340, 0.22, 0.12);
     this.tone('triangle', 1200, 620, 0.18, 0.08, 0.04);

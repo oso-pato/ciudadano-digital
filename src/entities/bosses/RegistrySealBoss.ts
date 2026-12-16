@@ -4,6 +4,7 @@ import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../../effects
 import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
+import { GreenFolioShield } from './GreenFolioShield';
 import { SealSlamFX } from './SealSlamFX';
 
 type SealState = 'idle' | 'telegraph_slam' | 'slamming' | 'sweep_floor' | 'retracting';
@@ -13,16 +14,20 @@ export class RegistrySealBoss extends BaseBoss {
   private stateTimerMs = 1100;
   private nextAttackIsSweep = false;
   private slamImpacted = false;
+  private phaseTwoTriggered = false;
+  private reshieldTimerMs = 0;
   private cleanedUp = false;
 
   private targetX = 0;
   private readonly floorY = 474;
   private readonly floorSurfaceY = 492;
   private readonly telegraphMs: number;
+  private readonly reshieldMs: number;
 
   private readonly sealHead: Phaser.Physics.Arcade.Image;
   private readonly segments: Phaser.GameObjects.Image[] = [];
   private readonly slamFx: SealSlamFX;
+  private readonly folioShield: GreenFolioShield;
   private readonly onSceneShutdown: () => void;
 
   constructor(
@@ -35,8 +40,14 @@ export class RegistrySealBoss extends BaseBoss {
     this.setDepth(19);
 
     this.telegraphMs = def.registrySeal?.telegraphMs ?? 700;
+    this.reshieldMs = def.registrySeal?.folioReshieldMs ?? 11000;
     const puddleWidth = def.registrySeal?.inkPuddleWidth ?? 104;
     const puddleDurationMs = def.registrySeal?.inkPuddleDurationMs ?? 3000;
+    const folioMaxHp = def.registrySeal?.folioMaxHp ?? 3;
+    const folioSpawns = def.registrySeal?.folioSpawns ?? [
+      { x: 2080, y: 352 },
+      { x: 2420, y: 352 }
+    ];
 
     const body = this.arcadeBody;
     body.setAllowGravity(false);
@@ -59,6 +70,7 @@ export class RegistrySealBoss extends BaseBoss {
     sealBody.enable = false;
 
     this.slamFx = new SealSlamFX(scene, this.x, this.floorSurfaceY, puddleWidth, puddleDurationMs);
+    this.folioShield = new GreenFolioShield(scene, this.x, this.y, folioMaxHp, folioSpawns);
     this.onSceneShutdown = () => this.cleanupExtras();
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
   }
@@ -69,6 +81,10 @@ export class RegistrySealBoss extends BaseBoss {
 
   public getInkPuddles(): Phaser.Physics.Arcade.Group {
     return this.slamFx.getInkPuddlesGroup();
+  }
+
+  public getFolioGroup(): Phaser.Physics.Arcade.Group {
+    return this.folioShield.getFolioGroup();
   }
 
   public getSealState(): SealState {
@@ -83,10 +99,41 @@ export class RegistrySealBoss extends BaseBoss {
     return this.slamFx.getActiveInkPuddleCount();
   }
 
+  public isShieldActive(): boolean {
+    return this.folioShield.isShieldActive();
+  }
+
+  public isFolioActive(): boolean {
+    return this.folioShield.isFolioActive();
+  }
+
+  public getFolioHp(): number {
+    return this.folioShield.getFolioHp();
+  }
+
+  public damageFolio(amount = 1): boolean {
+    const broken = this.folioShield.damageFolio(amount, this.x, this.y);
+    if (broken) {
+      this.reshieldTimerMs = this.reshieldMs;
+    }
+    return broken;
+  }
+
   public override takeDamage(amount = 1): boolean {
+    if (!this.isBossActive || this.isDefeated) return false;
+    if (this.folioShield.isShieldActive()) {
+      this.folioShield.onShieldBlocked(this.x, this.y);
+      return false;
+    }
+
     const defeated = super.takeDamage(amount);
     spawnBurst(this.scene, this.x, this.y, 0xa371f7, 7, 110, 5);
     SoundFX.getInstance().playImpact();
+
+    if (!defeated && !this.phaseTwoTriggered && this.hp < this.maxHp / 2) {
+      this.phaseTwoTriggered = true;
+      this.folioShield.activate(this.x, this.y);
+    }
 
     if (defeated) {
       spawnBurst(this.scene, this.x, this.y, 0xa371f7, 22, 210, 7);
@@ -103,6 +150,7 @@ export class RegistrySealBoss extends BaseBoss {
     this.scene?.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
 
     this.slamFx.destroy();
+    this.folioShield.destroy();
     this.sealHead.destroy();
     for (const seg of this.segments) seg.destroy();
   }
@@ -111,6 +159,13 @@ export class RegistrySealBoss extends BaseBoss {
     if (!this.isBossActive || this.isDefeated) return;
 
     this.slamFx.updatePuddles(deltaMs);
+    this.folioShield.update(deltaMs, this.x, this.y);
+    if (this.phaseTwoTriggered && !this.folioShield.isShieldActive()) {
+      this.reshieldTimerMs -= deltaMs;
+      if (this.reshieldTimerMs <= 0) {
+        this.folioShield.activate(this.x, this.y);
+      }
+    }
     this.stateTimerMs -= deltaMs;
     const sealBody = this.sealHead.body as Phaser.Physics.Arcade.Body;
 
