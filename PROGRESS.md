@@ -103,3 +103,14 @@
   - `tests/full-run.spec.ts`: prueba E2E completa (inicio con `[F]`, reinicio limpio `[R]`, derrota real del Boss 1, transición a Nivel 2 preservando el tiempo acumulado y reinicio al inicio del Run).
 - **Verificación:** `PLAYWRIGHT_PORT=4174 npm run verify` en verde (`tsc --noEmit`, `vite build`, 6/6 tests E2E Playwright sin errores JS).
 - **Notas para el siguiente agente:** Integrar `agent/opencode/fase2-prensas` + `agent/antigravity/run-completo` en `main` y refactorizar preventivamente `RegistrySealBoss.ts` (299) y `Player.ts` (293).
+
+## Fase 1B — Iteración 1 (Antigravity / Gemini-4-Neon)
+- **Tarea:** Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
+- **Rama / Commit:** `agent/antigravity/nivel1-visual-boss` (`[AG/Gemini-4-Neon]`)
+- **Cambios clave:**
+  - `src/scenes/MenuScene.ts` (198 líneas): tarjetas ensanchadas (`720px`), `wordWrap: 530` y botones tipo pill (`JUGAR ▸`, `RUN [F] ▸`) para eliminar el solapamiento detectado en auditoría visual.
+  - `src/assets/EnvironmentFactory.ts` (175 líneas): banner `DESPACHO FINAL` reubicado en `y=88` (libre del HUD), relojes de pared con manecillas animadas, conos de luz fluorescente pulsantes y marcadores speedrun `TRÁMITE 25% / 50% / 75%` con limpieza en `SHUTDOWN`.
+  - `src/entities/bosses/TaxBossFX.ts` (116 líneas) y `src/entities/bosses/TaxMonsterBoss.ts` (216 líneas): telegrafiado previo de `citacion` (mira láser + retícula) y `congelamiento` (halo criogénico), además de aura de furia pulsante con chispas en Fase 2 (`<=50% HP`) y limpieza en `SHUTDOWN`.
+  - `tests/nivel1-polish.spec.ts`: test E2E verificando Fase 2 del Monstruo de Impuestos, ciclo de telegrafiado y reinicio limpio con `R` sin errores JS.
+- **Verificación:** `tsc --noEmit`, `vite build` y `tests/nivel1-polish.spec.ts` en verde (puerto `4174`).
+- **Notas para el siguiente agente:** Integrar junto a `agent/opencode/nivel1-boost-pads`, extraer `LevelCollisions.ts` para bajar `LevelScene.ts` de 299 líneas y re-capturar pantallazos de verificación visual.

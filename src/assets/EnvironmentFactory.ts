@@ -22,8 +22,8 @@ const REGISTRY_SIGNS = [
 ];
 
 /**
- * Renders a layered parallax bureaucratic office background so speedrun velocity
- * feels crisp and each institution has distinct atmosphere.
+ * Renders a layered parallax bureaucratic office background with living clocks,
+ * subtle fluorescent flicker and speedrun sector markers.
  */
 export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition): void {
   const isTax = level.id === 'impuestos';
@@ -31,35 +31,39 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
   const midTint = isTax ? 0x20293a : 0x261f3d;
   const lightTint = isTax ? 0xd29922 : 0xa371f7;
 
-  // Layer 1 (Far parallax): architectural wall panels & frosted tall windows
+  // Layer 1 (Far parallax): architectural wall panels, windows & soft light beams
   const far = scene.add.graphics().setDepth(-30).setScrollFactor(0.18, 0.08);
+  const flickerLights: Phaser.GameObjects.Rectangle[] = [];
   far.fillStyle(farTint, 1);
   for (let x = 0; x < 1800; x += 220) {
     far.fillRect(x, 26, 180, 480);
-    // Frosted window panes
     far.fillStyle(0x273449, 0.55);
-    far.fillRoundedRect(x + 22, 64, 136, 190, 6);
+    far.fillRoundedRect(x + 22, 68, 136, 190, 6);
     far.lineStyle(2, 0x111722, 0.7);
-    far.lineBetween(x + 90, 64, x + 90, 254);
-    far.lineBetween(x + 22, 158, x + 158, 158);
-    // Ceiling fluorescent tube
+    far.lineBetween(x + 90, 68, x + 90, 258);
+    far.lineBetween(x + 22, 162, x + 158, 162);
+    // Ceiling fluorescent fixture + soft volumetric cone
     far.fillStyle(lightTint, 0.35);
-    far.fillRect(x + 36, 36, 108, 5);
-    far.fillStyle(0xe6edf3, 0.65);
-    far.fillRect(x + 42, 37, 96, 3);
+    far.fillRect(x + 36, 40, 108, 5);
+    far.fillStyle(0xe6edf3, 0.7);
+    far.fillRect(x + 42, 41, 96, 3);
+    const beam = scene.add
+      .rectangle(x + 90, 148, 132, 190, lightTint, 0.045)
+      .setDepth(-29)
+      .setScrollFactor(0.18, 0.08);
+    flickerLights.push(beam);
     far.fillStyle(farTint, 1);
   }
 
-  // Layer 2 (Mid parallax): filing cabinets, service counters, clocks & pillars
+  // Layer 2 (Mid parallax): filing cabinets, service counters, living wall clocks & pillars
   const mid = scene.add.graphics().setDepth(-20).setScrollFactor(0.42, 0.15);
+  const clockCenters: Array<{ x: number; y: number }> = [];
   for (let x = 60; x < 2100; x += 280) {
-    // Concrete pillar
     mid.fillStyle(midTint, 0.95);
     mid.fillRect(x, 0, 34, 540);
     mid.fillStyle(0x0d1117, 0.35);
     mid.fillRect(x + 28, 0, 6, 540);
 
-    // Bureaucratic filing cabinet bank
     const cabX = x + 62;
     const cabY = 330;
     mid.fillStyle(0x2b3342, 0.92);
@@ -72,7 +76,6 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
       mid.fillRect(cabX + 29, ry + 11, 16, 4);
     }
 
-    // Service counter window glass
     const winX = x + 154;
     mid.fillStyle(0x161d29, 0.9);
     mid.fillRoundedRect(winX, 340, 104, 152, 4);
@@ -81,17 +84,39 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
     mid.fillStyle(lightTint, 0.45);
     mid.fillRect(winX + 10, 418, 84, 5);
 
-    // Wall clock
     const clkX = x + 196;
     const clkY = 232;
-    mid.fillStyle(0x0d1117, 0.8);
+    mid.fillStyle(0x0d1117, 0.85);
     mid.fillCircle(clkX, clkY, 18);
     mid.lineStyle(2, lightTint, 0.75);
     mid.strokeCircle(clkX, clkY, 18);
-    mid.lineStyle(2, 0xe6edf3, 0.85);
-    mid.lineBetween(clkX, clkY, clkX, clkY - 10);
-    mid.lineBetween(clkX, clkY, clkX + 8, clkY + 3);
+    clockCenters.push({ x: clkX, y: clkY });
   }
+
+  // Animated clock hands + subtle fluorescent pulse (cleaned on SHUTDOWN)
+  const handsGraphics = scene.add.graphics().setDepth(-19).setScrollFactor(0.42, 0.15);
+  let animMs = 0;
+  const onUpdate = (_time: number, delta: number): void => {
+    animMs += delta;
+    handsGraphics.clear();
+    const secAngle = (animMs * 0.0022) % (Math.PI * 2);
+    const minAngle = (animMs * 0.00025 + 1.1) % (Math.PI * 2);
+    for (const c of clockCenters) {
+      handsGraphics.lineStyle(2, 0xe6edf3, 0.9);
+      handsGraphics.lineBetween(c.x, c.y, c.x + Math.cos(minAngle) * 9, c.y + Math.sin(minAngle) * 9);
+      handsGraphics.lineStyle(1.5, lightTint, 0.95);
+      handsGraphics.lineBetween(c.x, c.y, c.x + Math.cos(secAngle) * 13, c.y + Math.sin(secAngle) * 13);
+    }
+    flickerLights.forEach((beam, idx) => {
+      if (beam.active) {
+        beam.setAlpha(0.035 + 0.02 * Math.sin(animMs * 0.003 + idx * 1.4));
+      }
+    });
+  };
+  scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
+  });
 
   // Satirical bureaucratic signs in mid-parallax
   const signs = isTax ? TAX_SIGNS : REGISTRY_SIGNS;
@@ -99,12 +124,11 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
     const sx = 210 + idx * 280;
     const sy = 152 + (idx % 2) * 34;
     const boxW = Math.max(146, label.length * 7.6 + 18);
-    const panel = scene.add
+    scene.add
       .rectangle(sx, sy, boxW, 24, 0x0d1117, 0.78)
       .setStrokeStyle(1, lightTint, 0.75)
       .setDepth(-15)
       .setScrollFactor(0.42, 0.15);
-    void panel;
     scene.add
       .text(sx, sy, label, {
         fontSize: '10px',
@@ -116,16 +140,30 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
       .setScrollFactor(0.42, 0.15);
   });
 
-  // Boss arena ominous architectural frame in world coordinates
+  // Speedrun progress floor markers in world coordinates
+  const sectorStep = Math.floor((level.boss.arenaLeftX - 240) / 3);
+  ['TRÁMITE 25% ▸', 'TRÁMITE 50% ▸', 'TRÁMITE 75% ▸'].forEach((tag, idx) => {
+    const mx = 260 + (idx + 1) * sectorStep;
+    scene.add
+      .text(mx, 480, tag, {
+        fontSize: '10px',
+        fontStyle: 'bold',
+        color: isTax ? '#9e7c34' : '#7c5aa8'
+      })
+      .setOrigin(0.5)
+      .setDepth(-8);
+  });
+
+  // Boss arena ominous architectural frame in world coordinates (banner placed cleanly below HUD)
   const arenaX = level.boss.arenaLeftX;
   const arenaG = scene.add.graphics().setDepth(-10);
   arenaG.fillStyle(0xf85149, 0.06);
   arenaG.fillRect(arenaX, 0, level.boss.arenaRightX - arenaX, level.worldHeight);
-  arenaG.lineStyle(2, 0xf85149, 0.4);
+  arenaG.lineStyle(2, 0xf85149, 0.45);
   arenaG.lineBetween(arenaX, 0, arenaX, level.worldHeight);
 
   scene.add
-    .text(arenaX + 440, 62, `⚠ DESPACHO FINAL: ${level.boss.name} ⚠`, {
+    .text(arenaX + 440, 88, `⚠ DESPACHO FINAL: ${level.boss.name} ⚠`, {
       fontSize: '13px',
       fontStyle: 'bold',
       color: '#ff7b72',

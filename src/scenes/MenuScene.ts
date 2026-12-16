@@ -15,7 +15,7 @@ export class MenuScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#0d1117');
 
     this.add
-      .text(width / 2, 48, 'CIUDADANO DIGITAL', {
+      .text(width / 2, 46, 'CIUDADANO DIGITAL', {
         fontSize: '38px',
         fontStyle: 'bold',
         color: '#58a6ff'
@@ -23,15 +23,19 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(width / 2, 84, 'VS. LA BUROCRACIA — SPEEDRUN EDITION', {
+      .text(width / 2, 82, 'VS. LA BUROCRACIA — SPEEDRUN EDITION', {
         fontSize: '15px',
         color: '#8b949e'
       })
       .setOrigin(0.5);
 
+    const cardWidth = 720;
+    const leftX = width / 2 - cardWidth / 2 + 22;
+    const btnX = width / 2 + cardWidth / 2 - 22;
+
     LEVEL_ORDER.forEach((levelId, idx) => {
       const def = LEVELS[levelId];
-      const y = 152 + idx * 86;
+      const y = 152 + idx * 88;
       const best = getBestTimeMs(levelId);
       const badge = best !== null ? formatMedalBadge(getMedalForTime(best, def.targetTimes)) : null;
       const bestLabel =
@@ -40,40 +44,50 @@ export class MenuScene extends Phaser.Scene {
           : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(def.targetTimes.goldMs)}`;
 
       const card = this.add
-        .rectangle(width / 2, y, 640, 74, 0x161b22)
+        .rectangle(width / 2, y, cardWidth, 76, 0x161b22)
         .setStrokeStyle(2, def.accentColor)
         .setInteractive({ useHandCursor: true });
 
-      this.add.text(width / 2 - 295, y - 26, `${def.order}. ${def.institution.toUpperCase()}`, {
+      this.add.text(leftX, y - 27, `${def.order}. ${def.institution.toUpperCase()}`, {
         fontSize: '17px',
         fontStyle: 'bold',
         color: '#f0f6fc'
       });
 
-      this.add.text(width / 2 - 295, y - 4, def.description, {
+      this.add.text(leftX, y - 4, def.description, {
         fontSize: '12px',
-        color: '#8b949e'
+        color: '#8b949e',
+        wordWrap: { width: 530 }
       });
 
-      this.add.text(width / 2 - 295, y + 14, bestLabel, {
+      this.add.text(leftX, y + 16, bestLabel, {
         fontSize: '12px',
         color: badge ? badge.color : '#00f5d4'
       });
 
+      const pill = this.add
+        .rectangle(btnX - 52, y, 104, 30, 0x1f2937)
+        .setStrokeStyle(1, def.accentColor, 0.85);
       this.add
-        .text(width / 2 + 275, y, '[ JUGAR ]', {
-          fontSize: '14px',
+        .text(btnX - 52, y, 'JUGAR ▸', {
+          fontSize: '13px',
           fontStyle: 'bold',
           color: '#58a6ff'
         })
-        .setOrigin(1, 0.5);
+        .setOrigin(0.5);
 
-      card.on('pointerover', () => card.setFillStyle(0x1f2937));
-      card.on('pointerout', () => card.setFillStyle(0x161b22));
+      card.on('pointerover', () => {
+        card.setFillStyle(0x1f2937);
+        pill.setFillStyle(0x283548);
+      });
+      card.on('pointerout', () => {
+        card.setFillStyle(0x161b22);
+        pill.setFillStyle(0x1f2937);
+      });
       card.on('pointerdown', () => this.startLevel(levelId));
     });
 
-    this.createFullRunCard(width, 344);
+    this.createFullRunCard(width, 348, cardWidth, leftX, btnX);
 
     this.add
       .text(
@@ -115,7 +129,13 @@ export class MenuScene extends Phaser.Scene {
     };
   }
 
-  private createFullRunCard(width: number, y: number): void {
+  private createFullRunCard(
+    width: number,
+    y: number,
+    cardWidth: number,
+    leftX: number,
+    btnX: number
+  ): void {
     const targetTimes = getFullRunTargetTimes();
     const bestFull = getBestFullRunMs();
     const badge = bestFull !== null ? formatMedalBadge(getMedalForTime(bestFull, targetTimes)) : null;
@@ -125,36 +145,46 @@ export class MenuScene extends Phaser.Scene {
         : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(targetTimes.goldMs)}`;
 
     const card = this.add
-      .rectangle(width / 2, y, 640, 82, 0x102027)
+      .rectangle(width / 2, y, cardWidth, 84, 0x102027)
       .setStrokeStyle(2, 0x00f5d4)
       .setInteractive({ useHandCursor: true });
 
-    this.add.text(width / 2 - 295, y - 28, `★ MODO RUN COMPLETO (NIVEL 1 → NIVEL ${LEVEL_ORDER.length})`, {
+    this.add.text(leftX, y - 29, `★ MODO RUN COMPLETO (NIVEL 1 → NIVEL ${LEVEL_ORDER.length})`, {
       fontSize: '17px',
       fontStyle: 'bold',
       color: '#00f5d4'
     });
 
-    this.add.text(width / 2 - 295, y - 4, 'Completa todos los trámites seguidos con cronómetro acumulado total.', {
+    this.add.text(leftX, y - 5, 'Completa todos los trámites seguidos con cronómetro acumulado.', {
       fontSize: '12px',
-      color: '#c9d1d9'
+      color: '#c9d1d9',
+      wordWrap: { width: 530 }
     });
 
-    this.add.text(width / 2 - 295, y + 16, bestLabel, {
+    this.add.text(leftX, y + 16, bestLabel, {
       fontSize: '12px',
       color: badge ? badge.color : '#ffd33d'
     });
 
+    const pill = this.add
+      .rectangle(btnX - 58, y, 116, 32, 0x16313a)
+      .setStrokeStyle(1, 0x00f5d4, 0.9);
     this.add
-      .text(width / 2 + 275, y, '[ RUN [F] ]', {
-        fontSize: '14px',
+      .text(btnX - 58, y, 'RUN [F] ▸', {
+        fontSize: '13px',
         fontStyle: 'bold',
         color: '#00f5d4'
       })
-      .setOrigin(1, 0.5);
+      .setOrigin(0.5);
 
-    card.on('pointerover', () => card.setFillStyle(0x16313a));
-    card.on('pointerout', () => card.setFillStyle(0x102027));
+    card.on('pointerover', () => {
+      card.setFillStyle(0x16313a);
+      pill.setFillStyle(0x1d4350);
+    });
+    card.on('pointerout', () => {
+      card.setFillStyle(0x102027);
+      pill.setFillStyle(0x16313a);
+    });
     card.on('pointerdown', () => this.startFullRun());
   }
 
