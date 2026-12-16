@@ -22,5 +22,5 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek** y **An
 - **Texturas 100% procedurales:** Toda textura nueva debe generarse en `src/assets/TextureFactory.ts` o `src/assets/WorldTextures.ts` (o existir como binario verificado en Playwright).
 - **Telemetría E2E:** Nunca elimines ni renombres campos existentes de `window.__GAME_DEBUG__` (`GameDebugState`); solo agrega campos opcionales cuando añadas tests.
 - **Limpieza en Phaser:** Desuscribe eventos (`scene.events`, `game.events`) y destruye objetos auxiliares en `SHUTDOWN` para evitar fugas al reiniciar con `R`.
-- **Prefijo obligatorio en commits:** Todo commit debe iniciar con `[AG]` (Antigravity) o `[OC]` (OpenCode) seguido del tipo convencional (ej.: `[AG] feat(speedrun): ...`, `[OC] feat(nivel2): ...`).
+- **Prefijo obligatorio en commits:** Todo commit debe iniciar con `[AG/<modelo>]` (Antigravity) o `[OC/<modelo>]` (OpenCode) indicando el modelo activo que hizo el commit, seguido del tipo convencional (ej.: `[AG/Gemini-4-Neon] feat(speedrun): ...`, `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...`).
 - **Tests E2E:** Toda mecánica importante o nivel nuevo requiere cobertura en `tests/smoke.spec.ts` (o nuevo `tests/*.spec.ts`) fallando ante cualquier `console.error` o `pageerror`.

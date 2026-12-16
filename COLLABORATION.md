@@ -76,7 +76,7 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
    - Toma 1 tarea `[OC]` por iteración.
    - Respeta estrictamente el límite de **≤300 líneas** por archivo en `src/`.
    - Ejecuta `npm run verify` (`typecheck && build && test:e2e`).
-   - Commitea con prefijo obligatorio de agente (`[OC] feat(nivel2): ...`, `[OC] fix(e2e): ...`; Antigravity usa `[AG] feat(...): ...`, `[AG] refactor(...): ...`) y anota el resumen en `PROGRESS.md`.
+   - Commitea con prefijo obligatorio de agente y modelo (`[OC/<modelo>] feat(nivel3): ...`, ej. `[OC/deepseek-v4.1-flash-free]`; Antigravity usa `[AG/<modelo>]`, ej. `[AG/Gemini-4-Neon]`) y anota el resumen en `PROGRESS.md`.
 2. **Ronda de auditoría y diseño (1 iteración — Antigravity):**
    - Revisa `git log` y diffs de los últimos 3 commits de OpenCode.
    - Verifica calidad visual (capturas Playwright), *game feel*, estabilidad de tests y deuda técnica.
@@ -94,7 +94,7 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
 5. **Compatibilidad de `window.__GAME_DEBUG__`:** Nunca eliminar ni renombrar campos existentes en `GameDebugState`; solo añadir campos opcionales si nuevos tests los necesitan.
 6. **Limpieza en `SHUTDOWN`:** Todo listener en `scene.events` / `game.events`, *tween* o recurso auxiliar debe limpiarse al reiniciar (`R`) o cambiar de escena.
 7. **Límite de reintentos:** Máximo **4 intentos** por tarea. Si al 4º intento falla `npm run verify`, hacer `git reset --hard HEAD && git clean -fd`, documentar el bloqueo en `PROGRESS.md` y escalar la tarea a `[AG]`.
-8. **Prefijo de autoría en commits:** Todos los commits llevan prefijo `[AG]` (Antigravity) o `[OC]` (OpenCode), por ejemplo `[AG] feat(speedrun): ...` o `[OC] feat(nivel2): ...`. Usa `PLAYWRIGHT_PORT=4174` cuando corras Playwright en paralelo en otro worktree.
+8. **Prefijo de agente y modelo en commits:** Todos los commits llevan prefijo `[AG/<modelo>]` (Antigravity) o `[OC/<modelo>]` (OpenCode) indicando el modelo activo, por ejemplo `[AG/Gemini-4-Neon] feat(speedrun): ...` o `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...`. Usa `PLAYWRIGHT_PORT=4174` cuando corras Playwright en paralelo en otro worktree.
 
 ---
 

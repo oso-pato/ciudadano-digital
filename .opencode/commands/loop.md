@@ -13,5 +13,5 @@ Sigue estrictamente `COLLABORATION.md` y `AGENT_LOOP.md` en tu rol de **OpenCode
    - Mantén intactos todos los campos existentes de `window.__GAME_DEBUG__`.
 5. Añade o actualiza un test E2E en `tests/smoke.spec.ts` (o nuevo spec en `tests/`) que verifique la nueva mecánica sin `console.error` ni `pageerror`.
 6. Ejecuta `npm run verify`.
-   - **Si pasa todo:** marca la tarea en `TASKS.md` como `[x] [REVIEW]`, registra el handoff en `PROGRESS.md` usando la plantilla de `COLLABORATION.md`, y haz `git add -A && git commit -m "[OC] feat/fix(<scope>): <resumen>"`.
+   - **Si pasa todo:** marca la tarea en `TASKS.md` como `[x] [REVIEW]`, registra el handoff en `PROGRESS.md` usando la plantilla de `COLLABORATION.md`, y haz `git add -A && git commit -m "[OC/<modelo-activo>] feat/fix(<scope>): <resumen>"` (por ejemplo `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...`).
    - **Si falla:** corrige hasta un máximo de **4 intentos**. Si al 4º intento sigue fallando, ejecuta `git reset --hard HEAD && git clean -fd`, marca la tarea `[!] [BLOCKED]` y documenta el bloqueo en `PROGRESS.md`.
