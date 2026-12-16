@@ -1,0 +1,13 @@
+Lee AGENT_LOOP.md, ARCHITECTURE.md, PROGRESS.md y TASKS.md.
+
+Elige EXACTAMENTE UNA tarea concreta, visible y de alto impacto:
+- Prioridad 1: Toma la primera tarea pendiente `[ ]` de mayor prioridad en `TASKS.md` (Fase 2, Fase 3 o Fase 4).
+- Prioridad 2 (si ya no quedan tareas en `TASKS.md`): Elige una mejora visible de sprites, efectos visuales, audio procedural, balance o jugabilidad del juego que NO repita las últimas entradas de `PROGRESS.md`.
+
+Requisitos estrictos:
+1. Lee solo los archivos necesarios para esa única tarea.
+2. Mantén todos los archivos en `src/` estrictamente <= 300 líneas (crea helpers modulares si hace falta).
+3. En Phaser, cuida el orden de argumentos de `physics.add.overlap` (`Group vs Group` o `Sprite vs Group`, nunca `Group vs Array`), y limpia listeners/objetos en `SHUTDOWN`.
+4. Toda textura nueva debe generarse en `src/assets/TextureFactory.ts` o `src/assets/WorldTextures.ts` (cero texturas faltantes).
+5. Usa `npm run typecheck` mientras editas y ejecuta `npm run verify` al terminar (debe pasar con exit code 0, incluyendo Playwright).
+6. Al pasar `npm run verify`: marca `[x]` en `TASKS.md` si corresponde, agrega una entrada breve en `PROGRESS.md`, y haz commit usando el prefijo `[OC/<modelo>]`.
