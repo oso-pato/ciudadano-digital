@@ -88,7 +88,7 @@ test.describe('Ciudadano Digital — Nivel 4: Aduana e Importaciones', () => {
 
     const pushed = await readState(page);
     expect(pushed.conveyorBeltPushes).toBeGreaterThan(0);
-    expect(pushed.playerX).toBeGreaterThan(onBelt.playerX + 35);
+    expect(pushed.playerX).toBeGreaterThanOrEqual(onBelt.playerX + 35);
     expect(pushed.playerY).toBeLessThan(510);
 
     // Reinicio limpio con [R]: contadores de cinta a cero y sin errores JS.

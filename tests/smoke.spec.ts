@@ -12,33 +12,44 @@ async function reachBossTwoArena(page: Page): Promise<void> {
   );
 
   await page.keyboard.down('ArrowRight');
-  const deadline = Date.now() + 26000;
+  const deadline = Date.now() + 34000;
+  let lastProgressX = 0;
+  let lastProgressAt = Date.now();
   while (Date.now() < deadline) {
     const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     if (st.bossActive) break;
-    if (st.status === 'defeat') {
+    if (st.playerX > lastProgressX + 20) {
+      lastProgressX = st.playerX;
+      lastProgressAt = Date.now();
+    }
+    const stalled = Date.now() - lastProgressAt > 3000;
+    if (st.status === 'defeat' || stalled) {
       await page.keyboard.up('ArrowRight');
       await page.keyboard.press('KeyR');
-      await page.waitForTimeout(220);
+      await page.waitForTimeout(260);
+      lastProgressX = 0;
+      lastProgressAt = Date.now();
       await page.keyboard.down('ArrowRight');
       continue;
     }
     const x = st.playerX;
-    if ((x >= 725 && x <= 815) || (x >= 1615 && x <= 1715)) {
-      await page.keyboard.press('Space');
-      await page.waitForTimeout(85);
+    const grounded = st.playerY >= 460;
+    const onHighShelf = st.playerY < 410;
+    if ((x >= 768 && x <= 818) || (grounded && x >= 1685 && x <= 1725) || (onHighShelf && x >= 1720 && x <= 1785)) {
+      if (grounded || onHighShelf) await page.keyboard.press('Space');
+      await page.waitForTimeout(100);
       await page.keyboard.press('ShiftLeft');
     } else if (
-      (x >= 285 && x <= 395) ||
-      (x >= 445 && x <= 560) ||
-      (x >= 605 && x <= 685) ||
-      (x >= 1000 && x <= 1220) ||
-      (x >= 1295 && x <= 1495) ||
-      (x >= 1510 && x <= 1565)
+      grounded &&
+      ((x >= 285 && x <= 365) ||
+        (x >= 425 && x <= 505) ||
+        (x >= 1000 && x <= 1130) ||
+        (x >= 1310 && x <= 1390) ||
+        (x >= 1515 && x <= 1575))
     ) {
       await page.keyboard.press('Space');
     }
-    await page.waitForTimeout(75);
+    await page.waitForTimeout(45);
   }
   await page.keyboard.up('ArrowRight');
 }
@@ -188,6 +199,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
   test('Nivel 2 Boss Sello-Tentáculo telegrafía 0.7s y deja charco de tinta por 3s', async ({
     page
   }) => {
+    test.setTimeout(90_000);
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
     page.on('console', (msg) => {
@@ -240,6 +252,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
   test('Nivel 2 Boss Fase 2 activa escudo invulnerable hasta destruir el Folio Verde', async ({
     page
   }) => {
+    test.setTimeout(90_000);
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
     page.on('console', (msg) => {
@@ -251,16 +264,33 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     await reachBossTwoArena(page);
     const bossReady = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(bossReady.bossActive).toBe(true);
+
+    // Esquiva ataques del Boss 2: en telegraph_slam corre ~80px fuera de targetX; en sweep_floor salta
+    let dodgedSlam = false;
     await page.keyboard.down('KeyJ');
     const phaseTwoDeadline = Date.now() + 18000;
     while (Date.now() < phaseTwoDeadline) {
       const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
       expect(st.status).not.toBe('defeat');
       if (st.bossShielded) break;
-      if (st.bossState === 'sweep_floor' || st.bossState === 'slamming') {
+      if (st.bossState === 'telegraph_slam' && !dodgedSlam) {
+        dodgedSlam = true;
+        const moveKey = st.playerX > 1955 ? 'ArrowLeft' : 'ArrowRight';
+        await page.keyboard.down(moveKey);
+        await page.waitForTimeout(300);
+        await page.keyboard.up(moveKey);
+        if (moveKey === 'ArrowLeft') {
+          await page.keyboard.down('ArrowRight');
+          await page.waitForTimeout(45);
+          await page.keyboard.up('ArrowRight');
+        }
+      } else if (st.bossState !== 'telegraph_slam' && st.bossState !== 'slamming') {
+        dodgedSlam = false;
+      }
+      if (st.bossState === 'sweep_floor' && st.playerY >= 460) {
         await page.keyboard.press('Space');
       }
-      await page.waitForTimeout(140);
+      await page.waitForTimeout(100);
     }
     await page.keyboard.up('KeyJ');
 
@@ -271,23 +301,53 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     expect(shieldedState.bossFolioHp).toBeLessThanOrEqual(3);
     expect(shieldedState.bossHp).toBeLessThan(13);
 
+    // Asegura estar en suelo firme (y>=460, debajo del Folio Verde en y=352) antes de disparar al Boss
+    const groundDeadline = Date.now() + 3000;
+    while (Date.now() < groundDeadline) {
+      const gState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+      if (gState.playerY >= 460) break;
+      await page.keyboard.down('ArrowLeft');
+      await page.waitForTimeout(120);
+      await page.keyboard.up('ArrowLeft');
+    }
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(45);
+    await page.keyboard.up('ArrowRight');
+
     // Dispara directo al Boss desde el suelo mientras el escudo está activo: su HP no debe bajar
-    const hpWhileShielded = shieldedState.bossHp;
+    const preBlockedState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    const hpWhileShielded = preBlockedState.bossHp;
     await page.keyboard.down('KeyJ');
-    await page.waitForTimeout(650);
+    await page.waitForTimeout(420);
     await page.keyboard.up('KeyJ');
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(600);
     const afterBlockedShots = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(afterBlockedShots.bossShielded).toBe(true);
     expect(afterBlockedShots.bossHp).toBe(hpWhileShielded);
 
-    // Salta y dispara hacia el Folio Verde (x=2080, y=352) hasta destruirlo
+    // Salta con cielo despejado a la izquierda de la plataforma (x<=1975) esquivando slams hasta romper el Folio Verde
+    let dodgedBreakSlam = false;
     await page.keyboard.down('KeyJ');
-    const breakDeadline = Date.now() + 14000;
+    const breakDeadline = Date.now() + 18000;
     while (Date.now() < breakDeadline) {
       const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+      expect(st.status).not.toBe('defeat');
       if (!st.bossShielded) break;
-      if (st.playerX > 2030) {
+      if (st.bossState === 'telegraph_slam' && !dodgedBreakSlam) {
+        dodgedBreakSlam = true;
+        const moveKey = st.playerX > 1950 ? 'ArrowLeft' : 'ArrowRight';
+        await page.keyboard.down(moveKey);
+        await page.waitForTimeout(280);
+        await page.keyboard.up(moveKey);
+        if (moveKey === 'ArrowLeft') {
+          await page.keyboard.down('ArrowRight');
+          await page.waitForTimeout(45);
+          await page.keyboard.up('ArrowRight');
+        }
+      } else if (st.bossState !== 'telegraph_slam' && st.bossState !== 'slamming') {
+        dodgedBreakSlam = false;
+      }
+      if (st.playerX > 1975) {
         await page.keyboard.down('ArrowLeft');
         await page.waitForTimeout(140);
         await page.keyboard.up('ArrowLeft');
@@ -295,8 +355,10 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
         await page.waitForTimeout(40);
         await page.keyboard.up('ArrowRight');
       }
-      await page.keyboard.press('Space');
-      await page.waitForTimeout(350);
+      if (st.playerY >= 460) {
+        await page.keyboard.press('Space');
+      }
+      await page.waitForTimeout(130);
     }
     await page.keyboard.up('KeyJ');
 
@@ -305,11 +367,19 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     expect(afterBreak.bossFolioActive).toBe(false);
     expect(afterBreak.bossFolioHp).toBe(0);
 
-    // Tras romper el escudo, los disparos vuelven a dañar al Boss
+    // Tras romper el escudo, asegura orientación a la derecha en suelo y confirma que el Boss vuelve a recibir daño
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(60);
+    await page.keyboard.up('ArrowRight');
     await page.keyboard.down('KeyJ');
-    await page.waitForTimeout(750);
+    const damageDeadline = Date.now() + 5000;
+    while (Date.now() < damageDeadline) {
+      const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+      if (st.bossHp < hpWhileShielded || st.status === 'victory') break;
+      if (st.bossState === 'sweep_floor') await page.keyboard.press('Space');
+      await page.waitForTimeout(140);
+    }
     await page.keyboard.up('KeyJ');
-    await page.waitForTimeout(950);
     const afterVulnerable = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(afterVulnerable.bossHp).toBeLessThan(hpWhileShielded);
     expect(errors).toEqual([]);

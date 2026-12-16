@@ -27,11 +27,12 @@ if [ "${#MODELS[@]}" -eq 0 ]; then
   MODELS=("opencode/deepseek-v4.1-flash-free" "opencode/mimo-v2.6-flash-free" "opencode/big-pickle")
 fi
 
-TURN_TIMEOUT="${OPENCODE_TURN_TIMEOUT:-${TURN_TIMEOUT:-900}}"
+TURN_TIMEOUT="${OPENCODE_TURN_TIMEOUT:-${TURN_TIMEOUT:-1200}}"
 START_INDEX="${OPENCODE_START_INDEX:-0}"
 AUTO_COMMIT="${OPENCODE_AUTO_COMMIT:-${AUTO_COMMIT:-1}}"
 AUTO_PUSH="${OPENCODE_AUTO_PUSH:-0}"
 MAX_LINES="${MAX_SRC_LINES:-300}"
+LOG_FILE="${OPENCODE_LOG_FILE:-${LOG_FILE:-/tmp/ciudadano-local-loop.log}}"
 PROMPT_TEXT=""
 
 if [ "${1:-}" = "--prompt-file" ]; then
@@ -83,7 +84,7 @@ ${PROMPT_TEXT}"
 
   TMP_LOG="$(mktemp)"
   set +e
-  timeout "$TURN_TIMEOUT" "$OPENCODE_CMD" run --auto -m "$model" "$FULL_PROMPT" </dev/null 2>&1 | tee "$TMP_LOG"
+  timeout "$TURN_TIMEOUT" "$OPENCODE_CMD" run --auto -m "$model" "$FULL_PROMPT" </dev/null 2>&1 | tee "$TMP_LOG" | tee -a "$LOG_FILE"
   RUN_RC="${PIPESTATUS[0]}"
   set -e
 
@@ -91,7 +92,7 @@ ${PROMPT_TEXT}"
     echo "[$(date '+%H:%M:%S')] Límite/no disponible en $model; rotando al siguiente modelo..."
     rm -f "$TMP_LOG"
     git reset --hard "$before_head" >/dev/null 2>&1 || true
-    git clean -fd >/dev/null 2>&1 || true
+    git clean -fd -e node_modules >/dev/null 2>&1 || true
     continue
   fi
   rm -f "$TMP_LOG"
@@ -99,7 +100,7 @@ ${PROMPT_TEXT}"
   if [ "$RUN_RC" -eq 124 ]; then
     echo "[$(date '+%H:%M:%S')] Timeout (${TURN_TIMEOUT}s) con $model; revirtiendo y rotando..."
     git reset --hard "$before_head" >/dev/null 2>&1 || true
-    git clean -fd >/dev/null 2>&1 || true
+    git clean -fd -e node_modules >/dev/null 2>&1 || true
     continue
   fi
 
@@ -124,7 +125,7 @@ ${PROMPT_TEXT}"
   else
     echo "[$(date '+%H:%M:%S')] Gate falló tras $model; revirtiendo a $before_head y rotando..."
     git reset --hard "$before_head" >/dev/null 2>&1 || true
-    git clean -fd >/dev/null 2>&1 || true
+    git clean -fd -e node_modules >/dev/null 2>&1 || true
   fi
 done
 
