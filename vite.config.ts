@@ -1,16 +1,25 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig({
-  server: {
-    port: 5173,
-    strictPort: true
-  },
-  preview: {
-    port: 4173,
-    strictPort: true
-  },
-  build: {
-    target: 'es2022',
-    sourcemap: true
-  }
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, '.', '');
+  const host = env.VITE_HOST || '127.0.0.1';
+  const devPort = Number(env.VITE_DEV_PORT || 5173);
+  const previewPort = Number(env.VITE_PREVIEW_PORT || 4173);
+
+  return {
+    server: {
+      host,
+      port: devPort,
+      strictPort: true
+    },
+    preview: {
+      host,
+      port: previewPort,
+      strictPort: true
+    },
+    build: {
+      target: 'es2022',
+      sourcemap: true
+    }
+  };
 });

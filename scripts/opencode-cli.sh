@@ -5,6 +5,14 @@ export PATH="$HOME/.opencode/bin:$HOME/.local/bin:/usr/local/bin:$PATH"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# shellcheck source=scripts/load-env.sh
+source "$REPO_ROOT/scripts/load-env.sh"
+load_project_env "$REPO_ROOT/.env"
+
+OPENCODE_CMD="${OPENCODE_BIN:-opencode}"
+LOG_FILE="${OPENCODE_LOG_FILE:-${LOG_FILE:-/tmp/ciudadano-local-loop.log}}"
+PROMPT_FILE="${OPENCODE_PROMPT_FILE:-scripts/loop-prompt.txt}"
+
 PREFERRED_ORDER=(
   "opencode/deepseek-v4.1-flash-free"
   "opencode/glm-5.3-flash-free"
@@ -16,9 +24,14 @@ PREFERRED_ORDER=(
 )
 
 discover_free_models() {
+  if [ -n "${OPENCODE_MODELS:-}" ]; then
+    tr ',' '\n' <<< "$OPENCODE_MODELS" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$'
+    return
+  fi
+
   local raw=""
-  if command -v opencode >/dev/null 2>&1; then
-    raw="$(opencode models 2>/dev/null | grep -E '^opencode/.*(-free|big-pickle)$' || true)"
+  if command -v "$OPENCODE_CMD" >/dev/null 2>&1; then
+    raw="$("$OPENCODE_CMD" models 2>/dev/null | grep -E '^opencode/.*(-free|big-pickle)$' || true)"
   fi
   if [ -z "$raw" ]; then
     printf '%s\n' "${PREFERRED_ORDER[@]}"
@@ -51,17 +64,17 @@ discover_free_models() {
 
 show_help() {
   cat <<'HELP'
-Uso de OpenCode multi-modelo para Ciudadano Digital:
+Uso de OpenCode multi-modelo para Ciudadano Digital (lee .env si existe):
 
   npm run opencode -- --loop [N]        Inicia el loop rotando por todos los modelos -free
-                                        (sin N = infinito; ej. --loop 3 para ciclo 3+1)
-  npm run opencode -- --once            Ejecuta exactamente 1 ronda delegada de TASKS.md
+                                        (usa OPENCODE_MAX_ROUNDS de .env, o 0 = infinito)
+  npm run opencode -- --once            Ejecuta exactamente 1 ronda delegada
   npm run opencode -- --task "<texto>"  Delega una tarea personalizada al worker
-  npm run opencode -- --models          Muestra los modelos -free detectados y su orden
-  npm run opencode -- --log             Sigue en vivo el log (/tmp/ciudadano-local-loop.log)
+  npm run opencode -- --models          Muestra los modelos activos y su orden de rotación
+  npm run opencode -- --log             Sigue en vivo el log configurado en OPENCODE_LOG_FILE
 
 Atajos sin "--":
-  npm run opencode:loop                 Equivalente a --loop (infinito)
+  npm run opencode:loop                 Equivalente a --loop
   npm run opencode:once                 Equivalente a --once
   npm run opencode:models               Equivalente a --models
 HELP
@@ -72,16 +85,16 @@ shift || true
 
 case "$cmd" in
   --loop|loop)
-    exec bash "$REPO_ROOT/scripts/loop-local.sh" "${1:-0}"
+    exec bash "$REPO_ROOT/scripts/loop-local.sh" "${1:-${OPENCODE_MAX_ROUNDS:-0}}"
     ;;
   --once|once)
-    exec bash "$REPO_ROOT/scripts/opencode-worker.sh" --prompt-file "$REPO_ROOT/scripts/loop-prompt.txt"
+    exec bash "$REPO_ROOT/scripts/opencode-worker.sh" --prompt-file "$REPO_ROOT/$PROMPT_FILE"
     ;;
   --task|task)
     exec bash "$REPO_ROOT/scripts/opencode-worker.sh" "$@"
     ;;
   --models|models)
-    echo "Modelos -free disponibles en orden de rotación:"
+    echo "Modelos activos en orden de rotación:"
     i=0
     while IFS= read -r m; do
       [ -z "$m" ] && continue
@@ -90,8 +103,8 @@ case "$cmd" in
     done < <(discover_free_models)
     ;;
   --log|log)
-    touch /tmp/ciudadano-local-loop.log
-    exec tail -n 60 -f /tmp/ciudadano-local-loop.log
+    touch "$LOG_FILE"
+    exec tail -n 60 -f "$LOG_FILE"
     ;;
   --help|-h|help)
     show_help
