@@ -118,6 +118,16 @@ export class SoundFX {
     this.tone('triangle', 220, 65, 0.14, 0.12, 0.03);
   }
 
+  public playStampPressTelegraph(): void {
+    this.tone('square', 340, 460, 0.08, 0.06);
+    this.tone('square', 420, 560, 0.07, 0.05, 0.12);
+  }
+
+  public playStampPressSlam(): void {
+    this.tone('sawtooth', 160, 42, 0.18, 0.18);
+    this.tone('square', 90, 48, 0.12, 0.12, 0.02);
+  }
+
   public playShieldUp(): void {
     this.tone('sine', 300, 740, 0.18, 0.12);
     this.tone('triangle', 480, 960, 0.16, 0.09, 0.06);

@@ -97,10 +97,19 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     expect(afterCombat.playerX).toBeGreaterThan(initialState.playerX + 60);
     expect(afterCombat.elapsedMs).toBeGreaterThan(500);
 
-    // Asegura que el juego no se congeló tras los disparos/impactos (compensando bonos QR de -500ms)
-    await page.waitForTimeout(350);
-    const laterState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    // Asegura que el juego no se congeló tras los disparos/impactos (compensando bonos QR de -500ms).
+    // Espera al reloj del juego (no al de pared) para ser estable bajo carga de CPU.
     const rawBefore = afterCombat.elapsedMs + (afterCombat.tokensCollected ?? 0) * 500;
+    await page.waitForFunction(
+      (baseline) => {
+        const state = window.__GAME_DEBUG__;
+        const raw = (state?.elapsedMs ?? 0) + (state?.tokensCollected ?? 0) * 500;
+        return raw > baseline + 180;
+      },
+      rawBefore,
+      { timeout: 6000 }
+    );
+    const laterState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     const rawAfter = laterState.elapsedMs + (laterState.tokensCollected ?? 0) * 500;
     expect(rawAfter).toBeGreaterThan(rawBefore + 180);
 
@@ -145,16 +154,19 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     );
 
     const start = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
-    // Camina en suelo firme hacia el primer Inspector (~x=550-640) y dispara repetidamente
+    // Camina en suelo firme hacia el primer Inspector (~x=550-640) y dispara repetidamente.
+    // Espera por posición real (no por tiempo de pared) para tolerar carga de CPU.
     await page.keyboard.down('ArrowRight');
-    await page.waitForTimeout(1150);
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) >= 400, {
+      timeout: 8000
+    });
     await page.keyboard.up('ArrowRight');
 
     await page.keyboard.down('KeyJ');
     await page.waitForFunction(
       (initial) => (window.__GAME_DEBUG__?.minionCount ?? 99) < initial,
       start.minionCount,
-      { timeout: 5000 }
+      { timeout: 8000 }
     );
     await page.keyboard.up('KeyJ');
 

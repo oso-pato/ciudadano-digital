@@ -20,7 +20,7 @@
 - [x] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
 - [x] Añadir ataque **Requisito Faltante** en Fase 2 (<50% HP): el Boss activa un escudo invulnerable hasta que el jugador destruye un "Folio Verde" en la arena
 - [x] Añadir segundo esbirro en Derechos Reales: **Tramoyista con Escudo Frontal** (solo recibe daño por la espalda o tras atravesarlo con Dash)
-- [ ] [OC] Añadir prensas mecánicas rítmicas de "Sello Denegado" en el tramo speedrun del Nivel 2
+- [x] [REVIEW] Añadir prensas mecánicas rítmicas de "Sello Denegado" en el tramo speedrun del Nivel 2
 
 ## Fase 3: Sistema Speedrun Completo y Feedback
 - [x] Implementar sistema de medallas (Oro / Plata / Bronce) según `targetTimes` de cada nivel y mostrarlas en `MenuScene` y pantalla de victoria

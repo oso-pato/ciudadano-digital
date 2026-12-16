@@ -5,6 +5,7 @@ import { LEVEL_ORDER, LEVELS } from '../data/levels';
 import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
+import { createStampPresses, type StampPressManager } from '../entities/StampPress';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
@@ -23,6 +24,7 @@ export class LevelScene extends Phaser.Scene {
   private elapsedMs = 0;
   private tokensCollected = 0;
   private frontShieldBlocks = 0;
+  private stampPresses?: StampPressManager;
 
   private player!: Player;
   private boss!: BaseBoss;
@@ -48,6 +50,7 @@ export class LevelScene extends Phaser.Scene {
     this.elapsedMs = 0;
     this.tokensCollected = 0;
     this.frontShieldBlocks = 0;
+    this.stampPresses = undefined;
     this.minions = [];
   }
 
@@ -70,6 +73,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
 
     this.spawnMinions();
     this.boss = this.createBoss();
@@ -90,6 +94,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.status === 'playing' || this.status === 'boss') {
       this.elapsedMs += delta;
       this.player.updatePlayer(delta);
+      this.stampPresses?.update(delta);
 
       for (const minion of this.minions) {
         if (minion.active) minion.updateMinion(delta, this.player);
@@ -281,7 +286,8 @@ export class LevelScene extends Phaser.Scene {
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,
-      minions: this.minions
+      minions: this.minions,
+      stampPresses: this.stampPresses
     });
   }
 }

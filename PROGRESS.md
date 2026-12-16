@@ -69,4 +69,22 @@
   - Añadido test E2E en `tests/smoke.spec.ts` verificando bloqueo frontal y eliminación tras atravesar con Dash.
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 5/5 tests E2E Playwright sin errores JS).
 
+## Fase 2 — Iteración 4: Prensas Rítmicas "Sello Denegado" (Derechos Reales)
+- **Tarea:** Añadir prensas mecánicas rítmicas de "Sello Denegado" en el tramo speedrun del Nivel 2.
+- **Rama / Commit:** `agent/opencode/fase2-prensas` @ commit atómico de esta iteración.
+- **Cambios clave:**
+  - Creado `src/entities/StampPress.ts` (206 líneas): `StampPressManager` con ciclo determinista guiado por `delta` (sin `time.delayedCall` ni tweens), fases `idle → telegraph → slam`, aviso pulsante en el suelo, cabezal que sube/baja, SFX + *screen shake* + partículas en cada impacto y daño/retroceso solo durante la ventana `slam`. Registra su propio `overlap` y limpia todo (incluido el listener de `SHUTDOWN`) en `destroy()`.
+  - Añadido `StampPressDef` y `LevelDefinition.stampPresses` en `src/types/game.ts`, más telemetría **aditiva** en `GameDebugState`: `stampPressCount`, `stampPressTelegraph`, `stampPressSlam`, `stampPressHits` (no se renombró ningún campo existente).
+  - Configuración 100% data-driven en `src/data/levels.ts`: 2 prensas (`x=660`, `offsetMs=1200` y `x=1475`, `offsetMs=600`; `periodMs=2400`, `telegraphMs=620`, `slamMs=220`, `damage=1`) desfasadas para alternarse sin solaparse y sin bloquear el tramo del speedrun.
+  - Texturas procedurales nuevas en `src/assets/WorldTextures.ts`: `stamp_press_frame`, `stamp_press_plate` y `stamp_press_zone` (zona de peligro con franjas de advertencia).
+  - SFX procedurales `playStampPressTelegraph()` / `playStampPressSlam()` en `src/audio/SoundFX.ts`.
+  - Cableado mínimo en `src/scenes/LevelScene.ts` (293 líneas) y `src/scenes/LevelTelemetry.ts` (87 líneas), manteniendo el límite ≤300 líneas.
+  - Nuevo spec `tests/stamp-press.spec.ts` con 2 casos: (1) cadencia rítmica real con telegrafiado y sin `console.error`/`pageerror`; (2) daño real al quedarse bajo la prensa (HP baja y `stampPressHits` sube). Ambos miden el tiempo con el reloj del juego (`elapsedMs`) para no ser frágiles bajo carga de CPU.
+  - Endurecidos dos `waitForTimeout` de `tests/smoke.spec.ts` (Nivel 1) que dependían del reloj de pared: ahora esperan al avance real de `elapsedMs` y a una posición concreta del jugador (`waitForFunction`), eliminando flakiness sin suavizar ninguna aserción.
+- **Verificación:** `npm run typecheck && npm run build && npx playwright test --workers=1` en verde (`tsc --noEmit`, `vite build`, 7/7 tests E2E Playwright sin `console.error` ni `pageerror`; incluye `reachBossTwoArena` de Nivel 2 estable).
+- **Notas para el siguiente agente:**
+  - El ciclo de las prensas es determinista respecto a `elapsedMs` del nivel; si se reajusta el trazado del tramo speedrun, revisar `offsetMs` para que la ruta en suelo del helper E2E (`reachBossTwoArena`) no reciba impactos aleatorios y el Nivel 2 llegue al boss con HP suficiente.
+  - `StampPressManager` acepta nuevas prensas solo añadiendo entradas en `levels.ts` (acuérdate de alternar `offsetMs` en múltiplos de ~600 ms para mantener el ritmo legible).
+  - Pendiente de auditoría visual: comprobar en pantalla completa el marco/columna en `x=1475` (roza el borde de la estantería de `y=320`).
+
 
