@@ -35,7 +35,7 @@ export class MenuScene extends Phaser.Scene {
 
     LEVEL_ORDER.forEach((levelId, idx) => {
       const def = LEVELS[levelId];
-      const y = 152 + idx * 88;
+      const y = 128 + idx * 76;
       const best = getBestTimeMs(levelId);
       const badge = best !== null ? formatMedalBadge(getMedalForTime(best, def.targetTimes)) : null;
       const bestLabel =
@@ -44,23 +44,23 @@ export class MenuScene extends Phaser.Scene {
           : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(def.targetTimes.goldMs)}`;
 
       const card = this.add
-        .rectangle(width / 2, y, cardWidth, 76, 0x161b22)
+        .rectangle(width / 2, y, cardWidth, 68, 0x161b22)
         .setStrokeStyle(2, def.accentColor)
         .setInteractive({ useHandCursor: true });
 
-      this.add.text(leftX, y - 27, `${def.order}. ${def.institution.toUpperCase()}`, {
-        fontSize: '17px',
+      this.add.text(leftX, y - 25, `${def.order}. ${def.institution.toUpperCase()}`, {
+        fontSize: '16px',
         fontStyle: 'bold',
         color: '#f0f6fc'
       });
 
-      this.add.text(leftX, y - 4, def.description, {
+      this.add.text(leftX, y - 3, def.description, {
         fontSize: '12px',
         color: '#8b949e',
-        wordWrap: { width: 530 }
+        wordWrap: { width: 520 }
       });
 
-      this.add.text(leftX, y + 16, bestLabel, {
+      this.add.text(leftX, y + 17, bestLabel, {
         fontSize: '12px',
         color: badge ? badge.color : '#00f5d4'
       });
@@ -87,12 +87,12 @@ export class MenuScene extends Phaser.Scene {
       card.on('pointerdown', () => this.startLevel(levelId));
     });
 
-    this.createFullRunCard(width, 348, cardWidth, leftX, btnX);
+    this.createFullRunCard(width, 354, cardWidth, leftX, btnX);
 
     this.add
       .text(
         width / 2,
-        height - 62,
+        height - 58,
         'Controles: A/D o Flechas = Mover | W/Espacio = Saltar | Shift/K = Dash | J/F = Disparar | R = Reiniciar',
         { fontSize: '13px', color: '#8b949e' }
       )
@@ -101,15 +101,16 @@ export class MenuScene extends Phaser.Scene {
     this.add
       .text(
         width / 2,
-        height - 34,
-        'Pulsa [1] Impuestos  •  [2] Derechos Reales  •  [F] Run Completo  •  [ENTER] Empezar',
-        { fontSize: '13px', color: '#d29922' }
+        height - 32,
+        'Pulsa [1] Impuestos  •  [2] Derechos Reales  •  [3] Tránsito  •  [F] Run Completo  •  [ENTER] Empezar',
+        { fontSize: '12px', color: '#d29922' }
       )
       .setOrigin(0.5);
 
     this.input.keyboard?.on('keydown-ENTER', () => this.startLevel('impuestos'));
     this.input.keyboard?.on('keydown-ONE', () => this.startLevel('impuestos'));
     this.input.keyboard?.on('keydown-TWO', () => this.startLevel('derechos_reales'));
+    this.input.keyboard?.on('keydown-THREE', () => this.startLevel('transito'));
     this.input.keyboard?.on('keydown-F', () => this.startFullRun());
 
     window.__GAME_DEBUG__ = {
@@ -145,29 +146,29 @@ export class MenuScene extends Phaser.Scene {
         : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(targetTimes.goldMs)}`;
 
     const card = this.add
-      .rectangle(width / 2, y, cardWidth, 84, 0x102027)
+      .rectangle(width / 2, y, cardWidth, 64, 0x102027)
       .setStrokeStyle(2, 0x00f5d4)
       .setInteractive({ useHandCursor: true });
 
-    this.add.text(leftX, y - 29, `★ MODO RUN COMPLETO (NIVEL 1 → NIVEL ${LEVEL_ORDER.length})`, {
-      fontSize: '17px',
+    this.add.text(leftX, y - 24, `★ MODO RUN COMPLETO (NIVEL 1 → NIVEL ${LEVEL_ORDER.length})`, {
+      fontSize: '16px',
       fontStyle: 'bold',
       color: '#00f5d4'
     });
 
-    this.add.text(leftX, y - 5, 'Completa todos los trámites seguidos con cronómetro acumulado.', {
+    this.add.text(leftX, y - 1, 'Completa todos los trámites seguidos con cronómetro acumulado.', {
       fontSize: '12px',
       color: '#c9d1d9',
-      wordWrap: { width: 530 }
+      wordWrap: { width: 520 }
     });
 
-    this.add.text(leftX, y + 16, bestLabel, {
+    this.add.text(leftX, y + 18, bestLabel, {
       fontSize: '12px',
       color: badge ? badge.color : '#ffd33d'
     });
 
     const pill = this.add
-      .rectangle(btnX - 58, y, 116, 32, 0x16313a)
+      .rectangle(btnX - 58, y, 116, 30, 0x16313a)
       .setStrokeStyle(1, 0x00f5d4, 0.9);
     this.add
       .text(btnX - 58, y, 'RUN [F] ▸', {

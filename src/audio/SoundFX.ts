@@ -161,6 +161,30 @@ export class SoundFX {
     this.tone('square', 220, 80, 0.08, 0.14);
   }
 
+  public playTrafficLightWarn(): void {
+    this.tone('square', 520, 400, 0.07, 0.05);
+    this.tone('square', 460, 350, 0.07, 0.045, 0.12);
+  }
+
+  public playTrafficFine(): void {
+    this.tone('sawtooth', 320, 120, 0.22, 0.16);
+    this.tone('square', 240, 90, 0.16, 0.1, 0.04);
+  }
+
+  public playRadarFlash(): void {
+    this.tone('sine', 1200, 2400, 0.1, 0.1);
+    this.tone('square', 900, 300, 0.14, 0.08, 0.05);
+  }
+
+  public playTrafficCone(): void {
+    this.tone('triangle', 420, 240, 0.12, 0.09);
+  }
+
+  public playRadarSweep(): void {
+    this.tone('sawtooth', 180, 520, 0.3, 0.1);
+    this.tone('sine', 640, 320, 0.26, 0.07, 0.06);
+  }
+
   public playVictory(): void {
     this.tone('triangle', 523.25, 523.25, 0.12, 0.15, 0);
     this.tone('triangle', 659.25, 659.25, 0.12, 0.15, 0.1);

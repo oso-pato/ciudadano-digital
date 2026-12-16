@@ -1,4 +1,4 @@
-export type LevelId = 'impuestos' | 'derechos_reales';
+export type LevelId = 'impuestos' | 'derechos_reales' | 'transito';
 
 export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
@@ -10,7 +10,9 @@ export type MinionKind =
   | 'cajero_impaciente'
   | 'tramoyista_escudo';
 
-export type BossKind = 'tax_monster' | 'registry_seal';
+export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar';
+
+export type TrafficLightState = 'green' | 'yellow' | 'red';
 
 export type MedalKind = 'gold' | 'silver' | 'bronze' | null;
 
@@ -84,6 +86,45 @@ export interface BoostPadDef {
   label?: string;
 }
 
+export interface TrafficLightDef {
+  /** Centro horizontal del semáforo. */
+  x: number;
+  /** Y del borde superior del suelo firme donde se apoya el poste. */
+  floorY: number;
+  /** Duración de la luz verde. */
+  greenMs: number;
+  /** Duración de la luz amarilla (aviso previo). */
+  yellowMs: number;
+  /** Duración de la luz roja: moverse dentro de la zona conlleva multa. */
+  redMs: number;
+  /** Desfase de ciclo para encadenar varios semáforos. */
+  offsetMs?: number;
+  /** Ancho de la zona de control (luz roja castiga dentro de ella). */
+  width?: number;
+  /** Tiempo mínimo entre dos multas del mismo semáforo. */
+  violationCooldownMs?: number;
+  /** Daño de la multa por luz roja. */
+  damage?: number;
+  label?: string;
+}
+
+export interface TrafficRadarConfig {
+  /** Aviso previo antes del flash de fotomulta. */
+  flashTelegraphMs: number;
+  /** Duración del flash activo. */
+  flashMs: number;
+  /** Alcance horizontal del flash desde el radar. */
+  flashRange: number;
+  /** Número de conos/infracciones lanzados por ráfaga. */
+  coneCount: number;
+  /** Aviso previo del barrido de radar de Fase 2. */
+  sweepTelegraphMs: number;
+  /** Duración del barrido de radar de Fase 2. */
+  sweepMs: number;
+  /** Daño del barrido de radar. */
+  sweepDamage: number;
+}
+
 export interface RegistrySealConfig {
   telegraphMs: number;
   inkPuddleDurationMs: number;
@@ -104,6 +145,7 @@ export interface BossDef {
   arenaLeftX: number;
   arenaRightX: number;
   registrySeal?: RegistrySealConfig;
+  trafficRadar?: TrafficRadarConfig;
 }
 
 export interface TargetTimes {
@@ -131,6 +173,7 @@ export interface LevelDefinition {
   minions: MinionSpawnDef[];
   stampPresses?: StampPressDef[];
   boostPads?: BoostPadDef[];
+  trafficLights?: TrafficLightDef[];
   boss: BossDef;
 }
 
@@ -187,6 +230,8 @@ export interface GameDebugState {
   stampPressHits?: number;
   boostPadCount?: number;
   boostPadUses?: number;
+  trafficLightState?: TrafficLightState;
+  trafficLightViolations?: number;
   goldenTokensCollected?: number;
   fullRun?: boolean;
   fullRunTotalMs?: number;

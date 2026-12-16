@@ -21,15 +21,64 @@ const REGISTRY_SIGNS = [
   'REGISTRO EN TRÁMITE'
 ];
 
+const TRANSIT_SIGNS = [
+  'PARE: LUZ ROJA',
+  'FOTOMULTA ACTIVA',
+  'CONO DE OBRA',
+  'RADAR 360°',
+  'PEAJE ELECTRÓNICO',
+  'SIN LICENCIA NO HAY PASO'
+];
+
+interface LevelTheme {
+  farTint: number;
+  midTint: number;
+  lightTint: number;
+  signTextColor: string;
+  markerColor: string;
+  signs: string[];
+}
+
+function getLevelTheme(level: LevelDefinition): LevelTheme {
+  if (level.id === 'impuestos') {
+    return {
+      farTint: 0x1a2232,
+      midTint: 0x20293a,
+      lightTint: 0xd29922,
+      signTextColor: '#f0c66c',
+      markerColor: '#9e7c34',
+      signs: TAX_SIGNS
+    };
+  }
+  if (level.id === 'transito') {
+    return {
+      farTint: 0x12241d,
+      midTint: 0x173026,
+      lightTint: 0x3fb950,
+      signTextColor: '#8ef0a5',
+      markerColor: '#4f9e66',
+      signs: TRANSIT_SIGNS
+    };
+  }
+  return {
+    farTint: 0x1f1933,
+    midTint: 0x261f3d,
+    lightTint: 0xa371f7,
+    signTextColor: '#d2a8ff',
+    markerColor: '#7c5aa8',
+    signs: REGISTRY_SIGNS
+  };
+}
+
 /**
  * Renders a layered parallax bureaucratic office background with living clocks,
  * subtle fluorescent flicker and speedrun sector markers.
  */
 export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition): void {
-  const isTax = level.id === 'impuestos';
-  const farTint = isTax ? 0x1a2232 : 0x1f1933;
-  const midTint = isTax ? 0x20293a : 0x261f3d;
-  const lightTint = isTax ? 0xd29922 : 0xa371f7;
+  const theme = getLevelTheme(level);
+  const farTint = theme.farTint;
+  const midTint = theme.midTint;
+  const lightTint = theme.lightTint;
 
   // Layer 1 (Far parallax): architectural wall panels, windows & soft light beams
   const far = scene.add.graphics().setDepth(-30).setScrollFactor(0.18, 0.08);
@@ -119,7 +168,7 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
   });
 
   // Satirical bureaucratic signs in mid-parallax
-  const signs = isTax ? TAX_SIGNS : REGISTRY_SIGNS;
+  const signs = theme.signs;
   signs.forEach((label, idx) => {
     const sx = 210 + idx * 280;
     const sy = 152 + (idx % 2) * 34;
@@ -133,7 +182,7 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
       .text(sx, sy, label, {
         fontSize: '10px',
         fontStyle: 'bold',
-        color: isTax ? '#f0c66c' : '#d2a8ff'
+        color: theme.signTextColor
       })
       .setOrigin(0.5)
       .setDepth(-14)
@@ -148,7 +197,7 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
       .text(mx, 480, tag, {
         fontSize: '10px',
         fontStyle: 'bold',
-        color: isTax ? '#9e7c34' : '#7c5aa8'
+        color: theme.markerColor
       })
       .setOrigin(0.5)
       .setDepth(-8);

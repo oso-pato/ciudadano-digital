@@ -7,6 +7,8 @@ import type { Minion } from '../entities/Minion';
 import type { Player } from '../entities/Player';
 import type { BoostPadManager } from '../entities/BoostPad';
 import type { StampPressManager } from '../entities/StampPress';
+import type { TrafficLightManager } from '../entities/TrafficLight';
+import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getBestTimeMs } from '../utils/storage';
@@ -24,6 +26,7 @@ export interface TelemetryParams {
   minions: Minion[];
   stampPresses?: StampPressManager;
   boostPads?: BoostPadManager;
+  trafficLights?: TrafficLightManager;
   fullRun: boolean;
   accumulatedMs: number;
   fullRunCompleted: boolean;
@@ -43,6 +46,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     minions,
     stampPresses,
     boostPads,
+    trafficLights,
     fullRun,
     accumulatedMs,
     fullRunCompleted
@@ -82,8 +86,10 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   game.events.emit('hud:update', snapshot);
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
+  const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
   const pressTelemetry = stampPresses?.getTelemetry();
   const boostPadTelemetry = boostPads?.getTelemetry();
+  const trafficTelemetry = trafficLights?.getTelemetry();
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
@@ -98,7 +104,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     minionCount: minions.filter((m) => m.active).length,
     tokensCollected,
     goldenTokensCollected,
-    bossState: sealBoss?.getSealState(),
+    bossState: sealBoss?.getSealState() ?? radarBoss?.getRadarState(),
     bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
     bossInkPuddles: sealBoss?.getActiveInkPuddleCount(),
     bossShielded: sealBoss?.isShieldActive(),
@@ -112,6 +118,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     stampPressHits: pressTelemetry?.hits,
     boostPadCount: boostPadTelemetry?.count,
     boostPadUses: boostPadTelemetry?.uses,
+    trafficLightState: trafficTelemetry?.state ?? undefined,
+    trafficLightViolations: trafficTelemetry?.violations ?? 0,
     fullRun,
     fullRunTotalMs: Math.round(fullRunTotalMs),
     fullRunStageIndex,

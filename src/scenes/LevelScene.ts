@@ -6,9 +6,11 @@ import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
 import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
 import { createStampPresses, type StampPressManager } from '../entities/StampPress';
+import { createTrafficLights, type TrafficLightManager } from '../entities/TrafficLight';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
+import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
 import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
 import type { LevelSceneData } from '../utils/fullRun';
 import { buildLevelGeometry } from './LevelBuilders';
@@ -25,6 +27,7 @@ export class LevelScene extends Phaser.Scene {
   private frontShieldBlocks = 0;
   private stampPresses?: StampPressManager;
   private boostPads?: BoostPadManager;
+  private trafficLights?: TrafficLightManager;
   private fullRun = false;
   private accumulatedMs = 0;
   private fullRunCompleted = false;
@@ -56,6 +59,8 @@ export class LevelScene extends Phaser.Scene {
     this.goldenTokensCollected = 0;
     this.frontShieldBlocks = 0;
     this.stampPresses = undefined;
+    this.boostPads = undefined;
+    this.trafficLights = undefined;
     this.fullRun = Boolean(data?.fullRun);
     this.accumulatedMs = this.fullRun ? Math.max(0, data?.accumulatedMs ?? 0) : 0;
     this.fullRunCompleted = false;
@@ -84,6 +89,7 @@ export class LevelScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
+    this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
 
     this.spawnMinions();
     this.boss = this.createBoss();
@@ -107,6 +113,7 @@ export class LevelScene extends Phaser.Scene {
       this.player.updatePlayer(delta);
       this.stampPresses?.update(delta);
       this.boostPads?.update(delta);
+      this.trafficLights?.update(delta);
 
       for (const minion of this.minions) {
         if (minion.active) minion.updateMinion(delta, this.player);
@@ -150,6 +157,9 @@ export class LevelScene extends Phaser.Scene {
     };
     if (this.levelDef.boss.kind === 'registry_seal') {
       return new RegistrySealBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
+    }
+    if (this.levelDef.boss.kind === 'traffic_radar') {
+      return new TrafficRadarBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
     }
     return new TaxMonsterBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
   }
@@ -216,6 +226,7 @@ export class LevelScene extends Phaser.Scene {
       minions: this.minions,
       stampPresses: this.stampPresses,
       boostPads: this.boostPads,
+      trafficLights: this.trafficLights,
       fullRun: this.fullRun,
       accumulatedMs: this.accumulatedMs,
       fullRunCompleted: this.fullRunCompleted

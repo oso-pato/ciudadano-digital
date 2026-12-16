@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { generateTransitTextures } from './TransitTextures';
 
 export function createTexture(
   scene: Phaser.Scene,
@@ -259,4 +260,6 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
     g.lineBetween(7, 12, 16, 6);
     g.lineBetween(24, 42, 33, 32);
   });
+
+  generateTransitTextures(scene);
 }
