@@ -26,8 +26,15 @@ async function reachBossTwoArena(page: Page): Promise<void> {
     const x = st.playerX;
     if ((x >= 725 && x <= 815) || (x >= 1615 && x <= 1715)) {
       await page.keyboard.press('Space');
+      await page.waitForTimeout(85);
       await page.keyboard.press('ShiftLeft');
-    } else if ((x >= 440 && x <= 560) || (x >= 1000 && x <= 1220) || (x >= 1480 && x <= 1565)) {
+    } else if (
+      (x >= 285 && x <= 395) ||
+      (x >= 445 && x <= 560) ||
+      (x >= 1000 && x <= 1220) ||
+      (x >= 1295 && x <= 1410) ||
+      (x >= 1480 && x <= 1565)
+    ) {
       await page.keyboard.press('Space');
     }
     await page.waitForTimeout(75);
