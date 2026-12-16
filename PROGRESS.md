@@ -106,7 +106,7 @@
 
 ## Fase 1B — Iteración 1 (OpenCode / DeepSeek)
 - **Tarea:** Añadir impulsores speedrun **"Trámite Express"** (`BoostPad`) en Nivel 1 que lancen al jugador hacia la ruta alta de tokens QR con VFX y SFX.
-- **Rama / Commit:** `agent/opencode/nivel1-boost-pads` @ commit atómico de esta iteración.
+- **Rama / Commit:** `agent/opencode/nivel1-boost-pads` @ `24e7856` (`[OC/deepseek-v4.1-flash-free]`).
 - **Cambios clave:**
   - Creado `src/entities/BoostPad.ts` (189 líneas): `BoostPadManager` con pads procedurales, pulso de resplandor determinista guiado por `delta` (sin tweens), impulso vertical diferido a `update()` para que el collider jugador-suelo no cancele la velocidad, cooldown por pad y guardas (`grounded`, `isDashing`, `isFrozen`, `hp > 0`). Registra su propio `overlap` y limpia sprite a sprite en `SHUTDOWN` (sin `staticGroup.clear(true, true)`).
   - Añadido `BoostPadDef` y `LevelDefinition.boostPads` en `src/types/game.ts`, más telemetría **aditiva** en `GameDebugState`: `boostPadCount`, `boostPadUses` (ningún campo existente renombrado).
@@ -120,3 +120,14 @@
   - El primer pad (`x=478`) se movió desde `x=170` porque su lanzamiento hacía aterrizar al jugador sobre la plataforma de tokens (`x=260..420`) y rompía la ruta del smoke test que dispara al Inspector desde el suelo (`tests/smoke.spec.ts:136`). Evitar colocar pads delante de esa plataforma.
   - `BoostPadManager` acepta nuevos pads solo añadiendo entradas en `levels.ts`; mantén columnas verticales libres sobre cada pad (sin plataformas a menos de ~40px del centro) y deja la zona de disparo estrecha (`≤30px`) para no activarse con roces accidentales.
   - Pendiente de auditoría visual (Antigravity): comprobar en pantalla el cartel de `x=478` sobre la zona `FILA LENTA` y el pequeño solape del pad de `x=1586` con las espinas `RECARGOS`.
+
+## Fase 1B — Iteración 1 (Antigravity / Gemini-4-Neon)
+- **Tarea:** Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
+- **Rama / Commit:** `agent/antigravity/nivel1-visual-boss` @ `29ca9a0` (`[AG/Gemini-4-Neon]`)
+- **Cambios clave:**
+  - `src/scenes/MenuScene.ts` (198 líneas): tarjetas ensanchadas (`720px`), `wordWrap: 530` y botones tipo pill (`JUGAR ▸`, `RUN [F] ▸`) para eliminar el solapamiento detectado en auditoría visual.
+  - `src/assets/EnvironmentFactory.ts` (175 líneas): banner `DESPACHO FINAL` reubicado en `y=88` (libre del HUD), relojes de pared con manecillas animadas, conos de luz fluorescente pulsantes y marcadores speedrun `TRÁMITE 25% / 50% / 75%` con limpieza en `SHUTDOWN`.
+  - `src/entities/bosses/TaxBossFX.ts` (116 líneas) y `src/entities/bosses/TaxMonsterBoss.ts` (216 líneas): telegrafiado previo de `citacion` (mira láser + retícula) y `congelamiento` (halo criogénico), además de aura de furia pulsante con chispas en Fase 2 (`<=50% HP`) y limpieza en `SHUTDOWN`.
+  - `tests/nivel1-polish.spec.ts`: test E2E verificando Fase 2 del Monstruo de Impuestos, ciclo de telegrafiado y reinicio limpio con `R` sin errores JS.
+- **Verificación:** `tsc --noEmit`, `vite build` y `tests/nivel1-polish.spec.ts` en verde (puerto `4174`).
+- **Notas para el siguiente agente:** Integrar junto a `agent/opencode/nivel1-boost-pads`, extraer `LevelCollisions.ts` para bajar `LevelScene.ts` de 299 líneas y re-capturar pantallazos de verificación visual.

@@ -8,15 +8,23 @@ import {
 import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
+import { TaxBossFX } from './TaxBossFX';
 
 type TaxAttackPattern = 'deudas_infinitas' | 'citacion' | 'congelamiento';
 
 export class TaxMonsterBoss extends BaseBoss {
-  private attackCooldownMs = 1200;
+  private attackCooldownMs = 1150;
   private patternIndex = 0;
   private floatPhase = 0;
   private phaseTwoTriggered = false;
+  private pendingAttack: Exclude<TaxAttackPattern, 'deudas_infinitas'> | null = null;
+  private telegraphRemainingMs = 0;
+  private aimedX = 0;
+  private aimedY = 0;
+  private cleanedUp = false;
 
+  private readonly bossFx: TaxBossFX;
+  private readonly onSceneShutdown: () => void;
   private readonly patterns: TaxAttackPattern[] = [
     'deudas_infinitas',
     'citacion',
@@ -36,6 +44,10 @@ export class TaxMonsterBoss extends BaseBoss {
     body.setImmovable(true);
     body.setSize(66, 76);
     body.setOffset(8, 6);
+
+    this.bossFx = new TaxBossFX(scene, def.spawnX, def.spawnY);
+    this.onSceneShutdown = (): void => this.cleanupExtras();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
   }
 
   public override takeDamage(amount = 1): boolean {
@@ -49,9 +61,7 @@ export class TaxMonsterBoss extends BaseBoss {
 
     if (!defeated && !this.phaseTwoTriggered && this.hp <= this.maxHp / 2) {
       this.phaseTwoTriggered = true;
-      scene.cameras.main.shake(180, 0.012);
-      spawnShockwaveRing(scene, x, y, 0xf85149, 76);
-      spawnFloatingText(scene, x, y - 54, '¡MORA ACUMULADA! FASE 2', '#ff7b72', '14px');
+      this.bossFx.triggerPhaseTwoTransition(x, y);
       SoundFX.getInstance().playBossAttack();
     }
 
@@ -65,6 +75,13 @@ export class TaxMonsterBoss extends BaseBoss {
     return defeated;
   }
 
+  protected override cleanupExtras(): void {
+    if (this.cleanedUp) return;
+    this.cleanedUp = true;
+    this.scene?.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
+    this.bossFx.destroy();
+  }
+
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
 
@@ -72,28 +89,45 @@ export class TaxMonsterBoss extends BaseBoss {
     this.floatPhase += deltaMs * (enraged ? 0.0045 : 0.003);
     this.y = this.bossDef.spawnY - 40 + Math.sin(this.floatPhase) * 42;
     this.setFlipX(player.x < this.x);
+    this.bossFx.update(deltaMs, this.x, this.y, enraged);
+
+    const pace = enraged ? 0.78 : 1;
+
+    if (this.pendingAttack) {
+      this.telegraphRemainingMs -= deltaMs;
+      if (this.telegraphRemainingMs > 0) return;
+
+      const attack = this.pendingAttack;
+      this.pendingAttack = null;
+      this.bossFx.clearTelegraph();
+      if (attack === 'citacion') {
+        this.castCitation(enraged);
+        this.attackCooldownMs = Math.round(1120 * pace);
+      } else {
+        this.castAccountFreeze();
+        this.attackCooldownMs = Math.round(1550 * pace);
+      }
+      return;
+    }
 
     this.attackCooldownMs -= deltaMs;
     if (this.attackCooldownMs > 0) return;
 
     const pattern = this.patterns[this.patternIndex % this.patterns.length];
     this.patternIndex += 1;
-    const pace = enraged ? 0.78 : 1;
 
-    switch (pattern) {
-      case 'deudas_infinitas':
-        this.castInfiniteDebts(enraged);
-        this.attackCooldownMs = Math.round(1500 * pace);
-        break;
-      case 'citacion':
-        this.castCitation(player, enraged);
-        this.attackCooldownMs = Math.round(1200 * pace);
-        break;
-      case 'congelamiento':
-        this.castAccountFreeze(player);
-        this.attackCooldownMs = Math.round(1650 * pace);
-        break;
+    if (pattern === 'deudas_infinitas') {
+      this.castInfiniteDebts(enraged);
+      this.attackCooldownMs = Math.round(1500 * pace);
+      return;
     }
+
+    this.pendingAttack = pattern;
+    this.aimedX = player.x;
+    this.aimedY = player.y;
+    const telegraphMs = Math.round((pattern === 'citacion' ? 320 : 340) * pace);
+    this.telegraphRemainingMs = telegraphMs;
+    this.bossFx.startTelegraph(pattern, telegraphMs, this.aimedX, this.aimedY);
   }
 
   private castInfiniteDebts(enraged: boolean): void {
@@ -132,9 +166,9 @@ export class TaxMonsterBoss extends BaseBoss {
     }
   }
 
-  private castCitation(player: Player, enraged: boolean): void {
+  private castCitation(enraged: boolean): void {
     const offsets = enraged ? [-0.14, 0, 0.14] : [0];
-    const baseAngle = Phaser.Math.Angle.Between(this.x, this.y, player.x, player.y);
+    const baseAngle = Phaser.Math.Angle.Between(this.x, this.y, this.aimedX, this.aimedY);
     const speed = enraged ? 420 : 390;
 
     spawnFloatingText(this.scene, this.x - 10, this.y - 48, '¡CITACIÓN!', '#ffa657', '11px');
@@ -158,7 +192,7 @@ export class TaxMonsterBoss extends BaseBoss {
     }
   }
 
-  private castAccountFreeze(player: Player): void {
+  private castAccountFreeze(): void {
     spawnShockwaveRing(this.scene, this.x - 26, this.y + 8, 0x38bdf8, 34);
     spawnFloatingText(this.scene, this.x - 10, this.y - 48, 'CONGELAR CUENTA', '#7dd3fc', '11px');
     SoundFX.getInstance().playFreezeAttack();
@@ -172,7 +206,7 @@ export class TaxMonsterBoss extends BaseBoss {
 
     const body = orb.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    const angle = Phaser.Math.Angle.Between(this.x, this.y, player.x, player.y);
+    const angle = Phaser.Math.Angle.Between(this.x, this.y, this.aimedX, this.aimedY);
     const speed = 310;
     body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
     orb.setDepth(22);
