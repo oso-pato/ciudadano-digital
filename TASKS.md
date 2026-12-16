@@ -24,7 +24,7 @@
 
 ## Fase 3: Sistema Speedrun Completo y Feedback
 - [x] Implementar sistema de medallas (Oro / Plata / Bronce) según `targetTimes` de cada nivel y mostrarlas en `MenuScene` y pantalla de victoria
-- [ ] [OC] Implementar modo "Run Completo" (jugar Nivel 1 -> Nivel 2 seguidos con tiempo acumulado total)
+- [x] Implementar modo "Run Completo" (jugar Nivel 1 -> Nivel 2 seguidos con tiempo acumulado total)
 - [x] Añadir efectos de sonido procedurales con Web Audio API (`src/audio/SoundFX.ts`: salto, dash, disparo, golpe, sello, congelamiento, victoria) sin archivos MP3 externos
 - [x] Añadir *screen shake* sutil, *hitstop* corto en golpes críticos y partículas al derrotar esbirros y bosses
 

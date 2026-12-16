@@ -70,3 +70,18 @@
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 5/5 tests E2E Playwright sin errores JS).
 
 
+
+## Fase 3 — Iteración 1 (Antigravity)
+- **Tarea:** Implementar modo "Run Completo" (jugar Nivel 1 -> Nivel 2 seguidos con tiempo acumulado total)
+- **Rama / Commit:** `agent/antigravity/run-completo` (`[AG]`)
+- **Cambios clave:**
+  - `src/utils/fullRun.ts` (79 líneas): helper data-driven para tiempos objetivo acumulados del Run Completo, persistencia de récord (`localStorage`), avance entre niveles y reinicio completo.
+  - `src/scenes/LevelFlow.ts` (83 líneas): extracción de hotkeys (`R`, `ESC`, `N`, `ENTER`), resolución de victoria de boss (incluyendo auto-avance limpio en Run Completo) y barrido de proyectiles para mantener `src/scenes/LevelScene.ts` en 288 líneas.
+  - `src/scenes/MenuScene.ts` (168 líneas): tarjeta destacada `MODO RUN COMPLETO` con récord, medalla y atajo `[F]`.
+  - `src/scenes/HudScene.ts` (182 líneas) y `src/scenes/LevelTelemetry.ts` (103 líneas): indicador `RUN COMPLETO • TRÁMITE X/Y`, cronómetro acumulado total, medalla en vivo y overlays de trámite intermedio y cierre final.
+  - `src/entities/bosses/TaxMonsterBoss.ts` (182 líneas) y `src/entities/bosses/RegistrySealBoss.ts` (299 líneas): corregido bug crítico (`TypeError` al acceder a `this.scene` después de `super.takeDamage()` / `this.destroy()` en el golpe final `bossHp: 1 -> 0`).
+  - `playwright.config.ts`: soporte `PLAYWRIGHT_PORT` para ejecución paralela multi-worktree y `workers: 1` para estabilidad determinista.
+  - `AGENTS.md`, `COLLABORATION.md`, `.opencode/commands/loop.md`: convención obligatoria de prefijos `[AG]` / `[OC]` en commits.
+  - `tests/full-run.spec.ts`: prueba E2E completa (inicio con `[F]`, reinicio limpio `[R]`, derrota real del Boss 1, transición a Nivel 2 preservando el tiempo acumulado y reinicio al inicio del Run).
+- **Verificación:** `PLAYWRIGHT_PORT=4174 npm run verify` en verde (`tsc --noEmit`, `vite build`, 6/6 tests E2E Playwright sin errores JS).
+- **Notas para el siguiente agente:** Integrar `agent/opencode/fase2-prensas` + `agent/antigravity/run-completo` en `main` y refactorizar preventivamente `RegistrySealBoss.ts` (299) y `Player.ts` (293).

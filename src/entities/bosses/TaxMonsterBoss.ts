@@ -39,23 +39,27 @@ export class TaxMonsterBoss extends BaseBoss {
   }
 
   public override takeDamage(amount = 1): boolean {
+    const scene = this.scene;
+    const { x, y } = this;
     const defeated = super.takeDamage(amount);
-    spawnBurst(this.scene, this.x, this.y, 0xffd33d, 7, 110, 5);
+    if (!scene) return defeated;
+
+    spawnBurst(scene, x, y, 0xffd33d, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
     if (!defeated && !this.phaseTwoTriggered && this.hp <= this.maxHp / 2) {
       this.phaseTwoTriggered = true;
-      this.scene.cameras.main.shake(180, 0.012);
-      spawnShockwaveRing(this.scene, this.x, this.y, 0xf85149, 76);
-      spawnFloatingText(this.scene, this.x, this.y - 54, '¡MORA ACUMULADA! FASE 2', '#ff7b72', '14px');
+      scene.cameras.main.shake(180, 0.012);
+      spawnShockwaveRing(scene, x, y, 0xf85149, 76);
+      spawnFloatingText(scene, x, y - 54, '¡MORA ACUMULADA! FASE 2', '#ff7b72', '14px');
       SoundFX.getInstance().playBossAttack();
     }
 
     if (defeated) {
-      spawnBurst(this.scene, this.x, this.y, 0xffd33d, 22, 210, 7);
-      spawnShockwaveRing(this.scene, this.x, this.y, 0x00f5d4, 96);
-      spawnFloatingText(this.scene, this.x, this.y - 40, '¡IMPUESTOS DIGITALIZADOS!', '#00f5d4', '16px');
-      this.scene.cameras.main.shake(220, 0.014);
+      spawnBurst(scene, x, y, 0xffd33d, 22, 210, 7);
+      spawnShockwaveRing(scene, x, y, 0x00f5d4, 96);
+      spawnFloatingText(scene, x, y - 40, '¡IMPUESTOS DIGITALIZADOS!', '#00f5d4', '16px');
+      scene.cameras.main.shake(220, 0.014);
     }
 
     return defeated;

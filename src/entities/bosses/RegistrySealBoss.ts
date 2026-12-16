@@ -126,20 +126,22 @@ export class RegistrySealBoss extends BaseBoss {
       return false;
     }
 
+    const { scene, x, y } = this;
     const defeated = super.takeDamage(amount);
-    spawnBurst(this.scene, this.x, this.y, 0xa371f7, 7, 110, 5);
+    if (!scene) return defeated;
+    spawnBurst(scene, x, y, 0xa371f7, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
     if (!defeated && !this.phaseTwoTriggered && this.hp < this.maxHp / 2) {
       this.phaseTwoTriggered = true;
-      this.folioShield.activate(this.x, this.y);
+      this.folioShield.activate(x, y);
     }
 
     if (defeated) {
-      spawnBurst(this.scene, this.x, this.y, 0xa371f7, 22, 210, 7);
-      spawnShockwaveRing(this.scene, this.x, this.y, 0x00f5d4, 96);
-      spawnFloatingText(this.scene, this.x, this.y - 40, '¡FOLIO LIBERADO!', '#00f5d4', '16px');
-      this.scene.cameras.main.shake(220, 0.014);
+      spawnBurst(scene, x, y, 0xa371f7, 22, 210, 7);
+      spawnShockwaveRing(scene, x, y, 0x00f5d4, 96);
+      spawnFloatingText(scene, x, y - 40, '¡FOLIO LIBERADO!', '#00f5d4', '16px');
+      scene.cameras.main.shake(220, 0.014);
     }
     return defeated;
   }

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { SoundFX } from '../audio/SoundFX';
-import { LEVEL_ORDER, LEVELS } from '../data/levels';
+import { LEVELS } from '../data/levels';
 import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
@@ -9,13 +9,10 @@ import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
-import { saveBestTimeMs } from '../utils/storage';
+import type { LevelSceneData } from '../utils/fullRun';
 import { buildLevelGeometry, triggerTemporaryPlatform } from './LevelBuilders';
+import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
-
-interface LevelSceneData {
-  levelId?: LevelId;
-}
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
@@ -23,6 +20,10 @@ export class LevelScene extends Phaser.Scene {
   private elapsedMs = 0;
   private tokensCollected = 0;
   private frontShieldBlocks = 0;
+  private fullRun = false;
+  private accumulatedMs = 0;
+  private fullRunCompleted = false;
+  private advanceTimer?: Phaser.Time.TimerEvent;
 
   private player!: Player;
   private boss!: BaseBoss;
@@ -48,6 +49,10 @@ export class LevelScene extends Phaser.Scene {
     this.elapsedMs = 0;
     this.tokensCollected = 0;
     this.frontShieldBlocks = 0;
+    this.fullRun = Boolean(data?.fullRun);
+    this.accumulatedMs = this.fullRun ? Math.max(0, data?.accumulatedMs ?? 0) : 0;
+    this.fullRunCompleted = false;
+    this.advanceTimer = undefined;
     this.minions = [];
   }
 
@@ -74,12 +79,13 @@ export class LevelScene extends Phaser.Scene {
     this.spawnMinions();
     this.boss = this.createBoss();
     this.setupCollisions();
-    this.setupHotkeys();
+    bindLevelHotkeys(this.getFlowContext());
 
     if (!this.scene.isActive('HudScene')) {
       this.scene.launch('HudScene');
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.advanceTimer?.remove(false);
       this.scene.stop('HudScene');
     });
 
@@ -109,7 +115,10 @@ export class LevelScene extends Phaser.Scene {
       }
     }
 
-    this.cleanupProjectiles();
+    sweepExpiredProjectiles(this.time.now, this.levelDef.worldWidth, [
+      { group: this.playerShots, ttlMs: 1400 },
+      { group: this.enemyShots, ttlMs: 4000 }
+    ]);
     this.emitHudAndDebug();
   }
 
@@ -124,8 +133,9 @@ export class LevelScene extends Phaser.Scene {
   private createBoss(): BaseBoss {
     const onDefeated = (): void => {
       this.status = 'victory';
-      saveBestTimeMs(this.levelDef.id, this.elapsedMs);
-      SoundFX.getInstance().playVictory();
+      const outcome = resolveBossVictory(this.getFlowContext());
+      this.fullRunCompleted = outcome.fullRunCompleted;
+      this.advanceTimer = outcome.advanceTimer;
     };
     if (this.levelDef.boss.kind === 'registry_seal') {
       return new RegistrySealBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
@@ -248,27 +258,15 @@ export class LevelScene extends Phaser.Scene {
     });
   }
 
-  private setupHotkeys(): void {
-    this.input.keyboard?.on('keydown-R', () => this.scene.restart({ levelId: this.levelDef.id }));
-    this.input.keyboard?.on('keydown-ESC', () => this.scene.start('MenuScene'));
-    this.input.keyboard?.on('keydown-N', () => {
-      if (this.status !== 'victory') return;
-      const nextId = LEVEL_ORDER[LEVEL_ORDER.indexOf(this.levelDef.id) + 1];
-      this.scene.start(nextId ? 'LevelScene' : 'MenuScene', nextId ? { levelId: nextId } : undefined);
-    });
-  }
-
-  private cleanupProjectiles(): void {
-    const now = this.time.now;
-    const sweep = (group: Phaser.Physics.Arcade.Group, ttlMs: number): void => {
-      for (const child of group.getChildren()) {
-        const s = child as Phaser.Physics.Arcade.Sprite;
-        const bornAt = (s.getData('bornAt') as number | undefined) ?? now;
-        if (now - bornAt > ttlMs || s.x < 0 || s.x > this.levelDef.worldWidth) s.destroy();
-      }
+  private getFlowContext() {
+    return {
+      scene: this,
+      getLevelId: (): LevelId => this.levelDef.id,
+      getStatus: (): GameStatus => this.status,
+      isFullRun: (): boolean => this.fullRun,
+      getElapsedMs: (): number => this.elapsedMs,
+      getAccumulatedMs: (): number => this.accumulatedMs
     };
-    sweep(this.playerShots, 1400);
-    sweep(this.enemyShots, 4000);
   }
 
   private emitHudAndDebug(): void {
@@ -281,7 +279,10 @@ export class LevelScene extends Phaser.Scene {
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,
-      minions: this.minions
+      minions: this.minions,
+      fullRun: this.fullRun,
+      accumulatedMs: this.accumulatedMs,
+      fullRunCompleted: this.fullRunCompleted
     });
   }
 }

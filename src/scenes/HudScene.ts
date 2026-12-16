@@ -10,6 +10,7 @@ export class HudScene extends Phaser.Scene {
   private timerText!: Phaser.GameObjects.Text;
   private medalText!: Phaser.GameObjects.Text;
   private levelText!: Phaser.GameObjects.Text;
+  private runBadgeText!: Phaser.GameObjects.Text;
   private statusNotice!: Phaser.GameObjects.Text;
 
   private bossGroup!: Phaser.GameObjects.Container;
@@ -47,7 +48,11 @@ export class HudScene extends Phaser.Scene {
     });
 
     this.levelText = this.add
-      .text(width / 2, 14, '', { fontSize: '14px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(width / 2, 12, '', { fontSize: '14px', fontStyle: 'bold', color: '#f0f6fc' })
+      .setOrigin(0.5, 0);
+
+    this.runBadgeText = this.add
+      .text(width / 2, 35, '', { fontSize: '12px', fontStyle: 'bold', color: '#00f5d4' })
       .setOrigin(0.5, 0);
 
     this.timerText = this.add
@@ -87,9 +92,9 @@ export class HudScene extends Phaser.Scene {
 
     // Victory / Defeat overlay
     this.overlayGroup = this.add.container(width / 2, height / 2).setVisible(false);
-    const panel = this.add.rectangle(0, 0, 520, 200, 0x0d1117, 0.94).setStrokeStyle(2, 0x58a6ff);
+    const panel = this.add.rectangle(0, 0, 560, 210, 0x0d1117, 0.94).setStrokeStyle(2, 0x58a6ff);
     this.overlayTitle = this.add
-      .text(0, -48, '', { fontSize: '28px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(0, -52, '', { fontSize: '26px', fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5);
     this.overlaySub = this.add
       .text(0, 22, '', { fontSize: '14px', color: '#c9d1d9', align: 'center', lineSpacing: 6 })
@@ -109,10 +114,23 @@ export class HudScene extends Phaser.Scene {
     this.dashBarFill.width = 92 * s.dashReadyRatio;
     this.qrText.setText(s.tokensTotal > 0 ? `QR: ${s.tokensCollected}/${s.tokensTotal}` : '');
     this.levelText.setText(`${s.institution.toUpperCase()} — ${s.levelTitle}`);
-    this.timerText.setText(formatSpeedrunTime(s.elapsedMs));
+
+    const totalMs = s.fullRun ? (s.fullRunTotalMs ?? s.elapsedMs) : s.elapsedMs;
+    this.timerText.setText(formatSpeedrunTime(totalMs));
 
     const badge = formatMedalBadge(s.medal);
-    this.medalText.setText(badge.label).setColor(badge.color);
+    if (s.fullRun) {
+      const stageNum = (s.fullRunStageIndex ?? 0) + 1;
+      const stageCount = s.fullRunStageCount ?? 2;
+      this.runBadgeText.setText(`★ RUN COMPLETO • TRÁMITE ${stageNum}/${stageCount}`);
+      this.medalText
+        .setText(`Nivel ${formatSpeedrunTime(s.elapsedMs)}  •  ${badge.label}`)
+        .setColor(badge.color);
+    } else {
+      this.runBadgeText.setText('');
+      this.medalText.setText(badge.label).setColor(badge.color);
+    }
+
     this.statusNotice.setText(s.frozen ? '❄ ¡CUENTA CONGELADA! ❄' : '');
 
     if (s.bossActive && s.status === 'boss') {
@@ -123,18 +141,39 @@ export class HudScene extends Phaser.Scene {
       this.bossGroup.setVisible(false);
     }
 
+    this.renderOverlay(s, badge.label, totalMs);
+  }
+
+  private renderOverlay(s: HudSnapshot, medalLabel: string, totalMs: number): void {
     if (s.status === 'victory') {
       this.overlayGroup.setVisible(true);
-      this.overlayTitle.setText('¡TRÁMITE APROBADO!').setColor('#00f5d4');
-      const best = s.bestMs ? formatSpeedrunTime(s.bestMs) : formatSpeedrunTime(s.elapsedMs);
-      this.overlaySub.setText(
-        `Medalla: ${badge.label}  |  Tiempo: ${formatSpeedrunTime(s.elapsedMs)}  |  Récord: ${best}\n[N] Siguiente Nivel  •  [R] Repetir Speedrun  •  [ESC] Menú`
-      );
+      if (s.fullRun && s.fullRunCompleted) {
+        const bestFull = s.fullRunBestMs ? formatSpeedrunTime(s.fullRunBestMs) : formatSpeedrunTime(totalMs);
+        this.overlayTitle.setText('¡RUN COMPLETO APROBADO!').setColor('#ffd33d');
+        this.overlaySub.setText(
+          `Medalla Run: ${medalLabel}  |  Total: ${formatSpeedrunTime(totalMs)}  |  Récord: ${bestFull}\nÚltimo trámite: ${formatSpeedrunTime(s.elapsedMs)}\n[R] Nuevo Run Completo  •  [ESC] Menú`
+        );
+      } else if (s.fullRun) {
+        const stageNum = (s.fullRunStageIndex ?? 0) + 1;
+        const stageCount = s.fullRunStageCount ?? 2;
+        this.overlayTitle.setText(`¡TRÁMITE ${stageNum}/${stageCount} APROBADO!`).setColor('#00f5d4');
+        this.overlaySub.setText(
+          `Nivel: ${formatSpeedrunTime(s.elapsedMs)}  |  Acumulado: ${formatSpeedrunTime(totalMs)}\n[N] o [ENTER] Siguiente Trámite (auto)  •  [R] Reiniciar Run  •  [ESC] Menú`
+        );
+      } else {
+        const best = s.bestMs ? formatSpeedrunTime(s.bestMs) : formatSpeedrunTime(s.elapsedMs);
+        this.overlayTitle.setText('¡TRÁMITE APROBADO!').setColor('#00f5d4');
+        this.overlaySub.setText(
+          `Medalla: ${medalLabel}  |  Tiempo: ${formatSpeedrunTime(s.elapsedMs)}  |  Récord: ${best}\n[N] Siguiente Nivel  •  [R] Repetir Speedrun  •  [ESC] Menú`
+        );
+      }
     } else if (s.status === 'defeat') {
       this.overlayGroup.setVisible(true);
       this.overlayTitle.setText('TRÁMITE RECHAZADO').setColor('#f85149');
       this.overlaySub.setText(
-        'La burocracia te venció esta vez.\n[R] Reinicio Rápido  •  [ESC] Menú'
+        s.fullRun
+          ? 'La burocracia frenó tu Run Completo.\n[R] Reiniciar Run Completo  •  [ESC] Menú'
+          : 'La burocracia te venció esta vez.\n[R] Reinicio Rápido  •  [ESC] Menú'
       );
     } else {
       this.overlayGroup.setVisible(false);

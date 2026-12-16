@@ -1,10 +1,12 @@
 import type Phaser from 'phaser';
+import { LEVEL_ORDER } from '../data/levels';
 import { getMedalForTime } from '../effects/GameJuice';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
 import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import type { Minion } from '../entities/Minion';
 import type { Player } from '../entities/Player';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
+import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getBestTimeMs } from '../utils/storage';
 
 export interface TelemetryParams {
@@ -17,6 +19,9 @@ export interface TelemetryParams {
   player: Player;
   boss: BaseBoss;
   minions: Minion[];
+  fullRun: boolean;
+  accumulatedMs: number;
+  fullRunCompleted: boolean;
 }
 
 export function emitLevelTelemetry(params: TelemetryParams): void {
@@ -29,8 +34,17 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     frontShieldBlocks,
     player,
     boss,
-    minions
+    minions,
+    fullRun,
+    accumulatedMs,
+    fullRunCompleted
   } = params;
+
+  const fullRunTotalMs = accumulatedMs + elapsedMs;
+  const fullRunStageIndex = getStageIndex(levelDef.id);
+  const medal = fullRun
+    ? getMedalForTime(fullRunTotalMs, getFullRunTargetTimes())
+    : getMedalForTime(elapsedMs, levelDef.targetTimes);
 
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
@@ -47,9 +61,15 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossMaxHp: boss.maxHp,
     status,
     bestMs: getBestTimeMs(levelDef.id),
-    medal: getMedalForTime(elapsedMs, levelDef.targetTimes),
+    medal,
     tokensCollected,
-    tokensTotal: levelDef.tokens?.length ?? 0
+    tokensTotal: levelDef.tokens?.length ?? 0,
+    fullRun,
+    fullRunTotalMs,
+    fullRunBestMs: fullRun ? getBestFullRunMs() : null,
+    fullRunStageIndex,
+    fullRunStageCount: LEVEL_ORDER.length,
+    fullRunCompleted
   };
   game.events.emit('hud:update', snapshot);
 
@@ -74,6 +94,10 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossFolioActive: sealBoss?.isFolioActive(),
     bossFolioHp: sealBoss?.getFolioHp(),
     frontShieldBlocks,
-    tramoyistaCount: minions.filter((m) => m.active && m.kind === 'tramoyista_escudo').length
+    tramoyistaCount: minions.filter((m) => m.active && m.kind === 'tramoyista_escudo').length,
+    fullRun,
+    fullRunTotalMs: Math.round(fullRunTotalMs),
+    fullRunStageIndex,
+    fullRunCompleted
   };
 }

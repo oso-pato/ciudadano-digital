@@ -113,6 +113,12 @@ export interface HudSnapshot {
   medal: MedalKind;
   tokensCollected: number;
   tokensTotal: number;
+  fullRun?: boolean;
+  fullRunTotalMs?: number;
+  fullRunBestMs?: number | null;
+  fullRunStageIndex?: number;
+  fullRunStageCount?: number;
+  fullRunCompleted?: boolean;
 }
 
 export interface GameDebugState {
@@ -136,6 +142,10 @@ export interface GameDebugState {
   bossFolioHp?: number;
   frontShieldBlocks?: number;
   tramoyistaCount?: number;
+  fullRun?: boolean;
+  fullRunTotalMs?: number;
+  fullRunStageIndex?: number;
+  fullRunCompleted?: boolean;
 }
 
 declare global {
