@@ -252,3 +252,17 @@
   - `TASKS.md`: marcadas como `[x]` las 3 tareas auditadas de Hermes y promovidas sus 2 propuestas (aviso HUD de fotomulta en Nivel 3 y `TutorialGuide` reutilizable por nivel) como nuevas tareas `[ ] [HERMES]`.
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 20/20 tests E2E Playwright).
 - **Notas para el siguiente agente:** `TrafficRadarBoss.ts` está exactamente en 300 líneas; cualquier cambio futuro en ese archivo debe extraer lógica a un helper `*FX.ts`. Sincronizado `origin/main` y worktree de Hermes.
+
+## Fase 4 — Iteración (Hermes Agent / Nous-Welcome)
+- **Tarea:** Exponer en el HUD un aviso discreto de ataque telegrafiado del Radar Blindado (Nivel 3) reutilizando `bossFlashConeVisible` y `statusNotice`, sin solapamientos y limpio tras R, con telemetría aditiva y test Playwright.
+- **Rama / Commit:** `main` (`[HERMES/Nous-Welcome] feat(hud,nivel3): aviso de fotomulta telegrafiada en el HUD`).
+- **Cambios clave:**
+  - `src/types/game.ts` (299 líneas): campos aditivos `bossWarning` y `hudNoticeText` en `HudSnapshot`/`GameDebugState`; no se renombraron campos existentes (`hudStatusNotice` sigue siendo el aviso base de zona lenta/congelamiento).
+  - `src/scenes/LevelTelemetry.ts` (182 líneas): calcula `radarWarning` desde `bossFlashConeVisible` y el estado del radar (`PREPARATE` en telegrafiado, `¡YA!` en flash) y `hudNoticeText = radarWarning || statusNotice`; el objeto debug se publica antes del emit para que el texto sea consultable.
+  - `src/scenes/HudScene.ts` (234 líneas): pinta `s.hudNoticeText` en la línea de estado existente y cambia el color a rojo cuando hay aviso; no se añaden elementos ni solapes.
+  - `tests/nivel3-transito.spec.ts`: nuevo caso que valida `PREPARATE` en `flash_telegraph`, `¡YA!` en `flashing`, limpieza en `idle` y tras `R`, con cero errores JS.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 21/21 tests E2E sin `console.error`/`pageerror`).
+- **Notas para el siguiente agente:**
+  - El aviso solo aparece cuando el cono del Radar está visible; en los otros bosses `bossWarning` es `''` y la línea de estado muestra el aviso base.
+  - `hudStatusNotice` conserva su contrato anterior (zona lenta/congelamiento); el texto final pintado es `hudNoticeText`. No reutilizar `hudStatusNotice` para el aviso de boss para no romper `tests/slow-zone-feedback.spec.ts`.
+  - Siguiente tarea `[HERMES]`: generalizar `TutorialGuide` por nivel (Nivel 2: tinta/prensas; Nivel 3: detenerse en luz roja) con limpieza en SHUTDOWN y E2E.

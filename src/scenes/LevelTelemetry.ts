@@ -78,6 +78,16 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
       ? `TURNO EXTRA ${goldenTokensCollected}/${goldenTokensTotal}  -1.5s`
       : '';
 
+  const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
+  const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
+  const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
+  const radarWarning = radarBoss?.isFlashConeVisible()
+    ? radarBoss.getRadarState() === 'flashing'
+      ? '⚠ FOTOMULTA: ¡YA!'
+      : '⚠ FOTOMULTA: PREPARATE'
+    : '';
+  const hudNoticeText = radarWarning || statusNotice;
+
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
     levelTitle: levelDef.title,
@@ -101,6 +111,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     goldenTokensCollected,
     goldenTokensTotal,
     hudGoldenText,
+    bossWarning: radarWarning,
+    hudNoticeText,
     tutorialJumpUsed,
     tutorialDashUsed,
     tutorialGuideVisible,
@@ -112,9 +124,6 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     fullRunCompleted
   };
 
-  const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
-  const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
-  const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
   const pressTelemetry = stampPresses?.getTelemetry();
   const boostPadTelemetry = boostPads?.getTelemetry();
   const trafficTelemetry = trafficLights?.getTelemetry();
@@ -137,6 +146,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     goldenTokensCollected,
     goldenTokensTotal,
     hudGoldenText,
+    bossWarning: radarWarning,
+    hudNoticeText,
     tutorialJumpUsed,
     tutorialDashUsed,
     tutorialGuideVisible,

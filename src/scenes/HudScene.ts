@@ -174,7 +174,8 @@ export class HudScene extends Phaser.Scene {
       this.medalText.setText(badge.label).setColor(badge.color);
     }
 
-    this.statusNotice.setText(s.statusNotice);
+    this.statusNotice.setText(s.hudNoticeText);
+    this.statusNotice.setColor(s.bossWarning ? '#ff7b72' : '#7dd3fc');
 
     this.tutorialGroup.setVisible(s.tutorialGuideVisible);
     if (s.tutorialGuideVisible) {

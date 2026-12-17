@@ -273,4 +273,87 @@ test.describe('Ciudadano Digital — Nivel 3: Tránsito y Licencias', () => {
     expect(restarted.elapsedMs).toBeLessThan(2500);
     expect(errors).toEqual([]);
   });
+
+  test('el HUD avisa del ataque telegrafiado del Radar y se limpia al reiniciar', async ({
+    page
+  }) => {
+    test.setTimeout(75_000);
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(`console.error: ${msg.text()}`);
+      }
+    });
+
+    await enterLevelThree(page);
+    await advanceToRadarBoss(page);
+
+    // Aviso durante el telegrafiado del cono.
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.bossState === 'flash_telegraph',
+      undefined,
+      { timeout: 8000 }
+    );
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.bossFlashConeVisible === true,
+      undefined,
+      { timeout: 2000 }
+    );
+    const telegraph = await readState(page);
+    expect(telegraph.bossWarning).toBe('⚠ FOTOMULTA: PREPARATE');
+    expect(telegraph.hudNoticeText).toContain('FOTOMULTA');
+
+    // Durante el flash activo el aviso se refuerza.
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.bossState === 'flashing',
+      undefined,
+      { timeout: 4000 }
+    );
+    await page.waitForFunction(
+      () => (window.__GAME_DEBUG__?.bossFlashAlpha ?? 0) > 0.5,
+      undefined,
+      { timeout: 2000 }
+    );
+    const flashing = await readState(page);
+    expect(flashing.bossWarning).toBe('⚠ FOTOMULTA: ¡YA!');
+    expect(flashing.hudNoticeText).toContain('FOTOMULTA');
+
+    // Al cerrar el flash el aviso desaparece.
+    await page.waitForFunction(
+      () =>
+        window.__GAME_DEBUG__?.bossState === 'idle' &&
+        window.__GAME_DEBUG__?.bossFlashConeVisible === false,
+      undefined,
+      { timeout: 4000 }
+    );
+    const idle = await readState(page);
+    expect(idle.bossWarning).toBe('');
+    expect(idle.hudNoticeText ?? '').not.toContain('FOTOMULTA');
+
+    // Reinicio limpio: sin aviso y sin errores JS.
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(
+      () => {
+        const st = window.__GAME_DEBUG__;
+        return (
+          st?.scene === 'LevelScene' &&
+          st?.levelId === 'transito' &&
+          st?.bossActive === false &&
+          (st?.playerX ?? 999) < 160
+        );
+      },
+      undefined,
+      { timeout: 6000 }
+    );
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.hudNoticeText === '',
+      undefined,
+      { timeout: 3000 }
+    );
+    const restarted = await readState(page);
+    expect(restarted.bossWarning).toBe('');
+    expect(restarted.hudNoticeText).toBe('');
+    expect(errors).toEqual([]);
+  });
 });

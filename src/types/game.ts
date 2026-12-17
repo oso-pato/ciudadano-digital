@@ -228,6 +228,10 @@ export interface HudSnapshot {
   goldenTokensTotal: number;
   /** Texto exacto que pinta el HUD del contador dorado. */
   hudGoldenText: string;
+  /** Aviso de ataque telegrafiado del Radar Blindado (vacío si no aplica). */
+  bossWarning: string;
+  /** Texto final que pinta la línea de estado del HUD. */
+  hudNoticeText: string;
   tutorialJumpUsed: boolean;
   tutorialDashUsed: boolean;
   tutorialGuideVisible: boolean;
@@ -279,7 +283,9 @@ export interface GameDebugState {
   tutorialGuideVisible?: boolean;
   bossFlashConeVisible?: boolean;
   bossFlashAlpha?: number;
+  bossWarning?: string;
   hudGoldenText?: string;
+  hudNoticeText?: string;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunStageIndex?: number;
