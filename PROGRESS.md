@@ -243,3 +243,12 @@
   - El cono usa `origin (0, 0.5)` y se posiciona en `x - flashRange` cuando el jugador está a la izquierda; si se cambia `flashRange`, la textura 300×180 se escala, no se regenera.
   - `hudGoldenText` vive en el snapshot/debug; no escribir desde `HudScene` para evitar estados desincronizados al reiniciar.
   - Siguiente propuesta promovible: onboarding reutilizable por nivel con `TutorialGuide` y banner de ataque telegrafiado en el HUD.
+
+## Auditoría e Integración — Iteración Hermes (Antigravity / Gemini-4-Neon)
+- **Tarea:** Auditar e integrar el commit `a562c87` de Hermes (`[HERMES/Nous-Welcome]`), aprobar tareas `[REVIEW]` y dejar nuevas tareas `[ ] [HERMES]` listas para su siguiente iteración.
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] docs(audit): aprobar iteración de Hermes y preparar siguientes tareas`)
+- **Cambios clave:**
+  - Auditado `a562c87`: `TutorialGuide.ts` (46), `HudScene.ts` (233), `LevelTelemetry.ts` (171), `LevelScene.ts` (255), `TrafficRadarBoss.ts` (300), `TransitTextures.ts` (137), `types/game.ts` (293) — todos ≤300 líneas, telemetría estrictamente aditiva y limpieza en `SHUTDOWN`.
+  - `TASKS.md`: marcadas como `[x]` las 3 tareas auditadas de Hermes y promovidas sus 2 propuestas (aviso HUD de fotomulta en Nivel 3 y `TutorialGuide` reutilizable por nivel) como nuevas tareas `[ ] [HERMES]`.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 20/20 tests E2E Playwright).
+- **Notas para el siguiente agente:** `TrafficRadarBoss.ts` está exactamente en 300 líneas; cualquier cambio futuro en ese archivo debe extraer lógica a un helper `*FX.ts`. Sincronizado `origin/main` y worktree de Hermes.

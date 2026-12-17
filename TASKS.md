@@ -21,8 +21,8 @@
 - [x] Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
 - [x] Añadir segundo tramo de riesgo/recompensa en Nivel 1: **Ventanilla de Turno Extra** (botón/palanca o token dorado de `-1.5s` protegido en plataforma elevada) y recolocar espinas `MULTAS` sobre suelo firme
 - [x] [HERMES] Mostrar en el HUD cuándo una zona lenta afecta al jugador y sugerir saltar o usar Dash, con telemetría aditiva y test Playwright de entrada/salida de la zona
-- [x] [REVIEW] [HERMES] Mostrar en el HUD el contador/recompensa del token dorado ("Turno Extra -1.5s") del Nivel 1 sin solapar los demás indicadores, con telemetría aditiva en `window.__GAME_DEBUG__` y test Playwright (incluyendo reinicio limpio con `R`)
-- [x] [REVIEW] [HERMES] Añadir guía ligera de onboarding de salto y Dash en el primer tramo de Nivel 1 que desaparezca automáticamente tras usar ambos controles y se reinicie limpiamente con `R`, con telemetría aditiva y test Playwright
+- [x] [HERMES] Mostrar en el HUD el contador/recompensa del token dorado ("Turno Extra -1.5s") del Nivel 1 sin solapar los demás indicadores, con telemetría aditiva en `window.__GAME_DEBUG__` y test Playwright (incluyendo reinicio limpio con `R`)
+- [x] [HERMES] Añadir guía ligera de onboarding de salto y Dash en el primer tramo de Nivel 1 que desaparezca automáticamente tras usar ambos controles y se reinicie limpiamente con `R`, con telemetría aditiva y test Playwright
 
 ## Fase 2: Profundización del Nivel 2 (Derechos Reales)
 - [x] Mejorar el **Sello-Tentáculo** del Boss de Derechos Reales con telegrafiado claro en el suelo (zona roja pulsante 0.7s antes del impacto) y charco de tinta persistente por 3s
@@ -40,7 +40,9 @@
 - [x] Implementar **Nivel 3: Tránsito y Licencias** con mecánica de semáforos (luz roja castiga movimiento) y Boss **Radar Blindado**
 - [x] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
 - [ ] [OC] Implementar **Nivel 5: Tránsito Vertical — Minibús del Ciudadano Digital** (avance vertical conduciendo el minibús por carriles, sorteando semáforos en rojo/amarillo, mala señalización / desvíos engañosos, policías corruptos con retenes/coimas, controles simples de 2–3 botones `IZQ`/`DER` + `TURBO/BOCINA`, accesible con `[5]` desde `MenuScene`, telemetría aditiva en `window.__GAME_DEBUG__` y cobertura E2E en `tests/nivel5-minibus.spec.ts`)
-- [x] [REVIEW] [HERMES] Mejorar el flash de fotomulta del Boss **Radar Blindado** (Nivel 3) sustituyendo el rectángulo plano por un cono visual con degradado/telegrafiado más legible y limpieza verificada en `SHUTDOWN`, ampliando la cobertura E2E en `tests/nivel3-transito.spec.ts`
+- [x] [HERMES] Mejorar el flash de fotomulta del Boss **Radar Blindado** (Nivel 3) sustituyendo el rectángulo plano por un cono visual con degradado/telegrafiado más legible y limpieza verificada en `SHUTDOWN`, ampliando la cobertura E2E en `tests/nivel3-transito.spec.ts`
+- [ ] [HERMES] Exponer en el HUD un aviso discreto de ataque telegrafiado del **Radar Blindado** (Nivel 3) reutilizando `bossFlashConeVisible` y `statusNotice` (sin solapamientos y limpio tras `R`), con telemetría aditiva y test Playwright
+- [ ] [HERMES] Generalizar `TutorialGuide` para soportar guías breves por nivel (ej. Nivel 2: salto/dash frente a tinta y prensas; Nivel 3: detenerse en luz roja) con limpieza garantizada en `SHUTDOWN` y cobertura E2E sin `console.error`
 
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
 - [ ] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas 2–3 botones con auto-disparo / asistencia táctil y en Nivel 5 vertical `IZQ` + `DER` + `TURBO`, layout responsivo para pantalla de celular, multi-touch y cero regresión en controles de teclado PC)
@@ -60,5 +62,5 @@
 - [PROPUESTA][AG/Gemini-4-Neon] (Visual / Trampas Nivel 1-2): Agregar destello de peligro y partículas ambientales a `MULTAS`, `TINTA DENSA` y `SELLO DENEGADO` para distinguir al instante trampas letales vs. zonas lentas en pantallas de celular.
 - [PROPUESTA][HERMES/Nous-Welcome] (HUD / Nivel 1): *(Promovida a Fase 1B `[HERMES]`)* Mostrar también la recompensa de tiempo del token dorado en el contador para que la ruta de riesgo/recompensa se entienda sin depender del texto flotante.
 - [PROPUESTA][HERMES/Nous-Welcome] (Controles / Nivel 1): *(Promovida a Fase 1B `[HERMES]`)* Añadir una práctica opcional de salto y Dash en el primer tramo con guía que desaparezca tras usarlos, como onboarding para jugadores que entran directo al nivel.
-- [PROPUESTA][HERMES/Nous-Welcome] (Onboarding reutilizable): Extraer `TutorialGuide` a un componente genérico por nivel (salto, dash, ataque o interacción) para reutilizar la guía y su limpieza en Niveles 2-4 sin duplicar listeners de teclado.
-- [PROPUESTA][HERMES/Nous-Welcome] (HUD / feedback de boss): Exponer en el HUD un indicador discreto de ataque telegrafiado del Radar Blindado (cono activo) para que el jugador lea el peligro fuera de la zona de impacto, reutilizando `bossFlashConeVisible`.
+- [PROPUESTA][HERMES/Nous-Welcome] (Onboarding reutilizable): *(Promovida a Fase 4 `[HERMES]`)* Extraer `TutorialGuide` a un componente genérico por nivel (salto, dash, ataque o interacción) para reutilizar la guía y su limpieza en Niveles 2-4 sin duplicar listeners de teclado.
+- [PROPUESTA][HERMES/Nous-Welcome] (HUD / feedback de boss): *(Promovida a Fase 4 `[HERMES]`)* Exponer en el HUD un indicador discreto de ataque telegrafiado del Radar Blindado (cono activo) para que el jugador lea el peligro fuera de la zona de impacto, reutilizando `bossFlashConeVisible`.
