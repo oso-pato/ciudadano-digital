@@ -1,5 +1,12 @@
 import Phaser from 'phaser';
 import { generateProceduralTextures } from '../assets/TextureFactory';
+import {
+  PLAYER_FRAME_H,
+  PLAYER_FRAME_W,
+  PLAYER_SHEET_KEY,
+  PLAYER_SHEET_PATH,
+  registerPlayerAnimations
+} from '../entities/PlayerAnims';
 
 const GENERATED_SPRITES: Array<{ key: string; path: string }> = [
   { key: 'player', path: 'assets/sprites/player.png' },
@@ -20,12 +27,19 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    this.load.spritesheet(PLAYER_SHEET_KEY, PLAYER_SHEET_PATH, {
+      frameWidth: PLAYER_FRAME_W,
+      frameHeight: PLAYER_FRAME_H
+    });
     for (const sprite of GENERATED_SPRITES) {
       this.load.image(sprite.key, sprite.path);
     }
   }
 
   public create(): void {
+    if (this.textures.exists(PLAYER_SHEET_KEY)) {
+      this.textures.get(PLAYER_SHEET_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
     for (const sprite of GENERATED_SPRITES) {
       if (this.textures.exists(sprite.key)) {
         this.textures.get(sprite.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
@@ -33,6 +47,7 @@ export class BootScene extends Phaser.Scene {
     }
     // Genera proceduralmente solo las texturas no cargadas desde public/assets/sprites (fallback seguro)
     generateProceduralTextures(this);
+    registerPlayerAnimations(this);
     this.scene.start('MenuScene');
   }
 }

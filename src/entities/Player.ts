@@ -1,17 +1,16 @@
 import Phaser from 'phaser';
 import { SoundFX } from '../audio/SoundFX';
 import { spawnBurst, spawnDashAfterimage, spawnFloatingText } from '../effects/GameJuice';
+import {
+  createPlayerKeys,
+  hasPlayerSpritesheet,
+  PLAYER_SHEET_KEY,
+  PlayerKeys,
+  registerPlayerAnimations,
+  syncPlayerAnimation
+} from './PlayerAnims';
 
-export interface PlayerKeys {
-  left: Phaser.Input.Keyboard.Key;
-  right: Phaser.Input.Keyboard.Key;
-  up: Phaser.Input.Keyboard.Key;
-  jumpSpace: Phaser.Input.Keyboard.Key;
-  dashShift: Phaser.Input.Keyboard.Key;
-  dashAlt: Phaser.Input.Keyboard.Key;
-  shootPrimary: Phaser.Input.Keyboard.Key;
-  shootAlt: Phaser.Input.Keyboard.Key;
-}
+export type { PlayerKeys };
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   public hp = 5;
@@ -34,6 +33,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private frozenTimerMs = 0;
   private slowTimerMs = 0;
   private hurtFlashTimerMs = 0;
+  private hurtAnimTimerMs = 0;
+  private shootAnimTimerMs = 0;
   private walkAnimTimerMs = 0;
   private afterimageTimerMs = 0;
   private wasOnFloor = false;
@@ -44,12 +45,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private readonly shotsGroup: Phaser.Physics.Arcade.Group;
 
   constructor(scene: Phaser.Scene, x: number, y: number, shotsGroup: Phaser.Physics.Arcade.Group) {
-    super(scene, x, y, 'player');
+    const initialTexture = hasPlayerSpritesheet(scene) ? PLAYER_SHEET_KEY : 'player';
+    super(scene, x, y, initialTexture, initialTexture === PLAYER_SHEET_KEY ? 0 : undefined);
     this.shotsGroup = shotsGroup;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(20);
+    registerPlayerAnimations(scene);
 
     const body = this.arcadeBody;
     body.setSize(22, 40);
@@ -57,18 +60,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     body.setCollideWorldBounds(true);
 
     if (scene.input.keyboard) {
-      const kb = scene.input.keyboard;
-      this.cursors = kb.createCursorKeys();
-      this.keys = {
-        left: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-        right: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
-        up: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
-        jumpSpace: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
-        dashShift: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
-        dashAlt: kb.addKey(Phaser.Input.Keyboard.KeyCodes.K),
-        shootPrimary: kb.addKey(Phaser.Input.Keyboard.KeyCodes.J),
-        shootAlt: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F)
-      };
+      this.cursors = scene.input.keyboard.createCursorKeys();
+      this.keys = createPlayerKeys(scene.input.keyboard);
     }
 
     this.once(Phaser.GameObjects.Events.DESTROY, () => this.clearIceShell());
@@ -125,6 +118,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.hp = Math.max(0, this.hp - amount);
     this.invulnTimerMs = 850;
     this.hurtFlashTimerMs = 140;
+    this.hurtAnimTimerMs = 340;
 
     SoundFX.getInstance().playHitstop();
     this.scene.cameras.main.shake(130, 0.012);
@@ -147,6 +141,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.frozenTimerMs = Math.max(0, this.frozenTimerMs - deltaMs);
     this.slowTimerMs = Math.max(0, this.slowTimerMs - deltaMs);
     this.hurtFlashTimerMs = Math.max(0, this.hurtFlashTimerMs - deltaMs);
+    this.hurtAnimTimerMs = Math.max(0, this.hurtAnimTimerMs - deltaMs);
+    this.shootAnimTimerMs = Math.max(0, this.shootAnimTimerMs - deltaMs);
     this.jumpBufferTimerMs = Math.max(0, this.jumpBufferTimerMs - deltaMs);
 
     if (wasFrozen && this.frozenTimerMs === 0) {
@@ -200,7 +196,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.afterimageTimerMs = 0;
       body.setAllowGravity(false);
       body.setVelocity(this.dashSpeed * this.facing, 0);
-      this.setTexture('player_dash');
+      this.syncAnimation(onFloor, true, 0);
       spawnDashAfterimage(this.scene, this);
       spawnBurst(this.scene, this.x - this.facing * 10, this.y, 0x00f5d4, 8, 120, 5);
       SoundFX.getInstance().playDash();
@@ -245,13 +241,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       SoundFX.getInstance().playJump();
     }
 
-    this.updatePoseTexture(onFloor, moving, deltaMs);
-
     if (shootDown && this.shootCooldownMs <= 0) {
       this.fireShot();
       this.shootCooldownMs = this.shootCooldownTotalMs;
+      this.shootAnimTimerMs = 240;
       SoundFX.getInstance().playShoot();
     }
+
+    this.syncAnimation(onFloor, moving, deltaMs);
   }
 
   private updateVisualFeedback(): void {
@@ -262,18 +259,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     else this.clearTint();
   }
 
-  private updatePoseTexture(onFloor: boolean, moving: boolean, deltaMs: number): void {
-    if (!onFloor) {
-      this.setTexture('player_jump');
-      return;
-    }
-    if (moving) {
-      this.walkAnimTimerMs += deltaMs;
-      this.setTexture(Math.floor(this.walkAnimTimerMs / 110) % 2 === 0 ? 'player_walk_1' : 'player_walk_2');
-      return;
-    }
-    this.walkAnimTimerMs = 0;
-    this.setTexture('player');
+  private syncAnimation(onFloor: boolean, moving: boolean, deltaMs: number): void {
+    this.walkAnimTimerMs = moving && onFloor ? this.walkAnimTimerMs + deltaMs : 0;
+    syncPlayerAnimation(this, {
+      onFloor,
+      moving,
+      slowed: this.slowTimerMs > 0,
+      dashing: this.isDashing,
+      hurtAnimTimerMs: this.hurtAnimTimerMs,
+      shootAnimTimerMs: this.shootAnimTimerMs,
+      walkAnimTimerMs: this.walkAnimTimerMs
+    });
   }
 
   private fireShot(): void {

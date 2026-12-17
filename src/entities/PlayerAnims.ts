@@ -1,0 +1,115 @@
+import Phaser from 'phaser';
+
+export const PLAYER_SHEET_KEY = 'player_sheet';
+export const PLAYER_SHEET_PATH = 'assets/sprites/player_sheet.png';
+export const PLAYER_FRAME_W = 56;
+export const PLAYER_FRAME_H = 52;
+
+export interface PlayerKeys {
+  left: Phaser.Input.Keyboard.Key;
+  right: Phaser.Input.Keyboard.Key;
+  up: Phaser.Input.Keyboard.Key;
+  jumpSpace: Phaser.Input.Keyboard.Key;
+  dashShift: Phaser.Input.Keyboard.Key;
+  dashAlt: Phaser.Input.Keyboard.Key;
+  shootPrimary: Phaser.Input.Keyboard.Key;
+  shootAlt: Phaser.Input.Keyboard.Key;
+}
+
+export function createPlayerKeys(kb: Phaser.Input.Keyboard.KeyboardPlugin): PlayerKeys {
+  return {
+    left: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+    right: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+    up: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+    jumpSpace: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
+    dashShift: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
+    dashAlt: kb.addKey(Phaser.Input.Keyboard.KeyCodes.K),
+    shootPrimary: kb.addKey(Phaser.Input.Keyboard.KeyCodes.J),
+    shootAlt: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F)
+  };
+}
+
+export interface PlayerAnimState {
+  onFloor: boolean;
+  moving: boolean;
+  slowed: boolean;
+  dashing: boolean;
+  hurtAnimTimerMs: number;
+  shootAnimTimerMs: number;
+  walkAnimTimerMs: number;
+}
+
+interface AnimDef {
+  key: string;
+  frames: number[] | { start: number; end: number };
+  frameRate: number;
+  repeat: number;
+}
+
+const PLAYER_ANIM_DEFS: AnimDef[] = [
+  { key: 'player_idle', frames: { start: 0, end: 5 }, frameRate: 8, repeat: -1 },
+  { key: 'player_walk', frames: { start: 6, end: 13 }, frameRate: 11, repeat: -1 },
+  { key: 'player_shoot', frames: { start: 14, end: 19 }, frameRate: 20, repeat: 0 },
+  { key: 'player_hurt', frames: { start: 20, end: 24 }, frameRate: 13, repeat: 0 },
+  { key: 'player_run', frames: { start: 25, end: 32 }, frameRate: 14, repeat: -1 },
+  { key: 'player_dash', frames: [28, 29, 31], frameRate: 18, repeat: -1 },
+  { key: 'player_jump', frames: [28, 31], frameRate: 8, repeat: -1 },
+  { key: 'player_turn', frames: { start: 33, end: 38 }, frameRate: 14, repeat: 0 }
+];
+
+export function hasPlayerSpritesheet(scene: Phaser.Scene): boolean {
+  return scene.textures.exists(PLAYER_SHEET_KEY) && scene.textures.get(PLAYER_SHEET_KEY).frameTotal > 1;
+}
+
+export function registerPlayerAnimations(scene: Phaser.Scene): boolean {
+  if (!hasPlayerSpritesheet(scene)) return false;
+
+  for (const def of PLAYER_ANIM_DEFS) {
+    if (scene.anims.exists(def.key)) continue;
+    const frames = Array.isArray(def.frames)
+      ? scene.anims.generateFrameNumbers(PLAYER_SHEET_KEY, { frames: def.frames })
+      : scene.anims.generateFrameNumbers(PLAYER_SHEET_KEY, def.frames);
+    scene.anims.create({
+      key: def.key,
+      frames,
+      frameRate: def.frameRate,
+      repeat: def.repeat
+    });
+  }
+  return true;
+}
+
+export function syncPlayerAnimation(
+  player: Phaser.Physics.Arcade.Sprite,
+  state: PlayerAnimState
+): void {
+  if (hasPlayerSpritesheet(player.scene)) {
+    let targetKey = 'player_idle';
+    if (state.hurtAnimTimerMs > 0) targetKey = 'player_hurt';
+    else if (state.dashing) targetKey = 'player_dash';
+    else if (state.shootAnimTimerMs > 0) targetKey = 'player_shoot';
+    else if (!state.onFloor) targetKey = 'player_jump';
+    else if (state.moving && state.slowed) targetKey = 'player_walk';
+    else if (state.moving) targetKey = 'player_run';
+
+    if (player.anims.currentAnim?.key !== targetKey || !player.anims.isPlaying) {
+      player.play(targetKey, true);
+    }
+    return;
+  }
+
+  // Fallback automático a texturas individuales/procedurales si falta player_sheet.png
+  if (state.dashing) {
+    player.setTexture('player_dash');
+    return;
+  }
+  if (!state.onFloor) {
+    player.setTexture('player_jump');
+    return;
+  }
+  if (state.moving) {
+    player.setTexture(Math.floor(state.walkAnimTimerMs / 110) % 2 === 0 ? 'player_walk_1' : 'player_walk_2');
+    return;
+  }
+  player.setTexture('player');
+}

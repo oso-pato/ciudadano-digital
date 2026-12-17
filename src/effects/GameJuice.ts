@@ -91,7 +91,7 @@ export function spawnDashAfterimage(
   source: Phaser.GameObjects.Sprite
 ): void {
   const ghost = scene.add
-    .sprite(source.x, source.y, source.texture.key)
+    .sprite(source.x, source.y, source.texture.key, source.frame?.name)
     .setTint(0x00f5d4)
     .setAlpha(0.45)
     .setFlipX(source.flipX)
