@@ -356,4 +356,75 @@ test.describe('Ciudadano Digital — Nivel 3: Tránsito y Licencias', () => {
     expect(restarted.hudNoticeText).toBe('');
     expect(errors).toEqual([]);
   });
+
+  test('Nivel 3 — guía de semáforo: se completa al detenerse en luz roja y reinicia con R', async ({
+    page
+  }) => {
+    test.setTimeout(45_000);
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(`console.error: ${msg.text()}`);
+      }
+    });
+
+    await enterLevelThree(page);
+    await page.waitForFunction(
+      () =>
+        window.__GAME_DEBUG__?.tutorialGuideVisible === true &&
+        (window.__GAME_DEBUG__?.tutorialSteps?.length ?? 0) === 1,
+      undefined,
+      { timeout: 5000 }
+    );
+
+    let st = await readState(page);
+    expect(st.tutorialSteps?.map((s) => s.id)).toEqual(['red_light']);
+    expect(st.tutorialSteps?.[0]?.done).toBe(false);
+
+    // Se detiene antes de la zona, espera rojo y entra para completar el paso.
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(
+      () => {
+        const st = window.__GAME_DEBUG__;
+        return st?.playerX !== undefined && st.playerX >= 280 && st.playerX <= 320;
+      },
+      undefined,
+      { timeout: 8000 }
+    );
+    await page.keyboard.up('ArrowRight');
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.trafficLightState === 'red',
+      undefined,
+      { timeout: 10000 }
+    );
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(
+      () => {
+        const st = window.__GAME_DEBUG__;
+        return st?.playerX !== undefined && st.playerX >= 390 && st.playerX <= 470;
+      },
+      undefined,
+      { timeout: 5000 }
+    );
+    await page.keyboard.up('ArrowRight');
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.tutorialSteps?.some((s) => s.id === 'red_light' && s.done) === true,
+      undefined,
+      { timeout: 5000 }
+    );
+
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(
+      () =>
+        window.__GAME_DEBUG__?.tutorialGuideVisible === true &&
+        window.__GAME_DEBUG__?.tutorialSteps?.[0]?.done === false,
+      undefined,
+      { timeout: 5000 }
+    );
+    st = await readState(page);
+    expect(st.tutorialGuideVisible).toBe(true);
+    expect(st.tutorialSteps?.[0]?.done).toBe(false);
+    expect(errors).toEqual([]);
+  });
 });

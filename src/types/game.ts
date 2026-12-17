@@ -235,6 +235,7 @@ export interface HudSnapshot {
   tutorialJumpUsed: boolean;
   tutorialDashUsed: boolean;
   tutorialGuideVisible: boolean;
+  tutorialSteps: Array<{ id: string; label: string; done: boolean }>;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunBestMs?: number | null;
@@ -242,7 +243,6 @@ export interface HudSnapshot {
   fullRunStageCount?: number;
   fullRunCompleted?: boolean;
 }
-
 export interface GameDebugState {
   scene: string;
   levelId: LevelId | null;
@@ -281,6 +281,7 @@ export interface GameDebugState {
   tutorialJumpUsed?: boolean;
   tutorialDashUsed?: boolean;
   tutorialGuideVisible?: boolean;
+  tutorialSteps?: Array<{ id: string; label: string; done: boolean }>;
   bossFlashConeVisible?: boolean;
   bossFlashAlpha?: number;
   bossWarning?: string;

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
+import { TUTORIALS } from '../data/tutorials';
 import { LEVELS } from '../data/levels';
 import { spawnFloatingText } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
@@ -27,7 +28,7 @@ export class LevelScene extends Phaser.Scene {
   private elapsedMs = 0;
   private tokensCollected = 0;
   private goldenTokensCollected = 0;
-  private tutorialGuide!: TutorialGuide;
+  private tutorialGuide: TutorialGuide | null = null;
   private frontShieldBlocks = 0;
   private stampPresses?: StampPressManager;
   private boostPads?: BoostPadManager;
@@ -92,7 +93,8 @@ export class LevelScene extends Phaser.Scene {
     this.minionsGroup = this.physics.add.group();
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
-    this.tutorialGuide = new TutorialGuide(this, this.levelDef.id === 'impuestos');
+    const tutorialDef = TUTORIALS[this.levelDef.id];
+    this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
@@ -109,7 +111,7 @@ export class LevelScene extends Phaser.Scene {
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.advanceTimer?.remove(false);
-      this.tutorialGuide.destroy();
+      this.tutorialGuide?.destroy();
       this.scene.stop('HudScene');
     });
 
@@ -124,6 +126,10 @@ export class LevelScene extends Phaser.Scene {
       this.stampPresses?.update(delta);
       this.boostPads?.update(delta);
       this.trafficLights?.update(delta);
+      this.tutorialGuide?.update({
+        playerX: this.player.x,
+        stoppedInRedLight: this.trafficLights?.isStoppedInRedLight() ?? false
+      });
 
       for (const minion of this.minions) {
         if (minion.active) minion.updateMinion(delta, this.player);
@@ -226,6 +232,14 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private emitHudAndDebug(): void {
+    const guide = this.tutorialGuide;
+    const tutorialSteps = guide
+      ? guide.steps.map((step) => ({
+          id: step.id,
+          label: step.label,
+          done: guide.isStepDone(step.id)
+        }))
+      : [];
     emitLevelTelemetry({
       game: this.game,
       levelDef: this.levelDef,
@@ -233,12 +247,10 @@ export class LevelScene extends Phaser.Scene {
       elapsedMs: this.elapsedMs,
       tokensCollected: this.tokensCollected,
       goldenTokensCollected: this.goldenTokensCollected,
-      tutorialJumpUsed: this.tutorialGuide.jumpUsed,
-      tutorialDashUsed: this.tutorialGuide.dashUsed,
-      tutorialGuideVisible:
-        this.levelDef.id === 'impuestos' &&
-        !this.tutorialGuide.bothUsed &&
-        this.player.x < 950,
+      tutorialJumpUsed: guide?.isStepDone('jump') ?? false,
+      tutorialDashUsed: guide?.isStepDone('dash') ?? false,
+      tutorialGuideVisible: guide?.visible ?? false,
+      tutorialSteps,
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,

@@ -90,6 +90,28 @@ export class TrafficLightManager {
     };
   }
 
+  /** El jugador está parado dentro de una zona de semáforo en rojo. */
+  public isStoppedInRedLight(): boolean {
+    const body = this.player.arcadeBody;
+    const grounded = body.blocked.down || body.touching.down;
+    if (Math.abs(body.velocity.x) > 20 || this.player.isDashing || !grounded) return false;
+    let nearest: RuntimeLight | null = null;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    for (const light of this.lights) {
+      const distance = Math.abs(this.player.x - light.def.x);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = light;
+      }
+    }
+    if (!nearest) return false;
+    const width = nearest.def.width ?? DEFAULT_WIDTH;
+    return (
+      this.stateOf(nearest.def) === 'red' &&
+      Math.abs(this.player.x - nearest.def.x) <= width / 2
+    );
+  }
+
   public destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;

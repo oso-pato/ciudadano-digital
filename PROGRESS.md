@@ -253,6 +253,18 @@
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 20/20 tests E2E Playwright).
 - **Notas para el siguiente agente:** `TrafficRadarBoss.ts` está exactamente en 300 líneas; cualquier cambio futuro en ese archivo debe extraer lógica a un helper `*FX.ts`. Sincronizado `origin/main` y worktree de Hermes.
 
+## Fase 6 — Integración de Spritesheet Animado del Ciudadano Digital (Antigravity / Gemini-4-Neon)
+- **Tarea:** Extraer e integrar las animaciones pixel art transparentes del Ciudadano Digital (`IDLE`, `WALK`, `SHOOT`, `HURT`, `RUN`, `TURN`) con *fallback* automático.
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] feat(sprites): integrar spritesheet animado player_sheet.png del Ciudadano Digital`)
+- **Cambios clave:**
+  - `public/assets/sprites/player_sheet.png`: 39 frames de `56×52` (`2184×52`, RGBA transparente, pies alineados y bláster sin recortes) extraídos de `animaciones_ciudadano_digital.webp`.
+  - `src/entities/PlayerAnims.ts` (115 líneas): registro idempotente de animaciones Phaser (`player_idle`, `player_walk` en zona lenta, `player_run`, `player_shoot`, `player_hurt`, `player_dash`, `player_jump`, `player_turn`), helper `createPlayerKeys` y *fallback* automático si falta el spritesheet.
+  - `src/scenes/BootScene.ts` (53 líneas): precarga de `player_sheet` con filtro `NEAREST` y registro de animaciones.
+  - `src/entities/Player.ts` (295 líneas): usa `player_sheet` manteniendo hitbox `22×40` centrado y reproduce animaciones de disparo (`240ms`), daño (`340ms`), carrera/caminata lenta, salto y dash.
+  - `src/effects/GameJuice.ts` (130 líneas): `spawnDashAfterimage` preserva `source.frame?.name` para afterimages fieles al frame activo.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 20/20 tests E2E Playwright). `wc -l` ≤300 en todo `src/`.
+- **Notas para el siguiente agente:** Los archivos originales sin procesar en `public/assets/sprites/incoming/` no se commitean; se pueden borrar cuando ya no se necesiten. Si se añaden frames dedicados de `JUMP`/`DASH`, solo hay que ampliar `PLAYER_ANIM_DEFS` en `src/entities/PlayerAnims.ts`.
+
 ## Fase 4 — Iteración (Hermes Agent / Nous-Welcome)
 - **Tarea:** Exponer en el HUD un aviso discreto de ataque telegrafiado del Radar Blindado (Nivel 3) reutilizando `bossFlashConeVisible` y `statusNotice`, sin solapamientos y limpio tras R, con telemetría aditiva y test Playwright.
 - **Rama / Commit:** `main` (`[HERMES/Nous-Welcome] feat(hud,nivel3): aviso de fotomulta telegrafiada en el HUD`).
@@ -266,3 +278,23 @@
   - El aviso solo aparece cuando el cono del Radar está visible; en los otros bosses `bossWarning` es `''` y la línea de estado muestra el aviso base.
   - `hudStatusNotice` conserva su contrato anterior (zona lenta/congelamiento); el texto final pintado es `hudNoticeText`. No reutilizar `hudStatusNotice` para el aviso de boss para no romper `tests/slow-zone-feedback.spec.ts`.
   - Siguiente tarea `[HERMES]`: generalizar `TutorialGuide` por nivel (Nivel 2: tinta/prensas; Nivel 3: detenerse en luz roja) con limpieza en SHUTDOWN y E2E.
+
+## Fase 4 — Iteración (Hermes Agent / Nous-Welcome)
+- **Tarea:** Generalizar `TutorialGuide` para guías breves por nivel (Nivel 2: salto/dash frente a tinta y prensas; Nivel 3: detenerse en luz roja) con limpieza garantizada en `SHUTDOWN` y cobertura E2E sin `console.error`.
+- **Rama / Commit:** `main` (`[HERMES/Nous-Welcome] feat(tutorial,nivel2,nivel3): guías breves por nivel`).
+- **Cambios clave:**
+  - `src/entities/TutorialGuide.ts` (88 líneas): configuración por pasos (`key` / `red_light`), `update()` por frame para la detención en rojo y `destroy()` que libera todos los listeners de teclado.
+  - `src/data/tutorials.ts` (39 líneas): `TUTORIALS` para Impuestos, Derechos Reales (etiquetas TINTA/PRENAS) y Tránsito (paso `red_light`), con `clearX: 950`.
+  - `src/entities/TrafficLight.ts` (244 líneas): añade `isStoppedInRedLight()` (parado, dentro de la zona, luz roja) para el paso del Nivel 3.
+  - `src/scenes/LevelScene.ts` (267 líneas): construye la guía desde `TUTORIALS` (o `null` en niveles sin guía), la actualiza cada frame y emite los pasos en telemetría; los campos `tutorialJumpUsed/DashUsed/GuideVisible` existentes se derivan del guide sin renombrar.
+  - `src/scenes/LevelTelemetry.ts` (186 líneas): incluye `tutorialSteps` en `HudSnapshot`/`GameDebugState`; no se alteraron campos previos.
+  - `src/scenes/HudScene.ts` (251 líneas): tarjeta dinámica (hasta 3 filas) con checkmarks y tamaño adaptativo; sin elementos nuevos ni solapes.
+  - `src/types/game.ts` (300 líneas): campo aditivo `tutorialSteps` en `HudSnapshot`/`GameDebugState`.
+  - `tests/nivel2-onboarding.spec.ts` (nuevo): guía Nivel 2, marcas salto/dash, ocultación y reinicio limpio con R.
+  - `tests/nivel3-transito.spec.ts`: nuevo caso que detiene al jugador en la zona roja del primer semáforo, completa el paso y reinicia con R.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 23/23 tests E2E sin `console.error`/`pageerror`). Máximo 300 líneas en `src/` (`types/game.ts` 300).
+- **Notas para el siguiente agente:**
+  - `TUTORIALS` es la única fuente de etiquetas/teclas/umbral; añadir un nivel es entry en ese mapa y en `LevelScene` (ya resuelve por id).
+  - Los niveles sin entrada en `TUTORIALS` tienen `tutorialGuide = null` y la tarjeta HUD se oculta; no asumir guía en Nivel 4+.
+  - El paso `red_light` depende de `TrafficLightManager.isStoppedInRedLight()`; si se cambia el ancho/zona de semáforo, ajustar la aserción E2E del primer cruce.
+  - Hay cambios concurrentes de otra iteración (PlayerAnims/BootScene/GameJuice/sprites) en el working tree, no incluidos en este commit.

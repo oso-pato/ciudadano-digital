@@ -25,6 +25,7 @@ export interface TelemetryParams {
   tutorialJumpUsed: boolean;
   tutorialDashUsed: boolean;
   tutorialGuideVisible: boolean;
+  tutorialSteps: Array<{ id: string; label: string; done: boolean }>;
   frontShieldBlocks: number;
   player: Player;
   boss: BaseBoss;
@@ -49,6 +50,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     tutorialJumpUsed,
     tutorialDashUsed,
     tutorialGuideVisible,
+    tutorialSteps,
     frontShieldBlocks,
     player,
     boss,
@@ -116,6 +118,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     tutorialJumpUsed,
     tutorialDashUsed,
     tutorialGuideVisible,
+    tutorialSteps,
     fullRun,
     fullRunTotalMs,
     fullRunBestMs: fullRun ? getBestFullRunMs() : null,
@@ -151,6 +154,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     tutorialJumpUsed,
     tutorialDashUsed,
     tutorialGuideVisible,
+    tutorialSteps,
     bossFlashConeVisible: radarBoss?.isFlashConeVisible() ?? false,
     bossFlashAlpha: radarBoss?.getFlashAlpha() ?? 0,
     bossState:

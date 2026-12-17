@@ -14,8 +14,9 @@ export class HudScene extends Phaser.Scene {
   private statusNotice!: Phaser.GameObjects.Text;
   private goldenTokenText!: Phaser.GameObjects.Text;
   private tutorialGroup!: Phaser.GameObjects.Container;
-  private tutorialJumpText!: Phaser.GameObjects.Text;
-  private tutorialDashText!: Phaser.GameObjects.Text;
+  private tutorialPanel!: Phaser.GameObjects.Rectangle;
+  private tutorialHeader!: Phaser.GameObjects.Text;
+  private tutorialStepTexts: Phaser.GameObjects.Text[] = [];
 
   private bossGroup!: Phaser.GameObjects.Container;
   private bossNameText!: Phaser.GameObjects.Text;
@@ -95,31 +96,28 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0);
 
-    // Onboarding ligero de salto/Dash (solo Nivel 1 y primera franja del nivel).
+    // Guía breve por nivel: salto/dash o detención en luz roja.
     this.tutorialGroup = this.add.container(170, height - 148);
-    const tutorialPanel = this.add
-      .rectangle(0, 0, 292, 82, 0x0d1117, 0.8)
+    this.tutorialPanel = this.add
+      .rectangle(0, 0, 380, 62, 0x0d1117, 0.8)
       .setStrokeStyle(1, 0x58a6ff, 0.65);
-    const tutorialHeader = this.add.text(-136, -32, 'ONBOARDING', {
+    this.tutorialHeader = this.add.text(-180, -20, 'ONBOARDING', {
       fontSize: '10px',
       fontStyle: 'bold',
       color: '#ffd33d'
     });
-    this.tutorialJumpText = this.add.text(-136, -12, '▰ SALTA: ESPACIO', {
-      fontSize: '13px',
-      fontStyle: 'bold',
-      color: '#58a6ff'
-    });
-    this.tutorialDashText = this.add.text(-136, 12, '▰ DASH: SHIFT / K', {
-      fontSize: '13px',
-      fontStyle: 'bold',
-      color: '#ffd33d'
-    });
+    this.tutorialStepTexts = [0, 1, 2].map(
+      () =>
+        this.add.text(-180, 0, '', {
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: '#58a6ff'
+        })
+    );
     this.tutorialGroup.add([
-      tutorialPanel,
-      tutorialHeader,
-      this.tutorialJumpText,
-      this.tutorialDashText
+      this.tutorialPanel,
+      this.tutorialHeader,
+      ...this.tutorialStepTexts
     ]);
     this.tutorialGroup.setVisible(false);
 
@@ -177,13 +175,7 @@ export class HudScene extends Phaser.Scene {
     this.statusNotice.setText(s.hudNoticeText);
     this.statusNotice.setColor(s.bossWarning ? '#ff7b72' : '#7dd3fc');
 
-    this.tutorialGroup.setVisible(s.tutorialGuideVisible);
-    if (s.tutorialGuideVisible) {
-      this.tutorialJumpText.setText(s.tutorialJumpUsed ? '✔ SALTA: ESPACIO' : '▰ SALTA: ESPACIO');
-      this.tutorialDashText.setText(s.tutorialDashUsed ? '✔ DASH: SHIFT / K' : '▰ DASH: SHIFT / K');
-      this.tutorialJumpText.setColor(s.tutorialJumpUsed ? '#3fb950' : '#58a6ff');
-      this.tutorialDashText.setColor(s.tutorialDashUsed ? '#3fb950' : '#ffd33d');
-    }
+    this.renderTutorial(s);
 
     if (s.bossActive && s.status === 'boss') {
       this.bossGroup.setVisible(true);
@@ -194,6 +186,31 @@ export class HudScene extends Phaser.Scene {
     }
 
     this.renderOverlay(s, badge.label, totalMs);
+  }
+
+  private renderTutorial(s: HudSnapshot): void {
+    const steps = s.tutorialSteps ?? [];
+    const visible = s.tutorialGuideVisible && steps.length > 0;
+    this.tutorialGroup.setVisible(visible);
+    if (!visible) return;
+
+    const rowHeight = 24;
+    const headerHeight = 18;
+    const padding = 10;
+    const height = padding + headerHeight + steps.length * rowHeight + padding;
+    this.tutorialPanel.setSize(380, height);
+    this.tutorialHeader.setY(-height / 2 + padding + 8);
+    const startY = -height / 2 + padding + headerHeight + rowHeight / 2;
+    this.tutorialStepTexts.forEach((text, index) => {
+      const step = steps[index];
+      if (!step) {
+        text.setVisible(false);
+        return;
+      }
+      text.setVisible(true).setY(startY + index * rowHeight);
+      text.setText(`${step.done ? '✔' : '▰'} ${step.label}`);
+      text.setColor(step.done ? '#3fb950' : '#58a6ff');
+    });
   }
 
   private renderOverlay(s: HudSnapshot, medalLabel: string, totalMs: number): void {
