@@ -342,3 +342,15 @@
     5. **Nivel 5 — Clímax "Hora Pico" y Pulido Final** (Patrulla Corrupta / Retén Doble con sirena telegrafiada, recibos de riesgo/recompensa y *game feel* con 3 botones intactos).
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 26/26 tests E2E Playwright).
 - **Notas para el siguiente agente:** Codex puede arrancar de inmediato con el prompt de `COLLABORATION.md` tomando la Prioridad 1 (`[ ] [CODEX]` en Fase 1B) y respetando el orden estricto 1 → 2 → 3 → 4 → 5.
+
+## Fase 1B — Iteración 1 (Codex / GPT-6)
+- **Tarea:** *(Prioridad 1 — Revisión y Mejora Nivel 1)* Auditar y pulir **Nivel 1 (Impuestos)**: corregir solapes geométricos/visuales, reforzar el contraste y feedback de trampas/plataformas temporales, conectar avisos HUD para Citación y Congelamiento y ampliar `tests/nivel1-polish.spec.ts` preservando las rutas E2E existentes.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel1): pulir peligros, etiquetas y avisos del jefe`)
+- **Cambios clave:**
+  - `src/data/levels.ts`, `src/entities/BoostPad.ts`, `src/scenes/LevelBuilders.ts`: separación del impulsor respecto a `RECARGOS`, etiquetas desplazadas con parámetros de datos y mayor contraste de rótulos.
+  - `src/scenes/LevelHazardFX.ts`, `src/scenes/LevelScene.ts`: contornos pulsantes, destellos para `fine_spikes` y marco de alerta para plataformas temporales, con actualización determinista y destrucción en `SHUTDOWN`.
+  - `src/entities/bosses/TaxBossFX.ts`, `TaxMonsterBoss.ts`, `src/scenes/LevelTelemetry.ts`: avisos `bossWarning`/`hudNoticeText` para Citación y Congelamiento usando campos HUD existentes.
+  - `src/types/gameTelemetry.ts`: extracción de los contratos HUD/debug para mantener `game.ts` bajo el límite; telemetría y global existentes conservados.
+  - `tests/nivel1-polish.spec.ts`: comprobación E2E de la separación geométrica y posiciones de etiquetas; la ruta de Fase 2 y reinicio continúa pasando.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: `tsc`, build Vite y **27/27** pruebas Playwright sin errores JS. `wc -l $(find src -name '*.ts')`: todos los archivos ≤300 líneas.
+- **Notas para el siguiente agente:** La siguiente tarea Codex en prioridad es la revisión de Nivel 2. `RegistrySealBoss.ts` (299) y `MinibusStage.ts` (299) siguen siendo candidatos a extracción antes de ampliaciones funcionales.

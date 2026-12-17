@@ -60,6 +60,12 @@ export class TaxBossFX {
     if (!this.destroyed) this.label.setVisible(false);
   }
 
+  public getWarningText(): string {
+    if (this.telegraphKind === 'citacion') return '⚠ CITACIÓN: ¡PREPÁRATE!';
+    if (this.telegraphKind === 'congelamiento') return '❄ CONGELAMIENTO: ¡MUÉVETE!';
+    return '';
+  }
+
   public update(deltaMs: number, bossX: number, bossY: number, enraged: boolean): void {
     if (this.destroyed) return;
     this.pulseMs += deltaMs;

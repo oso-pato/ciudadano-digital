@@ -11,7 +11,8 @@
 src/
 ├── main.ts                          # Punto de entrada y configuración Phaser (960x540, Arcade)
 ├── types/
-│   ├── game.ts                      # Contratos compartidos (LevelDefinition, GameDebugState, HudSnapshot, ...)
+│   ├── game.ts                      # Contratos compartidos de niveles, entidades y bosses
+│   ├── gameTelemetry.ts             # Contratos HUD/debug y declaración global __GAME_DEBUG__
 │   └── minibus.ts                   # Contratos y telemetría aditiva del Nivel 5 (MinibusLevelConfig)
 ├── assets/
 │   ├── TextureFactory.ts            # Sprites procedurales (jugador, esbirros, bosses 1-2, proyectiles)
@@ -53,6 +54,7 @@ src/
 │   ├── MenuScene.ts                 # Selección de nivel ([1]-[4]), Run Completo ([F]), récords y medallas
 │   ├── LevelScene.ts                # Orquestador de nivel, arena de boss, ciclo de actualización y SHUTDOWN
 │   ├── LevelBuilders.ts             # Construcción de plataformas, trampas, zonas lentas y tokens QR/dorado
+│   ├── LevelHazardFX.ts             # Contornos pulsantes/partículas de peligros y plataformas temporales; limpieza SHUTDOWN
 │   ├── LevelCollisions.ts           # Registro de colisiones/overlaps jugador, disparos y proyectiles
 │   ├── LevelFlow.ts                 # Hotkeys (R, ESC, N, ENTER), victoria de boss y avance de Run Completo
 │   ├── LevelTelemetry.ts            # Publicación de window.__GAME_DEBUG__ y snapshot hacia HudScene
@@ -67,7 +69,7 @@ tests/
 ├── boost-pad.spec.ts                # Impulsores Trámite Express y reinicio limpio con R
 ├── turno-extra.spec.ts              # Token dorado -1.5s en Ventanilla de Turno Extra y contador HUD
 ├── nivel1-onboarding.spec.ts        # Guía de onboarding de salto y Dash en Nivel 1 + reinicio con R
-├── nivel1-polish.spec.ts            # Fase 2 del Monstruo de Impuestos y telegrafiado
+├── nivel1-polish.spec.ts            # Separación visual de impulsor/trampa, Fase 2 y reinicio limpio
 ├── nivel2-onboarding.spec.ts        # Guía breve de tinta/prensas en Nivel 2 + reinicio con R
 ├── slow-zone-feedback.spec.ts       # Aviso HUD al entrar/salir de zona lenta en Nivel 1
 ├── stamp-press.spec.ts              # Prensas rítmicas de Nivel 2
@@ -77,7 +79,7 @@ tests/
 └── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ```
 
-> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `RegistrySealBoss.ts` (299), `MinibusStage.ts` (299), `types/game.ts` (299), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
+> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `RegistrySealBoss.ts` (299), `MinibusStage.ts` (299), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
 
 ## Contratos Clave para Escalar Niveles
 1. **Para agregar un nuevo nivel:**

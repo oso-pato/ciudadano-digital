@@ -1,7 +1,26 @@
 import { expect, test } from '@playwright/test';
 import type { GameDebugState } from '../src/types/game';
+import { LEVELS } from '../src/data/levels';
 
 test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
+  test('mantiene separados el impulsor y RECARGOS, y aparta etiquetas de peligro', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    await page.goto('/');
+    const level = LEVELS.impuestos;
+    const pad = level.boostPads?.[1];
+    const recargos = level.hazards.find((hazard) => hazard.label === 'RECARGOS');
+    expect(pad).toBeDefined();
+    expect(recargos).toBeDefined();
+    expect(Math.abs(pad!.x - recargos!.x)).toBeGreaterThan((pad!.width ?? 72) / 2 + recargos!.width / 2);
+    expect(level.boostPads?.[0].labelOffsetY).toBeLessThan(-34);
+    expect(level.platforms.filter((platform) => platform.temporary).every((platform) => platform.labelOffsetY === -22)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('entra a Fase 2 del Monstruo de Impuestos con telegrafiado y reinicia limpio sin errores JS', async ({
     page
   }) => {

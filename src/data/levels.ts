@@ -28,11 +28,11 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 2350, y: 516, width: 900, height: 48 },
       // Plataformas de ruta speedrun (fijas + temporales "Plazo por Vencer")
       { x: 340, y: 410, width: 160, height: 22 },
-      { x: 580, y: 345, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
+      { x: 580, y: 345, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER', labelOffsetY: -22 },
       { x: 890, y: 405, width: 150, height: 22 },
-      { x: 1180, y: 355, width: 165, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
+      { x: 1180, y: 355, width: 165, height: 20, temporary: true, label: 'PLAZO POR VENCER', labelOffsetY: -22 },
       { x: 1480, y: 315, width: 170, height: 22 },
-      { x: 1745, y: 390, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER' },
+      { x: 1745, y: 390, width: 155, height: 20, temporary: true, label: 'PLAZO POR VENCER', labelOffsetY: -22 },
       // Plataformas dentro de la arena del boss
       { x: 2130, y: 385, width: 150, height: 20 },
       { x: 2430, y: 345, width: 150, height: 20 },
@@ -70,15 +70,18 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
         launchVelocityY: -900,
         width: 52,
         cooldownMs: 700,
-        label: 'TRÁMITE EXPRESS'
+        label: 'TRÁMITE EXPRESS',
+        labelOffsetY: -58
       },
       {
-        x: 1586,
+        // Separación respecto a RECARGOS (centro 1640, ancho 64).
+        x: 1528,
         floorY: 492,
         launchVelocityY: -900,
         width: 48,
         cooldownMs: 700,
-        label: 'TRÁMITE EXPRESS'
+        label: 'TRÁMITE EXPRESS',
+        labelOffsetY: -58
       }
     ],
     boss: {

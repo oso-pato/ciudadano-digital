@@ -11,6 +11,7 @@ import type { ConveyorBeltManager } from '../entities/ConveyorBelt';
 import type { StampPressManager } from '../entities/StampPress';
 import type { TrafficLightManager } from '../entities/TrafficLight';
 import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
+import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getBestTimeMs } from '../utils/storage';
@@ -83,12 +84,15 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
   const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
   const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
+  const taxBoss = boss instanceof TaxMonsterBoss ? boss : null;
+  const taxWarning = taxBoss?.getWarningText() ?? '';
   const radarWarning = radarBoss?.isFlashConeVisible()
     ? radarBoss.getRadarState() === 'flashing'
       ? '⚠ FOTOMULTA: ¡YA!'
       : '⚠ FOTOMULTA: PREPARATE'
     : '';
-  const hudNoticeText = radarWarning || statusNotice;
+  const bossWarning = radarWarning || taxWarning;
+  const hudNoticeText = bossWarning || statusNotice;
 
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
@@ -113,7 +117,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     goldenTokensCollected,
     goldenTokensTotal,
     hudGoldenText,
-    bossWarning: radarWarning,
+    bossWarning,
     hudNoticeText,
     tutorialJumpUsed,
     tutorialDashUsed,
@@ -149,7 +153,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     goldenTokensCollected,
     goldenTokensTotal,
     hudGoldenText,
-    bossWarning: radarWarning,
+    bossWarning,
     hudNoticeText,
     tutorialJumpUsed,
     tutorialDashUsed,
