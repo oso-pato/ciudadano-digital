@@ -21,6 +21,7 @@ import { buildLevelGeometry } from './LevelBuilders';
 import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
+import { LevelHazardFX } from './LevelHazardFX';
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
@@ -38,6 +39,7 @@ export class LevelScene extends Phaser.Scene {
   private accumulatedMs = 0;
   private fullRunCompleted = false;
   private advanceTimer?: Phaser.Time.TimerEvent;
+  private hazardFx?: LevelHazardFX;
 
   private player!: Player;
   private boss!: BaseBoss;
@@ -73,6 +75,7 @@ export class LevelScene extends Phaser.Scene {
     this.fullRunCompleted = false;
     this.advanceTimer = undefined;
     this.minions = [];
+    this.hazardFx = undefined;
   }
 
   public create(): void {
@@ -87,6 +90,11 @@ export class LevelScene extends Phaser.Scene {
     this.slowZones = geom.slowZones;
     this.spikeZones = geom.spikeZones;
     this.collectibles = geom.collectibles;
+    this.hazardFx = new LevelHazardFX(
+      this,
+      this.levelDef.hazards,
+      this.levelDef.platforms.filter((platform) => platform.temporary)
+    );
 
     this.playerShots = this.physics.add.group();
     this.enemyShots = this.physics.add.group();
@@ -130,6 +138,7 @@ export class LevelScene extends Phaser.Scene {
         playerX: this.player.x,
         stoppedInRedLight: this.trafficLights?.isStoppedInRedLight() ?? false
       });
+      this.hazardFx?.update(delta);
 
       for (const minion of this.minions) {
         if (minion.active) minion.updateMinion(delta, this.player);

@@ -130,6 +130,10 @@ export class TaxMonsterBoss extends BaseBoss {
     this.bossFx.startTelegraph(pattern, telegraphMs, this.aimedX, this.aimedY);
   }
 
+  public getWarningText(): string {
+    return this.bossFx.getWarningText();
+  }
+
   private castInfiniteDebts(enraged: boolean): void {
     const velocities = enraged
       ? [

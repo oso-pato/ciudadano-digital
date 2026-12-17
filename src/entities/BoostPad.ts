@@ -124,7 +124,7 @@ export class BoostPadManager {
     zone.setData('boostPadIndex', index);
 
     const label = this.scene.add
-      .text(def.x, def.floorY - height - 34, def.label ?? DEFAULT_LABEL, {
+      .text(def.x, def.floorY - height + (def.labelOffsetY ?? -34), def.label ?? DEFAULT_LABEL, {
         fontSize: '8px',
         fontStyle: 'bold',
         color: '#00f5d4',

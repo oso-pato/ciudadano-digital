@@ -40,7 +40,10 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
     if (p.label) {
       const color = p.temporary ? '#ffd33d' : '#f2cc60';
       scene.add
-        .text(p.x, p.y + 18, p.label, { fontSize: '9px', fontStyle: 'bold', color })
+        .text(p.x, p.y + (p.labelOffsetY ?? -18), p.label, {
+          fontSize: '9px', fontStyle: 'bold', color,
+          stroke: '#0d1117', strokeThickness: 3
+        })
         .setOrigin(0.5)
         .setDepth(9);
     }
@@ -60,7 +63,10 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
 
     if (h.label) {
       scene.add
-        .text(h.x, h.y - 18, h.label, { fontSize: '10px', fontStyle: 'bold', color: '#c9d1d9' })
+        .text(h.x + (h.labelOffsetX ?? 0), h.y + (h.labelOffsetY ?? -18), h.label, {
+          fontSize: '10px', fontStyle: 'bold', color: '#f0f6fc',
+          stroke: '#0d1117', strokeThickness: 3
+        })
         .setOrigin(0.5)
         .setDepth(12);
     }
