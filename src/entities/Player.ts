@@ -4,6 +4,7 @@ import { spawnBurst, spawnDashAfterimage, spawnFloatingText } from '../effects/G
 import {
   createPlayerKeys,
   hasPlayerSpritesheet,
+  PLAYER_ANCHOR_X,
   PLAYER_SHEET_KEY,
   PlayerKeys,
   registerPlayerAnimations,
@@ -56,7 +57,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const body = this.arcadeBody;
     body.setSize(22, 40);
-    body.setOffset(Math.round((this.width - 22) / 2), Math.max(0, this.height - 40));
+    const offsetX = initialTexture === PLAYER_SHEET_KEY ? PLAYER_ANCHOR_X - 11 : Math.round((this.width - 22) / 2);
+    body.setOffset(offsetX, Math.max(0, this.height - 40));
     body.setCollideWorldBounds(true);
 
     if (scene.input.keyboard) {
@@ -266,6 +268,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       moving,
       slowed: this.slowTimerMs > 0,
       dashing: this.isDashing,
+      velocityY: this.arcadeBody.velocity.y,
       hurtAnimTimerMs: this.hurtAnimTimerMs,
       shootAnimTimerMs: this.shootAnimTimerMs,
       walkAnimTimerMs: this.walkAnimTimerMs

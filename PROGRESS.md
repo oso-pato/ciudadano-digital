@@ -318,3 +318,12 @@
 - **Notas para el siguiente agente:**
   - `TrafficRadarBoss.ts` (300), `src/types/game.ts` (299) y `MinibusStage.ts` (299) están cerca del límite de 300 líneas; extraer a helpers si se amplían.
   - Siguientes tareas `[OC]` recomendadas: adaptación móvil de `MenuScene`/`HudScene` (Fase 5) o mejora visual de trampas de Niveles 1–4 (Fase 6).
+
+## Fase 6 — Pulido de Alineación y Ciclos del Spritesheet del Jugador (Antigravity / Gemini-4-Neon)
+- **Tarea:** Corregir el salto en la animación `idle`, el deslizamiento lateral por bounding box y el desajuste de frames en `player_sheet.png`.
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] fix(sprites): alinear player_sheet por torso y depurar ciclos de animación`)
+- **Cambios clave:**
+  - `public/assets/sprites/player_sheet.png`: reconstruido anclando cada uno de los 39 frames por el centroide real de cabeza/torso (`PLAYER_ANCHOR_X = 26`) con escalado `BOX` y alfa binario nítido (cero deslizamiento horizontal).
+  - `src/entities/PlayerAnims.ts` (119 líneas): eliminados los frames duplicados/atípicos al cierre de cada ciclo (`player_idle: [0,1,3,4]` a 5 FPS sin el salto del frame 2 ni el duplicado 5; `player_walk: 6..12` a 10 FPS; `player_run: 27..32` a 12 FPS; `player_shoot: 15..18` a 16 FPS) y separadas las poses de salto (`player_jump`), caída (`player_fall`) y `player_dash` sin reiniciar animaciones `repeat: 0`.
+  - `src/entities/Player.ts` (298 líneas): hitbox `22×40` centrado en `PLAYER_ANCHOR_X` y envío de `velocityY` al controlador de animaciones.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 26/26 tests E2E).

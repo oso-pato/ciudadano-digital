@@ -4,6 +4,7 @@ export const PLAYER_SHEET_KEY = 'player_sheet';
 export const PLAYER_SHEET_PATH = 'assets/sprites/player_sheet.png';
 export const PLAYER_FRAME_W = 56;
 export const PLAYER_FRAME_H = 52;
+export const PLAYER_ANCHOR_X = 26;
 
 export interface PlayerKeys {
   left: Phaser.Input.Keyboard.Key;
@@ -34,6 +35,7 @@ export interface PlayerAnimState {
   moving: boolean;
   slowed: boolean;
   dashing: boolean;
+  velocityY: number;
   hurtAnimTimerMs: number;
   shootAnimTimerMs: number;
   walkAnimTimerMs: number;
@@ -47,13 +49,15 @@ interface AnimDef {
 }
 
 const PLAYER_ANIM_DEFS: AnimDef[] = [
-  { key: 'player_idle', frames: { start: 0, end: 5 }, frameRate: 8, repeat: -1 },
-  { key: 'player_walk', frames: { start: 6, end: 13 }, frameRate: 11, repeat: -1 },
-  { key: 'player_shoot', frames: { start: 14, end: 19 }, frameRate: 20, repeat: 0 },
+  // Ciclos curados sin frames duplicados en el cierre del loop ni poses atípicas
+  { key: 'player_idle', frames: [0, 1, 3, 4], frameRate: 5, repeat: -1 },
+  { key: 'player_walk', frames: [6, 7, 8, 9, 10, 11, 12], frameRate: 10, repeat: -1 },
+  { key: 'player_shoot', frames: [15, 16, 17, 18], frameRate: 16, repeat: 0 },
   { key: 'player_hurt', frames: { start: 20, end: 24 }, frameRate: 13, repeat: 0 },
-  { key: 'player_run', frames: { start: 25, end: 32 }, frameRate: 14, repeat: -1 },
-  { key: 'player_dash', frames: [28, 29, 31], frameRate: 18, repeat: -1 },
-  { key: 'player_jump', frames: [28, 31], frameRate: 8, repeat: -1 },
+  { key: 'player_run', frames: [27, 28, 29, 30, 31, 32], frameRate: 12, repeat: -1 },
+  { key: 'player_dash', frames: [31], frameRate: 1, repeat: 0 },
+  { key: 'player_jump', frames: [28], frameRate: 1, repeat: 0 },
+  { key: 'player_fall', frames: [31], frameRate: 1, repeat: 0 },
   { key: 'player_turn', frames: { start: 33, end: 38 }, frameRate: 14, repeat: 0 }
 ];
 
@@ -88,11 +92,11 @@ export function syncPlayerAnimation(
     if (state.hurtAnimTimerMs > 0) targetKey = 'player_hurt';
     else if (state.dashing) targetKey = 'player_dash';
     else if (state.shootAnimTimerMs > 0) targetKey = 'player_shoot';
-    else if (!state.onFloor) targetKey = 'player_jump';
+    else if (!state.onFloor) targetKey = state.velocityY < 0 ? 'player_jump' : 'player_fall';
     else if (state.moving && state.slowed) targetKey = 'player_walk';
     else if (state.moving) targetKey = 'player_run';
 
-    if (player.anims.currentAnim?.key !== targetKey || !player.anims.isPlaying) {
+    if (player.anims.currentAnim?.key !== targetKey) {
       player.play(targetKey, true);
     }
     return;
