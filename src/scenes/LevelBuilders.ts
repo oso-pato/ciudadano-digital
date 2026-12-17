@@ -40,7 +40,7 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
     if (p.label) {
       const color = p.temporary ? '#ffd33d' : '#f2cc60';
       scene.add
-        .text(p.x, p.y + (p.labelOffsetY ?? -18), p.label, {
+        .text(p.x, p.y + (p.labelOffsetY ?? 18), p.label, {
           fontSize: '9px', fontStyle: 'bold', color,
           stroke: '#0d1117', strokeThickness: 3
         })

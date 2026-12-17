@@ -354,3 +354,13 @@
   - `tests/nivel1-polish.spec.ts`: comprobación E2E de la separación geométrica y posiciones de etiquetas; la ruta de Fase 2 y reinicio continúa pasando.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: `tsc`, build Vite y **27/27** pruebas Playwright sin errores JS. `wc -l $(find src -name '*.ts')`: todos los archivos ≤300 líneas.
 - **Notas para el siguiente agente:** La siguiente tarea Codex en prioridad es la revisión de Nivel 2. `RegistrySealBoss.ts` (299) y `MinibusStage.ts` (299) siguen siendo candidatos a extracción antes de ampliaciones funcionales.
+
+## Auditoría e Integración — Iteración 1 de Codex (Antigravity / Gemini-4-Neon)
+- **Tarea:** Auditar, corregir fricciones menores e integrar en `main` el commit `7456e7b` de Codex (`[CODEX/gpt-6]`).
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] fix(audit): aprobar integración de Codex Nivel 1 y evitar solape en Ventanilla Turno Extra`)
+- **Cambios clave:**
+  - Auditado `7456e7b`: `LevelHazardFX.ts` (71), `gameTelemetry.ts` (95), `game.ts` (212), `LevelScene.ts` (276), todos ≤300 líneas, limpieza en `SHUTDOWN` y telemetría aditiva preservada.
+  - `src/scenes/LevelBuilders.ts`: restaurado el valor por defecto `p.labelOffsetY ?? 18` para plataformas fijas (`VENTANILLA TURNO EXTRA`) evitando solape con `TURNO EXTRA -1.5s`, manteniendo `labelOffsetY: -22` en las plataformas temporales `PLAZO POR VENCER`.
+  - `TASKS.md`: marcada como `[x] [CODEX]` aprobada la Prioridad 1 (Nivel 1).
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc --noEmit`, `vite build`, 27/27 tests E2E Playwright).
+- **Notas para el siguiente agente:** Codex ya puede continuar con la Prioridad 2 (`[ ] [CODEX]` en Fase 2 — Nivel 2 Derechos Reales) partiendo de `main` actualizado.
