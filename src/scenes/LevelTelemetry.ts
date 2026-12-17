@@ -22,6 +22,9 @@ export interface TelemetryParams {
   elapsedMs: number;
   tokensCollected: number;
   goldenTokensCollected: number;
+  tutorialJumpUsed: boolean;
+  tutorialDashUsed: boolean;
+  tutorialGuideVisible: boolean;
   frontShieldBlocks: number;
   player: Player;
   boss: BaseBoss;
@@ -43,6 +46,9 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     elapsedMs,
     tokensCollected,
     goldenTokensCollected,
+    tutorialJumpUsed,
+    tutorialDashUsed,
+    tutorialGuideVisible,
     frontShieldBlocks,
     player,
     boss,
@@ -66,6 +72,11 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     : player.isSlowed
       ? '¡MARCHA LENTA! SALTA O USA DASH'
       : '';
+  const goldenTokensTotal = levelDef.tokens?.filter((t) => t.golden).length ?? 0;
+  const hudGoldenText =
+    goldenTokensTotal > 0
+      ? `TURNO EXTRA ${goldenTokensCollected}/${goldenTokensTotal}  -1.5s`
+      : '';
 
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
@@ -87,6 +98,12 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     medal,
     tokensCollected,
     tokensTotal: levelDef.tokens?.length ?? 0,
+    goldenTokensCollected,
+    goldenTokensTotal,
+    hudGoldenText,
+    tutorialJumpUsed,
+    tutorialDashUsed,
+    tutorialGuideVisible,
     fullRun,
     fullRunTotalMs,
     fullRunBestMs: fullRun ? getBestFullRunMs() : null,
@@ -94,7 +111,6 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     fullRunStageCount: LEVEL_ORDER.length,
     fullRunCompleted
   };
-  game.events.emit('hud:update', snapshot);
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
   const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
@@ -119,6 +135,13 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     minionCount: minions.filter((m) => m.active).length,
     tokensCollected,
     goldenTokensCollected,
+    goldenTokensTotal,
+    hudGoldenText,
+    tutorialJumpUsed,
+    tutorialDashUsed,
+    tutorialGuideVisible,
+    bossFlashConeVisible: radarBoss?.isFlashConeVisible() ?? false,
+    bossFlashAlpha: radarBoss?.getFlashAlpha() ?? 0,
     bossState:
       sealBoss?.getSealState() ?? radarBoss?.getRadarState() ?? customsBoss?.getCustomsState(),
     bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
@@ -143,4 +166,6 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     fullRunStageIndex,
     fullRunCompleted
   };
+
+  game.events.emit('hud:update', snapshot);
 }

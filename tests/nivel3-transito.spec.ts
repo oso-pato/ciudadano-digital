@@ -192,21 +192,48 @@ test.describe('Ciudadano Digital — Nivel 3: Tránsito y Licencias', () => {
     expect(bossReady.bossActive).toBe(true);
     expect(bossReady.bossHp).toBeGreaterThan(0);
 
-    // El Radar Blindado debe ejecutar su patrón (fotomulta / conos / barrido).
+    // Primer ataque del Radar: fotomulta con el cono de degradado.
     await page.waitForFunction(
-      () => {
-        const state = window.__GAME_DEBUG__?.bossState;
-        return (
-          state === 'flash_telegraph' ||
-          state === 'flashing' ||
-          state === 'cone_burst' ||
-          state === 'sweep_telegraph' ||
-          state === 'sweeping'
-        );
-      },
+      () => window.__GAME_DEBUG__?.bossState === 'flash_telegraph',
       undefined,
       { timeout: 8000 }
     );
+    // El estado cambia en el frame en que el boss empieza el atormentado; el
+    // cono se pinta en el frame siguiente, así que se espera a que sea visible.
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.bossFlashConeVisible === true,
+      undefined,
+      { timeout: 2000 }
+    );
+    const telegraph = await readState(page);
+    expect(telegraph.bossFlashConeVisible).toBe(true);
+    expect(telegraph.bossFlashAlpha ?? 0).toBeGreaterThan(0);
+
+    await page.waitForFunction(
+      () => window.__GAME_DEBUG__?.bossState === 'flashing',
+      undefined,
+      { timeout: 4000 }
+    );
+    await page.waitForFunction(
+      () => (window.__GAME_DEBUG__?.bossFlashAlpha ?? 0) > 0.5,
+      undefined,
+      { timeout: 2000 }
+    );
+    const flashing = await readState(page);
+    expect(flashing.bossFlashConeVisible).toBe(true);
+    expect(flashing.bossFlashAlpha ?? 0).toBeGreaterThan(0.5);
+
+    // Al cerrar el flash el cono vuelve a ocultarse (limpieza visual por estado).
+    await page.waitForFunction(
+      () =>
+        window.__GAME_DEBUG__?.bossState === 'idle' &&
+        window.__GAME_DEBUG__?.bossFlashConeVisible === false,
+      undefined,
+      { timeout: 4000 }
+    );
+    const idle = await readState(page);
+    expect(idle.bossFlashConeVisible).toBe(false);
+    expect(idle.bossFlashAlpha ?? 0).toBe(0);
 
     // Disparar de frente desde la entrada de la arena debe dañar al boss.
     const hpBefore = bossReady.bossHp;
@@ -241,6 +268,8 @@ test.describe('Ciudadano Digital — Nivel 3: Tránsito y Licencias', () => {
     const restarted = await readState(page);
     expect(restarted.trafficLightViolations).toBe(0);
     expect(restarted.trafficLightState).toBeTruthy();
+    expect(restarted.bossFlashConeVisible).toBe(false);
+    expect(restarted.bossFlashAlpha ?? 0).toBe(0);
     expect(restarted.elapsedMs).toBeLessThan(2500);
     expect(errors).toEqual([]);
   });

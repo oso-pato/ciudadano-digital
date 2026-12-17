@@ -224,6 +224,13 @@ export interface HudSnapshot {
   medal: MedalKind;
   tokensCollected: number;
   tokensTotal: number;
+  goldenTokensCollected: number;
+  goldenTokensTotal: number;
+  /** Texto exacto que pinta el HUD del contador dorado. */
+  hudGoldenText: string;
+  tutorialJumpUsed: boolean;
+  tutorialDashUsed: boolean;
+  tutorialGuideVisible: boolean;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunBestMs?: number | null;
@@ -266,6 +273,13 @@ export interface GameDebugState {
   conveyorBeltCount?: number;
   conveyorBeltPushes?: number;
   goldenTokensCollected?: number;
+  goldenTokensTotal?: number;
+  tutorialJumpUsed?: boolean;
+  tutorialDashUsed?: boolean;
+  tutorialGuideVisible?: boolean;
+  bossFlashConeVisible?: boolean;
+  bossFlashAlpha?: number;
+  hudGoldenText?: string;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunStageIndex?: number;

@@ -86,12 +86,15 @@ test.describe('Nivel 1 — Ventanilla de Turno Extra (token dorado)', () => {
     const initial = await readState(page);
     expect(initial.goldenTokensCollected ?? 0).toBe(0);
     expect(initial.tokensCollected ?? 0).toBe(0);
+    expect(initial.hudGoldenText ?? '').toContain('TURNO EXTRA 0/1');
 
     await startTokenLog(page);
     await rideBoostToGoldenLedge(page);
 
     const collected = await readState(page);
     expect(collected.goldenTokensCollected).toBe(1);
+    expect(collected.goldenTokensTotal).toBe(1);
+    expect(collected.hudGoldenText ?? '').toContain('TURNO EXTRA 1/1');
     expect(collected.tokensCollected).toBeGreaterThanOrEqual(1);
     expect(collected.playerHp).toBeGreaterThan(0);
 
@@ -139,8 +142,16 @@ test.describe('Nivel 1 — Ventanilla de Turno Extra (token dorado)', () => {
       { timeout: 5000 }
     );
 
+    // El HUD se detiene y se relanza al reiniciar: esperar su primer frame.
+    await page.waitForFunction(
+      () => (window.__GAME_DEBUG__?.hudGoldenText ?? '').includes('TURNO EXTRA 0/1'),
+      undefined,
+      { timeout: 3000 }
+    );
     const restarted = await readState(page);
     expect(restarted.goldenTokensCollected).toBe(0);
+    expect(restarted.goldenTokensTotal).toBe(1);
+    expect(restarted.hudGoldenText ?? '').toContain('TURNO EXTRA 0/1');
     expect(restarted.tokensCollected).toBe(0);
     expect(restarted.boostPadUses).toBe(0);
     expect(restarted.elapsedMs).toBeLessThan(1500);

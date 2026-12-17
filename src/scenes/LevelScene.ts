@@ -4,6 +4,7 @@ import { LEVELS } from '../data/levels';
 import { spawnFloatingText } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
 import { Player } from '../entities/Player';
+import { TutorialGuide } from '../entities/TutorialGuide';
 import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
 import { createConveyors, type ConveyorBeltManager } from '../entities/ConveyorBelt';
 import { createStampPresses, type StampPressManager } from '../entities/StampPress';
@@ -26,6 +27,7 @@ export class LevelScene extends Phaser.Scene {
   private elapsedMs = 0;
   private tokensCollected = 0;
   private goldenTokensCollected = 0;
+  private tutorialGuide!: TutorialGuide;
   private frontShieldBlocks = 0;
   private stampPresses?: StampPressManager;
   private boostPads?: BoostPadManager;
@@ -90,6 +92,7 @@ export class LevelScene extends Phaser.Scene {
     this.minionsGroup = this.physics.add.group();
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
+    this.tutorialGuide = new TutorialGuide(this, this.levelDef.id === 'impuestos');
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
@@ -106,6 +109,7 @@ export class LevelScene extends Phaser.Scene {
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.advanceTimer?.remove(false);
+      this.tutorialGuide.destroy();
       this.scene.stop('HudScene');
     });
 
@@ -229,6 +233,12 @@ export class LevelScene extends Phaser.Scene {
       elapsedMs: this.elapsedMs,
       tokensCollected: this.tokensCollected,
       goldenTokensCollected: this.goldenTokensCollected,
+      tutorialJumpUsed: this.tutorialGuide.jumpUsed,
+      tutorialDashUsed: this.tutorialGuide.dashUsed,
+      tutorialGuideVisible:
+        this.levelDef.id === 'impuestos' &&
+        !this.tutorialGuide.bothUsed &&
+        this.player.x < 950,
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,

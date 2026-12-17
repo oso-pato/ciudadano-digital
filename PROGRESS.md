@@ -222,3 +222,24 @@
   - `TASKS.md`: añadidas 3 tareas pendientes `[ ] [HERMES]` disjuntas de `[OC]` (HUD del token dorado en Nivel 1, onboarding de salto/Dash en Nivel 1 y mejora visual del flash de fotomulta del Boss 3).
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 18/18 tests E2E).
 - **Notas para el siguiente agente:** Hermes puede arrancar de inmediato usando el prompt de `COLLABORATION.md` tomando la primera tarea `[ ] [HERMES]` de `TASKS.md` y commiteando con `[HERMES/<modelo>] <tipo>(<scope>): <resumen>`.
+
+## Fase 1B + Fase 4 — Iteración (Hermes Agent / Nous-Welcome)
+- **Tarea:** Las tres tareas `[ ] [HERMES]` pendientes: contador dorado en HUD (Nivel 1), onboarding de salto/Dash (Nivel 1) y cono de fotomulta del Radar Blindado (Nivel 3).
+- **Rama / Commit:** `main` (`[HERMES/Nous-Welcome] feat(hud,nivel1,nivel3): turno extra en HUD, onboarding y cono de fotomulta`).
+- **Cambios clave:**
+  - `src/entities/TutorialGuide.ts` (45 líneas): detecta `Space`/`K`/`Shift` y oculta la guía al usar ambos controles; limpia listeners en `SHUTDOWN`.
+  - `src/scenes/HudScene.ts` (233 líneas): añade el contador `TURNO EXTRA X/Y -1.5s` en la segunda fila de la barra superior (sin solaparse con QR, nivel ni récord) y el panel `ONBOARDING` inferior izquierdo con checkmarks por control.
+  - `src/scenes/LevelTelemetry.ts` (171 líneas): publica `goldenTokensTotal`, `hudGoldenText`, `tutorialJumpUsed/DashUsed/GuideVisible` y `bossFlashConeVisible/Alpha`; el objeto de debug se asigna antes del emit para que el texto del HUD sea consultable.
+  - `src/scenes/LevelScene.ts` (255 líneas): crea/destruye `TutorialGuide` y calcula la visibilidad (solo Nivel 1, primera franja `x<950`, hasta usar ambos controles).
+  - `src/entities/bosses/TrafficRadarBoss.ts` (300 líneas): reemplaza el rectángulo por `radar_flash_cone` + núcleo, con posición/volteo según la cara, alpha pulsante en telegrafiado y limpieza en `cleanupExtras`/`SHUTDOWN`.
+  - `src/assets/TransitTextures.ts` (137 líneas): textura procedural `radar_flash_cone` (300×180) con 60 bandas de degradado, núcleo cálido y bordes.
+  - `src/types/game.ts` (293 líneas): campos aditivos en `HudSnapshot` y `GameDebugState` (sin renombrar existentes).
+  - `tests/nivel1-onboarding.spec.ts` (nuevo): guía visible, marca salto/Dash, ocultación al usar ambos y reinicio limpio con `R`.
+  - `tests/turno-extra.spec.ts`: aserciones del texto HUD `TURNO EXTRA 0/1` / `1/1` y del total dorado tras recogida y `R`.
+  - `tests/nivel3-transito.spec.ts`: espera el cono visible en `flash_telegraph`, alpha >0.5 en `flashing`, ocultación en `idle` y limpieza tras `R`.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 20/20 tests E2E sin `console.error`/`pageerror`). `wc -l`: máximo 300 (`TrafficRadarBoss.ts` 300, `Player.ts` 299).
+- **Notas para el siguiente agente:**
+  - La guía también se oculta al superar `x=950` (primer tramo); si se reajusta el diseño del Nivel 1, ajustar ese umbral sin afectar la ocultación por controles.
+  - El cono usa `origin (0, 0.5)` y se posiciona en `x - flashRange` cuando el jugador está a la izquierda; si se cambia `flashRange`, la textura 300×180 se escala, no se regenera.
+  - `hudGoldenText` vive en el snapshot/debug; no escribir desde `HudScene` para evitar estados desincronizados al reiniciar.
+  - Siguiente propuesta promovible: onboarding reutilizable por nivel con `TutorialGuide` y banner de ataque telegrafiado en el HUD.

@@ -102,4 +102,36 @@ export function generateTransitTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x3fb950, 0.18);
     g.fillCircle(32, 32, 28);
   });
+
+  /**
+   * Cono de fotomulta con degradado: vértice en el radar (izquierda) y base
+   * ampliada a la derecha. Se usa con origin (0, 0.5) y se voltea según el
+   * lado del jugador para que el cono nazca siempre del boss.
+   */
+  createTexture(scene, 'radar_flash_cone', 300, 180, (g) => {
+    const apexY = 90;
+    const halfBase = 80;
+    const bands = 60;
+    for (let i = 0; i < bands; i += 1) {
+      const t0 = i / bands;
+      const t1 = (i + 1) / bands;
+      const x0 = 300 * t0;
+      const x1 = 300 * t1;
+      const top0 = apexY - halfBase * t0;
+      const top1 = apexY - halfBase * t1;
+      const bot0 = apexY + halfBase * t0;
+      const bot1 = apexY + halfBase * t1;
+      g.fillStyle(0xffd33d, 0.05 + 0.22 * t1);
+      g.fillTriangle(x0, top0, x1, top1, x1, bot1);
+      g.fillTriangle(x0, top0, x1, bot1, x0, bot0);
+    }
+    g.fillStyle(0xfff3c4, 0.28);
+    g.fillTriangle(0, apexY, 300, apexY - 34, 300, apexY + 34);
+    g.lineStyle(2, 0xfffff2, 0.75);
+    g.lineBetween(0, apexY, 300, apexY - halfBase);
+    g.lineBetween(0, apexY, 300, apexY + halfBase);
+    g.lineStyle(2, 0xffd33d, 0.9);
+    g.lineBetween(0, apexY, 300, apexY - 34);
+    g.lineBetween(0, apexY, 300, apexY + 34);
+  });
 }

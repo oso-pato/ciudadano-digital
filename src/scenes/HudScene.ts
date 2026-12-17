@@ -12,6 +12,10 @@ export class HudScene extends Phaser.Scene {
   private levelText!: Phaser.GameObjects.Text;
   private runBadgeText!: Phaser.GameObjects.Text;
   private statusNotice!: Phaser.GameObjects.Text;
+  private goldenTokenText!: Phaser.GameObjects.Text;
+  private tutorialGroup!: Phaser.GameObjects.Container;
+  private tutorialJumpText!: Phaser.GameObjects.Text;
+  private tutorialDashText!: Phaser.GameObjects.Text;
 
   private bossGroup!: Phaser.GameObjects.Container;
   private bossNameText!: Phaser.GameObjects.Text;
@@ -47,6 +51,16 @@ export class HudScene extends Phaser.Scene {
       color: '#00f5d4'
     });
 
+    this.goldenTokenText = this.add
+      .text(162, 51, '', {
+        fontSize: '10px',
+        fontStyle: 'bold',
+        color: '#ffd33d',
+        stroke: '#0d1117',
+        strokeThickness: 2
+      })
+      .setOrigin(0, 0);
+
     this.levelText = this.add
       .text(width / 2, 12, '', { fontSize: '14px', fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5, 0);
@@ -81,6 +95,34 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0);
 
+    // Onboarding ligero de salto/Dash (solo Nivel 1 y primera franja del nivel).
+    this.tutorialGroup = this.add.container(170, height - 148);
+    const tutorialPanel = this.add
+      .rectangle(0, 0, 292, 82, 0x0d1117, 0.8)
+      .setStrokeStyle(1, 0x58a6ff, 0.65);
+    const tutorialHeader = this.add.text(-136, -32, 'ONBOARDING', {
+      fontSize: '10px',
+      fontStyle: 'bold',
+      color: '#ffd33d'
+    });
+    this.tutorialJumpText = this.add.text(-136, -12, '▰ SALTA: ESPACIO', {
+      fontSize: '13px',
+      fontStyle: 'bold',
+      color: '#58a6ff'
+    });
+    this.tutorialDashText = this.add.text(-136, 12, '▰ DASH: SHIFT / K', {
+      fontSize: '13px',
+      fontStyle: 'bold',
+      color: '#ffd33d'
+    });
+    this.tutorialGroup.add([
+      tutorialPanel,
+      tutorialHeader,
+      this.tutorialJumpText,
+      this.tutorialDashText
+    ]);
+    this.tutorialGroup.setVisible(false);
+
     // Boss HP Bar (bottom)
     this.bossGroup = this.add.container(width / 2, height - 34).setVisible(false);
     this.bossNameText = this.add
@@ -113,6 +155,7 @@ export class HudScene extends Phaser.Scene {
     this.hpText.setText(`${filled}${empty} ${s.hp}/${s.maxHp}`);
     this.dashBarFill.width = 92 * s.dashReadyRatio;
     this.qrText.setText(s.tokensTotal > 0 ? `QR: ${s.tokensCollected}/${s.tokensTotal}` : '');
+    this.goldenTokenText.setText(s.hudGoldenText);
     this.levelText.setText(`${s.institution.toUpperCase()} — ${s.levelTitle}`);
 
     const totalMs = s.fullRun ? (s.fullRunTotalMs ?? s.elapsedMs) : s.elapsedMs;
@@ -132,6 +175,14 @@ export class HudScene extends Phaser.Scene {
     }
 
     this.statusNotice.setText(s.statusNotice);
+
+    this.tutorialGroup.setVisible(s.tutorialGuideVisible);
+    if (s.tutorialGuideVisible) {
+      this.tutorialJumpText.setText(s.tutorialJumpUsed ? '✔ SALTA: ESPACIO' : '▰ SALTA: ESPACIO');
+      this.tutorialDashText.setText(s.tutorialDashUsed ? '✔ DASH: SHIFT / K' : '▰ DASH: SHIFT / K');
+      this.tutorialJumpText.setColor(s.tutorialJumpUsed ? '#3fb950' : '#58a6ff');
+      this.tutorialDashText.setColor(s.tutorialDashUsed ? '#3fb950' : '#ffd33d');
+    }
 
     if (s.bossActive && s.status === 'boss') {
       this.bossGroup.setVisible(true);

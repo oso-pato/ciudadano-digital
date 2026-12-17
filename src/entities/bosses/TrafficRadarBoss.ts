@@ -44,8 +44,9 @@ export class TrafficRadarBoss extends BaseBoss {
   private readonly sweepMs: number;
   private readonly sweepDamage: number;
 
-  private readonly flashBeam: Phaser.GameObjects.Rectangle;
   private readonly sweepBeam: Phaser.GameObjects.Rectangle;
+  private readonly flashCone: Phaser.GameObjects.Image;
+  private readonly flashCore: Phaser.GameObjects.Image;
   private readonly onSceneShutdown: () => void;
   private cleanedUp = false;
 
@@ -73,9 +74,16 @@ export class TrafficRadarBoss extends BaseBoss {
     body.setSize(72, 84);
     body.setOffset(10, 10);
 
-    this.flashBeam = scene.add
-      .rectangle(this.x, this.y, this.flashRange, 110, 0xffd33d, 0)
+    this.flashCone = scene.add
+      .image(this.x, this.y + 30, 'radar_flash_cone')
+      .setOrigin(0, 0.5)
       .setDepth(18)
+      .setVisible(false);
+    this.flashCore = scene.add
+      .image(this.x, this.y + 30, 'radar_flash_cone')
+      .setOrigin(0, 0.5)
+      .setDepth(18)
+      .setAlpha(0.85)
       .setVisible(false);
     this.sweepBeam = scene.add
       .rectangle(def.arenaLeftX, 470, 26, 92, 0x3fb950, 0)
@@ -96,6 +104,18 @@ export class TrafficRadarBoss extends BaseBoss {
 
   public isSweepActive(): boolean {
     return this.radarState === 'sweeping';
+  }
+
+  public isFlashConeVisible(): boolean { return this.flashCone.visible || this.flashCore.visible; }
+
+  public getFlashAlpha(): number {
+    return this.isFlashConeVisible() ? Math.max(this.flashCone.alpha, this.flashCore.alpha) : 0;
+  }
+
+  private positionFlashCone(): void {
+    const beamX = this.facing > 0 ? this.x : this.x - this.flashRange;
+    this.flashCone.setPosition(beamX, this.y + 30).setFlipX(this.facing < 0);
+    this.flashCore.setPosition(beamX, this.y + 30).setFlipX(this.facing < 0);
   }
 
   public override takeDamage(amount = 1): boolean {
@@ -129,7 +149,8 @@ export class TrafficRadarBoss extends BaseBoss {
     if (this.cleanedUp) return;
     this.cleanedUp = true;
     this.scene?.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
-    if (this.flashBeam.active) this.flashBeam.destroy();
+    if (this.flashCone.active) this.flashCone.destroy();
+    if (this.flashCore.active) this.flashCore.destroy();
     if (this.sweepBeam.active) this.sweepBeam.destroy();
   }
 
@@ -137,24 +158,30 @@ export class TrafficRadarBoss extends BaseBoss {
     if (!this.isBossActive || this.isDefeated) return;
 
     this.stateTimerMs -= deltaMs;
-    this.flashBeam.setPosition(
-      this.x + this.facing * (this.flashRange / 2),
-      this.y + 30
-    );
+    if (this.radarState === 'flash_telegraph' || this.radarState === 'flashing') {
+      this.positionFlashCone();
+    } else {
+      this.flashCone.setVisible(false).setAlpha(0);
+      this.flashCore.setVisible(false).setAlpha(0);
+    }
 
     switch (this.radarState) {
       case 'idle': {
-        this.flashBeam.setVisible(false);
+        this.flashCone.setVisible(false).setAlpha(0);
+        this.flashCore.setVisible(false).setAlpha(0);
         this.sweepBeam.setVisible(false);
         if (this.stateTimerMs <= 0) this.beginNextAttack(player);
         break;
       }
       case 'flash_telegraph': {
         this.facing = player.x < this.x ? -1 : 1;
-        this.flashBeam.setVisible(true);
+        this.positionFlashCone();
+        this.flashCone.setVisible(true);
+        this.flashCore.setVisible(true);
         const progress = Phaser.Math.Clamp(1 - this.stateTimerMs / this.flashTelegraphMs, 0, 1);
         const pulse = 0.5 + 0.5 * Math.sin(this.stateTimerMs / 45);
-        this.flashBeam.setFillStyle(0xffd33d, 0.1 + 0.22 * progress * pulse);
+        this.flashCone.setAlpha(0.12 + 0.26 * progress * pulse);
+        this.flashCore.setAlpha(0.04 + 0.42 * progress * pulse);
         this.setTint(0xffd33d);
 
         if (this.stateTimerMs <= 0) {
@@ -167,7 +194,8 @@ export class TrafficRadarBoss extends BaseBoss {
         break;
       }
       case 'flashing': {
-        this.flashBeam.setFillStyle(0xffffff, 0.75);
+        this.flashCone.setAlpha(0.78);
+        this.flashCore.setAlpha(0.95);
         if (!this.flashImpacted && this.isPlayerInFlash(player)) {
           this.flashImpacted = true;
           player.takeDamage(1, this.facing * 240);
@@ -177,6 +205,8 @@ export class TrafficRadarBoss extends BaseBoss {
         if (this.stateTimerMs <= 0) {
           this.radarState = 'idle';
           this.stateTimerMs = 850;
+          this.flashCone.setVisible(false).setAlpha(0);
+          this.flashCore.setVisible(false).setAlpha(0);
         }
         break;
       }
