@@ -200,6 +200,11 @@ export class SoundFX {
     this.tone('square', 210, 70, 0.14, 0.11, 0.03);
   }
 
+  public playBusHorn(): void {
+    this.tone('square', 220, 262, 0.16, 0.11);
+    this.tone('square', 330, 392, 0.16, 0.08, 0.02);
+  }
+
   public playVictory(): void {
     this.tone('triangle', 523.25, 523.25, 0.12, 0.15, 0);
     this.tone('triangle', 659.25, 659.25, 0.12, 0.15, 0.1);

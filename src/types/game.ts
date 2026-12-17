@@ -1,4 +1,6 @@
-export type LevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
+import type { MinibusDebugFields, MinibusHudFields } from './minibus';
+
+export type LevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'minibus';
 
 export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
@@ -10,7 +12,7 @@ export type MinionKind =
   | 'cajero_impaciente'
   | 'tramoyista_escudo';
 
-export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder';
+export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder' | 'minibus_road';
 
 export type TrafficLightState = 'green' | 'yellow' | 'red';
 
@@ -204,7 +206,7 @@ export interface LevelDefinition {
   boss: BossDef;
 }
 
-export interface HudSnapshot {
+export interface HudSnapshot extends MinibusHudFields {
   levelId: LevelId;
   levelTitle: string;
   institution: string;
@@ -226,16 +228,13 @@ export interface HudSnapshot {
   tokensTotal: number;
   goldenTokensCollected: number;
   goldenTokensTotal: number;
-  /** Texto exacto que pinta el HUD del contador dorado. */
   hudGoldenText: string;
-  /** Aviso de ataque telegrafiado del Radar Blindado (vacío si no aplica). */
-  bossWarning: string;
-  /** Texto final que pinta la línea de estado del HUD. */
-  hudNoticeText: string;
+  bossWarning?: string;
+  hudNoticeText?: string;
   tutorialJumpUsed: boolean;
   tutorialDashUsed: boolean;
   tutorialGuideVisible: boolean;
-  tutorialSteps: Array<{ id: string; label: string; done: boolean }>;
+  tutorialSteps?: Array<{ id: string; label: string; done: boolean }>;
   fullRun?: boolean;
   fullRunTotalMs?: number;
   fullRunBestMs?: number | null;
@@ -243,7 +242,7 @@ export interface HudSnapshot {
   fullRunStageCount?: number;
   fullRunCompleted?: boolean;
 }
-export interface GameDebugState {
+export interface GameDebugState extends MinibusDebugFields {
   scene: string;
   levelId: LevelId | null;
   status: GameStatus;

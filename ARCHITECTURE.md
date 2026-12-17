@@ -11,12 +11,14 @@
 src/
 ├── main.ts                          # Punto de entrada y configuración Phaser (960x540, Arcade)
 ├── types/
-│   └── game.ts                      # Contratos compartidos (LevelDefinition, GameDebugState, HudSnapshot, ...)
+│   ├── game.ts                      # Contratos compartidos (LevelDefinition, GameDebugState, HudSnapshot, ...)
+│   └── minibus.ts                   # Contratos y telemetría aditiva del Nivel 5 (MinibusLevelConfig)
 ├── assets/
 │   ├── TextureFactory.ts            # Sprites procedurales (jugador, esbirros, bosses 1-2, proyectiles)
 │   ├── WorldTextures.ts             # Tiles, trampas, tokens QR/dorado, boost pads, prensas, orquestador
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
+│   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
 │   └── EnvironmentFactory.ts        # Fondos parallax burocráticos, relojes, luces y señalética por nivel
 ├── audio/
 │   └── SoundFX.ts                   # Síntesis procedural Web Audio API segura para headless
@@ -26,7 +28,8 @@ src/
 │   ├── levels.ts                    # Definición declarativa de Niveles 1-2, registro LEVELS y LEVEL_ORDER
 │   └── levelDefs/
 │       ├── transito.ts              # Definición data-driven de Nivel 3 (Tránsito y Licencias)
-│       └── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
+│       ├── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
+│       └── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)
 ├── entities/
 │   ├── Player.ts                    # CiudadanoDigital: movimiento, coyote/jump buffer, dash, disparo, slow/hielo
 │   ├── Minion.ts                    # Esbirros burocráticos (inspector, cajero, archivador, tramoyista escudo)
@@ -34,6 +37,8 @@ src/
 │   ├── StampPress.ts                # Prensas rítmicas "Sello Denegado" (Nivel 2)
 │   ├── TrafficLight.ts              # Semáforos deterministas verde/amarillo/rojo (Nivel 3)
 │   ├── ConveyorBelt.ts              # Cintas transportadoras con arrastre horizontal (Nivel 4)
+│   ├── MinibusRun.ts                # Lógica determinista del Nivel 5 (carriles, turbo/bocina, coimas, semáforos)
+│   ├── MinibusStage.ts              # Capa visual del Nivel 5 (calzada vertical, semáforos, desvíos, retenes)
 │   └── bosses/
 │       ├── BaseBoss.ts              # Clase base de jefes (HP, flash de daño, derrota)
 │       ├── TaxMonsterBoss.ts        # Boss 1: Monstruo de Impuestos (+ TaxBossFX.ts)
@@ -48,7 +53,9 @@ src/
 │   ├── LevelCollisions.ts           # Registro de colisiones/overlaps jugador, disparos y proyectiles
 │   ├── LevelFlow.ts                 # Hotkeys (R, ESC, N, ENTER), victoria de boss y avance de Run Completo
 │   ├── LevelTelemetry.ts            # Publicación de window.__GAME_DEBUG__ y snapshot hacia HudScene
-│   └── HudScene.ts                  # HUD paralelo (HP, dash, avisos de estado, cronómetro, boss, resultados)
+│   ├── MinibusScene.ts              # Escena del Nivel 5 (acceso con [5], cámara vertical, hotkeys, SHUTDOWN)
+│   ├── MinibusTelemetry.ts          # Telemetría aditiva y snapshot del HUD para Nivel 5
+│   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos de estado, cronómetro, boss, resultados)
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
     └── storage.ts                   # Lectura/escritura segura de récords speedrun en localStorage
@@ -61,7 +68,8 @@ tests/
 ├── stamp-press.spec.ts              # Prensas rítmicas de Nivel 2
 ├── full-run.spec.ts                 # Modo Run Completo y reinicio limpio
 ├── nivel3-transito.spec.ts          # Semáforos y Boss Radar Blindado
-└── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
+├── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
+└── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ```
 
 ## Contratos Clave para Escalar Niveles
@@ -71,6 +79,7 @@ tests/
    - Si tiene un boss nuevo, crear una clase que herede de `BaseBoss` en `src/entities/bosses/` y registrarla en `LevelScene.ts` (manteniendo todos los archivos `src/` en ≤300 líneas).
 2. **Estado de depuración (`window.__GAME_DEBUG__`):**
    - `LevelTelemetry.ts` actualiza `window.__GAME_DEBUG__` en cada frame/cambio importante (`scene`, `levelId`, `playerHp`, `playerX`, `playerY`, `bossActive`, `bossHp`, `elapsedMs`, `status`, más campos aditivos por mecánica).
+   - El Nivel 5 usa `MinibusScene` + `MinibusTelemetry.ts` con `scene: 'MinibusScene'`, `levelId: 'minibus'` y campos opcionales `minibus*`; no forma parte de `LEVEL_ORDER` (Run Completo 1–4).
    - Nunca eliminar ni renombrar campos existentes; los tests en Playwright **deben validar comportamiento real** leyendo este estado y verificando cero `console.error` / `pageerror`.
 3. **Eventos entre `LevelScene` y `HudScene`:**
    - `LevelScene` (vía `LevelTelemetry.ts` y `LevelFlow.ts`) emite `hud:update` y `hud:result` sobre `this.game.events` para mantener desacoplada la lógica de juego de la interfaz. Todo listener debe desuscribirse en `SHUTDOWN`.

@@ -1,0 +1,221 @@
+import { expect, test, type Page } from '@playwright/test';
+import { MINIBUS_CONFIG } from '../src/data/levelDefs/minibus';
+import type { GameDebugState } from '../src/types/game';
+
+async function readState(page: Page): Promise<GameDebugState> {
+  return page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+}
+
+async function enterMinibus(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+  await page.keyboard.press('Digit5');
+  await page.waitForFunction(
+    () =>
+      window.__GAME_DEBUG__?.scene === 'MinibusScene' &&
+      window.__GAME_DEBUG__?.levelId === 'minibus'
+  );
+}
+
+function trackErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      errors.push(`console.error: ${msg.text()}`);
+    }
+  });
+  return errors;
+}
+
+interface RowGoal {
+  y: number;
+  kind: 'signal' | 'cone' | 'reten';
+  safeLane: number;
+  bribe?: boolean;
+}
+
+const ROW_GOALS: RowGoal[] = [
+  ...MINIBUS_CONFIG.signals.map<RowGoal>((signal) => ({
+    y: signal.y,
+    kind: 'signal',
+    safeLane: signal.lanes.indexOf('green')
+  })),
+  ...MINIBUS_CONFIG.cones.map<RowGoal>((cone) => ({
+    y: cone.y,
+    kind: 'cone',
+    safeLane: cone.lane === 0 ? 2 : 0
+  })),
+  ...MINIBUS_CONFIG.retenes.map<RowGoal>((reten, index) => ({
+    y: reten.y,
+    kind: 'reten',
+    safeLane: index === 0 ? reten.lane : reten.lane === 2 ? 0 : 0,
+    bribe: index === 0
+  }))
+].sort((a, b) => b.y - a.y);
+
+test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', () => {
+  test('se accede con [5], cambia de carril, activa TURBO/BOCINA y reinicia con [R]', async ({
+    page
+  }) => {
+    test.setTimeout(30_000);
+    const errors = trackErrors(page);
+    await enterMinibus(page);
+
+    const initial = await readState(page);
+    expect(initial.scene).toBe('MinibusScene');
+    expect(initial.levelId).toBe('minibus');
+    expect(initial.status).toBe('playing');
+    expect(initial.playerHp).toBe(5);
+    expect(initial.minibusLane).toBe(2);
+    expect(initial.minibusLanes).toBe(3);
+    expect(initial.minibusTickets).toBe(0);
+    expect(initial.minibusBribes).toBe(0);
+    expect(initial.minibusConesHit).toBe(0);
+    expect(initial.minibusTurboActive).toBe(false);
+    expect(initial.minibusSpeed).toBe(MINIBUS_CONFIG.cruiseSpeed);
+
+    // Carril izquierdo con flecha y vuelta con A/D.
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 1);
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 999) < 400);
+    await page.keyboard.press('KeyD');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 3);
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) > 600);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+
+    // TURBO/BOCINA: acelera por encima de la velocidad de crucero y entra en cooldown.
+    await page.keyboard.press('Space');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTurboActive === true, {
+      timeout: 1500
+    });
+    const boosting = await readState(page);
+    expect(boosting.minibusSpeed ?? 0).toBeGreaterThan(MINIBUS_CONFIG.cruiseSpeed);
+    expect(boosting.minibusTurboReady).toBe(false);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTurboActive === false, {
+      timeout: 2500
+    });
+
+    // Reinicio rápido con [R]: estado limpio y sin listeners duplicados.
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(
+      () => {
+        const st = window.__GAME_DEBUG__;
+        return (
+          st?.scene === 'MinibusScene' &&
+          st?.levelId === 'minibus' &&
+          st?.minibusLane === 2 &&
+          st?.playerHp === 5 &&
+          st?.minibusTickets === 0 &&
+          (st?.playerY ?? 0) > 3300 &&
+          (st?.elapsedMs ?? 99999) < 1500 &&
+          st?.minibusTurboActive === false
+        );
+      },
+      undefined,
+      { timeout: 5000 }
+    );
+    const restarted = await readState(page);
+    expect(restarted.minibusBribes).toBe(0);
+    expect(restarted.minibusConesHit).toBe(0);
+    expect(restarted.minibusSignalsPassed).toBe(0);
+    expect(restarted.minibusTurboReady).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('cruzar en luz roja genera multa y daño; [R] limpia contadores', async ({ page }) => {
+    test.setTimeout(30_000);
+    const errors = trackErrors(page);
+    await enterMinibus(page);
+
+    // Primer semáforo: carril 0 (izquierdo) está en rojo.
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 1);
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.minibusTickets ?? 0) >= 1, {
+      timeout: 9000
+    });
+
+    const fined = await readState(page);
+    expect(fined.status).toBe('playing');
+    expect(fined.minibusTickets).toBeGreaterThanOrEqual(1);
+    expect(fined.playerHp).toBeLessThanOrEqual(4);
+    expect(fined.playerHp).toBeGreaterThan(0);
+
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(
+      () => {
+        const st = window.__GAME_DEBUG__;
+        return (
+          st?.scene === 'MinibusScene' &&
+          st?.minibusTickets === 0 &&
+          st?.playerHp === 5 &&
+          st?.minibusLane === 2 &&
+          (st?.playerY ?? 0) > 3300
+        );
+      },
+      undefined,
+      { timeout: 5000 }
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('completa el viaje esquivando semáforos/desvíos y pagando coima con BOCINA sin errores JS', async ({
+    page
+  }) => {
+    test.setTimeout(55_000);
+    const errors = trackErrors(page);
+    await enterMinibus(page);
+
+    const deadline = Date.now() + 44_000;
+    let finished = false;
+    while (Date.now() < deadline) {
+      const st = await readState(page);
+      if (st.status === 'victory') {
+        finished = true;
+        break;
+      }
+      if (st.status === 'defeat' || st.scene !== 'MinibusScene') break;
+
+      const py = st.playerY;
+      const currentLane = (st.minibusLane ?? 2) - 1;
+      const upcoming = ROW_GOALS.filter((row) => row.y <= py + 30);
+      const row = upcoming.length > 0
+        ? upcoming.reduce((bestRow, candidate) => (candidate.y > bestRow.y ? candidate : bestRow))
+        : null;
+      const desiredLane = row ? row.safeLane : 1;
+
+      if (desiredLane !== currentLane) {
+        await page.keyboard.press(desiredLane < currentLane ? 'ArrowLeft' : 'ArrowRight');
+        await page.waitForTimeout(35);
+        continue;
+      }
+      if (
+        row &&
+        row.kind === 'reten' &&
+        row.bribe &&
+        (st.minibusBribes ?? 0) === 0 &&
+        py <= row.y + 145
+      ) {
+        await page.keyboard.press('Space');
+        await page.waitForTimeout(45);
+        continue;
+      }
+      await page.waitForTimeout(25);
+    }
+
+    const finalState = await readState(page);
+    expect(finalState.status, JSON.stringify(finalState)).toBe('victory');
+    expect(finished).toBe(true);
+    expect(finalState.playerHp).toBe(5);
+    expect(finalState.minibusTickets).toBe(0);
+    expect(finalState.minibusBribes).toBe(1);
+    expect(finalState.minibusConesHit).toBe(0);
+    expect(finalState.minibusSignalsPassed).toBe(MINIBUS_CONFIG.signals.length);
+    expect(finalState.minibusDistancePct).toBe(100);
+    expect(finalState.elapsedMs).toBeGreaterThan(5000);
+    expect(errors).toEqual([]);
+  });
+});

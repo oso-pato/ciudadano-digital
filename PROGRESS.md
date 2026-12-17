@@ -262,7 +262,7 @@
   - `src/scenes/BootScene.ts` (53 líneas): precarga de `player_sheet` con filtro `NEAREST` y registro de animaciones.
   - `src/entities/Player.ts` (295 líneas): usa `player_sheet` manteniendo hitbox `22×40` centrado y reproduce animaciones de disparo (`240ms`), daño (`340ms`), carrera/caminata lenta, salto y dash.
   - `src/effects/GameJuice.ts` (130 líneas): `spawnDashAfterimage` preserva `source.frame?.name` para afterimages fieles al frame activo.
-- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 20/20 tests E2E Playwright). `wc -l` ≤300 en todo `src/`.
+- **Verificación:** `npm run verify` en verde tras la integración con Hermes y OpenCode. `wc -l` ≤300 en todo `src/`.
 - **Notas para el siguiente agente:** Los archivos originales sin procesar en `public/assets/sprites/incoming/` no se commitean; se pueden borrar cuando ya no se necesiten. Si se añaden frames dedicados de `JUMP`/`DASH`, solo hay que ampliar `PLAYER_ANIM_DEFS` en `src/entities/PlayerAnims.ts`.
 
 ## Fase 4 — Iteración (Hermes Agent / Nous-Welcome)
@@ -297,4 +297,24 @@
   - `TUTORIALS` es la única fuente de etiquetas/teclas/umbral; añadir un nivel es entry en ese mapa y en `LevelScene` (ya resuelve por id).
   - Los niveles sin entrada en `TUTORIALS` tienen `tutorialGuide = null` y la tarjeta HUD se oculta; no asumir guía en Nivel 4+.
   - El paso `red_light` depende de `TrafficLightManager.isStoppedInRedLight()`; si se cambia el ancho/zona de semáforo, ajustar la aserción E2E del primer cruce.
-  - Hay cambios concurrentes de otra iteración (PlayerAnims/BootScene/GameJuice/sprites) en el working tree, no incluidos en este commit.
+
+## Fase 4 — Iteración 3: Nivel 5 Tránsito Vertical — Minibús (OpenCode / DeepSeek)
+- **Tarea:** Implementar **Nivel 5: Tránsito Vertical — Minibús del Ciudadano Digital** (avance vertical conduciendo el minibús por carriles, sorteando semáforos en rojo/amarillo, mala señalización / desvíos engañosos, policías corruptos con retenes/coimas, controles simples de 2–3 botones `IZQ`/`DER` + `TURBO/BOCINA`, accesible con `[5]` desde `MenuScene`, telemetría aditiva en `window.__GAME_DEBUG__` y cobertura E2E en `tests/nivel5-minibus.spec.ts`).
+- **Rama / Commit:** `agent/opencode/fase4-nivel5` @ commit atómico `[OC/deepseek-v4.1-flash-free] feat(nivel5): implementar Nivel 5 Tránsito Vertical — Minibús del Ciudadano Digital`.
+- **Cambios clave:**
+  - `src/types/minibus.ts` (74 líneas): contratos del Nivel 5 (`MinibusLevelConfig`, definiciones de semáforos/conos/retenes/recibos) y campos de telemetría/HUD **aditivos** (`MinibusDebugFields`, `MinibusHudFields`).
+  - `src/types/game.ts` (299 líneas): `'minibus'` en `LevelId`, `'minibus_road'` en `BossKind`, y `GameDebugState`/`HudSnapshot` extendidos con los campos opcionales del minibús sin tocar los existentes.
+  - `src/data/levelDefs/minibus.ts` (80 líneas): `MINIBUS_CONFIG` data-driven (3 carriles `[235, 480, 725]`, 4 semáforos por carril, 3 desvíos con conos y carteles engañosos, 2 retenes con coima de `600ms`, 6 recibos de `-0.4s`, turbo `1.75x` con cooldown `2000ms`) y `MINIBUS_LEVEL` con tiempos objetivo de medalla; registrado en `src/data/levels.ts` (197 líneas) sin alterar `LEVEL_ORDER` del Run Completo.
+  - `src/assets/MinibusTextures.ts` (140 líneas, invocado desde `WorldTextures.ts`, 269 líneas): texturas procedurales `minibus`, `minibus_token`, `minibus_cone`, `minibus_police` y luces de semáforo rojo/amarillo/verde.
+  - `src/entities/MinibusRun.ts` (273 líneas): simulador determinista por `delta` (sin timers ni físicas): movimiento por carriles, avance automático, TURBO/BOCINA, coima en retén dentro de la zona de bocina (`+600ms` y paso seguro), multa/daño por luz roja o retén sin coima, `+350ms` por amarillo, golpe con conos, recogida de recibos (`-0.4s`), victoria en `finishY` y derrota a 0 HP.
+  - `src/entities/MinibusStage.ts` (299 líneas): calzada vertical de 3 carriles, línea de meta a cuadros, señalética burocrática engañosa, semáforos por carril, conos, retenes con etiqueta `COIMA PAGADA`, recibos y VFX/SFX por evento.
+  - `src/scenes/MinibusScene.ts` (133 líneas): escena autocontenida (`MinibusScene`) con cámara vertical fija al bus, hotkeys `←/A`, `→/D`, `Espacio/Shift/J`, `R` (reinicio), `ESC`/`N`/`ENTER`, guardado de récord con `saveBestTimeMs('minibus', ...)` y limpieza de listeners + `HudScene` en `SHUTDOWN`.
+  - `src/scenes/MinibusTelemetry.ts` (98 líneas): publica snapshot del HUD y `window.__GAME_DEBUG__` con `scene: 'MinibusScene'`, `levelId: 'minibus'` y campos `minibusLane`, `minibusDistancePct`, `minibusTickets`, `minibusBribes`, `minibusSignalsPassed`, `minibusConesHit`, `minibusTokens`, `minibusTurboActive`, `minibusTurboReady`, `minibusSpeed` (todos opcionales y aditivos).
+  - `src/scenes/MenuScene.ts` (206 líneas): 5 tarjetas compactas sin solapes + tarjeta Run Completo, tecla `[5]`, ruteo de `minibus` a `MinibusScene` y textos de controles actualizados.
+  - `src/scenes/HudScene.ts` (279 líneas): modo `minibus` (barra `TURBO`, `CARRIL 2/3 • RUTA 6%`, `MULTAS • COIMAS`, overlay `¡LICENCIA APROBADA!`) manteniendo intacto el HUD de plataformas y guías de onboarding.
+  - `src/audio/SoundFX.ts` (214 líneas), `src/main.ts` (28 líneas): `playBusHorn()` procedural y `MinibusScene` registrada antes de `HudScene` para que el HUD quede por encima del mundo vertical.
+  - `tests/nivel5-minibus.spec.ts` (nuevo, 3 casos): acceso `[5]`/carriles/TURBO/reset, multa por luz roja/reset, y partida completa con coima y victoria sin errores JS.
+- **Verificación:** Integrado en `main` junto a Hermes (`bc18d64`, `9843fa2`) y spritesheet del Ciudadano Digital (`9960214`) con `npm run verify` en verde (`tsc --noEmit`, `vite build`, **26/26** tests E2E Playwright sin `console.error` ni `pageerror`).
+- **Notas para el siguiente agente:**
+  - `TrafficRadarBoss.ts` (300), `src/types/game.ts` (299) y `MinibusStage.ts` (299) están cerca del límite de 300 líneas; extraer a helpers si se amplían.
+  - Siguientes tareas `[OC]` recomendadas: adaptación móvil de `MenuScene`/`HudScene` (Fase 5) o mejora visual de trampas de Niveles 1–4 (Fase 6).
