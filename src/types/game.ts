@@ -1,4 +1,6 @@
-export type LevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
+import type { MinibusDebugFields, MinibusHudFields } from './minibus';
+
+export type LevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'minibus';
 
 export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
@@ -10,7 +12,7 @@ export type MinionKind =
   | 'cajero_impaciente'
   | 'tramoyista_escudo';
 
-export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder';
+export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder' | 'minibus_road';
 
 export type TrafficLightState = 'green' | 'yellow' | 'red';
 
@@ -204,7 +206,7 @@ export interface LevelDefinition {
   boss: BossDef;
 }
 
-export interface HudSnapshot {
+export interface HudSnapshot extends MinibusHudFields {
   levelId: LevelId;
   levelTitle: string;
   institution: string;
@@ -239,7 +241,7 @@ export interface HudSnapshot {
   fullRunCompleted?: boolean;
 }
 
-export interface GameDebugState {
+export interface GameDebugState extends MinibusDebugFields {
   scene: string;
   levelId: LevelId | null;
   status: GameStatus;

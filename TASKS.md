@@ -39,7 +39,7 @@
 ## Fase 4: Expansión de Nuevos Niveles (Casos de Uso)
 - [x] Implementar **Nivel 3: Tránsito y Licencias** con mecánica de semáforos (luz roja castiga movimiento) y Boss **Radar Blindado**
 - [x] Implementar **Nivel 4: Aduana e Importaciones** con cintas transportadoras y Boss **Retenedor de Carga**
-- [ ] [OC] Implementar **Nivel 5: Tránsito Vertical — Minibús del Ciudadano Digital** (avance vertical conduciendo el minibús por carriles, sorteando semáforos en rojo/amarillo, mala señalización / desvíos engañosos, policías corruptos con retenes/coimas, controles simples de 2–3 botones `IZQ`/`DER` + `TURBO/BOCINA`, accesible con `[5]` desde `MenuScene`, telemetría aditiva en `window.__GAME_DEBUG__` y cobertura E2E en `tests/nivel5-minibus.spec.ts`)
+- [x] [REVIEW] [OC] Implementar **Nivel 5: Tránsito Vertical — Minibús del Ciudadano Digital** (avance vertical conduciendo el minibús por carriles, sorteando semáforos en rojo/amarillo, mala señalización / desvíos engañosos, policías corruptos con retenes/coimas, controles simples de 2–3 botones `IZQ`/`DER` + `TURBO/BOCINA`, accesible con `[5]` desde `MenuScene`, telemetría aditiva en `window.__GAME_DEBUG__` y cobertura E2E en `tests/nivel5-minibus.spec.ts`)
 - [x] [REVIEW] [HERMES] Mejorar el flash de fotomulta del Boss **Radar Blindado** (Nivel 3) sustituyendo el rectángulo plano por un cono visual con degradado/telegrafiado más legible y limpieza verificada en `SHUTDOWN`, ampliando la cobertura E2E en `tests/nivel3-transito.spec.ts`
 
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
@@ -62,3 +62,5 @@
 - [PROPUESTA][HERMES/Nous-Welcome] (Controles / Nivel 1): *(Promovida a Fase 1B `[HERMES]`)* Añadir una práctica opcional de salto y Dash en el primer tramo con guía que desaparezca tras usarlos, como onboarding para jugadores que entran directo al nivel.
 - [PROPUESTA][HERMES/Nous-Welcome] (Onboarding reutilizable): Extraer `TutorialGuide` a un componente genérico por nivel (salto, dash, ataque o interacción) para reutilizar la guía y su limpieza en Niveles 2-4 sin duplicar listeners de teclado.
 - [PROPUESTA][HERMES/Nous-Welcome] (HUD / feedback de boss): Exponer en el HUD un indicador discreto de ataque telegrafiado del Radar Blindado (cono activo) para que el jugador lea el peligro fuera de la zona de impacto, reutilizando `bossFlashConeVisible`.
+- [PROPUESTA][OC/deepseek-v4.1-flash-free] (Nivel 5 / Feedback speedrun): Añadir bonus de tiempo y texto flotante por encadenar 3 semáforos verdes seguidos (racha `minibusGreenStreak` aditiva en `window.__GAME_DEBUG__` y HUD) para premiar la lectura rápida de carriles.
+- [PROPUESTA][OC/deepseek-v4.1-flash-free] (Nivel 5 / Accesibilidad móvil): Mostrar en el HUD un aviso previo del próximo evento (`PRÓXIMO: SEMÁFORO / RETÉN / DESVÍO`) con el carril recomendado resaltado, legible en pantallas pequeñas y sin añadir botones extra.

@@ -1,0 +1,74 @@
+export type MinibusLaneSignal = 'green' | 'yellow' | 'red';
+
+export interface MinibusSignalDef {
+  /** Y del mundo donde cruza la línea del semáforo (el minibús avanza hacia Y menor). */
+  y: number;
+  /** Estado de cada carril (índice 0..lanes-1): rojo multa, amarillo penaliza tiempo, verde seguro. */
+  lanes: MinibusLaneSignal[];
+  label?: string;
+}
+
+export interface MinibusConeDef {
+  y: number;
+  /** Carril bloqueado por obras (índice 0..lanes-1). */
+  lane: number;
+  /** Señal engañosa que apunta hacia el carril bloqueado. */
+  signLabel?: string;
+}
+
+export interface MinibusRetenDef {
+  y: number;
+  lane: number;
+  /** Coste en milisegundos de pagar la coima con la bocina para pasar el retén. */
+  bribeCostMs: number;
+  label?: string;
+}
+
+export interface MinibusTokenDef {
+  y: number;
+  lane: number;
+  bonusMs: number;
+}
+
+export interface MinibusLevelConfig {
+  worldHeight: number;
+  startY: number;
+  finishY: number;
+  lanes: number[];
+  cruiseSpeed: number;
+  turboMultiplier: number;
+  turboDurationMs: number;
+  turboCooldownMs: number;
+  maxHp: number;
+  hitCooldownMs: number;
+  yellowPenaltyMs: number;
+  signals: MinibusSignalDef[];
+  cones: MinibusConeDef[];
+  retenes: MinibusRetenDef[];
+  tokens: MinibusTokenDef[];
+}
+
+/** Campos aditivos de solo lectura en `window.__GAME_DEBUG__` para el Nivel 5. */
+export interface MinibusDebugFields {
+  minibusLane?: number;
+  minibusLanes?: number;
+  minibusDistancePct?: number;
+  minibusTickets?: number;
+  minibusBribes?: number;
+  minibusSignalsPassed?: number;
+  minibusConesHit?: number;
+  minibusTokens?: number;
+  minibusTurboActive?: boolean;
+  minibusTurboReady?: boolean;
+  minibusSpeed?: number;
+}
+
+/** Campos aditivos del snapshot del HUD para el modo minibús. */
+export interface MinibusHudFields {
+  mode?: 'platformer' | 'minibus';
+  minibusLane?: number;
+  minibusLanes?: number;
+  minibusProgressPct?: number;
+  minibusTickets?: number;
+  minibusBribes?: number;
+}

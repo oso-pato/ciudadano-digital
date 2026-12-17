@@ -1,5 +1,6 @@
 import type { LevelDefinition, LevelId } from '../types/game';
 import { ADUANA_LEVEL } from './levelDefs/aduana';
+import { MINIBUS_LEVEL } from './levelDefs/minibus';
 import { TRANSITO_LEVEL } from './levelDefs/transito';
 
 export const LEVELS: Record<LevelId, LevelDefinition> = {
@@ -189,7 +190,8 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     }
   },
   transito: TRANSITO_LEVEL,
-  aduana: ADUANA_LEVEL
+  aduana: ADUANA_LEVEL,
+  minibus: MINIBUS_LEVEL
 };
 
 export const LEVEL_ORDER: LevelId[] = ['impuestos', 'derechos_reales', 'transito', 'aduana'];

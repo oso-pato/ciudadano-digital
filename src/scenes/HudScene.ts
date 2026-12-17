@@ -6,6 +6,7 @@ import { formatSpeedrunTime } from '../utils/storage';
 export class HudScene extends Phaser.Scene {
   private hpText!: Phaser.GameObjects.Text;
   private dashBarFill!: Phaser.GameObjects.Rectangle;
+  private meterLabel!: Phaser.GameObjects.Text;
   private qrText!: Phaser.GameObjects.Text;
   private timerText!: Phaser.GameObjects.Text;
   private medalText!: Phaser.GameObjects.Text;
@@ -41,7 +42,7 @@ export class HudScene extends Phaser.Scene {
       color: '#58a6ff'
     });
 
-    this.add.text(18, 37, 'DASH', { fontSize: '11px', color: '#8b949e' });
+    this.meterLabel = this.add.text(18, 37, 'DASH', { fontSize: '11px', color: '#8b949e' });
     this.add.rectangle(98, 43, 92, 10, 0x21262d).setStrokeStyle(1, 0x30363d);
     this.dashBarFill = this.add.rectangle(52, 43, 92, 8, 0x00f5d4).setOrigin(0, 0.5);
 
@@ -154,8 +155,20 @@ export class HudScene extends Phaser.Scene {
     const empty = '♡'.repeat(Math.max(0, s.maxHp - s.hp));
     this.hpText.setText(`${filled}${empty} ${s.hp}/${s.maxHp}`);
     this.dashBarFill.width = 92 * s.dashReadyRatio;
-    this.qrText.setText(s.tokensTotal > 0 ? `QR: ${s.tokensCollected}/${s.tokensTotal}` : '');
-    this.goldenTokenText.setText(s.hudGoldenText);
+    const minibus = s.mode === 'minibus';
+    this.meterLabel.setText(minibus ? 'TURBO' : 'DASH');
+    this.qrText.setText(
+      minibus
+        ? `CARRIL ${s.minibusLane ?? 2}/${s.minibusLanes ?? 3} • RUTA ${s.minibusProgressPct ?? 0}%`
+        : s.tokensTotal > 0
+          ? `QR: ${s.tokensCollected}/${s.tokensTotal}`
+          : ''
+    );
+    this.goldenTokenText.setText(
+      minibus
+        ? `MULTAS ${s.minibusTickets ?? 0} • COIMAS ${s.minibusBribes ?? 0}`
+        : s.hudGoldenText
+    );
     this.levelText.setText(`${s.institution.toUpperCase()} — ${s.levelTitle}`);
 
     const totalMs = s.fullRun ? (s.fullRunTotalMs ?? s.elapsedMs) : s.elapsedMs;
@@ -196,7 +209,20 @@ export class HudScene extends Phaser.Scene {
   }
 
   private renderOverlay(s: HudSnapshot, medalLabel: string, totalMs: number): void {
-    if (s.status === 'victory') {
+    if (s.mode === 'minibus' && s.status === 'victory') {
+      const best = s.bestMs ? formatSpeedrunTime(s.bestMs) : formatSpeedrunTime(s.elapsedMs);
+      this.overlayGroup.setVisible(true);
+      this.overlayTitle.setText('¡LICENCIA APROBADA!').setColor('#00f5d4');
+      this.overlaySub.setText(
+        `Medalla: ${medalLabel}  |  Tiempo: ${formatSpeedrunTime(s.elapsedMs)}  |  Récord: ${best}\n[R] Repetir Viaje  •  [ESC] Menú`
+      );
+    } else if (s.mode === 'minibus' && s.status === 'defeat') {
+      this.overlayGroup.setVisible(true);
+      this.overlayTitle.setText('TRÁMITE RECHAZADO').setColor('#f85149');
+      this.overlaySub.setText(
+        'Los retenes y desvíos frenaron tu minibús.\n[R] Reinicio Rápido  •  [ESC] Menú'
+      );
+    } else if (s.status === 'victory') {
       this.overlayGroup.setVisible(true);
       if (s.fullRun && s.fullRunCompleted) {
         const bestFull = s.fullRunBestMs ? formatSpeedrunTime(s.fullRunBestMs) : formatSpeedrunTime(totalMs);

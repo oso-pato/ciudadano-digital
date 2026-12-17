@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { generateCustomsTextures } from './CustomsTextures';
+import { generateMinibusTextures } from './MinibusTextures';
 import { generateTransitTextures } from './TransitTextures';
 
 export function createTexture(
@@ -264,4 +265,5 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
 
   generateTransitTextures(scene);
   generateCustomsTextures(scene);
+  generateMinibusTextures(scene);
 }

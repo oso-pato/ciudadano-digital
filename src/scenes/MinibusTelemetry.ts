@@ -1,0 +1,98 @@
+import type Phaser from 'phaser';
+import { getMedalForTime } from '../effects/GameJuice';
+import type { MinibusRun } from '../entities/MinibusRun';
+import type { LevelDefinition, HudSnapshot } from '../types/game';
+import type { MinibusLevelConfig } from '../types/minibus';
+
+export interface MinibusTelemetryParams {
+  game: Phaser.Game;
+  levelDef: LevelDefinition;
+  config: MinibusLevelConfig;
+  run: MinibusRun;
+  bestMs: number | null;
+}
+
+/**
+ * Publica el snapshot del HUD y la telemetría aditiva de `window.__GAME_DEBUG__`
+ * para el Nivel 5. Conserva todos los campos existentes y añade solo campos
+ * opcionales `minibus*` definidos en `src/types/minibus.ts`.
+ */
+export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
+  const { game, levelDef, config, run, bestMs } = params;
+  const elapsedMs = Math.round(run.elapsedMs);
+  const progressPct = Math.round(run.progressPct);
+  const lane = run.laneIndex + 1;
+  const lanes = config.lanes.length;
+  const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
+  const statusNotice = run.getPrompt();
+
+  const snapshot: HudSnapshot = {
+    mode: 'minibus',
+    levelId: 'minibus',
+    levelTitle: levelDef.title,
+    institution: levelDef.institution,
+    hp: run.hp,
+    maxHp: config.maxHp,
+    dashReadyRatio: run.turboReadyRatio,
+    frozen: false,
+    slowed: false,
+    statusNotice,
+    elapsedMs,
+    bossActive: false,
+    bossName: '',
+    bossHp: 0,
+    bossMaxHp: 1,
+    status: run.status,
+    bestMs,
+    medal,
+    tokensCollected: run.tokensCollected,
+    tokensTotal: config.tokens.length,
+    goldenTokensCollected: 0,
+    goldenTokensTotal: 0,
+    hudGoldenText: '',
+    tutorialJumpUsed: false,
+    tutorialDashUsed: false,
+    tutorialGuideVisible: false,
+    minibusLane: lane,
+    minibusLanes: lanes,
+    minibusProgressPct: progressPct,
+    minibusTickets: run.tickets,
+    minibusBribes: run.bribes
+  };
+
+  window.__GAME_DEBUG__ = {
+    scene: 'MinibusScene',
+    levelId: 'minibus',
+    status: run.status,
+    playerHp: run.hp,
+    playerX: Math.round(run.x),
+    playerY: Math.round(run.y),
+    frozen: false,
+    playerSlowed: false,
+    hudStatusNotice: statusNotice,
+    bossActive: false,
+    bossHp: 0,
+    elapsedMs,
+    minionCount: 0,
+    tokensCollected: run.tokensCollected,
+    goldenTokensCollected: 0,
+    goldenTokensTotal: 0,
+    hudGoldenText: '',
+    tutorialJumpUsed: false,
+    tutorialDashUsed: false,
+    tutorialGuideVisible: false,
+    minibusLane: lane,
+    minibusLanes: lanes,
+    minibusDistancePct: progressPct,
+    minibusTickets: run.tickets,
+    minibusBribes: run.bribes,
+    minibusSignalsPassed: run.signalsPassed,
+    minibusConesHit: run.conesHit,
+    minibusTokens: run.tokensCollected,
+    minibusTurboActive: run.turboActive,
+    minibusTurboReady: run.turboReadyRatio >= 1,
+    minibusSpeed: Math.round(run.currentSpeed)
+  };
+
+  game.events.emit('hud:update', snapshot);
+}
