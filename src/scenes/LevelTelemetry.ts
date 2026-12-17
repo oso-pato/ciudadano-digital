@@ -78,7 +78,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const goldenTokensTotal = levelDef.tokens?.filter((t) => t.golden).length ?? 0;
   const hudGoldenText =
     goldenTokensTotal > 0
-      ? `TURNO EXTRA ${goldenTokensCollected}/${goldenTokensTotal}  -1.5s`
+      ? `${levelDef.tokens?.find((token) => token.golden)?.hudLabel ?? 'TURNO EXTRA'} ${goldenTokensCollected}/${goldenTokensTotal}  -1.5s`
       : '';
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
@@ -86,12 +86,13 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
   const taxBoss = boss instanceof TaxMonsterBoss ? boss : null;
   const taxWarning = taxBoss?.getWarningText() ?? '';
+  const sealWarning = sealBoss?.getWarningText() ?? '';
   const radarWarning = radarBoss?.isFlashConeVisible()
     ? radarBoss.getRadarState() === 'flashing'
       ? '⚠ FOTOMULTA: ¡YA!'
       : '⚠ FOTOMULTA: PREPARATE'
     : '';
-  const bossWarning = radarWarning || taxWarning;
+  const bossWarning = radarWarning || taxWarning || sealWarning;
   const hudNoticeText = bossWarning || statusNotice;
 
   const snapshot: HudSnapshot = {

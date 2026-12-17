@@ -36,6 +36,8 @@ export interface TokenDef {
   golden?: boolean;
   /** Etiqueta flotante opcional que acompaña al token (ej.: "TURNO EXTRA -1.5s"). */
   label?: string;
+  /** Nombre corto que se muestra en el contador HUD de tokens dorados. */
+  hudLabel?: string;
 }
 
 export interface HazardDef {

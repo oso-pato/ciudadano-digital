@@ -128,12 +128,25 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       { x: 2080, y: 385, width: 150, height: 20 },
       { x: 2420, y: 385, width: 150, height: 20 }
     ],
-    tokens: [],
+    tokens: [
+      // Ruta elevada de riesgo/recompensa: tokens situados sobre las estanterías.
+      { x: 300, y: 372, bonusMs: 500 },
+      { x: 1060, y: 337, bonusMs: 500 },
+      { x: 1680, y: 347, bonusMs: 500 },
+      {
+        x: 540,
+        y: 292,
+        bonusMs: 1500,
+        golden: true,
+        label: 'FOLIO EXPRESS -1.5s',
+        hudLabel: 'FOLIO EXPRESS'
+      }
+    ],
     hazards: [
       { x: 520, y: 486, width: 180, height: 14, kind: 'ink_puddle', label: 'TINTA DENSA' },
       { x: 860, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'FOLIO ROTO' },
       { x: 1210, y: 486, width: 190, height: 14, kind: 'ink_puddle', label: 'SELLO RECHAZO' },
-      { x: 1560, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'TIMBRE VENCIDO' }
+      { x: 1640, y: 484, width: 64, height: 18, kind: 'fine_spikes', label: 'TIMBRE VENCIDO' }
     ],
     minions: [
       { x: 370, y: 450, kind: 'tramoyista_escudo', patrolMinX: 250, patrolMaxX: 420 },
@@ -157,7 +170,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
         label: 'SELLO DENEGADO'
       },
       {
-        x: 1475,
+        x: 1530,
         floorY: 496,
         periodMs: 2400,
         telegraphMs: 620,

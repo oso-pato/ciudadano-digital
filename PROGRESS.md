@@ -354,3 +354,16 @@
   - `tests/nivel1-polish.spec.ts`: comprobación E2E de la separación geométrica y posiciones de etiquetas; la ruta de Fase 2 y reinicio continúa pasando.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: `tsc`, build Vite y **27/27** pruebas Playwright sin errores JS. `wc -l $(find src -name '*.ts')`: todos los archivos ≤300 líneas.
 - **Notas para el siguiente agente:** La siguiente tarea Codex en prioridad es la revisión de Nivel 2. `RegistrySealBoss.ts` (299) y `MinibusStage.ts` (299) siguen siendo candidatos a extracción antes de ampliaciones funcionales.
+
+## Fase 2 — Iteración 1 (Codex / GPT-6)
+- **Tarea:** *(Prioridad 2 — Revisión y Mejora Nivel 2)* Auditar y pulir Nivel 2: separar la prensa de la estantería, definir una ruta elevada de tokens QR y Folio Express, reforzar tinta y púas, extraer la cadena del tentáculo y avisar los ataques/escudo desde el HUD con pruebas y reinicio limpio.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel2): añadir ruta Folio Express y avisos del sello`)
+- **Cambios clave:**
+  - `src/data/levels.ts`: prensa reubicada a `x=1530`, trampa separada de su área de impacto, 3 QR de `-0.5s` y Folio Express dorado de `-1.5s` en estanterías.
+  - `src/types/game.ts`, `src/scenes/LevelTelemetry.ts`: nombre HUD opcional para tokens dorados, preservando el texto “TURNO EXTRA” del Nivel 1.
+  - `src/entities/bosses/SealTentacleFX.ts`, `RegistrySealBoss.ts`: extracción de construcción, animación y destrucción de la cadena visual; boss queda en 261 líneas.
+  - `src/scenes/LevelHazardFX.ts`: contorno púrpura de tinta, amarillo de zonas lentas y rojo de púas con pulso determinista.
+  - `src/scenes/LevelTelemetry.ts`, `tests/smoke.spec.ts`: avisos HUD `¡SELLO INMINENTE!` y `DESTRUYE EL FOLIO VERDE`, validados junto con limpieza tras `R`.
+  - `tests/nivel2-polish.spec.ts`: valida geometría elevada, recompensas y contador; la cobertura existente verifica la ruta baja y ambos ciclos del boss.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: typecheck, build Vite y **28/28** pruebas E2E sin `console.error` ni `pageerror`. `wc -l $(find src -name '*.ts')`: todos ≤300 líneas.
+- **Notas para el siguiente agente:** Siguiente tarea Codex por prioridad: Fase 4B, Prioridad 3 (arquitectura, ritmo progresivo y HUD predictivo del Minibús). `MinibusStage.ts` permanece en 299 líneas y debe dividirse antes de expandirlo.

@@ -46,7 +46,8 @@ src/
 │   └── bosses/
 │       ├── BaseBoss.ts              # Clase base de jefes (HP, flash de daño, derrota)
 │       ├── TaxMonsterBoss.ts        # Boss 1: Monstruo de Impuestos (+ TaxBossFX.ts)
-│       ├── RegistrySealBoss.ts      # Boss 2: Sello-Tentáculo (+ SealSlamFX.ts, GreenFolioShield.ts)
+│       ├── RegistrySealBoss.ts      # Boss 2: Sello-Tentáculo (+ SealSlamFX.ts, SealTentacleFX.ts, GreenFolioShield.ts)
+│       ├── SealTentacleFX.ts        # Cadena visual del tentáculo y limpieza de sus sprites
 │       ├── TrafficRadarBoss.ts      # Boss 3: Radar Blindado (fotomulta, conos, barrido Fase 2)
 │       └── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)
 ├── scenes/
@@ -71,6 +72,7 @@ tests/
 ├── nivel1-onboarding.spec.ts        # Guía de onboarding de salto y Dash en Nivel 1 + reinicio con R
 ├── nivel1-polish.spec.ts            # Separación visual de impulsor/trampa, Fase 2 y reinicio limpio
 ├── nivel2-onboarding.spec.ts        # Guía breve de tinta/prensas en Nivel 2 + reinicio con R
+├── nivel2-polish.spec.ts            # Ruta elevada, Folio Express, HUD y solape prensa/estantería
 ├── slow-zone-feedback.spec.ts       # Aviso HUD al entrar/salir de zona lenta en Nivel 1
 ├── stamp-press.spec.ts              # Prensas rítmicas de Nivel 2
 ├── full-run.spec.ts                 # Modo Run Completo y reinicio limpio

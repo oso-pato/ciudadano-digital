@@ -29,7 +29,7 @@ export class LevelHazardFX {
 
     for (const hazard of this.hazards) {
       const spikes = hazard.kind === 'fine_spikes';
-      const color = spikes ? 0xff5b55 : 0x58d6e8;
+      const color = spikes ? 0xff5b55 : hazard.kind === 'ink_puddle' ? 0xc084fc : 0xf2cc60;
       this.graphics.lineStyle(spikes ? 2 : 1, color, 0.32 + pulse * 0.48);
       this.graphics.strokeRoundedRect(
         hazard.x - hazard.width / 2 - 3,
@@ -38,8 +38,15 @@ export class LevelHazardFX {
         hazard.height + 6,
         5
       );
-      if (spikes) this.graphics.fillStyle(0xff5b55, 0.08 + pulse * 0.08)
-        .fillRect(hazard.x - hazard.width / 2, hazard.y - hazard.height / 2, hazard.width, hazard.height);
+      const fillColor = spikes ? 0xff5b55 : hazard.kind === 'ink_puddle' ? 0x9333ea : 0xd29922;
+      this.graphics
+        .fillStyle(fillColor, 0.06 + pulse * 0.07)
+        .fillRect(
+          hazard.x - hazard.width / 2,
+          hazard.y - hazard.height / 2,
+          hazard.width,
+          hazard.height
+        );
     }
 
     for (const platform of this.platforms) {
