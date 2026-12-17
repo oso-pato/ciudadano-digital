@@ -26,17 +26,20 @@ src/
 │   └── GameJuice.ts                 # Partículas, shockwaves, textos flotantes, hitstop y screen shake
 ├── data/
 │   ├── levels.ts                    # Definición declarativa de Niveles 1-2, registro LEVELS y LEVEL_ORDER
+│   ├── tutorials.ts                 # Configuración de guías breves de onboarding por nivel (TUTORIALS)
 │   └── levelDefs/
 │       ├── transito.ts              # Definición data-driven de Nivel 3 (Tránsito y Licencias)
 │       ├── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
 │       └── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)
 ├── entities/
 │   ├── Player.ts                    # CiudadanoDigital: movimiento, coyote/jump buffer, dash, disparo, slow/hielo
+│   ├── PlayerAnims.ts               # Registro idempotente de animaciones player_sheet.png con fallback procedural
 │   ├── Minion.ts                    # Esbirros burocráticos (inspector, cajero, archivador, tramoyista escudo)
 │   ├── BoostPad.ts                  # Impulsores "Trámite Express" (Nivel 1)
 │   ├── StampPress.ts                # Prensas rítmicas "Sello Denegado" (Nivel 2)
 │   ├── TrafficLight.ts              # Semáforos deterministas verde/amarillo/rojo (Nivel 3)
 │   ├── ConveyorBelt.ts              # Cintas transportadoras con arrastre horizontal (Nivel 4)
+│   ├── TutorialGuide.ts             # Guías breves de onboarding (teclas / luz roja) con limpieza en SHUTDOWN
 │   ├── MinibusRun.ts                # Lógica determinista del Nivel 5 (carriles, turbo/bocina, coimas, semáforos)
 │   ├── MinibusStage.ts              # Capa visual del Nivel 5 (calzada vertical, semáforos, desvíos, retenes)
 │   └── bosses/
@@ -62,15 +65,19 @@ src/
 tests/
 ├── smoke.spec.ts                    # Flujo base Niveles 1-2, disparos, Boss 2 (Sello/Folio Verde/Tramoyista)
 ├── boost-pad.spec.ts                # Impulsores Trámite Express y reinicio limpio con R
-├── turno-extra.spec.ts              # Token dorado -1.5s en Ventanilla de Turno Extra
+├── turno-extra.spec.ts              # Token dorado -1.5s en Ventanilla de Turno Extra y contador HUD
+├── nivel1-onboarding.spec.ts        # Guía de onboarding de salto y Dash en Nivel 1 + reinicio con R
 ├── nivel1-polish.spec.ts            # Fase 2 del Monstruo de Impuestos y telegrafiado
+├── nivel2-onboarding.spec.ts        # Guía breve de tinta/prensas en Nivel 2 + reinicio con R
 ├── slow-zone-feedback.spec.ts       # Aviso HUD al entrar/salir de zona lenta en Nivel 1
 ├── stamp-press.spec.ts              # Prensas rítmicas de Nivel 2
 ├── full-run.spec.ts                 # Modo Run Completo y reinicio limpio
-├── nivel3-transito.spec.ts          # Semáforos y Boss Radar Blindado
+├── nivel3-transito.spec.ts          # Semáforos, Boss Radar Blindado, cono/aviso HUD y onboarding luz roja
 ├── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
 └── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ```
+
+> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `RegistrySealBoss.ts` (299), `MinibusStage.ts` (299), `types/game.ts` (299), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
 
 ## Contratos Clave para Escalar Niveles
 1. **Para agregar un nuevo nivel:**

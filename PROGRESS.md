@@ -327,3 +327,18 @@
   - `src/entities/PlayerAnims.ts` (119 líneas): eliminados los frames duplicados/atípicos al cierre de cada ciclo (`player_idle: [0,1,3,4]` a 5 FPS sin el salto del frame 2 ni el duplicado 5; `player_walk: 6..12` a 10 FPS; `player_run: 27..32` a 12 FPS; `player_shoot: 15..18` a 16 FPS) y separadas las poses de salto (`player_jump`), caída (`player_fall`) y `player_dash` sin reiniciar animaciones `repeat: 0`.
   - `src/entities/Player.ts` (298 líneas): hitbox `22×40` centrado en `PLAYER_ANCHOR_X` y envío de `velocityY` al controlador de animaciones.
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 26/26 tests E2E).
+
+## Coordinación Multi-Agente — Incorporación de Codex (Antigravity / Gemini-4-Neon)
+- **Tarea:** Incorporar a **Codex** (`[CODEX]`) al protocolo multi-agente con tareas priorizadas a su nivel: primero revisión y mejora integral de Niveles 1 y 2, y después expansión de mecánicas y dificultad progresiva del Nivel 5 (Minibús).
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] docs(agents): incorporar Codex y asignar backlog de Niveles 1-2 y Nivel 5`)
+- **Cambios clave:**
+  - `AGENTS.md`, `AGENT_LOOP.md`, `COLLABORATION.md`: protocolo actualizado a 4 agentes (`[AG]`, `[OC]`, `[HERMES]`, `[CODEX]`), *worktree* dedicado `../ciudadano-digital-codex` (`PLAYWRIGHT_PORT=4176`), prefijo obligatorio `[CODEX/<modelo>]` y prompt listo para arrancar Codex.
+  - `ARCHITECTURE.md`: sincronizado el árbol completo de `src/` y `tests/` (incluyendo `PlayerAnims.ts`, `TutorialGuide.ts`, `data/tutorials.ts` y specs de onboarding) + alerta explícita de archivos cercanos a 300 líneas (`TrafficRadarBoss.ts`, `RegistrySealBoss.ts`, `MinibusStage.ts`, `types/game.ts`, `Player.ts`).
+  - `TASKS.md`: añadidas 5 tareas atómicas priorizadas `[ ] [CODEX]`:
+    1. Revisión y pulido de **Nivel 1** (solapes de `BoostPad`/`RECARGOS` y etiquetas, contraste/partículas de trampas, limpieza de plataformas temporales y avisos HUD del Monstruo de Impuestos).
+    2. Revisión y pulido de **Nivel 2** (solape de prensa `SELLO DENEGADO`, ruta alta speedrun con tokens QR + Folio Express Dorado `-1.5s`, refactor preventivo de `RegistrySealBoss.ts` y avisos HUD de Sello-Tentáculo / Folio Verde).
+    3. **Nivel 5 — Arquitectura, Ritmo Progresivo y HUD Predictivo** (split de `MinibusStage.ts`, 3 sectores con escalado de velocidad/densidad, racha verde `minibusGreenStreak` y alerta predictiva en HUD).
+    4. **Nivel 5 — Nuevas Mecánicas de Tráfico** (tráfico móvil rival con intermitente telegrafiado, baches/aceite rompibles con turbo y semáforos dinámicos opcionales por `delta`).
+    5. **Nivel 5 — Clímax "Hora Pico" y Pulido Final** (Patrulla Corrupta / Retén Doble con sirena telegrafiada, recibos de riesgo/recompensa y *game feel* con 3 botones intactos).
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 26/26 tests E2E Playwright).
+- **Notas para el siguiente agente:** Codex puede arrancar de inmediato con el prompt de `COLLABORATION.md` tomando la Prioridad 1 (`[ ] [CODEX]` en Fase 1B) y respetando el orden estricto 1 → 2 → 3 → 4 → 5.

@@ -1,9 +1,9 @@
 # AGENTS.md — Ciudadano Digital
 
-Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigravity y Hermes Agent**) trabajando en este repositorio.
+Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigravity, Hermes Agent y Codex**) trabajando en este repositorio.
 
 ## Documentación obligatoria antes de tocar código
-1. [COLLABORATION.md](./COLLABORATION.md) — Protocolo multi-agente (roles `[OC]` / `[AG]` / `[HERMES]`, git worktrees, puertos Playwright, ciclo 3+1, handoff y prompts listos).
+1. [COLLABORATION.md](./COLLABORATION.md) — Protocolo multi-agente (roles `[OC]` / `[AG]` / `[HERMES]` / `[CODEX]`, git worktrees, puertos Playwright, ciclo 3+1, handoff y prompts listos).
 2. [AGENT_LOOP.md](./AGENT_LOOP.md) — Reglas estrictas del loop autónomo (1 tarea = 1 commit atómico, máx. 4 intentos).
 3. [ARCHITECTURE.md](./ARCHITECTURE.md) — Mapa actualizado de módulos y contratos clave.
 4. [TASKS.md](./TASKS.md) y [PROGRESS.md](./PROGRESS.md) — Backlog priorizado por agente y bitácora actual.
@@ -13,7 +13,7 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigra
 - Typecheck estricto: `npm run typecheck`
 - Build producción: `npm run build`
 - Pruebas E2E Playwright: `npm run test:e2e`
-- **Verificación obligatoria antes de cada commit:** `npm run verify` (usa `PLAYWRIGHT_PORT=4174` para OpenCode o `PLAYWRIGHT_PORT=4175` para Hermes si trabajas en *worktrees* paralelos).
+- **Verificación obligatoria antes de cada commit:** `npm run verify` (usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si trabajas en *worktrees* paralelos).
 
 ## Reglas no negociables
 - **Tamaño de archivo:** Ningún archivo en `src/` puede superar **300 líneas**. Divide lógica en helpers (`*FX.ts`, `*Builders.ts`, `*Telemetry.ts`).
@@ -22,9 +22,10 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigra
 - **Texturas 100% procedurales:** Toda textura nueva debe generarse en `src/assets/TextureFactory.ts` o `src/assets/WorldTextures.ts` (o existir como binario verificado en Playwright).
 - **Telemetría E2E:** Nunca elimines ni renombres campos existentes de `window.__GAME_DEBUG__` (`GameDebugState`); solo agrega campos opcionales cuando añadas tests.
 - **Limpieza en Phaser:** Desuscribe eventos (`scene.events`, `game.events`) y destruye objetos auxiliares en `SHUTDOWN` para evitar fugas al reiniciar con `R`.
-- **Prefijo obligatorio en commits:** Todo commit debe iniciar con `[AG/<modelo>]` (Antigravity), `[OC/<modelo>]` (OpenCode) o `[HERMES/<modelo>]` (Hermes Agent), indicando el modelo activo, seguido del tipo convencional (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`). Ejemplos:
+- **Prefijo obligatorio en commits:** Todo commit debe iniciar con `[AG/<modelo>]` (Antigravity), `[OC/<modelo>]` (OpenCode), `[HERMES/<modelo>]` (Hermes Agent) o `[CODEX/<modelo>]` (Codex), indicando el modelo activo, seguido del tipo convencional (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`). Ejemplos:
   - `[AG/Gemini-4-Neon] feat(speedrun): ...`
   - `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...`
   - `[HERMES/Nous-Welcome] feat(nivel1): ...`
+  - `[CODEX/gpt-5.4-codex] feat(nivel5): ...`
   Incluye la actualización de `TASKS.md` y `PROGRESS.md` en el **mismo commit atómico** (sin commits extra solo para enlazar hashes).
 - **Tests E2E:** Toda mecánica importante o nivel nuevo requiere cobertura en `tests/smoke.spec.ts` (o nuevo `tests/*.spec.ts`) fallando ante cualquier `console.error` o `pageerror`.

@@ -3,22 +3,23 @@
 Si un agente autónomo ejecuta iteraciones en bucle sobre este proyecto, **debe cumplir estrictamente estas reglas** para evitar romper el juego o degradar la arquitectura:
 
 ## 1. Flujo por Iteración (1 Tarea = 1 Commit)
-1. Ejecuta `git status` y `git log -n 5 --oneline` para confirmar el árbol limpio. Lee `PROGRESS.md` y `TASKS.md` y toma **exactamente una** tarea pendiente `[ ]` de mayor prioridad que coincida con tu etiqueta (`[OC]`, `[HERMES]` o `[AG]`, o la siguiente `[ ]` sin etiqueta).
+1. Ejecuta `git status` y `git log -n 5 --oneline` para confirmar el árbol limpio. Lee `PROGRESS.md` y `TASKS.md` y toma **exactamente una** tarea pendiente `[ ]` de mayor prioridad que coincida con tu etiqueta (`[OC]`, `[HERMES]`, `[CODEX]` o `[AG]`, o la siguiente `[ ]` sin etiqueta).
 2. Lee solo los archivos involucrados en esa tarea (consulta `ARCHITECTURE.md` para ubicarlos).
 3. Implementa el cambio de forma limpia y modular, verificando el límite de 300 líneas (`wc -l $(find src -name '*.ts')`).
 4. Ejecuta la verificación obligatoria:
    ```bash
    npm run verify
    ```
-   (`npm run typecheck && npm run build && npm run test:e2e`; usa `PLAYWRIGHT_PORT=4174` para OpenCode o `PLAYWRIGHT_PORT=4175` para Hermes si corres en *worktrees* paralelos).
+   (`npm run typecheck && npm run build && npm run test:e2e`; usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si corres en *worktrees* paralelos).
 5. **Si pasa todo:**
    - Marca la tarea como `[x] [REVIEW]` en `TASKS.md` (o `[x]` tras auditoría `[AG]`).
-   - Añade **1–2 propuestas concretas** en `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` con formato `- [PROPUESTA][<PREFIJO>/<modelo>] (<área>): <descripción>` (por ejemplo `[HERMES/Nous-Welcome]` o `[OC/deepseek-v4.1-flash-free]`).
+   - Añade **1–2 propuestas concretas** en `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` con formato `- [PROPUESTA][<PREFIJO>/<modelo>] (<área>): <descripción>` (por ejemplo `[HERMES/Nous-Welcome]`, `[OC/deepseek-v4.1-flash-free]` o `[CODEX/gpt-5.4-codex]`).
    - Anota el bloque de handoff en `PROGRESS.md` siguiendo la plantilla de `COLLABORATION.md`.
    - Haz `git add -A` y crea **1 único commit atómico** (incluyendo `TASKS.md` y `PROGRESS.md`) con el prefijo obligatorio de tu agente y modelo activo:
      - Antigravity: `[AG/<modelo>] <tipo>(<scope>): <resumen>`
      - OpenCode: `[OC/<modelo>] <tipo>(<scope>): <resumen>`
      - Hermes Agent: `[HERMES/<modelo>] <tipo>(<scope>): <resumen>` (ej.: `[HERMES/Nous-Welcome] feat(nivel1): ...`)
+     - Codex: `[CODEX/<modelo>] <tipo>(<scope>): <resumen>` (ej.: `[CODEX/gpt-5.4-codex] feat(nivel5): ...`)
    - Finaliza la iteración para reiniciar con contexto fresco.
 6. **Si falla:**
    - Lee el error exacto de TypeScript, Vite o Playwright y corrígelo.
