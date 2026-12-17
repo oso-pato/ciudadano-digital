@@ -2,44 +2,75 @@
 
 ## Stack
 - **Vite 6** + **TypeScript 5 (strict)** + **Phaser 3 (Arcade Physics)**
-- **Texturas 100% procedurales** generadas al inicio en `TextureFactory.ts` (sin dependencias de sprites externos para evitar rutas rotas o assets faltantes durante el desarrollo autónomo).
-- **Verificación E2E:** Playwright con Chromium headless + estado expuesto en `window.__GAME_DEBUG__`.
+- **Texturas 100% procedurales con soporte opcional de PNG:** `TextureFactory.ts`, `WorldTextures.ts`, `TransitTextures.ts` y `CustomsTextures.ts` generan todos los gráficos; `BootScene.ts` carga sprites PNG opcionales desde `public/assets/sprites/` con *fallback* automático al procedural.
+- **Audio procedural:** Web Audio API en `src/audio/SoundFX.ts` (sin archivos MP3 externos).
+- **Verificación E2E:** Playwright con Chromium headless + telemetría en `window.__GAME_DEBUG__`.
 
 ## Estructura de Carpetas
 ```text
 src/
-├── main.ts                       # Punto de entrada y configuración Phaser (960x540, Arcade)
+├── main.ts                          # Punto de entrada y configuración Phaser (960x540, Arcade)
 ├── types/
-│   └── game.ts                   # Contratos compartidos (LevelDefinition, GameDebugState, etc.)
+│   └── game.ts                      # Contratos compartidos (LevelDefinition, GameDebugState, HudSnapshot, ...)
 ├── assets/
-│   └── TextureFactory.ts         # Generación procedural de texturas (jugador, esbirros, bosses, tiles)
+│   ├── TextureFactory.ts            # Sprites procedurales (jugador, esbirros, bosses 1-2, proyectiles)
+│   ├── WorldTextures.ts             # Tiles, trampas, tokens QR/dorado, boost pads, prensas, orquestador
+│   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
+│   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
+│   └── EnvironmentFactory.ts        # Fondos parallax burocráticos, relojes, luces y señalética por nivel
+├── audio/
+│   └── SoundFX.ts                   # Síntesis procedural Web Audio API segura para headless
+├── effects/
+│   └── GameJuice.ts                 # Partículas, shockwaves, textos flotantes, hitstop y screen shake
 ├── data/
-│   └── levels.ts                 # Definición declarativa de niveles (Impuestos, Derechos Reales, ...)
+│   ├── levels.ts                    # Definición declarativa de Niveles 1-2, registro LEVELS y LEVEL_ORDER
+│   └── levelDefs/
+│       ├── transito.ts              # Definición data-driven de Nivel 3 (Tránsito y Licencias)
+│       └── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
 ├── entities/
-│   ├── Player.ts                 # CiudadanoDigital: movimiento, coyote time, dash, disparo, congelamiento
-│   ├── Minion.ts                 # Esbirros burocráticos (patrulla, aggro, proyectiles)
+│   ├── Player.ts                    # CiudadanoDigital: movimiento, coyote/jump buffer, dash, disparo, slow/hielo
+│   ├── Minion.ts                    # Esbirros burocráticos (inspector, cajero, archivador, tramoyista escudo)
+│   ├── BoostPad.ts                  # Impulsores "Trámite Express" (Nivel 1)
+│   ├── StampPress.ts                # Prensas rítmicas "Sello Denegado" (Nivel 2)
+│   ├── TrafficLight.ts              # Semáforos deterministas verde/amarillo/rojo (Nivel 3)
+│   ├── ConveyorBelt.ts              # Cintas transportadoras con arrastre horizontal (Nivel 4)
 │   └── bosses/
-│       ├── BaseBoss.ts           # Clase base de jefes (HP, flash de daño, derrota)
-│       ├── TaxMonsterBoss.ts     # Boss 1: Monstruo de Impuestos (deudas, citación, congelamiento)
-│       └── RegistrySealBoss.ts   # Boss 2: Guardián de Derechos Reales (sello-tentáculo articulado)
+│       ├── BaseBoss.ts              # Clase base de jefes (HP, flash de daño, derrota)
+│       ├── TaxMonsterBoss.ts        # Boss 1: Monstruo de Impuestos (+ TaxBossFX.ts)
+│       ├── RegistrySealBoss.ts      # Boss 2: Sello-Tentáculo (+ SealSlamFX.ts, GreenFolioShield.ts)
+│       ├── TrafficRadarBoss.ts      # Boss 3: Radar Blindado (fotomulta, conos, barrido Fase 2)
+│       └── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)
 ├── scenes/
-│   ├── BootScene.ts              # Genera texturas y arranca MenuScene
-│   ├── MenuScene.ts              # Selección de nivel, mejores tiempos y controles
-│   ├── LevelScene.ts             # Motor data-driven de niveles, colisiones, arena de boss y speedrun
-│   └── HudScene.ts               # HUD en paralelo (HP, dash, cronómetro, barra de boss, victoria/derrota)
+│   ├── BootScene.ts                 # Carga PNGs opcionales + texturas procedurales y arranca MenuScene
+│   ├── MenuScene.ts                 # Selección de nivel ([1]-[4]), Run Completo ([F]), récords y medallas
+│   ├── LevelScene.ts                # Orquestador de nivel, arena de boss, ciclo de actualización y SHUTDOWN
+│   ├── LevelBuilders.ts             # Construcción de plataformas, trampas, zonas lentas y tokens QR/dorado
+│   ├── LevelCollisions.ts           # Registro de colisiones/overlaps jugador, disparos y proyectiles
+│   ├── LevelFlow.ts                 # Hotkeys (R, ESC, N, ENTER), victoria de boss y avance de Run Completo
+│   ├── LevelTelemetry.ts            # Publicación de window.__GAME_DEBUG__ y snapshot hacia HudScene
+│   └── HudScene.ts                  # HUD paralelo (HP, dash, avisos de estado, cronómetro, boss, resultados)
 └── utils/
-    └── storage.ts                # Lectura/escritura segura de récords speedrun en localStorage
+    ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
+    └── storage.ts                   # Lectura/escritura segura de récords speedrun en localStorage
 tests/
-└── smoke.spec.ts                 # Pruebas automáticas Playwright (cero errores JS, movimiento, niveles)
+├── smoke.spec.ts                    # Flujo base Niveles 1-2, disparos, Boss 2 (Sello/Folio Verde/Tramoyista)
+├── boost-pad.spec.ts                # Impulsores Trámite Express y reinicio limpio con R
+├── turno-extra.spec.ts              # Token dorado -1.5s en Ventanilla de Turno Extra
+├── nivel1-polish.spec.ts            # Fase 2 del Monstruo de Impuestos y telegrafiado
+├── slow-zone-feedback.spec.ts       # Aviso HUD al entrar/salir de zona lenta en Nivel 1
+├── stamp-press.spec.ts              # Prensas rítmicas de Nivel 2
+├── full-run.spec.ts                 # Modo Run Completo y reinicio limpio
+├── nivel3-transito.spec.ts          # Semáforos y Boss Radar Blindado
+└── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
 ```
 
 ## Contratos Clave para Escalar Niveles
 1. **Para agregar un nuevo nivel:**
    - Añadir su `LevelId` en `src/types/game.ts`.
-   - Definir plataformas, zonas lentas, trampas, esbirros y configuración de boss en `src/data/levels.ts`.
-   - Si tiene un boss nuevo, crear una clase que herede de `BaseBoss` en `src/entities/bosses/` y registrarla en la fábrica de bosses de `LevelScene.ts`.
+   - Definir plataformas, zonas lentas, trampas, esbirros y configuración de boss en `src/data/levelDefs/<nivel>.ts` y registrarlo en `src/data/levels.ts` (`LEVELS` y `LEVEL_ORDER`).
+   - Si tiene un boss nuevo, crear una clase que herede de `BaseBoss` en `src/entities/bosses/` y registrarla en `LevelScene.ts` (manteniendo todos los archivos `src/` en ≤300 líneas).
 2. **Estado de depuración (`window.__GAME_DEBUG__`):**
-   - Cada escena actualiza `window.__GAME_DEBUG__` en cada frame/cambio importante (`scene`, `levelId`, `playerHp`, `playerX`, `playerY`, `bossActive`, `bossHp`, `elapsedMs`, `status`).
-   - Los tests en Playwright **deben validar comportamiento real** leyendo este estado y verificando que el canvas renderiza.
+   - `LevelTelemetry.ts` actualiza `window.__GAME_DEBUG__` en cada frame/cambio importante (`scene`, `levelId`, `playerHp`, `playerX`, `playerY`, `bossActive`, `bossHp`, `elapsedMs`, `status`, más campos aditivos por mecánica).
+   - Nunca eliminar ni renombrar campos existentes; los tests en Playwright **deben validar comportamiento real** leyendo este estado y verificando cero `console.error` / `pageerror`.
 3. **Eventos entre `LevelScene` y `HudScene`:**
-   - `LevelScene` emite `hud:update` y `hud:result` sobre `this.game.events` para mantener desacoplada la lógica de juego de la interfaz.
+   - `LevelScene` (vía `LevelTelemetry.ts` y `LevelFlow.ts`) emite `hud:update` y `hud:result` sobre `this.game.events` para mantener desacoplada la lógica de juego de la interfaz. Todo listener debe desuscribirse en `SHUTDOWN`.

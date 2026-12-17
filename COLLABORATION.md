@@ -37,29 +37,30 @@ Nunca pongas dos agentes editando la misma carpeta simultáneamente. Usa *worktr
 
 ```bash
 # Desde la raíz del repo (main)
-git worktree add ../ciudadano-digital-opencode -b agent/opencode/fase2-prensas
+git worktree add ../ciudadano-digital-opencode -b agent/opencode/fase4-nivel5
+git worktree add ../ciudadano-digital-hermes   -b agent/hermes/nivel1-hud
 ```
 
-- **Antigravity** trabaja en `/ciudadano-digital` (rama `main` o `agent/antigravity/<tema>`).
-- **OpenCode (DeepSeek)** trabaja en `../ciudadano-digital-opencode` (rama `agent/opencode/<tema>`).
-- **Hermes Agent** trabaja en `../ciudadano-digital-hermes` (rama `agent/hermes/<tema>`); no debe compartir worktree con otro agente durante edición.
+- **Antigravity (`[AG]`):** trabaja en `/ciudadano-digital` (rama `main` o `agent/antigravity/<tema>`, `PLAYWRIGHT_PORT=4173`).
+- **OpenCode (`[OC]`):** trabaja en `../ciudadano-digital-opencode` (rama `agent/opencode/<tema>`, `PLAYWRIGHT_PORT=4174`).
+- **Hermes Agent (`[HERMES]`):** trabaja en `../ciudadano-digital-hermes` (rama `agent/hermes/<tema>`, `PLAYWRIGHT_PORT=4175`); nunca debe compartir *worktree* con otro agente durante edición.
 - **Regla anti-conflictos:** Asigna áreas disjuntas cuando corran en paralelo:
-  - Ejemplo válido: OpenCode crea `src/entities/bosses/TrafficRadarBoss.ts` + Nivel 3; Antigravity pule `HudScene.ts` + sistema de medallas / Run Completo.
-  - Evita que ambos modifiquen `src/scenes/LevelScene.ts` o `src/data/levels.ts` al mismo tiempo salvo cambios mínimos y acordados.
-- **Integración:** Antigravity revisa el diff de la rama de OpenCode, corre `npm run verify` tras el *merge* y elimina el *worktree* al terminar:
+  - Ejemplo válido: OpenCode implementa un nivel nuevo en `src/data/levelDefs/` + nuevo boss; Hermes pule HUD/onboarding/QA en Nivel 1–3; Antigravity audita o diseña controles táctiles.
+  - Evita que dos agentes modifiquen `src/scenes/LevelScene.ts` o `src/data/levels.ts` al mismo tiempo salvo cambios mínimos y acordados.
+- **Integración:** Antigravity revisa el diff de la rama de OpenCode o Hermes, corre `npm run verify` tras el *merge* y elimina el *worktree* al terminar:
 
 ```bash
-git merge --no-ff agent/opencode/fase2-prensas
+git merge --no-ff agent/hermes/nivel1-hud
 npm run verify
-git worktree remove ../ciudadano-digital-opencode
-git branch -d agent/opencode/fase2-prensas
+git worktree remove ../ciudadano-digital-hermes
+git branch -d agent/hermes/nivel1-hud
 ```
 
 ---
 
 ## 3. Etiquetas de Coordinación en `TASKS.md`
 
-Para que ambos agentes sepan qué tomar sin duplicar trabajo, se pueden usar etiquetas opcionales al inicio de cada ítem en `TASKS.md`:
+Para que los tres agentes sepan qué tomar sin duplicar trabajo, se usan etiquetas al inicio de cada ítem en `TASKS.md`:
 
 - `[ ] [OC]` — Tarea lista para **OpenCode (DeepSeek)**: bien acotada, data-driven, con criterio claro.
 - `[ ] [AG]` — Tarea reservada para **Antigravity**: arquitectura, arte/UX complejo, refactor mayor o auditoría.
@@ -81,11 +82,11 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
    - Ejecuta `npm run verify` (`typecheck && build && test:e2e`).
    - Commitea con prefijo obligatorio de agente y modelo (`[OC/<modelo>]`, `[HERMES/<modelo>]`; Antigravity usa `[AG/<modelo>]`) y anota el resumen en `PROGRESS.md`.
 2. **Ronda de auditoría y diseño (1 iteración — Antigravity):**
-   - Revisa `git log` y diffs de los últimos 3 commits de OpenCode.
+   - Revisa `git log` y diffs de los últimos 3 commits de OpenCode y Hermes.
    - Verifica calidad visual (capturas Playwright), *game feel* (incluyendo jugabilidad **mobile-first de 2–3 botones**), estabilidad de tests y deuda técnica.
-   - Revisa la sección `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` y promueve las mejores propuestas a tareas `[ ] [OC]` o `[ ] [AG]`.
+   - Revisa la sección `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` y promueve las mejores propuestas a tareas `[ ] [OC]`, `[ ] [HERMES]` o `[ ] [AG]`.
    - Refactoriza si algún archivo roza las 300 líneas o hay lógica duplicada.
-   - Diseña y etiqueta las siguientes 3 tareas `[OC]` en `TASKS.md` con contratos claros en `src/types/game.ts`.
+   - Diseña y etiqueta las siguientes tareas `[OC]` y `[HERMES]` en `TASKS.md` con contratos claros en `src/types/game.ts`.
 
 ---
 
@@ -98,18 +99,22 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
 5. **Compatibilidad de `window.__GAME_DEBUG__`:** Nunca eliminar ni renombrar campos existentes en `GameDebugState`; solo añadir campos opcionales si nuevos tests los necesitan.
 6. **Limpieza en `SHUTDOWN`:** Todo listener en `scene.events` / `game.events`, *tween* o recurso auxiliar debe limpiarse al reiniciar (`R`) o cambiar de escena.
 7. **Límite de reintentos:** Máximo **4 intentos** por tarea. Si al 4º intento falla `npm run verify`, hacer `git reset --hard HEAD && git clean -fd`, documentar el bloqueo en `PROGRESS.md` y escalar la tarea a `[AG]`.
-8. **Prefijo de agente y modelo en commits:** Todos los commits llevan `[AG/<modelo>]`, `[OC/<modelo>]` o `[HERMES/<modelo>]` indicando el agente y modelo activo. Ejemplos: `[AG/Gemini-4-Neon] feat(speedrun): ...`, `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...` y `[HERMES/Nous-Welcome] feat(nivel1): ...`. Usa `PLAYWRIGHT_PORT=4174` cuando corras Playwright en paralelo en otro worktree.
+8. **Prefijo de agente y modelo en commits:** Todos los commits llevan `[AG/<modelo>]`, `[OC/<modelo>]` o `[HERMES/<modelo>]` indicando el agente y modelo activo, seguido del tipo convencional (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`). Ejemplos:
+   - `[AG/Gemini-4-Neon] feat(speedrun): ...`
+   - `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...`
+   - `[HERMES/Nous-Welcome] feat(nivel1): ...`
+   Incluye los cambios de `TASKS.md` y `PROGRESS.md` dentro del **mismo commit atómico** (evita commits secundarios solo para anotar el hash). Usa `PLAYWRIGHT_PORT=4174` (OpenCode) o `PLAYWRIGHT_PORT=4175` (Hermes) cuando corras Playwright en paralelo en otro *worktree*.
 
 ---
 
 ## 6. Plantilla de Handoff en `PROGRESS.md`
 
-Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`:
+Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md` dentro del mismo commit de su tarea:
 
 ```markdown
-## Fase X — Iteración N (<Agente: Antigravity | OpenCode/DeepSeek>)
+## Fase X — Iteración N (<Agente: Antigravity/<modelo> | OpenCode/<modelo> | Hermes/<modelo>>)
 - **Tarea:** <texto exacto de TASKS.md>
-- **Rama / Commit:** `<rama>` @ `<hash>`
+- **Rama / Commit:** `<rama>` (`[<PREFIJO>/<modelo>] <tipo>(<scope>): <resumen>`)
 - **Cambios clave:**
   - <archivo> (<líneas> líneas): <resumen>
 - **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E).
@@ -121,12 +126,23 @@ Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`
 ## 7. Prompts Listos para Arrancar Cada Agente
 
 ### Prompt para OpenCode (DeepSeek u otro modelo)
-> Lee `AGENT_LOOP.md`, `COLLABORATION.md`, `ARCHITECTURE.md`, `PROGRESS.md` y `TASKS.md`.
-> Toma exactamente **una** tarea pendiente de mayor prioridad marcada `[OC]` (o la siguiente pendiente si no hay etiquetas).
-> Lee solo los archivos necesarios, implementa el cambio de forma modular (ningún archivo en `src/` > 300 líneas, cero `any`/`@ts-ignore`, parámetros data-driven en `src/data/levels.ts`).
-> Añade o actualiza un test Playwright en `tests/smoke.spec.ts` verificando la nueva mecánica sin errores JS.
-> Ejecuta `npm run verify`. Si pasa todo, actualiza `TASKS.md` y `PROGRESS.md` con la plantilla de handoff y haz 1 commit limpio. Si falla tras 4 intentos, revierte y documenta el bloqueo en `PROGRESS.md`.
+> Lee `AGENTS.md`, `AGENT_LOOP.md`, `COLLABORATION.md`, `ARCHITECTURE.md`, `PROGRESS.md` y `TASKS.md`.
+> Ejecuta `git status` y `git log -n 5 --oneline` para verificar estado limpio.
+> Toma exactamente **una** tarea pendiente de mayor prioridad marcada `[ ] [OC]` (o la siguiente `[ ]` sin etiqueta si no hay `[OC]`).
+> Lee solo los archivos necesarios, implementa el cambio de forma modular (ningún archivo en `src/` > 300 líneas, cero `any`/`@ts-ignore`, parámetros data-driven en `src/data/levels.ts` o `src/data/levelDefs/`, limpieza en `SHUTDOWN`).
+> Añade o actualiza un test Playwright en `tests/` verificando la nueva mecánica sin `console.error` ni `pageerror`.
+> Ejecuta `PLAYWRIGHT_PORT=4174 npm run verify` (o `npm run verify` si trabajas solo en `main`). Si pasa todo, marca la tarea `[x] [REVIEW]` en `TASKS.md`, añade 1–2 propuestas `[PROPUESTA][OC/<modelo>]`, registra el handoff en `PROGRESS.md` y haz **1 único commit atómico** con prefijo obligatorio `[OC/<modelo>] <tipo>(<scope>): <resumen>`. Si falla tras 4 intentos, revierte (`git reset --hard HEAD && git clean -fd`) y documenta `[!] [BLOCKED]` en `PROGRESS.md`.
+
+### Prompt para Hermes Agent (`[HERMES]`)
+> Lee `AGENTS.md`, `AGENT_LOOP.md`, `COLLABORATION.md`, `ARCHITECTURE.md`, `PROGRESS.md` y `TASKS.md`.
+> Ejecuta `git status` y `git log -n 5 --oneline` para verificar estado limpio.
+> Toma exactamente **una** tarea pendiente de mayor prioridad marcada `[ ] [HERMES]` (o la siguiente `[ ]` sin etiqueta si no hay `[HERMES]`).
+> Lee solo los archivos necesarios según `ARCHITECTURE.md`, implementa una mejora limpia, modular y verificable (ningún archivo en `src/` > 300 líneas, cero `any`/`@ts-ignore`, telemetría estrictamente aditiva en `window.__GAME_DEBUG__`, limpieza en `SHUTDOWN`).
+> Añade o actualiza un test Playwright en `tests/` cubriendo el cambio observable y fallando ante cualquier `console.error` o `pageerror`.
+> Verifica `wc -l $(find src -name '*.ts')` y ejecuta `PLAYWRIGHT_PORT=4175 npm run verify` (o `npm run verify` si trabajas solo en `main`).
+> Si pasa todo, marca la tarea `[x] [REVIEW]` en `TASKS.md`, añade 1–2 propuestas concretas con formato `- [PROPUESTA][HERMES/<modelo>] (<área>): <descripción>` en `TASKS.md`, agrega tu bloque de handoff en `PROGRESS.md` y crea **1 único commit atómico** con el prefijo obligatorio `[HERMES/<modelo>] <tipo>(<scope>): <resumen>` (ej.: `[HERMES/Nous-Welcome] feat(nivel1): ...`).
+> Si falla tras 4 intentos, ejecuta `git reset --hard HEAD && git clean -fd`, marca la tarea `[!] [BLOCKED]` y documenta el motivo en `PROGRESS.md`.
 
 ### Prompt para Antigravity (Auditoría e Integración)
-> Lee `COLLABORATION.md`, `PROGRESS.md`, `TASKS.md` y revisa los últimos commits en `git log -n 5 --stat`.
-> Audita el código reciente (calidad, ≤300 líneas, limpieza en `SHUTDOWN`, *game feel*, estabilidad de E2E), corrige cualquier fricción o deuda técnica, valida `npm run verify` en verde y prepara/etiqueta las próximas tareas `[OC]` y `[AG]` en `TASKS.md`.
+> Lee `AGENTS.md`, `COLLABORATION.md`, `PROGRESS.md`, `TASKS.md` y revisa los últimos commits en `git log -n 5 --stat`.
+> Audita el código reciente de `[OC]` y `[HERMES]` (calidad, ≤300 líneas, limpieza en `SHUTDOWN`, *game feel*, estabilidad de E2E), corrige cualquier fricción o deuda técnica, valida `npm run verify` en verde, promueve buenas propuestas y etiqueta las próximas tareas `[OC]`, `[HERMES]` y `[AG]` en `TASKS.md`. Commitea con prefijo `[AG/<modelo>] <tipo>(<scope>): <resumen>`.

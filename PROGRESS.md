@@ -210,3 +210,15 @@
   - `tests/slow-zone-feedback.spec.ts`: verifica E2E el estado al entrar y salir de la zona y falla ante errores de consola.
 - **Verificación:** `PLAYWRIGHT_PORT=4174 npm run verify` en verde (`tsc --noEmit`, `vite build`, 18/18 tests E2E Playwright sin `console.error` ni `pageerror`). Vite conserva la advertencia existente de bundle principal >500 kB.
 - **Notas para el siguiente agente:** Validar legibilidad del aviso en pantalla móvil; revisar la siguiente propuesta del HUD de tokens dorados.
+
+## Coordinación Multi-Agente — Preparación para Hermes Agent (Antigravity / Gemini-4-Neon)
+- **Tarea:** Preparar la documentación `.md` del repositorio para operar con **Hermes Agent** (`[HERMES]`) con prefijo obligatorio `[HERMES/<modelo>]` en commits, *worktree*/puerto dedicado y backlog listo.
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] docs(agents): preparar documentación y backlog para Hermes Agent`)
+- **Cambios clave:**
+  - `AGENTS.md`: reforzadas reglas de commit atómico único con prefijo obligatorio `[HERMES/<modelo>]`, puertos de *worktree* y referencia a `src/data/levelDefs/`.
+  - `COLLABORATION.md`: unificadas todas las secciones para 3 agentes (`[AG]`, `[OC]`, `[HERMES]`), comando de *worktree* `../ciudadano-digital-hermes` (`PLAYWRIGHT_PORT=4175`), plantilla de handoff actualizada y nuevo bloque **Prompt para Hermes Agent (`[HERMES]`)** listo para copiar/pegar.
+  - `AGENT_LOOP.md`: alineado el flujo 1 tarea = 1 commit con ejemplos de prefijo `[AG/<modelo>]`, `[OC/<modelo>]` y `[HERMES/<modelo>]`, formato `[PROPUESTA][<PREFIJO>/<modelo>]` y chequeo de 300 líneas.
+  - `ARCHITECTURE.md`: actualizado el mapa completo de `src/` (niveles 1–4, helpers, audio, FX) y los 9 specs en `tests/` para acelerar la navegación de Hermes.
+  - `TASKS.md`: añadidas 3 tareas pendientes `[ ] [HERMES]` disjuntas de `[OC]` (HUD del token dorado en Nivel 1, onboarding de salto/Dash en Nivel 1 y mejora visual del flash de fotomulta del Boss 3).
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 18/18 tests E2E).
+- **Notas para el siguiente agente:** Hermes puede arrancar de inmediato usando el prompt de `COLLABORATION.md` tomando la primera tarea `[ ] [HERMES]` de `TASKS.md` y commiteando con `[HERMES/<modelo>] <tipo>(<scope>): <resumen>`.
