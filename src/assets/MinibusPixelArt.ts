@@ -128,4 +128,32 @@ export function generateStreetSprites(scene: Phaser.Scene) {
   createPixelTexture(scene, 'taxi', 54, 80, paintTaxi);
   createPixelTexture(scene, 'oil', 102, 50, ctx => paintHole(ctx, true));
   createPixelTexture(scene, 'pothole', 102, 50, ctx => paintHole(ctx, false));
+  createPixelTexture(scene, 'PACEÑA', 40, 66, ctx => paintBottle(ctx, false));
+  createPixelTexture(scene, 'HUARI', 40, 66, ctx => paintBottle(ctx, true));
+}
+
+function paintBottle(ctx: Canvas, huari: boolean) {
+  const p = pixels(ctx);
+  const glass = huari ? '#186650' : '#91441e';
+  const edge = huari ? '#104336' : '#542516';
+  const shine = huari ? '#8ce3a7' : '#ffa941';
+  const label = huari ? '#174638' : '#be292f';
+  p(ink, 6, 0, 8, 10);
+  p(ink, 4, 9, 12, 3);
+  p(ink, 2, 11, 16, 21);
+  p(ink, 3, 31, 14, 2);
+  p(edge, 7, 2, 6, 12);
+  p(glass, 7, 2, 4, 10);
+  p(gold, 6, 1, 8, 2);
+  p(shine, 8, 4, 1, 5);
+  p(glass, 5, 10, 10, 4);
+  p(edge, 3, 12, 14, 19);
+  p(glass, 3, 12, 11, 18);
+  p(shine, 4, 13, 2, 15);
+  p(gold, 3, 15, 14, 12);
+  p(label, 3, 16, 14, 10);
+  p(cream, 7, 17, 2, 8);
+  p(cream, 9, 20, 4, 2);
+  p(cream, 12, 17, 2, huari ? 8 : 4);
+  if (!huari) p(cream, 8, 17, 5, 1);
 }

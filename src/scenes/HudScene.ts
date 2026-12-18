@@ -176,12 +176,12 @@ export class HudScene extends Phaser.Scene {
     if (s.fullRun) {
       const stageNum = (s.fullRunStageIndex ?? 0) + 1;
       const stageCount = s.fullRunStageCount ?? 2;
-      this.runBadgeText.setText(`★ RUN COMPLETO • TRÁMITE ${stageNum}/${stageCount}`);
+      this.runBadgeText.setColor('#00f5d4').setText(`★ RUN COMPLETO • TRÁMITE ${stageNum}/${stageCount}`);
       this.medalText
         .setText(`Nivel ${formatSpeedrunTime(s.elapsedMs)}  •  ${badge.label}`)
         .setColor(badge.color);
     } else {
-      this.runBadgeText.setText('');
+      this.runBadgeText.setText(s.minibusDrinkNotice ?? '').setColor('#ffcf65');
       this.medalText.setText(badge.label).setColor(badge.color);
     }
 

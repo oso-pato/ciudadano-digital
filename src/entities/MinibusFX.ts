@@ -6,6 +6,11 @@ import type { MinibusEvent } from './MinibusRun';
 
 export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, event: MinibusEvent): void {
   switch (event.type) {
+    case 'drink':
+      SoundFX.getInstance().playPickup();
+      spawnFloatingText(scene, event.x, event.y - 50, `${event.brand} -${event.bonusMs / 1000}s`, '#ffd35c');
+      spawnBurst(scene, event.x, event.y, 0xffd35c, 10, 100, 4);
+      break;
     case 'turbo':
       SoundFX.getInstance().playBoostPad();
       spawnFloatingText(scene, event.x, event.y - 56, '¡TURBO!', '#00f5d4');

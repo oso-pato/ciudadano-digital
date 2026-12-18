@@ -26,6 +26,7 @@ interface RetenView {
 export class MinibusStage {
   private readonly rush: MinibusRushFX;
   private readonly cars;
+  private readonly bottles;
   private readonly holes;
   public readonly bus: Phaser.GameObjects.Image;
   private readonly signalLights: Phaser.GameObjects.Image[][] = [];
@@ -46,6 +47,14 @@ export class MinibusStage {
       }).setOrigin(0.5).setDepth(21)
     }));
     this.holes = config.potholes.map(def => scene.add.image(this.laneX(def.lane), def.y, def.kind).setDepth(7));
+    this.bottles = config.drinks.map(def => {
+      const bottle = scene.add.image(0, 0, def.brand);
+      const label = scene.add.text(0, 38, `${def.brand} -${def.bonusMs / 1000}s`, {
+        fontSize: '13px', fontStyle: 'bold', color: '#ffdb74', backgroundColor: '#111827',
+        padding: { x: 5, y: 2 }
+      }).setOrigin(0.5, 0);
+      return scene.add.container(this.laneX(def.lane), def.y, [bottle, label]).setDepth(16);
+    });
     this.buildSignals();
     this.buildCones();
     this.buildRetenes();
@@ -62,6 +71,9 @@ export class MinibusStage {
 
   public sync(run: MinibusRun, timeMs: number): void {
     this.rush.sync(run);
+    run.drinks.bottles.forEach(({ resolved, def }, i) => {
+      this.bottles[i].setVisible(!resolved).setY(def.y + Math.round(3 * Math.sin(timeMs / 135)));
+    });
     run.traffic.vehicles.forEach(({ x, y, warning, def }, i) => {
       const { body, lamp } = this.cars[i];
       body.setPosition(x, y);

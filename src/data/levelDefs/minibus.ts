@@ -25,7 +25,10 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   maxHp: 5,
   hitCooldownMs: 700,
   yellowPenaltyMs: 350,
-  // Semáforos de carril: rojo = multa, amarillo = +0.35s, verde = seguro.
+  drinks: [
+    { brand: 'PACEÑA', y: 3330, lane: 2, bonusMs: 800, durationMs: 2400, driftPx: 52, warningPx: 340 },
+    { brand: 'HUARI', y: 2960, lane: 0, bonusMs: 1100, durationMs: 3000, driftPx: 68, warningPx: 340 }
+  ],
   vehicles: [
     { y: 3840, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
     { y: 2420, speed: 52, lane: 2, toLane: 1, changeMs: 9300, warningMs: 900, slideMs: 500 }

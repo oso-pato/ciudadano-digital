@@ -25,6 +25,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const lane = run.laneIndex + 1;
   const lanes = config.lanes.length;
   const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
+  const minibusDrinkNotice = run.status === 'playing' ? run.drinks.notice(run.y) : '';
   const statusNotice = routePrompt(run);
 
   const snapshot: HudSnapshot = {
@@ -54,6 +55,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     tutorialJumpUsed: false,
     tutorialDashUsed: false,
     tutorialGuideVisible: false,
+    minibusDrinkNotice,
     minibusLane: lane,
     minibusLanes: lanes,
     minibusProgressPct: progressPct,
@@ -82,8 +84,13 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     tutorialJumpUsed: false,
     tutorialDashUsed: false,
     tutorialGuideVisible: false,
+    minibusDrinkNotice,
     minibusLane: lane,
     minibusLanes: lanes,
+    minibusDrinks: run.drinks.collected,
+    minibusDrinkBonusMs: run.drinks.bonusMs,
+    minibusInverted: run.drinks.inverted,
+    minibusSkidMs: Math.ceil(run.drinks.remainingMs),
     minibusDistancePct: progressPct,
     minibusTickets: run.tickets,
     minibusBribes: run.bribes,

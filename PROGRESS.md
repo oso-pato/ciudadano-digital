@@ -395,3 +395,10 @@
 - **Cambios clave:** MinibusPixelArt compone el primer cuadro de player_sheet.png con cuatro estados del bus. Taxi, baches, aceite y asfalto procedurales. Corregido relanzamiento del HUD tras R y solape inicial de taxi y semáforo. Captura en [avenida-5a.png](docs/nivel5/avenida-5a.png).
 - **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 34/34 pruebas. Se verificó visualmente conductor y HUD tras R. Todos los TS de src ≤300 líneas.
 - **Notas para el siguiente agente:** Codex toma 5B (Paceña y Huari) en el siguiente loop. OC puede preparar 5C en su rama tras integrar 5A. Coordinar minibus.ts y MinibusStage.ts. Niveles 1–2 sin cambios.
+
+## Fase 4C — Iteración 5B (Codex / GPT-6)
+- **Tarea:** Paceña y Huari opcionales con patinaje y controles invertidos.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): añadir Paceña y Huari con derrape temporal)
+- **Cambios clave:** MinibusDrinks usa delta para el desplazamiento lateral y la inversión. Paceña descuenta 800 ms y dura 2400 ms. Huari descuenta 1100 ms y dura 3000 ms. La segunda renueva el efecto. HUD independiente del aviso de ruta y sprites procedurales. [Captura](docs/nivel5/pacena-5b.png).
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 36/36 pruebas. Incluye victoria sin botellas, recogida encadenada con flechas y A/D, turbo, expiración y R. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** 5C (OC) y 5D (Hermes) preceden a 5E (Codex). MinibusRun tiene 294 líneas. Extraer la coordinación del duelo en un módulo propio.

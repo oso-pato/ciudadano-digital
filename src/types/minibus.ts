@@ -52,7 +52,18 @@ export interface MinibusTokenDef {
   bonusMs: number;
 }
 
+export interface MinibusDrinkDef {
+  brand: 'PACEÑA' | 'HUARI';
+  y: number;
+  lane: number;
+  bonusMs: number;
+  durationMs: number;
+  driftPx: number;
+  warningPx: number;
+}
+
 export interface MinibusLevelConfig {
+  drinks: MinibusDrinkDef[];
   worldHeight: number;
   startY: number;
   finishY: number;
@@ -79,7 +90,12 @@ export interface MinibusLevelConfig {
 /** Campos aditivos de solo lectura en `window.__GAME_DEBUG__` para el Nivel 5. */
 export interface MinibusDebugFields {
   minibusLane?: number;
+  minibusDrinkNotice?: string;
   minibusLanes?: number;
+  minibusDrinks?: number;
+  minibusDrinkBonusMs?: number;
+  minibusInverted?: boolean;
+  minibusSkidMs?: number;
   minibusDistancePct?: number;
   minibusTickets?: number;
   minibusBribes?: number;
@@ -107,6 +123,7 @@ export interface MinibusDebugFields {
 export interface MinibusHudFields {
   mode?: 'platformer' | 'minibus';
   minibusLane?: number;
+  minibusDrinkNotice?: string;
   minibusLanes?: number;
   minibusProgressPct?: number;
   minibusTickets?: number;

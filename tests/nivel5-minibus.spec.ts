@@ -229,6 +229,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect(finalState.minibusSiren).toBe(false);
     expect(finalState.minibusExpress).toBe(1);
     expect(finalState.minibusGreenStreak).toBe(6);
+    expect(finalState.minibusDrinks).toBe(0);
     expect(finalState.minibusVehiclesDodged).toBe(2);
     expect(finalState.playerHp).toBe(5);
     expect(finalState.minibusTickets).toBe(0);
@@ -358,4 +359,61 @@ test('la hoja del Ciudadano carga y el bache de la avenida frena solo temporalme
   await page.locator('canvas').first().screenshot({ path: info.outputPath('avenida.png') });
   expect((await readState(page)).minibusSurface).toBeUndefined();
   expect(errors).toEqual([]);
+});
+
+test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian con R', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinkNotice?.includes('PACEÑA C3'));
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('pacena.png') });
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinks === 1);
+  const first = await readState(page);
+  expect(first.minibusDrinkBonusMs).toBe(800);
+  expect(first.minibusInverted).toBe(true);
+  expect(first.minibusDrinkNotice).toContain('IZQ → DER / DER → IZQ');
+  await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) > 760);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinkNotice?.includes("HUARI C1"));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+  await page.keyboard.press('KeyD');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 1);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinks === 2);
+  const second = await readState(page);
+  expect(second.minibusSkidMs).toBeGreaterThan(2400);
+  expect(second.minibusDrinkNotice).toContain('HUARI');
+  expect(second.minibusDrinkBonusMs).toBe(1900);
+  await page.keyboard.press('KeyA');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTurboActive);
+  expect((await readState(page)).minibusInverted).toBe(true);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinks === 0);
+  const reset = await readState(page);
+  expect(reset.minibusInverted).toBe(false);
+  expect(reset.minibusSkidMs).toBe(0);
+  expect(reset.minibusDrinkNotice).toBe('');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 3);
+  expect(errors).toEqual([]);
+});
+
+test('cada botella resta tiempo real y al expirar restaura dirección y centro del carril', () => {
+  for (const drink of MINIBUS_CONFIG.drinks) {
+    const run = new MinibusRun({ ...MINIBUS_CONFIG, drinks: [drink], startY: drink.y + 30,
+      signals: [], retenes: [], cones: [], tokens: [], vehicles: [], potholes: [] });
+    run.elapsedMs = 5000;
+    run.laneIndex = drink.lane;
+    run.update(20);
+    expect(run.elapsedMs).toBe(5020 - drink.bonusMs);
+    expect(run.drinks.inverted).toBe(true);
+    run.update(drink.durationMs - 1);
+    expect(run.drinks.inverted).toBe(true);
+    run.update(1);
+    expect(run.drinks.inverted).toBe(false);
+    expect(run.x).toBe(MINIBUS_CONFIG.lanes[drink.lane]);
+    run.moveLane(drink.lane === 0 ? 1 : -1);
+    expect(run.laneIndex).toBe(1);
+  }
 });

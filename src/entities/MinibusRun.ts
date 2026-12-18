@@ -1,3 +1,4 @@
+import { MinibusDrinks } from './MinibusDrinks';
 import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
 import { MinibusTraffic, signalPhase } from './MinibusTraffic';
 import type {
@@ -33,6 +34,7 @@ export interface RuntimeToken {
 }
 
 export type MinibusEvent =
+  | { type: 'drink'; brand: string; bonusMs: number; x: number; y: number }
   | { type: 'streak'; x: number; y: number }
   | { type: 'turbo'; x: number; y: number }
   | { type: 'signal-green'; x: number; y: number }
@@ -70,6 +72,7 @@ export class MinibusRun {
   public invulnMs = 0;
   public hitFlashMs = 0;
 
+  readonly drinks: MinibusDrinks;
   readonly traffic: MinibusTraffic;
   public readonly signals: RuntimeSignal[];
   public readonly cones: RuntimeCone[];
@@ -87,6 +90,7 @@ export class MinibusRun {
     this.y = config.startY;
     this.hp = config.maxHp;
     this.speedNow = config.cruiseSpeed;
+    this.drinks = new MinibusDrinks(config.drinks);
     this.traffic = new MinibusTraffic(config);
     this.signals = config.signals.map((def) => ({ def, resolved: false }));
     this.cones = config.cones.map((def) => ({ def, resolved: false }));
@@ -119,7 +123,7 @@ export class MinibusRun {
 
   public moveLane(direction: -1 | 1): boolean {
     if (this.status !== 'playing') return false;
-    const next = Math.max(0, Math.min(this.config.lanes.length - 1, this.laneIndex + direction));
+    const next = Math.max(0, Math.min(this.config.lanes.length - 1, this.laneIndex + (this.drinks.inverted ? -direction : direction)));
     if (next === this.laneIndex) return false;
     this.laneIndex = next;
     return true;
@@ -148,7 +152,8 @@ export class MinibusRun {
       this.turboTimerMs = Math.max(0, this.turboTimerMs - deltaMs);
     }
 
-    const targetX = this.config.lanes[this.laneIndex] ?? 480;
+    this.drinks.tick(deltaMs);
+    const targetX = (this.config.lanes[this.laneIndex] ?? 480) + this.drinks.drift;
     const maxStep = LANE_STEP_PX_PER_SEC * dt;
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
 
@@ -163,6 +168,11 @@ export class MinibusRun {
     this.resolveCones();
     this.resolveRetenes();
     this.resolveTokens();
+    const drink = this.drinks.cross(this.y, this.laneIndex, CROSS_TOLERANCE);
+    if (drink) {
+      this.elapsedMs = Math.max(0, this.elapsedMs - drink.bonusMs);
+      this.events.push({ type: 'drink', brand: drink.brand, bonusMs: drink.bonusMs, x: this.x, y: drink.y });
+    }
 
     if (this.hp <= 0) {
       this.hp = 0;
