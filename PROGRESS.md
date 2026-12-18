@@ -508,3 +508,11 @@
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 55/55 pruebas. Cruce libre, frenado, reinicio, derrape y rutas completas. Captura en `docs/nivel5/cebra.png`. Todos los TS de src ≤300 líneas.
 - **Notas para el siguiente agente:** 5E de Codex. Congelar los relojes de carretera y no registrar nuevos listeners para el duelo.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Peatones): Comparar la anticipación del aviso de cebra en móvil con turbo y velocidad normal, y ajustar el margen si el aviso dura menos de medio segundo.
+
+## Fase 4C — 5E (Codex / GPT-6)
+- **Tarea:** Pelea de choferes en la parada de Hora Pico.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): enfrentar al Ciudadano con el chofer de la línea 21`)
+- **Cambios clave:** MinibusDuel pausa el viaje y el cronómetro. El jugador esquiva con IZQ y DER y contraataca con BOCINA. Dos aciertos abren el paso y dos errores terminan el viaje. MinibusDuelView anima al Ciudadano desde player_sheet.png frente al chofer 21 procedural. Se reutilizan las entradas de teclado y móvil. Trancas y recibos se resolvieron en MinibusRoadRows para conservar el límite de líneas.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 57/57 pruebas. Victoria, derrota por dirección incorrecta y tiempo agotado, pausa de vehículos, reinicio y vuelta a carretera sin cambiar de carril ni gastar turbo durante el encuentro. Captura en `docs/nivel5/duelo.png`. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Probar el recorrido completo en táctil y repetir la comparación visual al recibir los barrios de 5F.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Duelo): Medir aciertos en la primera esquiva en pantallas de 640×360 y comparar con 844×390 antes de ajustar los 1550 ms disponibles.

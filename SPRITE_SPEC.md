@@ -45,3 +45,5 @@ La tabla anterior describe objetivos para PNG externos. Actualmente el nivel usa
 | `trufi_indicator` | 40×28 | Doble flecha ámbar orientada al carril de destino |
 | `walker_0_0` a `walker_1_1` | 36×48 | Dos peatones, cada uno con dos cuadros de marcha y giro hacia la acera |
 | `pedestrian_red` | 30×50 | Semáforo peatonal en rojo |
+| `driver_guard`, `driver_punch`, `driver_hurt` | 56×52 | Chofer de la línea 21 en guardia, ataque y reacción |
+| `player_sheet` | 56×52 por cuadro | Ciudadano en la parada. Usa los cuadros 0–3, 20–23, 28 y 31 y recurre a `player` si falta la hoja |

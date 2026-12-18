@@ -203,6 +203,17 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
       }
       if (st.status === 'defeat' || st.scene !== 'MinibusScene') break;
 
+      if (st.minibusDuelPhase === 'dodge') {
+        await page.keyboard.press(st.minibusDodgeSide === -1 ? 'ArrowLeft' : 'ArrowRight');
+        await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDuelPhase === 'counter');
+        await page.keyboard.press('Space');
+        await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDuelPhase === 'hit');
+        continue;
+      }
+      if (st.minibusDuelPhase !== 'road' && st.minibusDuelPhase !== 'done') {
+        await page.waitForTimeout(25);
+        continue;
+      }
       const py = st.playerY;
       const currentLane = (st.minibusLane ?? 2) - 1;
       const upcoming = ROW_GOALS.filter((row) => row.y <= py + 30);
@@ -237,6 +248,9 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect([...warnings]).toEqual([
       'PRÓXIMO: SEMÁFORO', 'PRÓXIMO: TRANCA', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA', 'RETÉN DOBLE'
     ]);
+    expect(finalState.minibusDuelHits).toBe(2);
+    expect(finalState.minibusDuelMisses).toBe(0);
+    expect(finalState.minibusDuelPhase).toBe('done');
     expect(finalState.minibusBarriersHit).toBe(0);
     expect(siren).toBe(true);
     expect(paid).toBe(true);
@@ -639,4 +653,35 @@ test('cada paso cobra la demora una vez y acepta la bocina con turbo en recarga'
       expect(run.y).toBeLessThan(def.y);
     }
   }
+});
+
+test('el duelo pausa el tráfico, dos errores terminan el viaje y R restaura los controles', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDuelPhase === 'ready');
+  const paused = await readState(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDuelPhase === 'dodge');
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('duelo.png') });
+  const first = await readState(page);
+  expect(first.minibusTraffic).toEqual(paused.minibusTraffic);
+  expect(first.playerY).toBe(paused.playerY);
+  expect(first.elapsedMs).toBe(paused.elapsedMs);
+  expect(first.minibusSpeed).toBe(0);
+  expect(first.minibusDodgeSide).toBe(-1);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDuelMisses === 1);
+  expect((await readState(page)).minibusLane).toBe(1);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.status === 'defeat');
+  const lost = await readState(page);
+  expect(lost.minibusDuelMisses).toBe(2);
+  expect(lost.minibusDuelPhase).toBe('lost');
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDuelPhase === 'road');
+  expect((await readState(page)).minibusDuelMisses).toBe(0);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 3);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+  expect(errors).toEqual([]);
 });

@@ -31,10 +31,11 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     : run.hazards.notice || run.drinks.skidNotice || run.crossings.notice;
   const minibusHazardNotice = run.status === 'playing' ? hazard : '';
   const slowed = run.hazards.slowMs > 0;
-  const statusNotice = routePrompt(run);
+  const statusNotice = run.duel.active ? '' : routePrompt(run);
 
   const snapshot: HudSnapshot = {
     mode: 'minibus',
+    minibusUseHorn: run.duel.active || !!run.crossings.active,
     levelId: 'minibus',
     levelTitle: levelDef.title,
     institution: run.sector.name,
@@ -126,6 +127,10 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusEmergencyStops: run.crossings.stops,
     minibusPedestriansWarned: run.crossings.warned,
     minibusBraking: run.crossings.brakeMs > 0,
+    minibusDuelPhase: run.duel.phase,
+    minibusDodgeSide: run.duel.phase === 'dodge' ? run.duel.side : undefined,
+    minibusDuelHits: run.duel.hits,
+    minibusDuelMisses: run.duel.misses,
     minibusTraffic: run.traffic.vehicles.map(({ x, y, warning, turn, def }) => ({
       x, y, warning, kind: def.kind, route: def.route, turning: turn > 0 && turn < 1, toLane: def.toLane + 1
     })),

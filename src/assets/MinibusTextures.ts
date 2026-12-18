@@ -1,4 +1,4 @@
-import { generateStreetSprites, paintTrufi } from './MinibusPixelArt';
+import { generateStreetSprites, paintTrufi, generateRival } from './MinibusPixelArt';
 import type Phaser from 'phaser';
 import { createPixelTexture, createTexture } from './WorldTextures';
 
@@ -8,6 +8,7 @@ import { createPixelTexture, createTexture } from './WorldTextures';
  */
 export function generateMinibusTextures(scene: Phaser.Scene): void {
   generateStreetSprites(scene);
+  generateRival(scene);
   generatePedestrians(scene);
   for (const route of ['21', '42'] as const) {
     createPixelTexture(scene, `trufi_${route}`, 64, 96, ctx => paintTrufi(ctx, route));

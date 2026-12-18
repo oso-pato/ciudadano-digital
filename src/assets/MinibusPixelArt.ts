@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { PLAYER_SHEET_KEY } from '../entities/PlayerAnims';
-import { createPixelTexture } from './WorldTextures';
+import { createPixelTexture, createTexture } from './WorldTextures';
 
 type Canvas = CanvasRenderingContext2D;
 const ink = '#0b101e';
@@ -239,4 +239,45 @@ function paintBottle(ctx: Canvas, huari: boolean) {
   p(cream, 9, 20, 4, 2);
   p(cream, 12, 17, 2, huari ? 8 : 4);
   if (!huari) p(cream, 8, 17, 5, 1);
+}
+
+/** Chofer con gorra y casaca de la línea 21. Mira al Ciudadano desde la derecha. */
+export function generateRival(scene: Phaser.Scene) {
+  for (const pose of ['guard', 'punch', 'hurt']) {
+    createTexture(scene, `driver_${pose}`, 56, 52, g => {
+      const p = (color: number, x: number, y: number, w: number, h: number) =>
+        g.fillStyle(color).fillRect(x * 2, y * 2, w * 2, h * 2);
+      const ink = 0x0e1123, red = 0xd8443a, skin = 0xe79759;
+      const lean = pose === 'punch' ? -2 : pose === 'hurt' ? 2 : 0;
+      for (const x of [9, 17]) {
+        p(ink, x, 16, 6, 9);
+        p(0x345379, x + 1, 17, 4, 6);
+        p(ink, x - 2, 23, 8, 3);
+        p(0xcdd2d3, x - 1, 24, 6, 1);
+      }
+      const x = 9 + lean;
+      p(ink, x, 9, 14, 10);
+      p(red, x + 1, 10, 12, 8);
+      p(0xffc044, x + 1, 16, 12, 1);
+      p(0xffedcc, x + 4, 11, 3, 5);
+      p(ink, x + 1, 1, 11, 10);
+      p(ink, x, 3, 13, 6);
+      p(skin, x + 1, 4, 9, 5);
+      p(0xb3633c, x + 9, 6, 2, 3);
+      p(0x353140, x + 1, 5, 7, 2);
+      p(0x97e6fa, x + 2, 5, 2, 1);
+      p(ink, x + 1, 8, 5, 1);
+      p(red, x + 3, 0, 7, 3);
+      p(0xff7045, x - 2, 3, 12, 1);
+      p(0xffdd76, x + 4, 1, 3, 2);
+      for (const front of [false, true]) {
+        const hand = front && pose === 'punch' ? 0 : x + (front ? -3 : 6);
+        const y = front ? 10 : 12;
+        p(ink, hand, y, x + (front ? 4 : 13) - hand, 5);
+        p(0xa62d36, hand + 1, y + 1, x + (front ? 2 : 11) - hand, 3);
+        p(skin, hand + 1, y + 1, 4, 3);
+        p(0xffce90, hand + 1, y + 1, 3, 1);
+      }
+    });
+  }
 }

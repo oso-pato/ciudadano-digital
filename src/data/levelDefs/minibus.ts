@@ -29,6 +29,10 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
     { brand: 'pacena', y: 3330, lane: 2, bonusMs: 800, durationMs: 2400, driftPx: 52, skidDirection: 1, warningPx: 340 },
     { brand: 'huari', y: 2960, lane: 0, bonusMs: 1100, durationMs: 3000, driftPx: 68, skidDirection: -1, warningPx: 340 }
   ],
+  duel: {
+    y: 1280, dodges: [-1, 1], readyMs: 1050, dodgeMs: 1550,
+    counterMs: 1350, reactionMs: 500, maxMisses: 2
+  },
   crossings: [
     { y: 3180, lane: 2, warningPx: 300, stopPx: 70, brakeMs: 500, penaltyMs: 600 },
     { y: 2540, lane: 0, warningPx: 300, stopPx: 70, brakeMs: 500, penaltyMs: 600 }

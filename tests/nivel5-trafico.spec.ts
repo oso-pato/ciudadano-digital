@@ -26,6 +26,12 @@ test('sin turbo ni coimas queda una ruta limpia de plata con los cuatro rivales'
     const run = new MinibusRun(config);
     const warnings = new Set<number>();
     while (run.status === 'playing' && run.traffic.clock < 25000) {
+      if (run.duel.active) {
+        if (run.duel.phase === 'dodge') run.moveLane(run.duel.side);
+        else if (run.duel.phase === 'counter') run.pressHorn();
+        run.update(step);
+        continue;
+      }
       const y = run.y;
       // Recorrer los verdes y pasar por fuera de los tres retenes.
       const lane = y > 3940 ? 1 : y > 3500 ? 0 : y > 3060 ? 1 : y > 2170 ? 2 :
@@ -45,4 +51,30 @@ test('sin turbo ni coimas queda una ruta limpia de plata con los cuatro rivales'
     expect(run.elapsedMs).toBeGreaterThan(MINIBUS_LEVEL.targetTimes.goldMs);
     expect(run.elapsedMs).toBeLessThanOrEqual(MINIBUS_LEVEL.targetTimes.silverMs);
   }
+});
+
+test('dos esquivas y dos contraataques reanudan el mismo viaje sin gastar turbo ni cambiar de carril', () => {
+  const run = new MinibusRun({ ...config, startY: config.duel.y + 1,
+    signals: [], cones: [], barriers: [], vehicles: [], retenes: [], tokens: [], drinks: [], potholes: [] });
+  run.update(16);
+  run.update(config.duel.readyMs);
+  for (const direction of config.duel.dodges) {
+    expect(run.duel.phase).toBe('dodge');
+    run.pressHorn();
+    expect(run.duel.phase).toBe('dodge');
+    run.moveLane(direction);
+    expect(run.duel.phase).toBe('counter');
+    run.pressHorn();
+    run.pressHorn();
+    run.update(config.duel.reactionMs);
+  }
+  expect(run.duel.phase).toBe('won');
+  run.update(config.duel.reactionMs);
+  expect(run.duel.hits).toBe(2);
+  expect(run.duel.phase).toBe('done');
+  expect(run.traffic.clock).toBe(16);
+  expect(run.turboReadyRatio).toBe(1);
+  expect(run.laneIndex).toBe(1);
+  run.update(16);
+  expect(run.traffic.clock).toBe(32);
 });

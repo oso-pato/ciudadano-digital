@@ -1,3 +1,4 @@
+import { MinibusDuelView } from './MinibusDuelView';
 import { MinibusCrossingView } from './MinibusCrossingView';
 import { MinibusCheckpoints } from './MinibusCheckpoints';
 import { drinkName } from './MinibusDrinks';
@@ -21,6 +22,7 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
  * engañosa, semáforos por carril, retenes, recibos y el minibús.
  */
 export class MinibusStage {
+  private readonly duel: MinibusDuelView;
   private readonly crossings: MinibusCrossingView;
   private readonly rush: MinibusRushFX;
   private readonly skid: MinibusSkidFX;
@@ -42,6 +44,7 @@ export class MinibusStage {
     this.rush = new MinibusRushFX(scene, config);
     this.skid = new MinibusSkidFX(scene);
     buildRoad(scene, config);
+    this.duel = new MinibusDuelView(scene);
     this.crossings = new MinibusCrossingView(scene, config);
     this.cars = config.vehicles.map(def => {
       const key = def.kind === 'trufi' ? `trufi_${def.route}` : 'taxi';
@@ -77,6 +80,7 @@ export class MinibusStage {
   }
 
   public destroy(): void {
+    this.duel.destroy();
     this.crossings.destroy();
     this.rush.destroy();
     this.skid.destroy();
@@ -87,6 +91,8 @@ export class MinibusStage {
   }
 
   public sync(run: MinibusRun, timeMs: number): void {
+    this.duel.sync(run.duel);
+    if (run.duel.active) return;
     this.rush.sync(run);
     this.crossings.sync(run.crossings, timeMs);
     run.drinks.bottles.forEach(({ resolved, def }, i) => {

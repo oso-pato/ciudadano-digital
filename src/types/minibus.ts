@@ -80,7 +80,18 @@ export interface MinibusBeerDef extends Omit<MinibusDrinkDef, 'brand'> {
   skidDirection: -1 | 1;
 }
 
+export type MinibusDuelPhase = 'road' | 'ready' | 'dodge' | 'counter' | 'hit' | 'miss' | 'won' | 'done' | 'lost';
+
 export interface MinibusLevelConfig {
+  duel: {
+    y: number;
+    dodges: (-1 | 1)[];
+    readyMs: number;
+    dodgeMs: number;
+    counterMs: number;
+    reactionMs: number;
+    maxMisses: number;
+  };
   drinks: MinibusBeerDef[];
   worldHeight: number;
   startY: number;
@@ -110,6 +121,10 @@ export interface MinibusLevelConfig {
 
 /** Campos aditivos de solo lectura en `window.__GAME_DEBUG__` para el Nivel 5. */
 export interface MinibusDebugFields {
+  minibusDuelPhase?: MinibusDuelPhase;
+  minibusDodgeSide?: -1 | 1;
+  minibusDuelHits?: number;
+  minibusDuelMisses?: number;
   minibusLane?: number;
   minibusDrinkNotice?: string;
   minibusHazardNotice?: string;
@@ -155,6 +170,7 @@ export interface MinibusDebugFields {
 
 /** Campos aditivos del snapshot del HUD para el modo minibús. */
 export interface MinibusHudFields {
+  minibusUseHorn?: boolean;
   mode?: 'platformer' | 'minibus';
   minibusLane?: number;
   minibusDrinkNotice?: string;

@@ -137,8 +137,9 @@ export class MobileControls {
     const ready = s.dashReadyRatio >= 1;
     this.dashBtn.bg.setAlpha(ready ? 0.92 : 0.45);
     this.dashBtn.label.setAlpha(ready ? 1 : 0.6);
-    this.turboBtn.bg.setAlpha(ready ? 0.92 : 0.45);
-    this.turboBtn.label.setAlpha(ready ? 1 : 0.6);
+    const horn = mode === 'minibus' && s.minibusUseHorn;
+    this.turboBtn.bg.setAlpha(horn || ready ? 0.92 : 0.45);
+    this.turboBtn.label.setText(horn ? 'BOCINA' : '⚡ TURBO').setAlpha(horn || ready ? 1 : 0.6);
   }
 
   public triggerOverlayAction(key: 'keydown-R' | 'keydown-ESC' | 'keydown-N'): void {
