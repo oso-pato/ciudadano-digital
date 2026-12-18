@@ -186,11 +186,54 @@ test.describe('Ciudadano Digital — Controles Mobile-First (≤3 botones)', () 
       () =>
         window.__GAME_DEBUG__?.scene === 'MinibusScene' &&
         window.__GAME_DEBUG__?.minibusLane === 2 &&
+        window.__GAME_DEBUG__?.minibusHudActive === true &&
         (window.__GAME_DEBUG__?.elapsedMs ?? 99999) < 1500,
       undefined,
       { timeout: 4000 }
     );
 
+    // Al reiniciar, una entrada duplicada llevaría del carril 1 al 3 de un solo toque.
+    await tapGame(page, 76, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 1);
+    await tapGame(page, 196, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+    await tapGame(page, 196, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 3);
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2 &&
+      window.__GAME_DEBUG__.minibusHudActive);
+    await tapGame(page, 860, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTurboActive);
+    await tapGame(page, 698, 26);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+    await tapGame(page, 480, 314);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusHudActive);
+    await tapGame(page, 76, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 1);
+    await tapGame(page, 196, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+    expect(errors).toEqual([]);
+  });
+
+  test('Nivel 5 invierte los toques al patinar y recupera la dirección al reiniciar', async ({ page }, info) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+    await tapGame(page, 480, 314);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusHudActive);
+    await tapGame(page, 196, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSkidding &&
+      window.__GAME_DEBUG__.minibusDrinkNotice?.includes('HUARI C1'));
+    await page.locator('canvas').screenshot({ path: info.outputPath('derrape-movil.png') });
+    await tapGame(page, 196, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+    await tapGame(page, 76, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 3);
+    expect((await readState(page)).minibusInverted).toBe(true);
+    await tapGame(page, 648, 26);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSkids === 0);
+    await tapGame(page, 76, 474);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 1);
     expect(errors).toEqual([]);
   });
 });

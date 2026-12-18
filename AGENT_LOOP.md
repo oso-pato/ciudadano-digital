@@ -6,7 +6,7 @@ Si un agente autónomo ejecuta iteraciones en bucle sobre este proyecto, **debe 
 1. Ejecuta `git status` y `git log -n 5 --oneline` para confirmar el árbol limpio. Lee `PROGRESS.md` y `TASKS.md` y toma **exactamente una** tarea pendiente `[ ]` de mayor prioridad que coincida con tu etiqueta (`[OC]`, `[HERMES]`, `[CODEX]` o `[AG]`, o la siguiente `[ ]` sin etiqueta).
 2. Lee solo los archivos involucrados en esa tarea (consulta `ARCHITECTURE.md` para ubicarlos).
 3. Implementa el cambio de forma limpia y modular, verificando el límite de 300 líneas (`wc -l $(find src -name '*.ts')`).
-4. Ejecuta la verificación obligatoria (si la tarea modifica únicamente archivos `.md` de documentación sin tocar `src/`, `tests/`, `public/` ni configuración, **omite Playwright** y verifica solo `git status` / `git diff`):
+4. Si el cambio solo afecta archivos `.md`, revisa el diff y pasa al punto 5 sin ejecutar typecheck, build, pruebas ni `npm run verify`. Si incluye cualquier otro archivo, ejecuta la verificación obligatoria:
    ```bash
    npm run verify
    ```

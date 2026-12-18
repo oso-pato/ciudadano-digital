@@ -33,10 +33,11 @@ export class MinibusScene extends Phaser.Scene {
     this.scene.restart();
   };
   private readonly onMenu = (): void => {
+    this.scene.stop('HudScene');
     this.scene.start('MenuScene');
   };
   private readonly onNext = (): void => {
-    if (this.run?.status === 'victory') this.scene.start('MenuScene');
+    if (this.run?.status === 'victory') this.onMenu();
   };
 
   constructor() {
@@ -55,9 +56,9 @@ export class MinibusScene extends Phaser.Scene {
     this.stage.sync(this.run, 0);
     this.bindInput();
 
-    if (!this.scene.isActive('HudScene')) {
-      this.scene.launch('HudScene');
-    }
+    // Conservar los controles táctiles durante restart(), incluso si el dedo sigue pulsado.
+    if (this.scene.isActive('HudScene')) this.scene.bringToTop('HudScene');
+    else this.scene.launch('HudScene');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
     this.emitTelemetry();
   }
@@ -111,8 +112,8 @@ export class MinibusScene extends Phaser.Scene {
       kb.off('keydown-N', this.onNext);
       kb.off('keydown-ENTER', this.onNext);
     }
+    this.stage.destroy();
     this.keyboardRef = null;
-    this.scene.stop('HudScene');
   }
 
   private syncCamera(): void {
@@ -124,6 +125,7 @@ export class MinibusScene extends Phaser.Scene {
   private emitTelemetry(): void {
     emitMinibusTelemetry({
       game: this.game,
+      sprite: this.stage.bus.texture.key,
       levelDef: MINIBUS_LEVEL,
       config: MINIBUS_CONFIG,
       run: this.run,

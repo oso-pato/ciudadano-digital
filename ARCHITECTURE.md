@@ -20,6 +20,7 @@ src/
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
 │   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
+│   ├── MinibusPixelArt.ts           # Conductor, marcha, turbo, daño, derrape, taxi, baches y botellas
 │   └── EnvironmentFactory.ts        # Fondos parallax burocráticos, relojes, luces y señalética por nivel
 ├── audio/
 │   └── SoundFX.ts                   # Síntesis procedural Web Audio API segura para headless
@@ -46,8 +47,15 @@ src/
 │   ├── TutorialGuide.ts             # Guías breves de onboarding (teclas / luz roja) con limpieza en SHUTDOWN
 │   ├── MinibusRun.ts                # Lógica determinista del Nivel 5 (carriles, turbo/bocina, coimas, semáforos, sectores)
 │   ├── MinibusStage.ts              # Capa visual del Nivel 5 (semáforos, desvíos, retenes, minibús)
+│   ├── MinibusRuntime.ts            # Estados y eventos de la partida
+│   ├── MinibusCheckpoints.ts        # Trancas, agentes, carteles y animación del pago
 │   ├── MinibusRoadBuilder.ts        # Calzada vertical, meta y señalética lateral del Nivel 5
 │   ├── MinibusFX.ts                 # Feedback visual y sonoro de eventos del Nivel 5
+│   ├── MinibusRushFX.ts             # Estelas, escape y luces de patrulla
+│   ├── MinibusTraffic.ts            # Vehículos y fases de semáforo
+│   ├── MinibusHazards.ts            # Baches, aceite, calamina y asfalto roto, frenado y rotura con turbo
+│   ├── MinibusRoute.ts              # Avisos y carriles de retén
+│   ├── MinibusDrinks.ts             # Recogida, patinaje y controles invertidos
 │   └── bosses/
 │       ├── BaseBoss.ts              # Clase base de jefes (HP, flash de daño, derrota)
 │       ├── TaxMonsterBoss.ts        # Boss 1: Monstruo de Impuestos (+ TaxBossFX.ts)
@@ -86,10 +94,11 @@ tests/
 ├── nivel3-transito.spec.ts          # Semáforos, Boss Radar Blindado, cono/aviso HUD y onboarding luz roja
 ├── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
 ├── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
+├── nivel5-superficies.spec.ts       # Entrada lateral, turbo y patinaje con distintos pasos de simulación
 └── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ```
 
-> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `RegistrySealBoss.ts` (299), `MinibusStage.ts` (299), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
+> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (280), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
 
 ## Contratos Clave para Escalar Niveles
 1. **Para agregar un nuevo nivel:**

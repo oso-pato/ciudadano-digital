@@ -20,12 +20,31 @@ export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void
   g.fillStyle(0x151d27, 1);
   g.fillRect(0, 0, roadLeft, config.worldHeight);
   g.fillRect(roadRight, 0, 960 - roadRight, config.worldHeight);
-  g.fillStyle(0x11161d, 1);
+  g.fillStyle(0x222d3c, 1);
   g.fillRect(roadLeft, 0, roadRight - roadLeft, config.worldHeight);
   g.fillStyle(0x2a3646, 0.9);
   g.fillRect(roadLeft - 6, 0, 6, config.worldHeight);
   g.fillRect(roadRight, 0, 6, config.worldHeight);
-  g.fillStyle(0x3b4655, 0.85);
+  // Los adoquines y parches quedan por debajo de los peligros jugables.
+  for (let y = 0; y < config.worldHeight; y += 32) {
+    for (const side of [0, roadRight]) {
+      g.fillStyle(0x354457).fillRect(side, y, 110, 30);
+      g.fillStyle(0x46566b).fillRect(side, y, 110, 3);
+      g.fillStyle(0x253143).fillRect(side + (y % 64 ? 32 : 74), y, 3, 30);
+      const edge = side ? side : roadLeft - 12;
+      g.fillStyle(y % 64 ? 0xe4ae4d : 0x111926).fillRect(edge, y, 12, 32);
+      g.fillStyle(0xffdf9b, 0.7).fillRect(side ? edge : edge + 10, y, 2, 32);
+    }
+    const row = y / 32;
+    const x = 136 + ((row * row * 73 + row * 31) % 306) * 2;
+    g.fillStyle(0x1b2532).fillRect(x, y, 52, 12).fillRect(x + 8, y - 4, 28, 20);
+    g.fillStyle(0x384354).fillRect(x + 12, y, 8, 3).fillRect(x + 31, y + 8, 4, 3);
+  }
+  for (const lane of config.lanes) {
+    g.fillStyle(0x121b28, 0.3);
+    for (const offset of [-34, 22]) g.fillRect(lane + offset, 0, 12, config.worldHeight);
+  }
+  g.fillStyle(0x99a8b7, 0.85);
   for (let y = 0; y < config.worldHeight; y += 90) {
     g.fillRect(354, y, 5, 46);
     g.fillRect(600, y, 5, 46);
@@ -66,12 +85,12 @@ export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void
     if (y >= config.worldHeight - 60) return;
     const leftSide = idx % 2 === 0;
     const x = leftSide ? 55 : 905;
-    scene.add.rectangle(x, y, 102, 28, 0x0d1117, 0.85).setStrokeStyle(1, 0x394453, 0.9).setDepth(-18);
+    scene.add.rectangle(x, y, 102, 54, 0x0d1117, 0.95).setStrokeStyle(1, 0x394453, 0.9).setDepth(-18);
     scene.add
       .text(x, y, label, {
-        fontSize: '8px',
+        fontSize: '12px',
         fontStyle: 'bold',
-        color: '#8b949e',
+        color: '#ffdb8a',
         align: 'center',
         wordWrap: { width: 92 }
       })

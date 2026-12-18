@@ -1,51 +1,13 @@
-import type {
-  MinibusConeDef,
-  MinibusLevelConfig,
-  MinibusRetenDef,
-  MinibusSignalDef,
-  MinibusTokenDef
-} from '../types/minibus';
-
-export type MinibusRunStatus = 'playing' | 'victory' | 'defeat';
-
-export interface RuntimeSignal {
-  def: MinibusSignalDef;
-  resolved: boolean;
-}
-
-export interface RuntimeCone {
-  def: MinibusConeDef;
-  resolved: boolean;
-}
-
-export interface RuntimeReten {
-  def: MinibusRetenDef;
-  resolved: boolean;
-  bribed: boolean;
-}
-
-export interface RuntimeToken {
-  def: MinibusTokenDef;
-  resolved: boolean;
-  collected: boolean;
-}
-
-export type MinibusEvent =
-  | { type: 'streak'; x: number; y: number }
-  | { type: 'turbo'; x: number; y: number }
-  | { type: 'signal-green'; x: number; y: number }
-  | { type: 'signal-yellow'; x: number; y: number }
-  | { type: 'signal-red'; x: number; y: number }
-  | { type: 'cone'; x: number; y: number }
-  | { type: 'bribe'; x: number; y: number; costMs: number }
-  | { type: 'reten'; x: number; y: number }
-  | { type: 'token'; x: number; y: number; bonusMs: number }
-  | { type: 'finish'; x: number; y: number }
-  | { type: 'defeat'; x: number; y: number };
+import { MinibusDrinks } from './MinibusDrinks';
+import { MinibusHazards } from './MinibusHazards';
+import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
+import { MinibusTraffic, signalPhase } from './MinibusTraffic';
+import type { MinibusLevelConfig } from '../types/minibus';
+import type { MinibusRunStatus, RuntimeSignal, RuntimeCone, RuntimeReten, RuntimeToken, MinibusEvent } from './MinibusRuntime';
+export type { MinibusRunStatus, RuntimeSignal, RuntimeCone, RuntimeReten, RuntimeToken, MinibusEvent } from './MinibusRuntime';
 
 const CROSS_TOLERANCE = 28;
 const LANE_STEP_PX_PER_SEC = 1500;
-const BRIBE_ZONE_AHEAD = 170;
 const BRIBE_ZONE_BEHIND = 24;
 
 /**
@@ -65,10 +27,15 @@ export class MinibusRun {
   public greenStreak = 0;
   public signalsPassed = 0;
   public conesHit = 0;
+  public barriersHit = 0;
+  readonly barriers;
   public tokensCollected = 0;
   public invulnMs = 0;
   public hitFlashMs = 0;
 
+  readonly drinks: MinibusDrinks;
+  readonly hazards: MinibusHazards;
+  readonly traffic: MinibusTraffic;
   public readonly signals: RuntimeSignal[];
   public readonly cones: RuntimeCone[];
   public readonly retenes: RuntimeReten[];
@@ -76,7 +43,6 @@ export class MinibusRun {
 
   private turboTimerMs = 0;
   private turboCooldownMs = 0;
-  private speedNow: number;
   private events: MinibusEvent[] = [];
 
   constructor(private readonly config: MinibusLevelConfig) {
@@ -84,8 +50,11 @@ export class MinibusRun {
     this.x = config.lanes[this.laneIndex] ?? 480;
     this.y = config.startY;
     this.hp = config.maxHp;
-    this.speedNow = config.cruiseSpeed;
+    this.hazards = new MinibusHazards(config.potholes);
+    this.drinks = new MinibusDrinks(config.drinks);
+    this.traffic = new MinibusTraffic(config);
     this.signals = config.signals.map((def) => ({ def, resolved: false }));
+    this.barriers = config.barriers.map(def => ({ def, resolved: false, hit: false }));
     this.cones = config.cones.map((def) => ({ def, resolved: false }));
     this.retenes = config.retenes.map((def) => ({ def, resolved: false, bribed: false }));
     this.tokens = config.tokens.map((def) => ({ def, resolved: false, collected: false }));
@@ -105,7 +74,8 @@ export class MinibusRun {
   }
 
   public get currentSpeed(): number {
-    return this.speedNow;
+    const factor = this.turboActive ? this.config.turboMultiplier : this.hazards.slowMs ? this.config.slowFactor : 1;
+    return this.config.cruiseSpeed * this.sector.speedFactor * factor;
   }
 
   public get progressPct(): number {
@@ -116,7 +86,7 @@ export class MinibusRun {
 
   public moveLane(direction: -1 | 1): boolean {
     if (this.status !== 'playing') return false;
-    const next = Math.max(0, Math.min(this.config.lanes.length - 1, this.laneIndex + direction));
+    const next = Math.max(0, Math.min(this.config.lanes.length - 1, this.laneIndex + (this.drinks.inverted ? -direction : direction)));
     if (next === this.laneIndex) return false;
     this.laneIndex = next;
     return true;
@@ -127,6 +97,10 @@ export class MinibusRun {
     const bribed = this.tryBribe();
     const turboStarted = this.turboCooldownMs <= 0 && this.turboTimerMs <= 0;
     if (turboStarted) {
+      const surface = this.hazards.surface;
+      if (surface && this.hazards.breakActive()) {
+        this.events.push({ type: 'road', surface, broken: true, x: this.x, y: this.y });
+      }
       this.turboTimerMs = this.config.turboDurationMs;
       this.turboCooldownMs = this.config.turboCooldownMs;
       if (!bribed) this.events.push({ type: 'turbo', x: this.x, y: this.y });
@@ -144,18 +118,29 @@ export class MinibusRun {
       this.turboTimerMs = Math.max(0, this.turboTimerMs - deltaMs);
     }
 
-    const targetX = this.config.lanes[this.laneIndex] ?? 480;
+    this.drinks.tick(deltaMs);
+    const targetX = (this.config.lanes[this.laneIndex] ?? 480) + this.drinks.drift;
     const maxStep = LANE_STEP_PX_PER_SEC * dt;
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
 
-    const turboFactor = this.turboActive ? this.config.turboMultiplier : 1;
-    this.speedNow = this.config.cruiseSpeed * this.sector.speedFactor * turboFactor;
-    this.y -= this.speedNow * dt;
+    const fromY = this.y - CROSS_TOLERANCE;
+    this.y -= this.currentSpeed * dt;
+    const road = this.hazards.update(deltaMs, fromY, this.y - CROSS_TOLERANCE, this.laneIndex, this.turboActive);
+    if (road) this.events.push({ ...road, x: this.x });
 
+    const hits = this.traffic.hits;
+    this.traffic.update(this, deltaMs);
+    if (hits !== this.traffic.hits) this.addDamage(1);
     this.resolveSignals();
     this.resolveCones();
+    this.resolveBarriers();
     this.resolveRetenes();
     this.resolveTokens();
+    const drink = this.drinks.cross(this.y, this.laneIndex, CROSS_TOLERANCE);
+    if (drink) {
+      this.elapsedMs = Math.max(0, this.elapsedMs - drink.bonusMs);
+      this.events.push({ type: 'drink', brand: drink.brand, bonusMs: drink.bonusMs, x: this.x, y: drink.y });
+    }
 
     if (this.hp <= 0) {
       this.hp = 0;
@@ -176,20 +161,10 @@ export class MinibusRun {
     return drained;
   }
 
-  public getPrompt(): string {
-    if (this.status !== 'playing') return '';
-    const signal = this.signals.find(row => !row.resolved)?.def;
-    const cone = this.cones.find(row => !row.resolved)?.def;
-    const reten = this.retenes.find(row => !row.resolved && !row.bribed)?.def;
-    const next = Math.max(signal?.y ?? -1, cone?.y ?? -1, reten?.y ?? -1);
-    if (signal && signal.y === next) {
-      return `PRÓXIMO: SEMÁFORO • CARRIL ${signal.lanes.indexOf('green') + 1}`;
-    }
-    if (cone && cone.y === next) return `PRÓXIMO: OBRA • EVITA CARRIL ${cone.lane + 1}`;
-    if (!reten) return '';
-    const canPay = this.laneIndex === reten.lane && this.y - reten.y <= BRIBE_ZONE_AHEAD;
-    const action = canPay ? `CAMBIA O BOCINA +${reten.bribeCostMs / 1000}s` : `EVITA CARRIL ${reten.lane + 1}`;
-    return `PRÓXIMO: RETÉN • ${action}`;
+  public get siren() {
+    if (this.status !== 'playing') return undefined;
+    return this.retenes.find(r => !r.resolved && !r.bribed && r.def.sirenRange &&
+      this.y - r.def.y <= r.def.sirenRange)?.def;
   }
 
   private addDamage(amount: number): void {
@@ -201,13 +176,16 @@ export class MinibusRun {
 
   private tryBribe(): boolean {
     for (const reten of this.retenes) {
-      if (reten.resolved || reten.bribed || reten.def.lane !== this.laneIndex) continue;
+      if (reten.resolved || reten.bribed || !blocksLane(reten.def, this.laneIndex)) continue;
       const dy = this.y - reten.def.y;
       if (dy < -BRIBE_ZONE_BEHIND || dy > BRIBE_ZONE_AHEAD) continue;
       reten.bribed = true;
+      reten.outcome = 'paid';
+      reten.paymentFrom = { x: this.x, y: this.y };
+      reten.outcomeAt = this.traffic.clock;
       this.bribes += 1;
       this.elapsedMs += reten.def.bribeCostMs;
-      const laneX = this.config.lanes[reten.def.lane] ?? this.x;
+      const laneX = this.config.lanes[this.laneIndex] ?? this.x;
       this.events.push({
         type: 'bribe',
         x: laneX,
@@ -224,7 +202,7 @@ export class MinibusRun {
     for (const signal of this.signals) {
       if (signal.resolved || this.y > signal.def.y + CROSS_TOLERANCE) continue;
       signal.resolved = true;
-      const state = signal.def.lanes[this.laneIndex] ?? 'green';
+      const state = signalPhase(signal.def, this.traffic.clock).lanes[this.laneIndex] ?? 'green';
       if (state !== 'green') this.greenStreak = 0;
       if (state === 'red') {
         this.tickets += 1;
@@ -259,15 +237,30 @@ export class MinibusRun {
     }
   }
 
+  private resolveBarriers(): void {
+    for (const row of this.barriers) {
+      const { def } = row;
+      if (row.resolved || this.y > def.y + CROSS_TOLERANCE) continue;
+      row.resolved = true;
+      if (this.laneIndex !== def.lane) continue;
+      row.hit = true;
+      this.barriersHit++;
+      this.elapsedMs += def.penaltyMs;
+      this.events.push({ type: 'barrier', x: this.config.lanes[def.lane], y: def.y, penaltyMs: def.penaltyMs });
+    }
+  }
+
   private resolveRetenes(): void {
     for (const reten of this.retenes) {
       if (reten.resolved || this.y > reten.def.y + CROSS_TOLERANCE) continue;
       reten.resolved = true;
-      if (reten.def.lane !== this.laneIndex || reten.bribed) continue;
+      if (!blocksLane(reten.def, this.laneIndex) || reten.bribed) continue;
+      reten.outcome = 'fined';
+      reten.outcomeAt = this.traffic.clock;
       this.tickets += 1;
       this.addDamage(1);
       this.y += 30;
-      const laneX = this.config.lanes[reten.def.lane] ?? this.x;
+      const laneX = this.config.lanes[this.laneIndex] ?? this.x;
       this.events.push({ type: 'reten', x: laneX, y: reten.def.y });
     }
   }

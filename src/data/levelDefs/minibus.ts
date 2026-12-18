@@ -25,14 +25,37 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   maxHp: 5,
   hitCooldownMs: 700,
   yellowPenaltyMs: 350,
-  // Semáforos de carril: rojo = multa, amarillo = +0.35s, verde = seguro.
+  drinks: [
+    { brand: 'pacena', y: 3330, lane: 2, bonusMs: 800, durationMs: 2400, driftPx: 52, skidDirection: 1, warningPx: 340 },
+    { brand: 'huari', y: 2960, lane: 0, bonusMs: 1100, durationMs: 3000, driftPx: 68, skidDirection: -1, warningPx: 340 }
+  ],
+  vehicles: [
+    { y: 3840, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
+    { y: 2420, speed: 52, lane: 2, toLane: 1, changeMs: 9300, warningMs: 900, slideMs: 500 }
+  ],
+  slowFactor: 0.48,
+  potholes: [
+    { kind: 'pothole', y: 4130, lane: 0, slowMs: 750 },
+    { kind: 'calamina', y: 4120, lane: 2, lengthPx: 128, slowMs: 1000 },
+    { kind: 'oil', y: 3780, lane: 1, slowMs: 1500 },
+    { kind: 'pothole', y: 2890, lane: 2, slowMs: 900 },
+    { kind: 'asphalt', y: 2330, lane: 0, lengthPx: 128, slowMs: 1200 },
+    { kind: 'pothole', y: 1810, lane: 2, slowMs: 1200 },
+    { kind: 'calamina', y: 820, lane: 2, lengthPx: 160, slowMs: 1100 }
+  ],
   signals: [
     { y: 3970, lanes: ['red', 'green', 'yellow'], label: 'AV. FISCAL' },
-    { y: 3530, lanes: ['green', 'yellow', 'red'], label: 'ADUANA' },
+    { y: 3530, cycleMs: 1100, phaseOffsetMs: 150, lanes: ['green', 'yellow', 'red'], label: 'ADUANA' },
     { y: 3090, lanes: ['red', 'green', 'yellow'], label: 'CRUCE FISCAL' },
     { y: 2470, lanes: ['yellow', 'red', 'green'], label: 'AV. TRÁMITE' },
     { y: 1930, lanes: ['green', 'yellow', 'red'], label: 'ÓVALO DEL SELLO' },
     { y: 1060, lanes: ['red', 'green', 'yellow'], label: 'ÚLTIMO CRUCE' }
+  ],
+  barriers: [
+    { y: 3390, lane: 0, label: 'FALTA SOAT', penaltyMs: 700 },
+    { y: 2620, lane: 0, label: 'VENTANILLA CERRADA', penaltyMs: 800 },
+    { y: 2070, lane: 2, label: 'SISTEMA CAÍDO', penaltyMs: 900 },
+    { y: 1490, lane: 2, label: 'INSPECCIÓN TÉCNICA', penaltyMs: 1000 }
   ],
   // Desvíos engañosos: la señal apunta al carril con obras.
   cones: [
@@ -43,15 +66,17 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   ],
   // Retenes corruptos: cambia de carril o pulsa BOCINA en zona para pagar coima.
   retenes: [
-    { y: 2780, lane: 1, bribeCostMs: 600, label: 'COIMA $50 • BOCINA' },
-    { y: 1640, lane: 2, bribeCostMs: 600, label: 'RETÉN • COIMA $50' }
+    { y: 2780, lane: 1, bribeCostMs: 600, label: '¿NO QUIERE ARREGLAR?' },
+    { y: 1640, lane: 2, bribeCostMs: 600, label: 'FALTA TRIÁNGULO: Bs 50' },
+    { y: 1200, lane: 0, secondLane: 1, sirenRange: 365, bribeCostMs: 900, label: 'PATRULLA CORRUPTA' }
   ],
   tokens: [
     { y: 3220, lane: 0, bonusMs: 400 },
     { y: 2960, lane: 1, bonusMs: 400 },
     { y: 2330, lane: 2, bonusMs: 400 },
     { y: 1780, lane: 0, bonusMs: 400 },
-    { y: 1180, lane: 1, bonusMs: 400 },
+    { y: 1450, lane: 1, bonusMs: 800, express: true },
+    { y: 960, lane: 1, bonusMs: 800, express: true },
     { y: 760, lane: 0, bonusMs: 400 }
   ]
 };

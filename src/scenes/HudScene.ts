@@ -171,7 +171,8 @@ export class HudScene extends Phaser.Scene {
         ? `MULTAS ${s.minibusTickets ?? 0} • COIMAS ${s.minibusBribes ?? 0}`
         : s.hudGoldenText
     );
-    this.levelText.setText(`${s.institution.toUpperCase()} — ${s.levelTitle}`);
+    this.levelText.setText(s.minibusHazardNotice || `${s.institution.toUpperCase()} — ${s.levelTitle}`)
+      .setColor(s.minibusHazardNotice ? '#ffcf65' : '#f0f6fc');
 
     const totalMs = s.fullRun ? (s.fullRunTotalMs ?? s.elapsedMs) : s.elapsedMs;
     this.timerText.setText(formatSpeedrunTime(totalMs));
@@ -180,14 +181,19 @@ export class HudScene extends Phaser.Scene {
     if (s.fullRun) {
       const stageNum = (s.fullRunStageIndex ?? 0) + 1;
       const stageCount = s.fullRunStageCount ?? 2;
-      this.runBadgeText.setText(`★ RUN COMPLETO • TRÁMITE ${stageNum}/${stageCount}`);
+      this.runBadgeText.setColor('#00f5d4').setText(`★ RUN COMPLETO • TRÁMITE ${stageNum}/${stageCount}`);
       this.medalText
         .setText(`Nivel ${formatSpeedrunTime(s.elapsedMs)}  •  ${badge.label}`)
         .setColor(badge.color);
     } else {
-      this.runBadgeText.setText('');
+      const recovery = minibus && s.slowed ? (s.dashReadyRatio >= 1 ? 'TURBO PARA SALIR' : 'VELOCIDAD REDUCIDA') : '';
+      this.runBadgeText.setText(s.minibusDrinkNotice || recovery).setColor('#ffcf65');
       this.medalText.setText(badge.label).setColor(badge.color);
     }
+    // En pantalla táctil quedan 300 px entre los contadores y el botón de reinicio.
+    const compact = minibus && this.mobileControls.isEnabled;
+    this.runBadgeText.setX(compact ? 470 : this.scale.width / 2)
+      .setScale(compact && this.runBadgeText.width > 300 ? 300 / this.runBadgeText.width : 1);
 
     this.statusNotice.setText(s.hudNoticeText ?? s.statusNotice);
     this.statusNotice.setColor(s.bossWarning ? '#ff7b72' : '#7dd3fc');

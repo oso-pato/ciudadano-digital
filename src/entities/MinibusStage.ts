@@ -1,6 +1,11 @@
+import { MinibusCheckpoints } from './MinibusCheckpoints';
+import { drinkName } from './MinibusDrinks';
+import { BUS_FRAMES } from '../assets/MinibusPixelArt';
+import { MinibusRushFX } from './MinibusRushFX';
+import { signalPhase } from './MinibusTraffic';
 import Phaser from 'phaser';
 import { buildRoad } from './MinibusRoadBuilder';
-import { playMinibusFX } from './MinibusFX';
+import { MinibusSkidFX, playMinibusFX } from './MinibusFX';
 import type { MinibusLevelConfig, MinibusLaneSignal } from '../types/minibus';
 import type { MinibusEvent, MinibusRun } from './MinibusRun';
 
@@ -10,29 +15,53 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
   green: 0x3fb950
 };
 
-interface RetenView {
-  image: Phaser.GameObjects.Image;
-  label: Phaser.GameObjects.Text;
-}
-
 /**
  * Capa visual del Nivel 5: calzada vertical de 3 carriles, señalética
  * engañosa, semáforos por carril, retenes, recibos y el minibús.
  */
 export class MinibusStage {
+  private readonly rush: MinibusRushFX;
+  private readonly skid: MinibusSkidFX;
+  private readonly cars;
+  private readonly bottles;
+  private readonly holes;
   public readonly bus: Phaser.GameObjects.Image;
   private readonly signalLights: Phaser.GameObjects.Image[][] = [];
+  private readonly expressLabels = new Map<Phaser.GameObjects.Image, Phaser.GameObjects.Text>();
   private readonly tokenSprites: Phaser.GameObjects.Image[] = [];
-  private readonly retenViews: RetenView[] = [];
+  private readonly checkpoints: MinibusCheckpoints;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly config: MinibusLevelConfig
   ) {
+    this.rush = new MinibusRushFX(scene, config);
+    this.skid = new MinibusSkidFX(scene);
     buildRoad(scene, config);
+    this.cars = config.vehicles.map(def => ({
+      body: scene.add.image(0, 0, 'taxi').setDepth(20),
+      lamp: scene.add.text(0, 0, def.toLane > def.lane ? '▶' : '◀', {
+        color: '#ffcf33', fontSize: '24px', backgroundColor: '#161925'
+      }).setOrigin(0.5).setDepth(21)
+    }));
+    this.holes = config.potholes.map(def => {
+      const x = this.laneX(def.lane);
+      return def.lengthPx
+        ? scene.add.tileSprite(x, def.y, scene.textures.getFrame(def.kind).width, def.lengthPx, def.kind).setDepth(7)
+        : scene.add.image(x, def.y, def.kind).setDepth(7);
+    });
+    this.bottles = config.drinks.map(def => {
+      const brand = drinkName(def);
+      const bottle = scene.add.image(0, 0, brand);
+      const label = scene.add.text(0, 38, `${brand} -${def.bonusMs / 1000}s`, {
+        fontSize: '13px', fontStyle: 'bold', color: '#ffdb74', backgroundColor: '#111827',
+        padding: { x: 5, y: 2 }
+      }).setOrigin(0.5, 0);
+      return scene.add.container(this.laneX(def.lane), def.y, [bottle, label]).setDepth(16);
+    });
     this.buildSignals();
     this.buildCones();
-    this.buildRetenes();
+    this.checkpoints = new MinibusCheckpoints(scene, config);
     this.buildTokens();
     const centerLane = Math.floor(config.lanes.length / 2);
     this.bus = scene.add
@@ -40,14 +69,37 @@ export class MinibusStage {
       .setDepth(30);
   }
 
+  public destroy(): void {
+    this.rush.destroy();
+    this.skid.destroy();
+  }
+
   public sync(run: MinibusRun, timeMs: number): void {
-    this.bus.setPosition(run.x, run.y);
+    this.rush.sync(run);
+    run.drinks.bottles.forEach(({ resolved, def }, i) => {
+      this.bottles[i].setVisible(!resolved).setY(def.y + Math.round(3 * Math.sin(timeMs / 135)));
+    });
+    run.traffic.vehicles.forEach(({ x, y, warning, def }, i) => {
+      const { body, lamp } = this.cars[i];
+      body.setPosition(x, y);
+      lamp.setPosition(x + Math.sign(def.toLane - def.lane) * 34, y + 24)
+        .setVisible(warning && run.traffic.clock % 250 < 170);
+    });
+    run.hazards.patches.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
+    const rolling = Math.floor(run.traffic.clock / 115) % 2;
+    const frame = run.hitFlashMs ? 3 : run.drinks.inverted ? 4 : run.turboActive ? 2 : rolling;
+    if (this.bus.texture.key !== BUS_FRAMES[frame]) this.bus.setTexture(BUS_FRAMES[frame]);
+    const bump = run.hazards.slowMs ? Math.sin(run.traffic.clock / 18) * 3 : 0;
+    this.bus.setPosition(Math.round(run.x), Math.round(run.y + bump));
     const targetX = this.config.lanes[run.laneIndex] ?? 480;
-    this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * 0.09, -10, 10));
+    const lean = run.drinks.inverted ? 0.24 : 0.09;
+    this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * lean, -15, 15));
+    this.skid.sync(run, this.bus.rotation);
     this.bus.setAlpha(run.invulnMs > 0 && Math.floor(timeMs / 75) % 2 === 0 ? 0.45 : 1);
-    this.bus.setScale(run.turboActive ? 1.05 : 1);
-    if (run.turboActive) this.bus.setTint(0x7ff7ea);
-    else if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
+
+    if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
+    else if (run.turboActive) this.bus.setTint(0x7ff7ea);
+    else if (run.hazards.surface) this.bus.setTint(run.hazards.surface === 'oil' ? 0xbb88ff : 0xffd09e);
     else this.bus.clearTint();
 
     for (let i = 0; i < this.tokenSprites.length; i += 1) {
@@ -55,6 +107,7 @@ export class MinibusStage {
       const token = run.tokens[i];
       if (!sprite || !token) continue;
       sprite.setVisible(!token.collected);
+      this.expressLabels.get(sprite)?.setVisible(!token.collected);
       if (!token.collected) {
         sprite.setScale(1 + 0.06 * Math.sin(timeMs * 0.006 + i));
       }
@@ -63,18 +116,18 @@ export class MinibusStage {
       const lights = this.signalLights[i];
       const signal = run.signals[i];
       if (!lights || !signal) continue;
-      const alpha = signal.resolved ? 0.35 : 1;
-      for (const lamp of lights) lamp.setAlpha(alpha);
-    }
-    for (let i = 0; i < this.retenViews.length; i += 1) {
-      const view = this.retenViews[i];
-      const reten = run.retenes[i];
-      if (!view || !reten) continue;
-      if (reten.bribed && view.label.text !== 'COIMA PAGADA') {
-        view.label.setText('COIMA PAGADA').setColor('#3fb950');
-        view.image.setAlpha(0.6);
+      if (signal.resolved) {
+        for (const lamp of lights) lamp.setAlpha(0.35);
+        continue;
       }
+      if (!signal.def.cycleMs) continue;
+      const phase = signalPhase(signal.def, run.traffic.clock);
+      lights.forEach((lamp, lane) => {
+        lamp.setTexture(`minibus_light_${phase.lanes[lane]}`);
+        lamp.setAlpha(phase.warning && run.traffic.clock % 150 < 75 ? 0.4 : 1);
+      });
     }
+    this.checkpoints.sync(run);
   }
 
   public handleEvent(event: MinibusEvent): void {
@@ -102,7 +155,7 @@ export class MinibusStage {
         const state = signal.lanes[laneIndex] ?? 'green';
         this.scene.add
           .rectangle(laneX, signal.y - 30, 88, 50, 0x0d1117, 0.6)
-          .setStrokeStyle(1.5, SIGNAL_COLORS[state], 0.85)
+          .setStrokeStyle(1.5, signal.cycleMs ? 0xddeeff : SIGNAL_COLORS[state], 0.85)
           .setDepth(13);
         return this.scene.add
           .image(laneX, signal.y - 30, `minibus_light_${state}`)
@@ -135,29 +188,17 @@ export class MinibusStage {
     }
   }
 
-  private buildRetenes(): void {
-    for (const reten of this.config.retenes) {
-      const laneX = this.laneX(reten.lane);
-      const image = this.scene.add.image(laneX, reten.y, 'minibus_police').setDepth(17);
-      const label = this.scene.add
-        .text(laneX, reten.y - 42, reten.label ?? 'COIMA $50 • BOCINA', {
-          fontSize: '9px',
-          fontStyle: 'bold',
-          color: '#ffa657',
-          stroke: '#0d1117',
-          strokeThickness: 2
-        })
-        .setOrigin(0.5)
-        .setDepth(18);
-      this.retenViews.push({ image, label });
-    }
-  }
-
   private buildTokens(): void {
     for (const token of this.config.tokens) {
       const sprite = this.scene.add
         .image(this.laneX(token.lane), token.y, 'minibus_token')
         .setDepth(15);
+      if (token.express) {
+        sprite.setTint(0xffd34a);
+        this.expressLabels.set(sprite, this.scene.add.text(sprite.x + 34, token.y, 'EXPRESS', {
+          fontSize: '12px', color: '#ffd34a', backgroundColor: '#11161d'
+        }).setOrigin(0, 0.5).setDepth(16));
+      }
       this.tokenSprites.push(sprite);
     }
   }

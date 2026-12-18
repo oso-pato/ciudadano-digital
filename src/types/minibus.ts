@@ -1,6 +1,27 @@
 export type MinibusLaneSignal = 'green' | 'yellow' | 'red';
 
+export interface MinibusVehicleDef {
+  y: number;
+  speed: number;
+  lane: number;
+  toLane: number;
+  changeMs: number;
+  warningMs: number;
+  slideMs: number;
+}
+
+export interface MinibusPotholeDef {
+  kind: 'oil' | 'pothole' | 'calamina' | 'asphalt';
+  /** Longitud jugable del tramo, centrado en y. Sin longitud es un impacto puntual. */
+  lengthPx?: number;
+  y: number;
+  lane: number;
+  slowMs: number;
+}
+
 export interface MinibusSignalDef {
+  cycleMs?: number;
+  phaseOffsetMs?: number;
   /** Y del mundo donde cruza la línea del semáforo (el minibús avanza hacia Y menor). */
   y: number;
   /** Estado de cada carril (índice 0..lanes-1): rojo multa, amarillo penaliza tiempo, verde seguro. */
@@ -16,7 +37,16 @@ export interface MinibusConeDef {
   signLabel?: string;
 }
 
+export interface MinibusBarrierDef {
+  y: number;
+  lane: number;
+  label: string;
+  penaltyMs: number;
+}
+
 export interface MinibusRetenDef {
+  secondLane?: number;
+  sirenRange?: number;
   y: number;
   lane: number;
   /** Coste en milisegundos de pagar la coima con la bocina para pasar el retén. */
@@ -27,10 +57,27 @@ export interface MinibusRetenDef {
 export interface MinibusTokenDef {
   y: number;
   lane: number;
+  express?: boolean;
   bonusMs: number;
 }
 
+export interface MinibusDrinkDef {
+  brand: 'PACEÑA' | 'HUARI';
+  y: number;
+  lane: number;
+  bonusMs: number;
+  durationMs: number;
+  driftPx: number;
+  warningPx: number;
+}
+
+export interface MinibusBeerDef extends Omit<MinibusDrinkDef, 'brand'> {
+  brand: 'pacena' | 'huari';
+  skidDirection: -1 | 1;
+}
+
 export interface MinibusLevelConfig {
+  drinks: MinibusBeerDef[];
   worldHeight: number;
   startY: number;
   finishY: number;
@@ -45,8 +92,12 @@ export interface MinibusLevelConfig {
   maxHp: number;
   hitCooldownMs: number;
   yellowPenaltyMs: number;
+  vehicles: MinibusVehicleDef[];
+  potholes: MinibusPotholeDef[];
+  slowFactor: number;
   signals: MinibusSignalDef[];
   cones: MinibusConeDef[];
+  barriers: MinibusBarrierDef[];
   retenes: MinibusRetenDef[];
   tokens: MinibusTokenDef[];
 }
@@ -54,15 +105,36 @@ export interface MinibusLevelConfig {
 /** Campos aditivos de solo lectura en `window.__GAME_DEBUG__` para el Nivel 5. */
 export interface MinibusDebugFields {
   minibusLane?: number;
+  minibusDrinkNotice?: string;
+  minibusHazardNotice?: string;
   minibusLanes?: number;
+  minibusDrinks?: number;
+  minibusDrinkBonusMs?: number;
+  minibusInverted?: boolean;
+  minibusSkidMs?: number;
+  minibusSkidding?: boolean;
+  minibusSkids?: number;
   minibusDistancePct?: number;
   minibusTickets?: number;
   minibusBribes?: number;
   minibusSignalsPassed?: number;
+  minibusBarriersHit?: number;
+  minibusCheckpointResult?: 'paid' | 'fined';
   minibusConesHit?: number;
   minibusTokens?: number;
   minibusTurboActive?: boolean;
   minibusTurboReady?: boolean;
+  minibusSiren?: boolean;
+  minibusExpress?: number;
+  minibusPhase?: string;
+  minibusSprite?: string;
+  minibusHudActive?: boolean;
+  minibusSurface?: MinibusPotholeDef['kind'];
+  minibusSlowed?: boolean;
+  minibusVehiclesDodged?: number;
+  minibusVehicleHits?: number;
+  minibusPotholesBroken?: number;
+  minibusTraffic?: { x: number; y: number; warning: boolean }[];
   minibusSector?: string;
   minibusGreenStreak?: number;
   minibusSpeed?: number;
@@ -72,6 +144,8 @@ export interface MinibusDebugFields {
 export interface MinibusHudFields {
   mode?: 'platformer' | 'minibus';
   minibusLane?: number;
+  minibusDrinkNotice?: string;
+  minibusHazardNotice?: string;
   minibusLanes?: number;
   minibusProgressPct?: number;
   minibusTickets?: number;

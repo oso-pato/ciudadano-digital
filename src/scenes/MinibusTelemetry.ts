@@ -1,3 +1,4 @@
+import { routePrompt } from '../entities/MinibusRoute';
 import type Phaser from 'phaser';
 import { getMedalForTime } from '../effects/GameJuice';
 import type { MinibusRun } from '../entities/MinibusRun';
@@ -6,6 +7,7 @@ import type { MinibusLevelConfig } from '../types/minibus';
 
 export interface MinibusTelemetryParams {
   game: Phaser.Game;
+  sprite: string;
   levelDef: LevelDefinition;
   config: MinibusLevelConfig;
   run: MinibusRun;
@@ -24,7 +26,10 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const lane = run.laneIndex + 1;
   const lanes = config.lanes.length;
   const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
-  const statusNotice = run.getPrompt();
+  const minibusDrinkNotice = run.status === 'playing' ? run.drinks.notice(run.y) : '';
+  const minibusHazardNotice = run.status === 'playing' ? run.hazards.notice || run.drinks.skidNotice : '';
+  const slowed = run.hazards.slowMs > 0;
+  const statusNotice = routePrompt(run);
 
   const snapshot: HudSnapshot = {
     mode: 'minibus',
@@ -35,7 +40,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     maxHp: config.maxHp,
     dashReadyRatio: run.turboReadyRatio,
     frozen: false,
-    slowed: false,
+    slowed,
     statusNotice,
     elapsedMs,
     bossActive: false,
@@ -53,6 +58,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     tutorialJumpUsed: false,
     tutorialDashUsed: false,
     tutorialGuideVisible: false,
+    minibusDrinkNotice,
+    minibusHazardNotice,
     minibusLane: lane,
     minibusLanes: lanes,
     minibusProgressPct: progressPct,
@@ -68,7 +75,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     playerX: Math.round(run.x),
     playerY: Math.round(run.y),
     frozen: false,
-    playerSlowed: false,
+    playerSlowed: slowed,
     hudStatusNotice: statusNotice,
     bossActive: false,
     bossHp: 0,
@@ -81,17 +88,39 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     tutorialJumpUsed: false,
     tutorialDashUsed: false,
     tutorialGuideVisible: false,
+    minibusDrinkNotice,
+    minibusHazardNotice,
     minibusLane: lane,
     minibusLanes: lanes,
+    minibusDrinks: run.drinks.collected,
+    minibusDrinkBonusMs: run.drinks.bonusMs,
+    minibusInverted: run.drinks.inverted,
+    minibusSkidMs: Math.ceil(run.drinks.remainingMs),
+    minibusSkidding: run.drinks.inverted,
+    minibusSkids: run.drinks.collected,
     minibusDistancePct: progressPct,
     minibusTickets: run.tickets,
     minibusBribes: run.bribes,
     minibusSignalsPassed: run.signalsPassed,
+    minibusBarriersHit: run.barriersHit,
+    minibusCheckpointResult: run.retenes.find(r => r.outcomeAt !== undefined &&
+      run.traffic.clock - r.outcomeAt < 900)?.outcome,
     minibusConesHit: run.conesHit,
     minibusTokens: run.tokensCollected,
     minibusTurboActive: run.turboActive,
     minibusTurboReady: run.turboReadyRatio >= 1,
     minibusGreenStreak: run.greenStreak,
+    minibusSiren: !!run.siren,
+    minibusExpress: run.tokens.filter(t => t.collected && t.def.express).length,
+    minibusPhase: run.sector.name,
+    minibusSprite: params.sprite,
+    minibusHudActive: game.scene.isActive('HudScene'),
+    minibusSurface: run.hazards.surface,
+    minibusSlowed: slowed,
+    minibusVehiclesDodged: run.traffic.dodged,
+    minibusVehicleHits: run.traffic.hits,
+    minibusPotholesBroken: run.hazards.broken,
+    minibusTraffic: run.traffic.vehicles.map(({ x, y, warning }) => ({ x, y, warning })),
     minibusSector: run.sector.name,
     minibusSpeed: Math.round(run.currentSpeed)
   };

@@ -1,3 +1,4 @@
+import { generateStreetSprites } from './MinibusPixelArt';
 import type Phaser from 'phaser';
 import { createTexture } from './WorldTextures';
 
@@ -6,47 +7,9 @@ import { createTexture } from './WorldTextures';
  * minibús, semáforos de carril, conos de desvío, retén policial y recibos.
  */
 export function generateMinibusTextures(scene: Phaser.Scene): void {
-  createTexture(scene, 'minibus', 58, 86, (g) => {
-    // Ruedas laterales
-    g.fillStyle(0x0d1117, 1);
-    g.fillRoundedRect(0, 14, 8, 20, 3);
-    g.fillRoundedRect(50, 14, 8, 20, 3);
-    g.fillRoundedRect(0, 54, 8, 20, 3);
-    g.fillRoundedRect(50, 54, 8, 20, 3);
-    // Carrocería principal
-    g.fillStyle(0x1f6feb, 1);
-    g.fillRoundedRect(5, 2, 48, 82, 10);
-    g.fillStyle(0x388bfd, 1);
-    g.fillRoundedRect(9, 5, 40, 28, 7);
-    // Techo y franja institucional
-    g.fillStyle(0x0d419d, 1);
-    g.fillRoundedRect(9, 36, 40, 40, 6);
-    g.fillStyle(0x00f5d4, 1);
-    g.fillRect(9, 44, 40, 5);
-    g.fillStyle(0xf0f6fc, 1);
-    g.fillRect(19, 52, 20, 12);
-    g.fillStyle(0x0d1117, 1);
-    g.fillRect(23, 55, 12, 6);
-    // Parabrisas delantero (arriba) y luneta
-    g.fillStyle(0xa5d6ff, 0.85);
-    g.fillRoundedRect(14, 8, 30, 12, 4);
-    g.fillStyle(0x161b22, 1);
-    g.fillRoundedRect(12, 70, 34, 8, 3);
-    // Faros y luces traseras
-    g.fillStyle(0xffd33d, 1);
-    g.fillRoundedRect(10, 2, 9, 5, 2);
-    g.fillRoundedRect(39, 2, 9, 5, 2);
-    g.fillStyle(0xf85149, 1);
-    g.fillRoundedRect(10, 80, 9, 4, 2);
-    g.fillRoundedRect(39, 80, 9, 4, 2);
-    // Espejos
-    g.fillStyle(0x58a6ff, 1);
-    g.fillRect(1, 26, 5, 8);
-    g.fillRect(52, 26, 5, 8);
-    g.lineStyle(2, 0x79c0ff, 0.9);
-    g.strokeRoundedRect(5, 2, 48, 82, 10);
-  });
-
+  generateStreetSprites(scene);
+  generateCheckpoint(scene);
+  generateRoadTiles(scene);
   createTexture(scene, 'minibus_token', 26, 28, (g) => {
     g.fillStyle(0x0d1117, 1);
     g.fillRoundedRect(0, 0, 26, 28, 5);
@@ -136,5 +99,110 @@ export function generateMinibusTextures(scene: Phaser.Scene): void {
     g.fillCircle(19, 19, 12);
     g.fillStyle(0xb7f7c2, 1);
     g.fillCircle(19, 19, 6);
+  });
+}
+
+/** Baldosas repetibles, con los bordes de advertencia fuera de las huellas del bus. */
+function generateRoadTiles(scene: Phaser.Scene) {
+  for (const kind of ['calamina', 'asphalt']) {
+    createTexture(scene, kind, 128, 64, g => {
+      g.fillStyle(0x111722).fillRect(0, 0, 128, 64);
+      if (kind === 'calamina') {
+        for (let y = 0; y < 64; y += 16) {
+          g.fillStyle(0x46566e).fillRect(10, y, 108, 14);
+          g.fillStyle(0x869ab1).fillRect(10, y + 2, 108, 6);
+          g.fillStyle(0xc9d9dd).fillRect(10, y + 2, 108, 2);
+          g.fillStyle(0x26364a).fillRect(10, y + 12, 108, 2);
+          for (const x of [16, 106]) {
+            g.fillStyle(0x203346).fillRect(x, y + 4, 6, 6);
+            g.fillStyle(0xe4edf5).fillRect(x, y + 4, 4, 2);
+          }
+        }
+      } else {
+        g.fillStyle(0x70412e).fillRect(10, 0, 108, 64);
+        // Losas desiguales y piedra suelta, sin aleatoriedad entre reinicios.
+        for (const [x, y, w, h] of [
+          [10, 0, 30, 24], [44, 0, 34, 10], [88, 0, 30, 34], [40, 16, 32, 20],
+          [12, 30, 20, 32], [34, 44, 24, 18], [66, 40, 30, 22], [104, 44, 14, 18]
+        ]) {
+          g.fillStyle(0x141923).fillRect(x, y, w, h);
+          g.fillStyle(0x495463).fillRect(x, y, w - 4, h - 4);
+          g.fillStyle(0x838b90).fillRect(x, y, w - 6, 2);
+        }
+        for (const [x, y] of [[16, 24], [34, 32], [56, 38], [74, 20], [80, 28], [98, 44]]) {
+          g.fillStyle(0xd69057).fillRect(x, y, 6, 4);
+        }
+      }
+      for (const x of [0, 120]) {
+        for (let y = 0; y < 64; y += 16) g.fillStyle(0xffba42).fillRect(x, y, 8, 8);
+      }
+    });
+  }
+}
+
+function generateCheckpoint(scene: Phaser.Scene) {
+  createTexture(scene, 'minibus_bill', 34, 20, g => {
+    g.fillStyle(0x093924).fillRect(0, 0, 34, 20);
+    g.fillStyle(0x91ffa1).fillRect(2, 2, 30, 16);
+    g.fillStyle(0x197547).fillRect(12, 5, 10, 10).fillRect(4, 8, 4, 4).fillRect(26, 8, 4, 4);
+  });
+  const ink = 0x090f20;
+  const navy = 0x214061;
+  const vest = 0xa5d93c;
+  const skin = 0xe9a066;
+  const gold = 0xffc938;
+  const white = 0xf2f8ff;
+  for (const raised of [false, true]) {
+    createTexture(scene, raised ? 'cop_offer' : 'cop_corrupt', 64, 64, g => {
+      const rect = (color: number, x: number, y: number, w: number, h: number) =>
+        g.fillStyle(color).fillRect(x * 2, y * 2, w * 2, h * 2);
+      // Botas, pantalón azul y chaleco de tránsito con bandas reflectantes.
+      rect(ink, 7, 28, 8, 3);
+      rect(ink, 16, 28, 8, 3);
+      rect(ink, 8, 15, 15, 14);
+      rect(navy, 10, 24, 4, 5);
+      rect(navy, 17, 24, 4, 5);
+      rect(vest, 9, 16, 13, 7);
+      rect(white, 9, 20, 13, 2);
+      rect(navy, 14, 16, 3, 7);
+      rect(gold, 14, 23, 3, 1);
+      // Gorra, escudo y lentes oscuros.
+      rect(ink, 9, 3, 13, 13);
+      rect(skin, 10, 7, 11, 8);
+      rect(ink, 7, 2, 17, 6);
+      rect(navy, 8, 3, 15, 3);
+      rect(gold, 14, 3, 3, 3);
+      rect(ink, 10, 9, 11, 2);
+      rect(ink, 11, 11, 3, 1);
+      rect(ink, 17, 11, 3, 1);
+      rect(0x94eaff, 11, 9, 2, 1);
+      rect(0x94eaff, 17, 9, 2, 1);
+      rect(ink, 14, 13, 5, 1);
+      // Libreta de multas y billete extendido.
+      rect(ink, 3, 16, 7, 9);
+      rect(white, 4, 17, 5, 6);
+      rect(0xe44747, 5, 18, 3, 1);
+      rect(navy, 5, 20, 3, 1);
+      rect(skin, 8, 21, 3, 3);
+      const y = raised ? 10 : 15;
+      rect(ink, 22, y + 3, 6, 18 - y);
+      rect(skin, 23, y + 4, 4, 16 - y);
+      rect(ink, 21, y, 11, 6);
+      rect(0x5cd88d, 22, y + 1, 9, 4);
+      rect(0x18613a, 25, y + 2, 3, 2);
+    });
+  }
+  createTexture(scene, 'minibus_barrier', 112, 46, g => {
+    for (const x of [10, 88]) {
+      g.fillStyle(ink).fillRect(x, 4, 14, 38).fillRect(x - 6, 38, 26, 8);
+      g.fillStyle(0x8599a8).fillRect(x + 4, 6, 6, 32);
+      g.fillStyle(gold).fillRect(x + 2, 0, 10, 8);
+    }
+    g.fillStyle(ink).fillRect(0, 10, 112, 22);
+    g.fillStyle(white).fillRect(2, 12, 108, 16);
+    g.fillStyle(0xdf3941);
+    for (let x = 2; x < 90; x += 21) {
+      for (let i = 0; i < 8; i++) g.fillRect(x + 14 - i * 2, 12 + i * 2, 10, 2);
+    }
   });
 }

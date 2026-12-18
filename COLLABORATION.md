@@ -1,5 +1,8 @@
 # Protocolo de Colaboración Multi-Agente — Ciudadano Digital
 
+> **Excepción para Markdown.** Esta regla se aplica a todo el protocolo, incluidos los prompts, la auditoría y la integración. Si el cambio completo solo afecta archivos `.md`, basta revisar el diff. Omite `npm run verify`, typecheck, build y pruebas. Si hay algún archivo de otro tipo, sigue la verificación habitual.
+
+
 Este documento define cómo colaboran **cuatro agentes de IA** sobre este repositorio sin pisarse cambios, sin degradar la arquitectura y manteniendo `main` siempre jugable y en verde:
 
 - **Agente 1 — Antigravity (Arquitecto, Director de Game Feel y Auditor)**
@@ -70,7 +73,7 @@ Para que los cuatro agentes sepan qué tomar sin duplicar trabajo, se usan etiqu
 - `[ ] [HERMES]` — Tarea lista para **Hermes Agent**: mejora acotada con criterio observable y cobertura verificable.
 - `[ ] [CODEX]` — Tarea lista para **Codex**: revisión profunda de niveles, refactor preventivo (≤300 líneas) y sistemas/mecánicas avanzadas.
 - `[~] [OC]` / `[~] [AG]` / `[~] [HERMES]` / `[~] [CODEX]` — En progreso por ese agente (evita que otro la tome).
-- `[x] [REVIEW]` — Implementada con `npm run verify` en verde, pendiente de auditoría visual/técnica por Antigravity.
+- `[x] [REVIEW]` — Implementada con la revisión documental o la verificación correspondiente, pendiente de auditoría visual/técnica por Antigravity.
 - `[x]` — Completada, verificada e integrada en `main`.
 - `[!] [BLOCKED]` — Bloqueada tras 4 intentos (motivo documentado en `PROGRESS.md`).
 
@@ -122,7 +125,7 @@ Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`
 - **Rama / Commit:** `<rama>` (`[<PREFIJO>/<modelo>] <tipo>(<scope>): <resumen>`)
 - **Cambios clave:**
   - <archivo> (<líneas> líneas): <resumen>
-- **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E).
+- **Verificación:** Revisión del diff si solo cambia Markdown. Para otros cambios, `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E).
 - **Notas para el siguiente agente:** <riesgos, ideas de pulido o siguiente tarea recomendada>
 ```
 
@@ -152,7 +155,7 @@ Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`
 > Lee `AGENTS.md`, `AGENT_LOOP.md`, `COLLABORATION.md`, `ARCHITECTURE.md`, `PROGRESS.md` y `TASKS.md`.
 > Ejecuta `git status` y `git log -n 5 --oneline` para verificar estado limpio.
 > Toma exactamente **una** tarea pendiente marcada `[ ] [CODEX]` respetando el orden estricto de prioridad en `TASKS.md`: **Fase 4B — Prioridades 1 a 4 del Nivel 5** (sprites del Ciudadano Digital en minibús, trabas burocráticas y coimas de tránsito, malas carreteras y cervezas Paceña/Huari con patinaje, tráfico móvil rival y balance).
-> Diseña con rigor de ingeniería senior: refactoriza preventivamente cualquier archivo cercano a 300 líneas (`MinibusRun.ts` en 287 líneas, `MinibusStage.ts`, `src/types/game.ts`) en helpers cohesivos (`*FX.ts`, `*RoadBuilder.ts`, `*Hazards.ts`, `*Traffic.ts`), mantén cero `any`/`@ts-ignore`, configuración 100% data-driven en `src/data/levelDefs/minibus.ts`, sprites con *fallback* procedural garantizado en `MinibusTextures.ts`, telemetría estrictamente aditiva en `window.__GAME_DEBUG__` (`src/types/minibus.ts`), limpieza total en `SHUTDOWN` y controles de Nivel 5 estrictamente limitados a los 3 botones (`IZQ`, `DER`, `TURBO/BOCINA`).
+> Diseña con rigor de ingeniería senior: refactoriza preventivamente cualquier archivo cercano a 300 líneas (`MinibusRun.ts` en 274 líneas, `MinibusStage.ts`, `src/types/game.ts`) en helpers cohesivos (`*FX.ts`, `*RoadBuilder.ts`, `*Hazards.ts`, `*Traffic.ts`), mantén cero `any`/`@ts-ignore`, configuración 100% data-driven en `src/data/levelDefs/minibus.ts`, sprites con *fallback* procedural garantizado en `MinibusTextures.ts`, telemetría estrictamente aditiva en `window.__GAME_DEBUG__` (`src/types/minibus.ts`), limpieza total en `SHUTDOWN` y controles de Nivel 5 estrictamente limitados a los 3 botones (`IZQ`, `DER`, `TURBO/BOCINA`).
 > Añade o amplía pruebas Playwright deterministas en `tests/` verificando las mejoras y reinicio limpio con `R` sin `console.error` ni `pageerror`, preservando todas las rutas E2E existentes.
 > Verifica `wc -l $(find src -name '*.ts')` (todos ≤300 líneas) y ejecuta `PLAYWRIGHT_PORT=4176 npm run verify` (o `npm run verify` si trabajas solo en `main`).
 > Si pasa todo, marca la tarea `[x] [REVIEW]` en `TASKS.md`, añade 1–2 propuestas concretas con formato `- [PROPUESTA][CODEX/<modelo>] (<área>): <descripción>` en `TASKS.md`, agrega tu bloque de handoff en `PROGRESS.md` y crea **1 único commit atómico** con el prefijo obligatorio `[CODEX/<modelo>] <tipo>(<scope>): <resumen>` (ej.: `[CODEX/gpt-5.4-codex] feat(nivel5): ...`).

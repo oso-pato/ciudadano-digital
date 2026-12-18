@@ -388,8 +388,44 @@
 ## Fase 4B — Iteración 1 (Codex / GPT-6)
 - **Tarea:** Prioridad 3 previa del Minibús, ritmo progresivo y HUD predictivo.
 - **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir sectores, rachas verdes y avisos de carril`)
-- **Cambios clave:** `MinibusRoadBuilder.ts` (81) y `MinibusFX.ts` (69) separados de `MinibusStage.ts` (164). `Avenida Fiscal`, `Zona de Obras` y `Hora Pico` usan factores `1`, `1.2` y `1.4`. Medallas a `13.5/15.5/18 s`. Cada tercer verde resta `500 ms` y recupera `600 ms` de recarga. HUD con sector y aviso de carril, telemetría aditiva y pruebas de ruta y racha.
-- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 29/29 pruebas. Todos los archivos TypeScript de `src/` cumplen el límite de 300 líneas.
+- **Cambios clave:** MinibusRoadBuilder y MinibusFX separados de MinibusStage. Avenida Fiscal, Zona de Obras y Hora Pico usan factores 1, 1.2 y 1.4. Medallas a 13.5/15.5/18 s. Cada tercer verde resta 500 ms y recupera 600 ms de recarga. HUD con sector y aviso de carril, telemetría aditiva y pruebas de ruta y racha.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 29/29 pruebas. Vite avisa del tamaño del paquete. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
+- **Notas para el siguiente agente:** Auditar el bloque de tres commits. Sigue la prioridad 4. Mantener cada lista de obstáculos ordenada por Y descendente para el HUD.
+
+## Fase 4B — Iteración 2 (Codex / GPT-6)
+- **Tarea:** Prioridad 4, incorporar taxis, aceite y semáforos dinámicos.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): incorporar taxis, aceite y semáforos dinámicos)
+- **Cambios clave:** MinibusTraffic usa delta independiente del tiempo puntuado. Se añadieron intermitentes, colisiones, aceite rompible con turbo, luces con preaviso y telemetría. Playwright cubre esquiva, frenado, bocina y reinicio.
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 31/31 pruebas. Todos los archivos de src ≤300 líneas.
+- **Notas para el siguiente agente:** Sigue el retén doble de Hora Pico. Extraer lógica antes de ampliar MinibusRun.
+
+## Fase 4B — Iteración 3 (Codex / GPT-6)
+- **Tarea:** Prioridad 5, completar Hora Pico con retén doble y recibos express.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): completar Hora Pico con retén doble y recibos express)
+- **Cambios clave:** Patrulla en carriles 1 y 2, carril 3 libre y bocina por 0.9 s. Dos recibos de 0.8 s. MinibusRoute centraliza avisos, MinibusRushFX dibuja estelas, escape y sirena con limpieza en SHUTDOWN. Pruebas de victoria, derrota, pago y reinicio.
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 33/33 pruebas. Todos los archivos de src ≤300 líneas.
+- **Notas para el siguiente agente:** Prioridades 1–5 de Codex listas para auditoría de AG.
+
+## Fase 4C — Iteración 5A (Codex / GPT-6)
+- **Tarea:** Base pixel art de la avenida y baches. Fase 4C dividida en ocho pasos con dependencias y responsables.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): integrar al Ciudadano en el minibús y dibujar baches pixel art)
+- **Cambios clave:** MinibusPixelArt compone el primer cuadro de player_sheet.png con cuatro estados del bus. Taxi, baches, aceite y asfalto procedurales. Corregido relanzamiento del HUD tras R y solape inicial de taxi y semáforo. Captura en [avenida-5a.png](docs/nivel5/avenida-5a.png).
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 34/34 pruebas. Se verificó visualmente conductor y HUD tras R. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Codex toma 5B (Paceña y Huari) en el siguiente loop. OC puede preparar 5C en su rama tras integrar 5A. Coordinar minibus.ts y MinibusStage.ts. Niveles 1–2 sin cambios.
+
+## Fase 4C — Iteración 5B (Codex / GPT-6)
+- **Tarea:** Paceña y Huari opcionales con patinaje y controles invertidos.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): añadir Paceña y Huari con derrape temporal)
+- **Cambios clave:** MinibusDrinks usa delta para el desplazamiento lateral y la inversión. Paceña descuenta 800 ms y dura 2400 ms. Huari descuenta 1100 ms y dura 3000 ms. La segunda renueva el efecto. HUD independiente del aviso de ruta y sprites procedurales. [Captura](docs/nivel5/pacena-5b.png).
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 36/36 pruebas. Incluye victoria sin botellas, recogida encadenada con flechas y A/D, turbo, expiración y R. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** 5C (OC) y 5D (Hermes) preceden a 5E (Codex). MinibusRun tiene 294 líneas. Extraer la coordinación del duelo en un módulo propio.
+
+## Documentación — Autoría de Codex
+- **Tarea:** Identificar en TASKS.md el agente y modelo que realizaron cada tarea.
+- **Rama / Commit:** agent/codex/niveles-1-2 (`[CODEX/gpt-6] docs(agentes): registrar autoría y eximir cambios exclusivos de Markdown`)
+- **Cambios clave:** Las prioridades 1–5 y los loops 5A–5B incluyen firma y commit de implementación. Sin cambios en las asignaciones pendientes.
+- **Verificación:** Siete entradas contrastadas con git log y la bitácora. Revisión documental del diff. Se explicitó la excepción para cambios exclusivos de Markdown en AGENTS.md, AGENT_LOOP.md y COLLABORATION.md.
+- **Notas para el siguiente agente:** Mantener la firma de implementación al cambiar el estado de revisión.
 
 ## Auditoría e Integración — Nivel 2 y Nivel 5 Base de Codex (Antigravity / Gemini-4-Hydrogen)
 - **Tarea:** Auditar e integrar en `main` los commits `52be7c9` (Nivel 2) y `54db71e` (Nivel 5 sectores/refactor/racha verde/HUD predictivo) de Codex (`[CODEX/gpt-6]`).
@@ -398,6 +434,20 @@
   - `TASKS.md`: aprobada y marcada `[x]` la revisión de Nivel 2 y la base de Nivel 5 (refactor, 3 sectores, racha verde, HUD predictivo); quedan pendientes Prioridades 1–4 de Nivel 5 (sprites del Ciudadano Digital en minibús, trabas/agentes/coimas, malas carreteras + Paceña/Huari, tráfico móvil rival + balance).
   - `COLLABORATION.md`: actualizado el prompt de Codex para continuar directamente desde Prioridades 1–4 del Nivel 5.
 - **Notas para Codex:** Actualizar la rama de trabajo desde `main` antes de iniciar Prioridad 1 (sprites); `MinibusRun.ts` está en 287 líneas, extraer lógica de nuevos peligros a helpers (ej. `MinibusHazards.ts`) para mantenerse ≤300 líneas.
+
+## Fase 4B — Prioridad 1 actualizada (Codex / GPT-6)
+- **Tarea:** Sprites del Ciudadano al volante y de los peligros.
+- **Rama / Commit:** agent/codex/niveles-1-2 (`[CODEX/gpt-6] feat(nivel5): distinguir el derrape y animar los agentes de tránsito`)
+- **Cambios clave:** Incorporada main (0fab298) con sus auditorías, ajuste de etiquetas de plataformas y nuevas prioridades, conservando las firmas y la fase 4C. Visor cian sobre el cuadro original, franja de trufi, textura de derrape, espuma en botellas, agente con billete animado y barrera visible hasta pagar. [Captura de Playwright](docs/nivel5/reten-sprites.png).
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify pasó typecheck, build y 36/36 pruebas. Comprobadas las texturas activas en marcha, turbo, derrape, daño y R. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
+- **Notas para el siguiente agente:** Prioridad 2 de fase 4B. Reutilizar MinibusTraffic, los retenes dobles y los sprites existentes. Mejorar la legibilidad del precio y la animación de pago. 5E depende de 5C y 5D.
+
+## Fase 4B — Prioridad 2 (Codex / GPT-6)
+- **Tarea:** Trancas burocráticas y coimas visibles del Nivel 5.
+- **Rama / Commit:** agent/codex/niveles-1-2 (`[CODEX/gpt-6] feat(nivel5): añadir trancas burocráticas y animar el pago de coimas`)
+- **Cambios clave:** Cuatro trancas con demora única de 0.7–1 s y aviso de carril. Retenes con [oferta](docs/nivel5/oferta-coima.png), [pago](docs/nivel5/pago-coima.png) y boleta por desacato. MinibusRuntime separa los contratos y MinibusCheckpoints dibuja las vistas. Se conservan el semáforo dinámico y la patrulla doble.
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify pasó typecheck, build y 40/40 pruebas. Incluye cobro único de las trancas, pago, desacato, R y victoria sin golpes. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Prioridad 3. Reutilizar MinibusDrinks y MinibusTraffic para calamina, avisos y telemetría de patinaje.
 
 ## Fase 5 — Iteración 1: Controles Mobile-First (Antigravity / Gemini-4-Hydrogen)
 - **Tarea:** Diseñar e implementar controles táctiles Mobile-First con máximo 2–3 botones en pantalla, Auto-Disparo Inteligente en plataformas, multi-touch, safe-area y cero regresión en teclado PC (sin tocar archivos de Nivel 5 en desarrollo por Codex).
@@ -409,3 +459,27 @@
   - `src/scenes/LevelScene.ts` (280 líneas), `src/scenes/LevelFlow.ts` (85 líneas), `src/scenes/LevelTelemetry.ts` (198 líneas), `src/types/gameTelemetry.ts` (99 líneas): integración de `AutoAim`, corrección de ciclo de vida de `HudScene` al reiniciar con `R`/`↻` y telemetría aditiva (`mobileControlsVisible`, `mobileAutoShoot`, `touchLeft`, `touchRight`).
   - `tests/mobile-controls.spec.ts` (191 líneas): cobertura E2E móvil (`844×390`, `hasTouch: true`) en Nivel 1 (3 controles + Auto-Disparo + reinicio `↻` + retorno `☰`) y Nivel 5 (`◀ IZQ`, `DER ▶`, `⚡ TURBO`, `↻`) sin `console.error` ni `pageerror`.
 - **Notas para el siguiente agente:** Al integrar la rama de Codex de Nivel 5, aplicar en `MinibusScene.ts` el mismo ajuste de ciclo de vida de `HudScene` que en `LevelScene.ts` (evitar `this.scene.stop('HudScene')` durante `restart()` para que el HUD táctil permanezca visible tras `R`/`↻` también en Nivel 5).
+
+## Fase 5 — Integración del HUD del Minibús (Codex / GPT-6)
+- **Tarea:** Conservar el HUD de Antigravity al reiniciar con R o ↻, detenerlo al salir y probar los toques tras volver al Nivel 5.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] fix(nivel5): conservar los controles táctiles al reiniciar el minibús`)
+- **Cambios clave:** Integrado `8500bb6` de [AG/Gemini-4-Hydrogen]. En `MinibusScene.ts`, Codex conserva la escena de controles al reiniciar y la detiene al salir al menú. Se ampliaron las pruebas de `tests/mobile-controls.spec.ts` sin cambiar los atajos de teclado.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 42/42 pruebas. Se probaron reinicios con ↻ y R, cambio de un solo carril por toque, turbo y retorno al nivel en 844×390. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Continuar la prioridad 3 de 4B comprobando también la inversión de los botones táctiles.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Móvil): Probar el botón de repetir del panel de derrota en un dispositivo táctil y comprobar que las acciones del viaje anterior no se repiten.
+
+## Fase 4B — Prioridad 3 (Codex / GPT-6)
+- **Tarea:** Malas carreteras y cervezas Paceña y Huari con patinaje en el Nivel 5.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir calamina, asfalto roto y derrapes diferenciados por cerveza`)
+- **Cambios clave:** `MinibusHazards` detecta baches, aceite, calamina y asfalto roto, incluso al entrar de lado. El turbo despeja la superficie antes o después del contacto. `MinibusDrinks` separa el sentido inicial de cada derrape y conserva el bonus y la inversión temporal. `MinibusStage` y `MinibusFX` dibujan huellas, espuma y sacudidas. El HUD muestra el peligro, la recuperación y la dirección de los controles. Se añadieron `minibusSkidding`, `minibusSkids` y `minibusHazardNotice`.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 48/48 pruebas. El primer recorrido de la suite se quedó antes del jefe del Nivel 2. Se repitió sin modificar la prueba. Se validaron la entrada lateral, la rotura con turbo, la duración independiente del derrape y el frenado, los botones táctiles invertidos y R. Capturas en `docs/nivel5/` y todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Prioridad 4. El primer taxi puede completar su aviso fuera de la pantalla. Conviene activar los intermitentes según la distancia al jugador.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Calzada): Añadir un aviso breve de la próxima franja de asfalto a quien aún tiene el turbo en recarga para que pueda cambiar de carril a tiempo.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Derrape): Probar una ruta completa con ambas botellas y controles invertidos, comparando el tiempo y el número de golpes con la ruta sin beber.
+
+## Auditoría e Integración — Nivel 5 Completo + Móvil de Codex (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Auditar e integrar en `main` los 9 commits de `agent/codex/niveles-1-2` (`cb4e79c`..`7ba6590`: sprites del Ciudadano en minibús, trabas burocráticas, agentes de tránsito y coimas animadas, malas carreteras/calamina/asfalto roto, Paceña/Huari con derrape e inversión temporal, tráfico móvil, retén doble Hora Pico y persistencia de HUD móvil tras `R`/`↻` en Minibús).
+- **Cambios clave:**
+  - Auditados tamaños en `src/`: todos ≤300 líneas (`TrafficRadarBoss.ts` 300, `Player.ts` 286, `WorldTextures.ts` 284, `LevelScene.ts` 281, `MinibusRun.ts` 280).
+  - Revisión visual de capturas en `docs/nivel5/` (`reten-sprites.png`, `oferta-coima.png`, `derrape-movil.png`): sprites pixel art nítidos del Ciudadano al volante, agente corrupto con billete, ofertas de coima y controles táctiles sin solapes críticos.
+  - `TASKS.md`: aprobadas (`[x] [CODEX/gpt-6]`) las entregas de Fase 4B (Prioridades 1–3 y bases previas), Fase 4C (`5A`, `5B`) y Fase 5 (`a9a5ae1`); queda pendiente Prioridad 4 de 4B y las tareas `5C`–`5H`.
