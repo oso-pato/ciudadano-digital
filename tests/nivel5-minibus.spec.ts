@@ -277,6 +277,7 @@ test('el taxi avisa y cambia, la bocina rompe el aceite y R restaura el tráfico
   expect(taxi.x).toBe(480);
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSlowed);
   const slow = await readState(page);
+  expect(slow.minibusSurface).toBe('oil');
   expect(slow.minibusTraffic![0].x).toBe(725);
   expect(slow.minibusTraffic![0].y).toBeLessThan(taxi.y);
   await page.keyboard.press('Space');
@@ -336,4 +337,25 @@ test('el retén doble cobra una sola vez en cualquiera de los carriles cerrados'
     expect(run.tickets).toBe(0);
     expect(run.bribes).toBe(1);
   }
+});
+
+test('la hoja del Ciudadano carga y el bache de la avenida frena solo temporalmente', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  const sheet = page.waitForResponse(r => r.url().endsWith('/assets/sprites/player_sheet.png'));
+  await enterMinibus(page);
+  expect((await sheet).ok()).toBe(true);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSurface === 'pothole' &&
+    window.__GAME_DEBUG__.minibusSpeed! < 200);
+  const hit = await readState(page);
+  expect(hit.minibusSlowed).toBe(true);
+  expect(hit.playerHp).toBe(MINIBUS_CONFIG.maxHp);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSpeed === 215);
+  expect((await readState(page)).minibusSlowed).toBe(false);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusHudActive, undefined, { timeout: 2000 });
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('avenida.png') });
+  expect((await readState(page)).minibusSurface).toBeUndefined();
+  expect(errors).toEqual([]);
 });

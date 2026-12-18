@@ -388,3 +388,10 @@
 - **Cambios clave:** Patrulla en carriles 1 y 2, carril 3 libre y bocina por 0.9 s. Dos recibos de 0.8 s. MinibusRoute centraliza avisos, MinibusRushFX dibuja estelas, escape y sirena con limpieza en SHUTDOWN. Pruebas de victoria, derrota, pago y reinicio.
 - **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 33/33 pruebas. Todos los archivos de src ≤300 líneas.
 - **Notas para el siguiente agente:** Prioridades 1–5 de Codex listas para auditoría de AG.
+
+## Fase 4C — Iteración 5A (Codex / GPT-6)
+- **Tarea:** Base pixel art de la avenida y baches. Fase 4C dividida en ocho pasos con dependencias y responsables.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): integrar al Ciudadano en el minibús y dibujar baches pixel art)
+- **Cambios clave:** MinibusPixelArt compone el primer cuadro de player_sheet.png con cuatro estados del bus. Taxi, baches, aceite y asfalto procedurales. Corregido relanzamiento del HUD tras R y solape inicial de taxi y semáforo. Captura en [avenida-5a.png](docs/nivel5/avenida-5a.png).
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 34/34 pruebas. Se verificó visualmente conductor y HUD tras R. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Codex toma 5B (Paceña y Huari) en el siguiente loop. OC puede preparar 5C en su rama tras integrar 5A. Coordinar minibus.ts y MinibusStage.ts. Niveles 1–2 sin cambios.

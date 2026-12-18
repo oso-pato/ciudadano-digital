@@ -11,6 +11,7 @@ export interface MinibusVehicleDef {
 }
 
 export interface MinibusPotholeDef {
+  kind: 'oil' | 'pothole';
   y: number;
   lane: number;
   slowMs: number;
@@ -90,6 +91,8 @@ export interface MinibusDebugFields {
   minibusSiren?: boolean;
   minibusExpress?: number;
   minibusPhase?: string;
+  minibusHudActive?: boolean;
+  minibusSurface?: MinibusPotholeDef['kind'];
   minibusSlowed?: boolean;
   minibusVehiclesDodged?: number;
   minibusVehicleHits?: number;

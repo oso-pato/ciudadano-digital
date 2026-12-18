@@ -96,6 +96,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusSiren: !!run.siren,
     minibusExpress: run.tokens.filter(t => t.collected && t.def.express).length,
     minibusPhase: run.sector.name,
+    minibusHudActive: game.scene.isActive('HudScene'),
+    minibusSurface: run.traffic.surface,
     minibusSlowed: run.traffic.slowMs > 0,
     minibusVehiclesDodged: run.traffic.dodged,
     minibusVehicleHits: run.traffic.hits,

@@ -1,3 +1,4 @@
+import { BUS_FRAMES } from '../assets/MinibusPixelArt';
 import { MinibusRushFX } from './MinibusRushFX';
 import { signalPhase } from './MinibusTraffic';
 import Phaser from 'phaser';
@@ -44,7 +45,7 @@ export class MinibusStage {
         color: '#ffcf33', fontSize: '24px', backgroundColor: '#161925'
       }).setOrigin(0.5).setDepth(21)
     }));
-    this.holes = config.potholes.map(def => scene.add.image(this.laneX(def.lane), def.y, 'oil').setDepth(7));
+    this.holes = config.potholes.map(def => scene.add.image(this.laneX(def.lane), def.y, def.kind).setDepth(7));
     this.buildSignals();
     this.buildCones();
     this.buildRetenes();
@@ -68,11 +69,13 @@ export class MinibusStage {
         .setVisible(warning && run.traffic.clock % 250 < 170);
     });
     run.traffic.holes.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
-    this.bus.setPosition(run.x, run.y);
+    const frame = run.hitFlashMs ? 3 : run.turboActive ? 2 : Math.floor(run.traffic.clock / 115) % 2;
+    if (this.bus.texture.key !== BUS_FRAMES[frame]) this.bus.setTexture(BUS_FRAMES[frame]);
+    this.bus.setPosition(Math.round(run.x), Math.round(run.y));
     const targetX = this.config.lanes[run.laneIndex] ?? 480;
     this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * 0.09, -10, 10));
     this.bus.setAlpha(run.invulnMs > 0 && Math.floor(timeMs / 75) % 2 === 0 ? 0.45 : 1);
-    this.bus.setScale(run.turboActive ? 1.05 : 1);
+
     if (run.turboActive) this.bus.setTint(0x7ff7ea);
     else if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
     else if (run.traffic.slowMs) this.bus.setTint(0xbb88ff);

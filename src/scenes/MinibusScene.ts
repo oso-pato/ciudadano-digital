@@ -55,9 +55,8 @@ export class MinibusScene extends Phaser.Scene {
     this.stage.sync(this.run, 0);
     this.bindInput();
 
-    if (!this.scene.isActive('HudScene')) {
-      this.scene.launch('HudScene');
-    }
+    // SHUTDOWN encola stop antes de create. En R el HUD anterior aún figura activo.
+    this.scene.launch('HudScene');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
     this.emitTelemetry();
   }

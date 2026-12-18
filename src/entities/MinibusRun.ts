@@ -130,7 +130,7 @@ export class MinibusRun {
     const bribed = this.tryBribe();
     const turboStarted = this.turboCooldownMs <= 0 && this.turboTimerMs <= 0;
     if (turboStarted) {
-      this.traffic.clearOil();
+      this.traffic.clearSlow();
       this.turboTimerMs = this.config.turboDurationMs;
       this.turboCooldownMs = this.config.turboCooldownMs;
       if (!bribed) this.events.push({ type: 'turbo', x: this.x, y: this.y });

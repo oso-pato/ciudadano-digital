@@ -29,7 +29,11 @@ export class MinibusTraffic {
 
   private activeHole?: (typeof this.holes)[number];
 
-  clearOil() {
+  get surface() {
+    return this.slowMs ? this.activeHole?.def.kind : undefined;
+  }
+
+  clearSlow() {
     if (!this.slowMs) return;
     this.slowMs = 0;
     const hole = this.activeHole;
@@ -48,7 +52,7 @@ export class MinibusTraffic {
       if (run.laneIndex !== hole.def.lane) continue;
       this.activeHole = hole;
       this.slowMs = hole.def.slowMs;
-      if (run.turboActive) this.clearOil();
+      if (run.turboActive) this.clearSlow();
     }
     for (const car of this.vehicles) {
       const { def } = car;

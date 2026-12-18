@@ -27,13 +27,15 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   yellowPenaltyMs: 350,
   // Semáforos de carril: rojo = multa, amarillo = +0.35s, verde = seguro.
   vehicles: [
-    { y: 3920, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
+    { y: 3840, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
     { y: 2420, speed: 52, lane: 2, toLane: 1, changeMs: 9300, warningMs: 900, slideMs: 500 }
   ],
   slowFactor: 0.48,
   potholes: [
-    { y: 3780, lane: 1, slowMs: 1500 },
-    { y: 1810, lane: 2, slowMs: 1200 }
+    { kind: 'pothole', y: 4130, lane: 0, slowMs: 750 },
+    { kind: 'oil', y: 3780, lane: 1, slowMs: 1500 },
+    { kind: 'pothole', y: 2890, lane: 2, slowMs: 900 },
+    { kind: 'pothole', y: 1810, lane: 2, slowMs: 1200 }
   ],
   signals: [
     { y: 3970, lanes: ['red', 'green', 'yellow'], label: 'AV. FISCAL' },

@@ -267,3 +267,18 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
   generateCustomsTextures(scene);
   generateMinibusTextures(scene);
 }
+
+/** Lienzo sin interpolación para combinar sprites existentes con píxeles procedurales. */
+export function createPixelTexture(
+  scene: Phaser.Scene, key: string, width: number, height: number,
+  paint: (ctx: CanvasRenderingContext2D) => void
+): void {
+  if (scene.textures.exists(key)) return;
+  const texture = scene.textures.createCanvas(key, width, height);
+  if (!texture) return;
+  const ctx = texture.getContext();
+  ctx.imageSmoothingEnabled = false;
+  paint(ctx);
+  texture.refresh();
+  texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+}

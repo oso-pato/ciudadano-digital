@@ -14,7 +14,7 @@ Especificación para integrar sprites animados generados con **Nano Banana** den
 
 | Archivo en `public/assets/sprites/` | Uso | Tamaño por frame | Frames | Animación |
 |---|---|---:|---:|---|
-| `player_sheet.png` | Ciudadano Digital (Niveles 1–4) | `48x48` | `6` | `0`: idle, `1-2`: correr, `3`: salto, `4`: dash, `5`: daño |
+| `player_sheet.png` | Ciudadano Digital (1–4) y conductor (5) | `56x52` | Ver hoja vigente | Animaciones en `PlayerAnims.ts`. El parabrisas usa cabeza y hombros del cuadro 0. |
 | `minibus_player.png` | Minibús Ciudadano Digital (Nivel 5) | `48x72` | `4` | `0-1`: marcha, `2`: turbo/bocina, `3`: daño/frenazo |
 | `cop_corrupt.png` | Policía Corrupto / Retén (Nivel 5) | `48x48` | `4` | `0-1`: señal de alto/coima, `2-3`: alerta con silbato |
 | `trap_spikes.png` | Trampa de Multas / Pinchos | `64x32` | `2` | `0-1`: brillo metálico/advertencia |
