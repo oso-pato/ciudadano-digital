@@ -500,3 +500,11 @@
 - **Verificación:** Tres recorridos de diagnóstico llegaron con cuatro vidas. `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 55/55 pruebas con 5D en el árbol de trabajo.
 - **Notas para el siguiente agente:** Cerrar 5D en su commit de Nivel 5.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 2 / QA): Al fallar un salto, incluir la coordenada del último estante alcanzado en el mensaje de error.
+
+## Fase 4C — 5D (Codex / GPT-6)
+- **Tarea:** Peatones en rojo. 5D y 5G reasignadas de Hermes a Codex por solicitud del usuario.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir cruces peatonales en rojo y frenado de emergencia`)
+- **Cambios clave:** Dos peatones pixel art avanzan sobre la cebra con la señal en rojo. La bocina los hace volver a la acera incluso durante la recarga. Invadir el paso detiene la marcha 500 ms y suma 600 ms de penalización una vez. MinibusCrossings y MinibusCrossingView separan estado y presentación.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 55/55 pruebas. Cruce libre, frenado, reinicio, derrape y rutas completas. Captura en `docs/nivel5/cebra.png`. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** 5E de Codex. Congelar los relojes de carretera y no registrar nuevos listeners para el duelo.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Peatones): Comparar la anticipación del aviso de cebra en móvil con turbo y velocidad normal, y ajustar el margen si el aviso dura menos de medio segundo.

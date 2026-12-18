@@ -96,6 +96,7 @@ export interface MinibusLevelConfig {
   maxHp: number;
   hitCooldownMs: number;
   yellowPenaltyMs: number;
+  crossings: { y: number; lane: number; warningPx: number; stopPx: number; brakeMs: number; penaltyMs: number }[];
   trafficStartPx: number;
   vehicles: MinibusVehicleDef[];
   potholes: MinibusPotholeDef[];
@@ -139,6 +140,10 @@ export interface MinibusDebugFields {
   minibusVehiclesDodged?: number;
   minibusVehicleHits?: number;
   minibusPotholesBroken?: number;
+  minibusCrosswalkLane?: number;
+  minibusPedestriansWarned?: number;
+  minibusEmergencyStops?: number;
+  minibusBraking?: boolean;
   minibusTraffic?: {
     x: number; y: number; warning: boolean;
     kind?: MinibusVehicleDef['kind']; route?: string; turning?: boolean; toLane?: number;

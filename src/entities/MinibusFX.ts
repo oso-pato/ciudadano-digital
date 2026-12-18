@@ -6,6 +6,14 @@ import type { MinibusEvent, MinibusRun } from './MinibusRun';
 
 export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, event: MinibusEvent): void {
   switch (event.type) {
+    case 'horn':
+      SoundFX.getInstance().playBusHorn();
+      break;
+    case 'brake':
+      SoundFX.getInstance().playTrafficLightWarn();
+      scene.cameras.main.shake(100, 0.005);
+      spawnFloatingText(scene, event.x, event.y - 100, `¡FRENA! +${event.penaltyMs / 1000}s`, '#ffbd61');
+      break;
     case 'collision':
       SoundFX.getInstance().playHitstop();
       spawnFloatingText(scene, event.x, event.y - 76, `¡CHOQUE! ${event.rival}`, '#ff9851');

@@ -1,3 +1,4 @@
+import { MinibusCrossingView } from './MinibusCrossingView';
 import { MinibusCheckpoints } from './MinibusCheckpoints';
 import { drinkName } from './MinibusDrinks';
 import { BUS_FRAMES } from '../assets/MinibusPixelArt';
@@ -20,6 +21,7 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
  * engañosa, semáforos por carril, retenes, recibos y el minibús.
  */
 export class MinibusStage {
+  private readonly crossings: MinibusCrossingView;
   private readonly rush: MinibusRushFX;
   private readonly skid: MinibusSkidFX;
   private readonly cars;
@@ -40,6 +42,7 @@ export class MinibusStage {
     this.rush = new MinibusRushFX(scene, config);
     this.skid = new MinibusSkidFX(scene);
     buildRoad(scene, config);
+    this.crossings = new MinibusCrossingView(scene, config);
     this.cars = config.vehicles.map(def => {
       const key = def.kind === 'trufi' ? `trufi_${def.route}` : 'taxi';
       return {
@@ -74,6 +77,7 @@ export class MinibusStage {
   }
 
   public destroy(): void {
+    this.crossings.destroy();
     this.rush.destroy();
     this.skid.destroy();
     for (const { body, lamp } of this.cars) {
@@ -84,6 +88,7 @@ export class MinibusStage {
 
   public sync(run: MinibusRun, timeMs: number): void {
     this.rush.sync(run);
+    this.crossings.sync(run.crossings, timeMs);
     run.drinks.bottles.forEach(({ resolved, def }, i) => {
       this.bottles[i].setVisible(!resolved).setY(def.y + Math.round(3 * Math.sin(timeMs / 135)));
     });
@@ -97,7 +102,7 @@ export class MinibusStage {
     });
     run.hazards.patches.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
     const rolling = Math.floor(run.traffic.clock / 115) % 2;
-    const frame = run.hitFlashMs ? 3 : run.drinks.inverted ? 4 : run.turboActive ? 2 : rolling;
+    const frame = run.hitFlashMs || run.crossings.brakeMs ? 3 : run.drinks.inverted ? 4 : run.turboActive ? 2 : rolling;
     if (this.bus.texture.key !== BUS_FRAMES[frame]) this.bus.setTexture(BUS_FRAMES[frame]);
     const bump = run.hazards.slowMs ? Math.sin(run.traffic.clock / 18) * 3 : 0;
     this.bus.setPosition(Math.round(run.x), Math.round(run.y + bump));

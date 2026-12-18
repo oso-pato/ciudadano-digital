@@ -461,7 +461,7 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
 
 test('cada botella resta tiempo real y al expirar restaura dirección y centro del carril', () => {
   for (const drink of MINIBUS_CONFIG.drinks) {
-    const run = new MinibusRun({ ...MINIBUS_CONFIG, drinks: [drink], startY: drink.y + 30,
+    const run = new MinibusRun({ ...MINIBUS_CONFIG, drinks: [drink], crossings: [], startY: drink.y + 30,
       barriers: [], signals: [], retenes: [], cones: [], tokens: [], vehicles: [], potholes: [] });
     run.elapsedMs = 5000;
     run.laneIndex = drink.lane;
@@ -584,4 +584,59 @@ test('el pago con bocina abre el paso sin multa y el billete se limpia al reinic
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusBribes === 0);
   expect((await readState(page)).minibusCheckpointResult).toBeUndefined();
   expect(errors).toEqual([]);
+});
+
+test('peatón en rojo, frenado de emergencia y reinicio mientras se despeja la cebra', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusCrosswalkLane === 3);
+  expect((await readState(page)).minibusHazardNotice).toContain('PEATÓN');
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('cebra.png') });
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusBraking);
+  const stop = await readState(page);
+  expect(stop.minibusSpeed).toBe(0);
+  expect(stop.minibusEmergencyStops).toBe(1);
+  expect(stop.minibusHazardNotice).toContain('FRENO');
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusEmergencyStops === 0);
+  const reset = await readState(page);
+  expect(reset.minibusBraking).toBe(false);
+  expect(reset.minibusCrosswalkLane).toBeUndefined();
+  expect(reset.minibusSpeed).toBe(MINIBUS_CONFIG.cruiseSpeed);
+  expect(errors).toEqual([]);
+});
+
+test('la bocina despeja el paso a tiempo y permite seguir sin frenar', async ({ page }) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusCrosswalkLane === 3);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusPedestriansWarned === 1);
+  await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerY ?? Infinity) < 3150);
+  expect((await readState(page)).minibusEmergencyStops).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('cada paso cobra la demora una vez y acepta la bocina con turbo en recarga', () => {
+  for (const def of MINIBUS_CONFIG.crossings) {
+    for (const horn of [false, true]) {
+      const run = new MinibusRun({ ...MINIBUS_CONFIG, crossings: [def], startY: def.y + def.warningPx + 10,
+        signals: [], cones: [], tokens: [], drinks: [], potholes: [], barriers: [], vehicles: [], retenes: [] });
+      run.moveLane(def.lane === 0 ? -1 : 1);
+      run.pressHorn();
+      run.update(100);
+      if (horn) {
+        run.pressHorn();
+        run.pressHorn();
+      }
+      for (let i = 0; i < 100; i++) run.update(20);
+      expect(run.crossings.stops).toBe(horn ? 0 : 1);
+      expect(run.crossings.warned).toBe(horn ? 1 : 0);
+      expect(run.elapsedMs).toBe(2100 + (horn ? 0 : def.penaltyMs));
+      expect(run.traffic.clock).toBe(2100 - (horn ? 0 : def.brakeMs));
+      expect(run.y).toBeLessThan(def.y);
+    }
+  }
 });

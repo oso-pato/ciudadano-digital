@@ -1,3 +1,4 @@
+import { MinibusCrossings } from './MinibusCrossings';
 import { MinibusDrinks } from './MinibusDrinks';
 import { MinibusHazards } from './MinibusHazards';
 import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
@@ -33,6 +34,7 @@ export class MinibusRun {
   public invulnMs = 0;
   public hitFlashMs = 0;
 
+  readonly crossings: MinibusCrossings;
   readonly drinks: MinibusDrinks;
   readonly hazards: MinibusHazards;
   readonly traffic: MinibusTraffic;
@@ -50,6 +52,7 @@ export class MinibusRun {
     this.x = config.lanes[this.laneIndex] ?? 480;
     this.y = config.startY;
     this.hp = config.maxHp;
+    this.crossings = new MinibusCrossings(config);
     this.hazards = new MinibusHazards(config.potholes);
     this.drinks = new MinibusDrinks(config.drinks);
     this.traffic = new MinibusTraffic(config);
@@ -74,6 +77,7 @@ export class MinibusRun {
   }
 
   public get currentSpeed(): number {
+    if (this.crossings.brakeMs) return 0;
     const factor = this.turboActive ? this.config.turboMultiplier : this.hazards.slowMs ? this.config.slowFactor : 1;
     return this.config.cruiseSpeed * this.sector.speedFactor * factor;
   }
@@ -94,6 +98,8 @@ export class MinibusRun {
 
   public pressHorn(): void {
     if (this.status !== 'playing') return;
+    if (this.crossings.brakeMs) return;
+    if (this.crossings.horn()) this.events.push({ type: 'horn' });
     const bribed = this.tryBribe();
     const turboStarted = this.turboCooldownMs <= 0 && this.turboTimerMs <= 0;
     if (turboStarted) {
@@ -109,8 +115,10 @@ export class MinibusRun {
 
   public update(deltaMs: number): void {
     if (this.status !== 'playing') return;
-    const dt = deltaMs / 1000;
     this.elapsedMs += deltaMs;
+    deltaMs = this.crossings.tick(deltaMs);
+    if (!deltaMs) return;
+    const dt = deltaMs / 1000;
     this.turboCooldownMs = Math.max(0, this.turboCooldownMs - deltaMs);
     this.invulnMs = Math.max(0, this.invulnMs - deltaMs);
     this.hitFlashMs = Math.max(0, this.hitFlashMs - deltaMs);
@@ -127,6 +135,11 @@ export class MinibusRun {
 
     const fromY = this.y - CROSS_TOLERANCE;
     this.y -= this.currentSpeed * dt;
+    const stop = this.crossings.approach(this.y, this.laneIndex);
+    if (stop) {
+      this.elapsedMs += stop.penaltyMs;
+      this.events.push({ type: 'brake', x: this.x, y: this.y, penaltyMs: stop.penaltyMs });
+    }
     const road = this.hazards.update(deltaMs, fromY, this.y - CROSS_TOLERANCE, this.laneIndex, this.turboActive);
     if (road) this.events.push({ ...road, x: this.x });
 

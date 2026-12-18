@@ -68,10 +68,10 @@
 - [x] [CODEX/gpt-6] `764b297` **5A · Base visual y baches.** Integrar al conductor de player_sheet.png, minibús pixel art con marcha, turbo y daño, taxi, asfalto y baches diferenciados del aceite. Comprobar carga, impacto y recuperación.
 - [x] [CODEX/gpt-6] `f4c7fed` **5B · Paceña y Huari** (tras 5A). Dos botellas pixel art rotuladas como bonus opcionales de tiempo. Ambas causan patinaje lateral e inversión temporal IZQ/DER. Avisar antes, mostrar duración y controles efectivos en HUD, conservar bocina, restaurar al expirar o reiniciar. Probar recogida, renovación sin doble inversión y ruta sin beber.
 - [x] [REVIEW] [CODEX/gpt-6] **5C · Minibuses rivales** (cubierta por la prioridad 4 de 4B, prevista inicialmente para OC). Ampliar MinibusTraffic con minibuses de rutas y colores distintos, intermitentes y disputa de carril telegrafiada. Probar adelantamiento y choque único. Dejar siempre una salida.
-- [ ] [HERMES] **5D · Peatones en rojo** (tras 5C). Pasos de cebra, peatones pixel art animados que cruzan con luz roja y reaccionan a bocina. Frenado de emergencia y penalización de tiempo si se invade el paso. Probar cruce seguro, aviso y reinicio.
+- [x] [REVIEW] [CODEX/gpt-6] **5D · Peatones en rojo** (tras 5C). Pasos de cebra, peatones pixel art animados que cruzan con luz roja y reaccionan a bocina. Frenado de emergencia y penalización de tiempo si se invade el paso. Probar cruce seguro, aviso y reinicio.
 - [ ] [CODEX] **5E · Pelea de choferes** (tras 5B–5D). Encuentro breve en parada con rival, Ciudadano animado desde la hoja existente, esquivas IZQ/DER y contraataque con BOCINA. Pausar tráfico durante el duelo. Probar victoria, derrota y retorno a carretera sin listeners duplicados.
 - [ ] [OC] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
-- [ ] [HERMES] **5G · Recorrido completo** (tras 5E y 5F). Calibrar dificultad y medallas. Probar rutas con y sin bonus, interacción de patinaje y baches, derrota y reinicio en cada encuentro, escritorio y móvil.
+- [ ] [CODEX] **5G · Recorrido completo** (tras 5E y 5F). Calibrar dificultad y medallas. Probar rutas con y sin bonus, interacción de patinaje y baches, derrota y reinicio en cada encuentro, escritorio y móvil.
 - [ ] [AG] **5H · Auditoría e integración** (tras 5G). Revisar identidad visual con los niveles 1–2 en progreso, tres controles, accesibilidad de avisos, rendimiento y verify antes de integrar.
 
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
@@ -117,3 +117,4 @@
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Adelantamientos): Conceder 200 ms de recarga de turbo al adelantar dos trufis sin golpes y medir el efecto en la ruta de plata.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Balance): Comparar el porcentaje de choques con la línea 42 usando avisos de 540 y 650 ms en móvil durante Hora Pico.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 2 / QA): Al fallar un salto, incluir la coordenada del último estante alcanzado en el mensaje de error.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Peatones): Comparar la anticipación del aviso de cebra en móvil con turbo y velocidad normal, y ajustar el margen si el aviso dura menos de medio segundo.

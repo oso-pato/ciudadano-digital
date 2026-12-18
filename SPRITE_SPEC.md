@@ -43,3 +43,5 @@ La tabla anterior describe objetivos para PNG externos. Actualmente el nivel usa
 | `taxi` | 54×80 | Taxi amarillo con franja a cuadros |
 | `trufi_21`, `trufi_42` | 64×96 | Minibuses rojo y verde con el número de línea en el techo |
 | `trufi_indicator` | 40×28 | Doble flecha ámbar orientada al carril de destino |
+| `walker_0_0` a `walker_1_1` | 36×48 | Dos peatones, cada uno con dos cuadros de marcha y giro hacia la acera |
+| `pedestrian_red` | 30×50 | Semáforo peatonal en rojo |
