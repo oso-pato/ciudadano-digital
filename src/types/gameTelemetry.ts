@@ -86,6 +86,10 @@ export interface GameDebugState extends MinibusDebugFields {
   fullRunTotalMs?: number;
   fullRunStageIndex?: number;
   fullRunCompleted?: boolean;
+  mobileControlsVisible?: boolean;
+  mobileAutoShoot?: boolean;
+  touchLeft?: boolean;
+  touchRight?: boolean;
 }
 
 declare global {

@@ -33,10 +33,11 @@ export class MinibusScene extends Phaser.Scene {
     this.scene.restart();
   };
   private readonly onMenu = (): void => {
+    this.scene.stop('HudScene');
     this.scene.start('MenuScene');
   };
   private readonly onNext = (): void => {
-    if (this.run?.status === 'victory') this.scene.start('MenuScene');
+    if (this.run?.status === 'victory') this.onMenu();
   };
 
   constructor() {
@@ -55,8 +56,9 @@ export class MinibusScene extends Phaser.Scene {
     this.stage.sync(this.run, 0);
     this.bindInput();
 
-    // SHUTDOWN encola stop antes de create. En R el HUD anterior aún figura activo.
-    this.scene.launch('HudScene');
+    // Conservar los controles táctiles durante restart(), incluso si el dedo sigue pulsado.
+    if (this.scene.isActive('HudScene')) this.scene.bringToTop('HudScene');
+    else this.scene.launch('HudScene');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
     this.emitTelemetry();
   }
@@ -112,7 +114,6 @@ export class MinibusScene extends Phaser.Scene {
     }
     this.stage.destroy();
     this.keyboardRef = null;
-    this.scene.stop('HudScene');
   }
 
   private syncCamera(): void {

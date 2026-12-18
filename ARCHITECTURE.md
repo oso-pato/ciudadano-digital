@@ -36,6 +36,9 @@ src/
 ├── entities/
 │   ├── Player.ts                    # CiudadanoDigital: movimiento, coyote/jump buffer, dash, disparo, slow/hielo
 │   ├── PlayerAnims.ts               # Registro idempotente de animaciones player_sheet.png con fallback procedural
+│   ├── PlayerInput.ts               # Fusión de teclado PC + entrada táctil móvil sin regresiones
+│   ├── MobileControls.ts            # Controles táctiles Mobile-First (≤3 controles) + botones rápidos ↻/☰
+│   ├── AutoAim.ts                   # Auto-Disparo Inteligente para modo móvil (esbirros, Folio Verde, bosses)
 │   ├── Minion.ts                    # Esbirros burocráticos (inspector, cajero, archivador, tramoyista escudo)
 │   ├── BoostPad.ts                  # Impulsores "Trámite Express" (Nivel 1)
 │   ├── StampPress.ts                # Prensas rítmicas "Sello Denegado" (Nivel 2)
@@ -70,9 +73,11 @@ src/
 │   ├── LevelTelemetry.ts            # Publicación de window.__GAME_DEBUG__ y snapshot hacia HudScene
 │   ├── MinibusScene.ts              # Escena del Nivel 5 (acceso con [5], cámara vertical, hotkeys, SHUTDOWN)
 │   ├── MinibusTelemetry.ts          # Telemetría aditiva y snapshot del HUD para Nivel 5
-│   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos de estado, cronómetro, boss, resultados)
+│   ├── HudOverlay.ts                # Panel táctil de victoria/derrota (Repetir, Siguiente, Menú)
+│   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos, cronómetro, boss, MobileControls, HudOverlay)
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
+    ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
     └── storage.ts                   # Lectura/escritura segura de récords speedrun en localStorage
 tests/
 ├── smoke.spec.ts                    # Flujo base Niveles 1-2, disparos, Boss 2 (Sello/Folio Verde/Tramoyista)
@@ -87,7 +92,8 @@ tests/
 ├── full-run.spec.ts                 # Modo Run Completo y reinicio limpio
 ├── nivel3-transito.spec.ts          # Semáforos, Boss Radar Blindado, cono/aviso HUD y onboarding luz roja
 ├── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
-└── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
+├── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
+└── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (274), `WorldTextures.ts` (284), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.

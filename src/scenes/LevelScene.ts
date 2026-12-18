@@ -4,7 +4,9 @@ import { TUTORIALS } from '../data/tutorials';
 import { LEVELS } from '../data/levels';
 import { spawnFloatingText } from '../effects/GameJuice';
 import { Minion } from '../entities/Minion';
+import { shouldAutoShoot } from '../entities/AutoAim';
 import { Player } from '../entities/Player';
+import { resetTouchInput, setAutoShootActive } from '../utils/mobile';
 import { TutorialGuide } from '../entities/TutorialGuide';
 import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
 import { createConveyors, type ConveyorBeltManager } from '../entities/ConveyorBelt';
@@ -116,11 +118,13 @@ export class LevelScene extends Phaser.Scene {
 
     if (!this.scene.isActive('HudScene')) {
       this.scene.launch('HudScene');
+    } else {
+      this.scene.bringToTop('HudScene');
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.advanceTimer?.remove(false);
       this.tutorialGuide?.destroy();
-      this.scene.stop('HudScene');
+      resetTouchInput();
     });
 
     this.emitHudAndDebug();
@@ -129,6 +133,7 @@ export class LevelScene extends Phaser.Scene {
   public override update(_time: number, delta: number): void {
     if (this.status === 'playing' || this.status === 'boss') {
       this.elapsedMs += delta;
+      setAutoShootActive(shouldAutoShoot(this.player, this.minions, this.boss));
       this.player.updatePlayer(delta);
       this.conveyors?.update(delta);
       this.stampPresses?.update(delta);

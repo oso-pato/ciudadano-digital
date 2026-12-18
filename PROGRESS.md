@@ -448,3 +448,22 @@
 - **Cambios clave:** Cuatro trancas con demora única de 0.7–1 s y aviso de carril. Retenes con [oferta](docs/nivel5/oferta-coima.png), [pago](docs/nivel5/pago-coima.png) y boleta por desacato. MinibusRuntime separa los contratos y MinibusCheckpoints dibuja las vistas. Se conservan el semáforo dinámico y la patrulla doble.
 - **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify pasó typecheck, build y 40/40 pruebas. Incluye cobro único de las trancas, pago, desacato, R y victoria sin golpes. Todos los TS de src ≤300 líneas.
 - **Notas para el siguiente agente:** Prioridad 3. Reutilizar MinibusDrinks y MinibusTraffic para calamina, avisos y telemetría de patinaje.
+
+## Fase 5 — Iteración 1: Controles Mobile-First (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Diseñar e implementar controles táctiles Mobile-First con máximo 2–3 botones en pantalla, Auto-Disparo Inteligente en plataformas, multi-touch, safe-area y cero regresión en teclado PC (sin tocar archivos de Nivel 5 en desarrollo por Codex).
+- **Cambios clave:**
+  - `index.html`, `src/main.ts` (31 líneas): viewport `viewport-fit=cover`, `touch-action: none`, `overscroll-behavior: none`, aviso sutil en orientación vertical (`#rotate-hint`) y `input.activePointers: 4` para multi-touch real en Phaser.
+  - `src/utils/mobile.ts` (146 líneas) y `src/entities/PlayerInput.ts` (53 líneas): autodetección táctil (`AUTO/ON/OFF`, query `?mobile=1/0`), estado virtual compartido y fusión limpia con teclado PC en `Player.ts` (286 líneas).
+  - `src/entities/MobileControls.ts` (230 líneas) y `src/entities/AutoAim.ts` (48 líneas): 3 controles en plataformas (`◀ MOVER ▶` unificado + `SALTAR` + `DASH` + Auto-Disparo Inteligente para esbirros, Folio Verde y bosses) y 3 botones en Nivel 5 (`◀ IZQ` + `DER ▶` + `⚡ TURBO`) más botones rápidos `↻` / `☰` en barra superior con limpieza en `SHUTDOWN`.
+  - `src/scenes/HudOverlay.ts` (148 líneas), `src/scenes/HudScene.ts` (227 líneas) y `src/scenes/MenuScene.ts` (257 líneas): panel de victoria/derrota con botones táctiles (`↻ REPETIR`, `▸ SIGUIENTE`, `☰ MENÚ`) y selector `📱 MÓVIL: AUTO/ON/OFF` en el menú.
+  - `src/scenes/LevelScene.ts` (280 líneas), `src/scenes/LevelFlow.ts` (85 líneas), `src/scenes/LevelTelemetry.ts` (198 líneas), `src/types/gameTelemetry.ts` (99 líneas): integración de `AutoAim`, corrección de ciclo de vida de `HudScene` al reiniciar con `R`/`↻` y telemetría aditiva (`mobileControlsVisible`, `mobileAutoShoot`, `touchLeft`, `touchRight`).
+  - `tests/mobile-controls.spec.ts` (191 líneas): cobertura E2E móvil (`844×390`, `hasTouch: true`) en Nivel 1 (3 controles + Auto-Disparo + reinicio `↻` + retorno `☰`) y Nivel 5 (`◀ IZQ`, `DER ▶`, `⚡ TURBO`, `↻`) sin `console.error` ni `pageerror`.
+- **Notas para el siguiente agente:** Al integrar la rama de Codex de Nivel 5, aplicar en `MinibusScene.ts` el mismo ajuste de ciclo de vida de `HudScene` que en `LevelScene.ts` (evitar `this.scene.stop('HudScene')` durante `restart()` para que el HUD táctil permanezca visible tras `R`/`↻` también en Nivel 5).
+
+## Fase 5 — Integración del HUD del Minibús (Codex / GPT-6)
+- **Tarea:** Conservar el HUD de Antigravity al reiniciar con R o ↻, detenerlo al salir y probar los toques tras volver al Nivel 5.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] fix(nivel5): conservar los controles táctiles al reiniciar el minibús`)
+- **Cambios clave:** Integrado `8500bb6` de [AG/Gemini-4-Hydrogen]. En `MinibusScene.ts`, Codex conserva la escena de controles al reiniciar y la detiene al salir al menú. Se ampliaron las pruebas de `tests/mobile-controls.spec.ts` sin cambiar los atajos de teclado.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 42/42 pruebas. Se probaron reinicios con ↻ y R, cambio de un solo carril por toque, turbo y retorno al nivel en 844×390. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Continuar la prioridad 3 de 4B comprobando también la inversión de los botones táctiles.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Móvil): Probar el botón de repetir del panel de derrota en un dispositivo táctil y comprobar que las acciones del viaje anterior no se repiten.

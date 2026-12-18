@@ -3,6 +3,12 @@ import { LEVEL_ORDER, LEVELS } from '../data/levels';
 import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes } from '../utils/fullRun';
+import {
+  cycleMobileModePreference,
+  getMobileModePreference,
+  isAutoShootPreferenceEnabled,
+  isMobileControlsEnabled
+} from '../utils/mobile';
 import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
 
 export class MenuScene extends Phaser.Scene {
@@ -90,14 +96,14 @@ export class MenuScene extends Phaser.Scene {
 
     this.createFullRunCard(width, 366, cardWidth, leftX, btnX);
 
-    this.add
-      .text(
-        width / 2,
-        height - 58,
-        'Controles: A/D = Mover/Carril | Espacio = Saltar/Turbo | Shift/K = Dash | J/F = Disparar | R = Reiniciar',
-        { fontSize: '11px', color: '#8b949e' }
-      )
+    const controlsText = this.add
+      .text(width / 2, height - 58, this.getControlsSummary(), {
+        fontSize: '11px',
+        color: '#8b949e'
+      })
       .setOrigin(0.5);
+
+    this.createMobileToggle(width - 110, 44, controlsText);
 
     this.add
       .text(
@@ -129,8 +135,53 @@ export class MenuScene extends Phaser.Scene {
       elapsedMs: 0,
       minionCount: 0,
       fullRun: false,
-      fullRunTotalMs: 0
+      fullRunTotalMs: 0,
+      mobileControlsVisible: isMobileControlsEnabled(),
+      mobileAutoShoot: isMobileControlsEnabled() && isAutoShootPreferenceEnabled()
     };
+  }
+
+  private getControlsSummary(): string {
+    if (isMobileControlsEnabled()) {
+      return 'Móvil: ◀ MOVER ▶ + SALTAR + DASH (Auto-disparo) | Minibús: ◀ IZQ / DER ▶ + ⚡ TURBO';
+    }
+    return 'Controles: A/D = Mover/Carril | Espacio = Saltar/Turbo | Shift/K = Dash | J/F = Disparar | R = Reiniciar';
+  }
+
+  private createMobileToggle(
+    x: number,
+    y: number,
+    controlsText: Phaser.GameObjects.Text
+  ): void {
+    const pill = this.add
+      .rectangle(x, y, 168, 30, 0x161b22)
+      .setStrokeStyle(1.5, 0x58a6ff, 0.85)
+      .setInteractive({ useHandCursor: true });
+    const label = this.add
+      .text(x, y, '', { fontSize: '11px', fontStyle: 'bold', color: '#f0f6fc' })
+      .setOrigin(0.5);
+
+    const syncLabel = (): void => {
+      const pref = getMobileModePreference();
+      const active = isMobileControlsEnabled();
+      const modeTag = pref === 'auto' ? 'AUTO' : pref === 'on' ? 'ON' : 'OFF';
+      label.setText(`📱 MÓVIL: ${modeTag}`);
+      pill.setStrokeStyle(1.5, active ? 0x00f5d4 : 0x30363d, 0.9);
+      label.setColor(active ? '#00f5d4' : '#8b949e');
+      controlsText.setText(this.getControlsSummary());
+      if (window.__GAME_DEBUG__) {
+        window.__GAME_DEBUG__.mobileControlsVisible = active;
+        window.__GAME_DEBUG__.mobileAutoShoot = active && isAutoShootPreferenceEnabled();
+      }
+    };
+
+    syncLabel();
+    pill.on('pointerover', () => pill.setFillStyle(0x1f2937));
+    pill.on('pointerout', () => pill.setFillStyle(0x161b22));
+    pill.on('pointerdown', () => {
+      cycleMobileModePreference();
+      syncLabel();
+    });
   }
 
   private createFullRunCard(

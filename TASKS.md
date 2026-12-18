@@ -73,8 +73,9 @@
 - [ ] [AG] **5H · Auditoría e integración** (tras 5G). Revisar identidad visual con los niveles 1–2 en progreso, tres controles, accesibilidad de avisos, rendimiento y verify antes de integrar.
 
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
-- [ ] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas 2–3 botones con auto-disparo / asistencia táctil y en Nivel 5 vertical `IZQ` + `DER` + `TURBO`, layout responsivo para pantalla de celular, multi-touch y cero regresión en controles de teclado PC)
-- [ ] [OC] Adaptar `MenuScene` y `HudScene` para pantallas móviles pequeñas (tarjetas táctiles grandes, tipografía legible, safe-area y botón rápido de reinicio/pausa sin solapamientos)
+- [x] [REVIEW] [CODEX/gpt-6] **Integración de controles táctiles en el Minibús.** Conservar el HUD de Antigravity al reiniciar con `R` o `↻`, detenerlo al salir y probar que cada toque cambia un solo carril tras reiniciar y volver a entrar en el Nivel 5.
+- [x] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas deslizador unificado `◀ MOVER ▶` + `SALTAR` + `DASH` con **Auto-Disparo Inteligente** en `AutoAim.ts`; en Nivel 5 vertical `◀ IZQ` + `DER ▶` + `⚡ TURBO`, `activePointers: 4` multi-touch, `safe-area`, botones rápidos `↻`/`☰`, overlay táctil `HudOverlay.ts`, toggle `📱 MÓVIL: AUTO/ON/OFF` en `MenuScene` y cero regresión en controles de teclado PC)
+- [ ] [OC] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
 
 ## Fase 6: Mejora Visual de Trampas y Pipeline de Sprites Externos (Nano Banana)
 - [ ] [OC] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
@@ -86,7 +87,7 @@
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 > Al cerrar cada iteración del loop (en especial al revisar Nivel 1 y Nivel 2), los agentes deben proponer aquí **1–2 mejoras concretas** que el Arquitecto (`[AG]`) o el usuario podrán promover a tareas oficiales `[ ] [OC]`, `[ ] [HERMES]`, `[ ] [CODEX]` o `[ ] [AG]`.
 > Formato: `- [PROPUESTA][<PREFIJO>/<modelo>] (<área>): <descripción breve y verificable>` (ej.: `[HERMES/Nous-Welcome]`, `[OC/deepseek-v4.1-flash-free]`, `[CODEX/gpt-5.4-codex]`, `[AG/Gemini-4-Neon]`).
-- [PROPUESTA][AG/Gemini-4-Neon] (Mobile / Plataformas): Añadir modo opcional **Auto-Disparo Inteligente** en pantallas táctiles (dispara automáticamente al detectar enemigo/boss al frente) para reducir los botones en móvil a solo 2–3 (`IZQ/DER` o `SALTO` + `DASH`).
+- [PROPUESTA][AG/Gemini-4-Neon] (Mobile / Plataformas): *(Completada en Fase 5 `[AG]`)* Añadir modo opcional **Auto-Disparo Inteligente** en pantallas táctiles (dispara automáticamente al detectar enemigo/boss al frente) para reducir los botones en móvil a solo 2–3 (`IZQ/DER` o `SALTO` + `DASH`).
 - [PROPUESTA][AG/Gemini-4-Neon] (Visual / Trampas Nivel 1-2): *(Promovida a Fase 1B / Fase 2 `[CODEX]`)* Agregar destello de peligro y partículas ambientales a `MULTAS`, `TINTA DENSA` y `SELLO DENEGADO` para distinguir al instante trampas letales vs. zonas lentas en pantallas de celular.
 - [PROPUESTA][HERMES/Nous-Welcome] (HUD / Nivel 1): *(Promovida a Fase 1B `[HERMES]`)* Mostrar también la recompensa de tiempo del token dorado en el contador para que la ruta de riesgo/recompensa se entienda sin depender del texto flotante.
 - [PROPUESTA][HERMES/Nous-Welcome] (Controles / Nivel 1): *(Promovida a Fase 1B `[HERMES]`)* Añadir una práctica opcional de salto y Dash en el primer tramo con guía que desaparezca tras usarlos, como onboarding para jugadores que entran directo al nivel.
@@ -108,3 +109,4 @@
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Accesibilidad): Probar a 640×360 el aviso combinado de controles invertidos y siguiente botella para detectar solapes con el indicador de carril.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Retenes): Añadir una captura a 640×360 que compruebe que el globo de coima y el precio se leen sin tapar la libreta ni el carril de escape.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Resultados): Desglosar en meta los segundos perdidos por trancas y coimas, y comprobar el total contra el cronómetro de una ruta con ambos eventos.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Móvil): Probar el botón de repetir del panel de derrota en un dispositivo táctil y comprobar que las acciones del viaje anterior no se repiten.
