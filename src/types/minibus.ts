@@ -1,6 +1,24 @@
 export type MinibusLaneSignal = 'green' | 'yellow' | 'red';
 
+export interface MinibusVehicleDef {
+  y: number;
+  speed: number;
+  lane: number;
+  toLane: number;
+  changeMs: number;
+  warningMs: number;
+  slideMs: number;
+}
+
+export interface MinibusPotholeDef {
+  y: number;
+  lane: number;
+  slowMs: number;
+}
+
 export interface MinibusSignalDef {
+  cycleMs?: number;
+  phaseOffsetMs?: number;
   /** Y del mundo donde cruza la línea del semáforo (el minibús avanza hacia Y menor). */
   y: number;
   /** Estado de cada carril (índice 0..lanes-1): rojo multa, amarillo penaliza tiempo, verde seguro. */
@@ -45,6 +63,9 @@ export interface MinibusLevelConfig {
   maxHp: number;
   hitCooldownMs: number;
   yellowPenaltyMs: number;
+  vehicles: MinibusVehicleDef[];
+  potholes: MinibusPotholeDef[];
+  slowFactor: number;
   signals: MinibusSignalDef[];
   cones: MinibusConeDef[];
   retenes: MinibusRetenDef[];
@@ -63,6 +84,12 @@ export interface MinibusDebugFields {
   minibusTokens?: number;
   minibusTurboActive?: boolean;
   minibusTurboReady?: boolean;
+  minibusPhase?: string;
+  minibusSlowed?: boolean;
+  minibusVehiclesDodged?: number;
+  minibusVehicleHits?: number;
+  minibusPotholesBroken?: number;
+  minibusTraffic?: { x: number; y: number; warning: boolean }[];
   minibusSector?: string;
   minibusGreenStreak?: number;
   minibusSpeed?: number;

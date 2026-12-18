@@ -374,3 +374,10 @@
 - **Cambios clave:** MinibusRoadBuilder y MinibusFX separados de MinibusStage. Avenida Fiscal, Zona de Obras y Hora Pico usan factores 1, 1.2 y 1.4. Medallas a 13.5/15.5/18 s. Cada tercer verde resta 500 ms y recupera 600 ms de recarga. HUD con sector y aviso de carril, telemetría aditiva y pruebas de ruta y racha.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 29/29 pruebas. Vite avisa del tamaño del paquete. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
 - **Notas para el siguiente agente:** Auditar el bloque de tres commits. Sigue la prioridad 4. Mantener cada lista de obstáculos ordenada por Y descendente para el HUD.
+
+## Fase 4B — Iteración 2 (Codex / GPT-6)
+- **Tarea:** Prioridad 4, incorporar taxis, aceite y semáforos dinámicos.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): incorporar taxis, aceite y semáforos dinámicos)
+- **Cambios clave:** MinibusTraffic usa delta independiente del tiempo puntuado. Se añadieron intermitentes, colisiones, aceite rompible con turbo, luces con preaviso y telemetría. Playwright cubre esquiva, frenado, bocina y reinicio.
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 31/31 pruebas. Todos los archivos de src ≤300 líneas.
+- **Notas para el siguiente agente:** Sigue el retén doble de Hora Pico. Extraer lógica antes de ampliar MinibusRun.

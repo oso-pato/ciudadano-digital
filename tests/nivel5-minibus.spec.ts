@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MinibusRun } from '../src/entities/MinibusRun';
+import { signalPhase } from '../src/entities/MinibusTraffic';
 import { MINIBUS_CONFIG } from '../src/data/levelDefs/minibus';
 import type { GameDebugState } from '../src/types/game';
 
@@ -220,6 +221,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect([...sectors]).toEqual(['Avenida Fiscal', 'Zona de Obras', 'Hora Pico']);
     expect([...warnings]).toEqual(['PRÓXIMO: SEMÁFORO', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA']);
     expect(finalState.minibusGreenStreak).toBe(6);
+    expect(finalState.minibusVehiclesDodged).toBe(2);
     expect(finalState.playerHp).toBe(5);
     expect(finalState.minibusTickets).toBe(0);
     expect(finalState.minibusBribes).toBe(1);
@@ -257,4 +259,35 @@ test('el tercer verde descuenta medio segundo y recarga turbo, amarillo corta la
   expect(run.greenStreak).toBe(3);
   cross(3, 0);
   expect(run.greenStreak).toBe(0);
+});
+
+test('el taxi avisa y cambia, la bocina rompe el aceite y R restaura el tráfico', async ({ page }) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTraffic?.[0].warning);
+  const taxi = (await readState(page)).minibusTraffic![0];
+  expect(taxi.x).toBe(480);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSlowed);
+  const slow = await readState(page);
+  expect(slow.minibusTraffic![0].x).toBe(725);
+  expect(slow.minibusTraffic![0].y).toBeLessThan(taxi.y);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusPotholesBroken === 1);
+  expect((await readState(page)).minibusSlowed).toBe(false);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusVehiclesDodged === 1);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusPotholesBroken === 0);
+  const reset = await readState(page);
+  expect(reset.minibusVehiclesDodged).toBe(0);
+  expect(reset.minibusTraffic![0].x).toBe(480);
+  expect(reset.minibusSlowed).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('el semáforo avisa, rota y vuelve al estado inicial con el reloj de tráfico', () => {
+  const signal = MINIBUS_CONFIG.signals[1];
+  expect(signalPhase(signal, 0).warning).toBe(false);
+  expect(signalPhase(signal, 949).warning).toBe(true);
+  expect(signalPhase(signal, 950).lanes.indexOf('green')).toBe(2);
+  expect(signalPhase(signal, 3300).lanes).toEqual(signal.lanes);
 });

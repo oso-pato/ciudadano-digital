@@ -26,9 +26,18 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   hitCooldownMs: 700,
   yellowPenaltyMs: 350,
   // Semáforos de carril: rojo = multa, amarillo = +0.35s, verde = seguro.
+  vehicles: [
+    { y: 3920, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
+    { y: 2420, speed: 52, lane: 2, toLane: 1, changeMs: 9300, warningMs: 900, slideMs: 500 }
+  ],
+  slowFactor: 0.48,
+  potholes: [
+    { y: 3780, lane: 1, slowMs: 1500 },
+    { y: 1810, lane: 2, slowMs: 1200 }
+  ],
   signals: [
     { y: 3970, lanes: ['red', 'green', 'yellow'], label: 'AV. FISCAL' },
-    { y: 3530, lanes: ['green', 'yellow', 'red'], label: 'ADUANA' },
+    { y: 3530, cycleMs: 1100, phaseOffsetMs: 150, lanes: ['green', 'yellow', 'red'], label: 'ADUANA' },
     { y: 3090, lanes: ['red', 'green', 'yellow'], label: 'CRUCE FISCAL' },
     { y: 2470, lanes: ['yellow', 'red', 'green'], label: 'AV. TRÁMITE' },
     { y: 1930, lanes: ['green', 'yellow', 'red'], label: 'ÓVALO DEL SELLO' },

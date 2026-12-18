@@ -1,3 +1,4 @@
+import { MinibusTraffic, signalPhase } from './MinibusTraffic';
 import type {
   MinibusConeDef,
   MinibusLevelConfig,
@@ -69,6 +70,7 @@ export class MinibusRun {
   public invulnMs = 0;
   public hitFlashMs = 0;
 
+  readonly traffic: MinibusTraffic;
   public readonly signals: RuntimeSignal[];
   public readonly cones: RuntimeCone[];
   public readonly retenes: RuntimeReten[];
@@ -85,6 +87,7 @@ export class MinibusRun {
     this.y = config.startY;
     this.hp = config.maxHp;
     this.speedNow = config.cruiseSpeed;
+    this.traffic = new MinibusTraffic(config);
     this.signals = config.signals.map((def) => ({ def, resolved: false }));
     this.cones = config.cones.map((def) => ({ def, resolved: false }));
     this.retenes = config.retenes.map((def) => ({ def, resolved: false, bribed: false }));
@@ -127,6 +130,7 @@ export class MinibusRun {
     const bribed = this.tryBribe();
     const turboStarted = this.turboCooldownMs <= 0 && this.turboTimerMs <= 0;
     if (turboStarted) {
+      this.traffic.clearOil();
       this.turboTimerMs = this.config.turboDurationMs;
       this.turboCooldownMs = this.config.turboCooldownMs;
       if (!bribed) this.events.push({ type: 'turbo', x: this.x, y: this.y });
@@ -149,9 +153,12 @@ export class MinibusRun {
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
 
     const turboFactor = this.turboActive ? this.config.turboMultiplier : 1;
-    this.speedNow = this.config.cruiseSpeed * this.sector.speedFactor * turboFactor;
+    this.speedNow = this.config.cruiseSpeed * this.sector.speedFactor * turboFactor * (this.traffic.slowMs ? this.config.slowFactor : 1);
     this.y -= this.speedNow * dt;
 
+    const hits = this.traffic.hits;
+    this.traffic.update(this, deltaMs);
+    if (hits !== this.traffic.hits) this.addDamage(1);
     this.resolveSignals();
     this.resolveCones();
     this.resolveRetenes();
@@ -183,7 +190,7 @@ export class MinibusRun {
     const reten = this.retenes.find(row => !row.resolved && !row.bribed)?.def;
     const next = Math.max(signal?.y ?? -1, cone?.y ?? -1, reten?.y ?? -1);
     if (signal && signal.y === next) {
-      return `PRÓXIMO: SEMÁFORO • CARRIL ${signal.lanes.indexOf('green') + 1}`;
+      return `PRÓXIMO: SEMÁFORO • CARRIL ${signalPhase(signal, this.traffic.clock).lanes.indexOf('green') + 1}`;
     }
     if (cone && cone.y === next) return `PRÓXIMO: OBRA • EVITA CARRIL ${cone.lane + 1}`;
     if (!reten) return '';
@@ -224,7 +231,7 @@ export class MinibusRun {
     for (const signal of this.signals) {
       if (signal.resolved || this.y > signal.def.y + CROSS_TOLERANCE) continue;
       signal.resolved = true;
-      const state = signal.def.lanes[this.laneIndex] ?? 'green';
+      const state = signalPhase(signal.def, this.traffic.clock).lanes[this.laneIndex] ?? 'green';
       if (state !== 'green') this.greenStreak = 0;
       if (state === 'red') {
         this.tickets += 1;

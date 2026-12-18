@@ -6,6 +6,18 @@ import { createTexture } from './WorldTextures';
  * minibús, semáforos de carril, conos de desvío, retén policial y recibos.
  */
 export function generateMinibusTextures(scene: Phaser.Scene): void {
+  createTexture(scene, 'taxi', 54, 80, g => {
+    g.fillStyle(0x090e17).fillRoundedRect(0, 4, 54, 72, 9);
+    g.fillStyle(0xffbe32).fillRoundedRect(4, 0, 46, 79, 10);
+    g.fillStyle(0x203953).fillRoundedRect(8, 12, 38, 18, 5).fillRect(9, 55, 36, 12);
+    for (let i = 0; i < 7; i++) g.fillRect(6 + i * 6, 36 + i % 2 * 6, 6, 6);
+    g.fillStyle(0xf43f5e).fillRect(9, 71, 11, 5).fillRect(34, 71, 11, 5);
+  });
+  createTexture(scene, 'oil', 102, 50, g => {
+    g.fillStyle(0x070916).fillEllipse(50, 25, 98, 46);
+    g.lineStyle(3, 0xbb88ff).strokeEllipse(50, 25, 98, 46);
+    g.fillStyle(0x57dae8).fillEllipse(30, 16, 24, 5).fillEllipse(65, 32, 19, 4);
+  });
   createTexture(scene, 'minibus', 58, 86, (g) => {
     // Ruedas laterales
     g.fillStyle(0x0d1117, 1);

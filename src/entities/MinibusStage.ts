@@ -1,3 +1,4 @@
+import { signalPhase } from './MinibusTraffic';
 import Phaser from 'phaser';
 import { buildRoad } from './MinibusRoadBuilder';
 import { playMinibusFX } from './MinibusFX';
@@ -20,6 +21,8 @@ interface RetenView {
  * engañosa, semáforos por carril, retenes, recibos y el minibús.
  */
 export class MinibusStage {
+  private readonly cars;
+  private readonly holes;
   public readonly bus: Phaser.GameObjects.Image;
   private readonly signalLights: Phaser.GameObjects.Image[][] = [];
   private readonly tokenSprites: Phaser.GameObjects.Image[] = [];
@@ -30,6 +33,13 @@ export class MinibusStage {
     private readonly config: MinibusLevelConfig
   ) {
     buildRoad(scene, config);
+    this.cars = config.vehicles.map(def => ({
+      body: scene.add.image(0, 0, 'taxi').setDepth(20),
+      lamp: scene.add.text(0, 0, def.toLane > def.lane ? '▶' : '◀', {
+        color: '#ffcf33', fontSize: '24px', backgroundColor: '#161925'
+      }).setOrigin(0.5).setDepth(21)
+    }));
+    this.holes = config.potholes.map(def => scene.add.image(this.laneX(def.lane), def.y, 'oil').setDepth(7));
     this.buildSignals();
     this.buildCones();
     this.buildRetenes();
@@ -41,6 +51,13 @@ export class MinibusStage {
   }
 
   public sync(run: MinibusRun, timeMs: number): void {
+    run.traffic.vehicles.forEach(({ x, y, warning, def }, i) => {
+      const { body, lamp } = this.cars[i];
+      body.setPosition(x, y);
+      lamp.setPosition(x + Math.sign(def.toLane - def.lane) * 34, y + 24)
+        .setVisible(warning && run.traffic.clock % 250 < 170);
+    });
+    run.traffic.holes.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
     this.bus.setPosition(run.x, run.y);
     const targetX = this.config.lanes[run.laneIndex] ?? 480;
     this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * 0.09, -10, 10));
@@ -48,6 +65,7 @@ export class MinibusStage {
     this.bus.setScale(run.turboActive ? 1.05 : 1);
     if (run.turboActive) this.bus.setTint(0x7ff7ea);
     else if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
+    else if (run.traffic.slowMs) this.bus.setTint(0xbb88ff);
     else this.bus.clearTint();
 
     for (let i = 0; i < this.tokenSprites.length; i += 1) {
@@ -63,8 +81,16 @@ export class MinibusStage {
       const lights = this.signalLights[i];
       const signal = run.signals[i];
       if (!lights || !signal) continue;
-      const alpha = signal.resolved ? 0.35 : 1;
-      for (const lamp of lights) lamp.setAlpha(alpha);
+      if (signal.resolved) {
+        for (const lamp of lights) lamp.setAlpha(0.35);
+        continue;
+      }
+      if (!signal.def.cycleMs) continue;
+      const phase = signalPhase(signal.def, run.traffic.clock);
+      lights.forEach((lamp, lane) => {
+        lamp.setTexture(`minibus_light_${phase.lanes[lane]}`);
+        lamp.setAlpha(phase.warning && run.traffic.clock % 150 < 75 ? 0.4 : 1);
+      });
     }
     for (let i = 0; i < this.retenViews.length; i += 1) {
       const view = this.retenViews[i];
@@ -102,7 +128,7 @@ export class MinibusStage {
         const state = signal.lanes[laneIndex] ?? 'green';
         this.scene.add
           .rectangle(laneX, signal.y - 30, 88, 50, 0x0d1117, 0.6)
-          .setStrokeStyle(1.5, SIGNAL_COLORS[state], 0.85)
+          .setStrokeStyle(1.5, signal.cycleMs ? 0xddeeff : SIGNAL_COLORS[state], 0.85)
           .setDepth(13);
         return this.scene.add
           .image(laneX, signal.y - 30, `minibus_light_${state}`)
