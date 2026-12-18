@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MinibusRun } from '../src/entities/MinibusRun';
 import { signalPhase } from '../src/entities/MinibusTraffic';
-import { MINIBUS_CONFIG } from '../src/data/levelDefs/minibus';
+import { MINIBUS_CONFIG, MINIBUS_LEVEL } from '../src/data/levelDefs/minibus';
 import type { GameDebugState } from '../src/types/game';
 
 async function readState(page: Page): Promise<GameDebugState> {
@@ -184,11 +184,15 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     const deadline = Date.now() + 44_000;
     const sectors = new Set<string>();
     const warnings = new Set<string>();
+    const routes = new Set<string>();
     let paid = false;
     let siren = false;
     let finished = false;
     while (Date.now() < deadline) {
       const st = await readState(page);
+      for (const car of st.minibusTraffic ?? []) {
+        if (car.warning && car.route) routes.add(car.route);
+      }
       if (st.minibusCheckpointResult === 'paid') paid = true;
       if (st.minibusSiren) siren = true;
       if (st.minibusSector) sectors.add(st.minibusSector);
@@ -240,7 +244,9 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect(finalState.minibusExpress).toBe(1);
     expect(finalState.minibusGreenStreak).toBe(6);
     expect(finalState.minibusDrinks).toBe(0);
-    expect(finalState.minibusVehiclesDodged).toBe(2);
+    expect([...routes]).toEqual(['21', '42']);
+    expect(finalState.minibusVehiclesDodged).toBe(MINIBUS_CONFIG.vehicles.length);
+    expect(finalState.minibusVehicleHits).toBe(0);
     expect(finalState.playerHp).toBe(5);
     expect(finalState.minibusTickets).toBe(0);
     expect(finalState.minibusBribes).toBe(1);
@@ -248,8 +254,38 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect(finalState.minibusSignalsPassed).toBe(MINIBUS_CONFIG.signals.length);
     expect(finalState.minibusDistancePct).toBe(100);
     expect(finalState.elapsedMs).toBeGreaterThan(5000);
+    expect(finalState.elapsedMs).toBeLessThanOrEqual(MINIBUS_LEVEL.targetTimes.goldMs);
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.status === 'playing');
+    expect((await readState(page)).minibusVehiclesDodged).toBe(0);
     expect(errors).toEqual([]);
   });
+});
+
+test('el trufi 21 avisa a la vista, disputa el carril una sola vez y se restablece con R', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTraffic?.some(c => c.route === '21' && c.warning));
+  const before = await readState(page);
+  const rival = before.minibusTraffic!.find(c => c.route === '21')!;
+  expect(rival.kind).toBe('trufi');
+  expect(rival.x).toBe(480);
+  expect(rival.toLane).toBe(1);
+  expect(before.playerY - rival.y).toBeLessThan(320);
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('trufi-21.png') });
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTraffic?.some(c => c.route === '21' && c.turning));
+  const turning = await readState(page);
+  expect(turning.minibusVehicleHits).toBe(0);
+  await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerY ?? Infinity) < 2660);
+  const after = await readState(page);
+  expect(after.minibusVehicleHits).toBe(1);
+  expect(after.playerHp).toBe(turning.playerHp - 1);
+  expect(after.minibusVehiclesDodged).toBe(1);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusVehicleHits === 0);
+  expect((await readState(page)).minibusTraffic?.every(c => !c.warning && !c.turning)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('el tercer verde descuenta medio segundo y recarga turbo, amarillo corta la racha', () => {

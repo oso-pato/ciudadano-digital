@@ -15,19 +15,24 @@ export class MinibusRushFX {
     if (run.status !== 'playing') return;
     const time = run.traffic.clock;
     if (run.turboActive || run.sector === this.config.sectors.at(-1)) {
-      g.lineStyle(2, run.turboActive ? 0x74fff2 : 0xffc375, 0.66);
       for (let i = 0; i < 18; i++) {
         const x = i % 2 ? 850 - (i * 31 % 88) : 110 + (i * 31 % 88);
         const y = run.y - 440 + (time * (run.turboActive ? 1 : 0.6) + i * 113) % 720;
-        g.lineBetween(x, y, x, y + (run.turboActive ? 80 : 38));
+        const length = (run.turboActive ? 58 : 28) + i % 4 * 7;
+        g.fillStyle(run.turboActive ? 0x74fff2 : 0xffc375, 0.66).fillRect(x, Math.round(y), 2, length);
+        g.fillStyle(0xfff6db, 0.8).fillRect(x, Math.round(y) + length, 2, 6);
       }
     }
     const steer = Math.sign(this.config.lanes[run.laneIndex] - run.x);
     for (let i = 0; i < 7; i++) {
       const age = (time / 340 + i / 7) % 1;
       const x = run.x + (i % 2 ? 16 : -16) - steer * age * 62;
-      g.fillStyle(run.turboActive ? 0x53ffe1 : 0xc2cdda, (1 - age) * (steer ? 0.8 : 0.46));
-      g.fillCircle(x, run.y + 41 + age * (run.turboActive ? 90 : 43), 3 + age * 6);
+      const dust = run.hazards.surface && run.hazards.surface !== 'oil';
+      const tint = dust ? (i % 2 ? 0xd49b6b : 0xf3dba5) : run.turboActive ? 0x53ffe1 : 0xc2cdda;
+      const size = 4 + Math.floor(age * 4) * 2;
+      const drift = dust ? (i % 2 ? 1 : -1) * age * 34 : 0;
+      g.fillStyle(tint, (1 - age) * (dust || steer ? 0.9 : 0.46));
+      g.fillRect(Math.round(x + drift), Math.round(run.y + 41 + age * (run.turboActive ? 90 : 43)), size, size);
     }
 
     const patrol = run.siren;

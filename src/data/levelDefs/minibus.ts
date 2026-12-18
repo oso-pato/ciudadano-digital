@@ -29,9 +29,12 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
     { brand: 'pacena', y: 3330, lane: 2, bonusMs: 800, durationMs: 2400, driftPx: 52, skidDirection: 1, warningPx: 340 },
     { brand: 'huari', y: 2960, lane: 0, bonusMs: 1100, durationMs: 3000, driftPx: 68, skidDirection: -1, warningPx: 340 }
   ],
+  trafficStartPx: 430,
   vehicles: [
-    { y: 3840, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
-    { y: 2420, speed: 52, lane: 2, toLane: 1, changeMs: 9300, warningMs: 900, slideMs: 500 }
+    { kind: 'taxi', y: 3810, speed: 54, lane: 1, toLane: 2, warningPx: 300, warningMs: 720, slideMs: 440 },
+    { kind: 'trufi', route: '21', y: 2900, speed: 45, lane: 1, toLane: 0, warningPx: 300, warningMs: 680, slideMs: 420 },
+    { kind: 'taxi', y: 1990, speed: 60, lane: 2, toLane: 1, warningPx: 300, warningMs: 660, slideMs: 400 },
+    { kind: 'trufi', route: '42', y: 953, speed: 48, lane: 1, toLane: 2, warningPx: 310, warningMs: 540, slideMs: 360 }
   ],
   slowFactor: 0.48,
   potholes: [
@@ -94,9 +97,9 @@ export const MINIBUS_LEVEL: LevelDefinition = {
   spawnX: MINIBUS_CONFIG.lanes[1] ?? 480,
   spawnY: MINIBUS_CONFIG.startY,
   targetTimes: {
-    goldMs: 13500,
-    silverMs: 15500,
-    bronzeMs: 18000
+    goldMs: 12500,
+    silverMs: 14500,
+    bronzeMs: 17000
   },
   platforms: [],
   hazards: [],

@@ -1,14 +1,18 @@
 export type MinibusLaneSignal = 'green' | 'yellow' | 'red';
 
-export interface MinibusVehicleDef {
+export type MinibusVehicleDef = (
+  | { kind: 'taxi'; route?: never }
+  | { kind: 'trufi'; route: '21' | '42' }
+) & {
+  /** Posición de salida. El vehículo arranca al acercarse el jugador. */
   y: number;
   speed: number;
   lane: number;
   toLane: number;
-  changeMs: number;
+  warningPx: number;
   warningMs: number;
   slideMs: number;
-}
+};
 
 export interface MinibusPotholeDef {
   kind: 'oil' | 'pothole' | 'calamina' | 'asphalt';
@@ -92,6 +96,7 @@ export interface MinibusLevelConfig {
   maxHp: number;
   hitCooldownMs: number;
   yellowPenaltyMs: number;
+  trafficStartPx: number;
   vehicles: MinibusVehicleDef[];
   potholes: MinibusPotholeDef[];
   slowFactor: number;
@@ -134,7 +139,10 @@ export interface MinibusDebugFields {
   minibusVehiclesDodged?: number;
   minibusVehicleHits?: number;
   minibusPotholesBroken?: number;
-  minibusTraffic?: { x: number; y: number; warning: boolean }[];
+  minibusTraffic?: {
+    x: number; y: number; warning: boolean;
+    kind?: MinibusVehicleDef['kind']; route?: string; turning?: boolean; toLane?: number;
+  }[];
   minibusSector?: string;
   minibusGreenStreak?: number;
   minibusSpeed?: number;

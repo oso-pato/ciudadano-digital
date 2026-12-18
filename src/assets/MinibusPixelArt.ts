@@ -117,6 +117,67 @@ function paintTaxi(ctx: Canvas) {
   p(cream, 11, 35, 5, 2);
 }
 
+/** Minibuses de línea. El letrero del techo permite distinguirlos también sin color. */
+export function paintTrufi(ctx: Canvas, route: '21' | '42') {
+  const p = pixels(ctx);
+  const [body, shade, edge] = route === '21'
+    ? ['#e54c42', '#8d283a', '#ff9d65'] : ['#1aa78d', '#115168', '#73edc2'];
+  p(ink, 5, 0, 22, 48);
+  p(ink, 3, 2, 26, 44);
+  for (const x of [1, 28]) {
+    for (const y of [8, 33]) p(ink, x, y, 3, 10);
+  }
+  p(shade, 4, 3, 24, 42);
+  p(body, 5, 2, 22, 42);
+  p(edge, 6, 1, 20, 2);
+  p(cream, 5, 5, 22, 34);
+  p(ink, 6, 6, 20, 11);
+  p('#26415d', 7, 7, 18, 9);
+  // Conductor, acompañante y reflejos del parabrisas.
+  for (const x of [9, 19]) {
+    p(ink, x, 11, 5, 5);
+    p('#ce8550', x + 1, 12, 3, 3);
+    p('#4e322c', x, 11, 5, 2);
+  }
+  p('#5198b9', 7, 7, 18, 2);
+  for (let i = 0; i < 4; i++) p('#90d2d6', 23 - i, 7 + i, 1, 2);
+  for (const x of [0, 28]) {
+    p(ink, x, 13, 4, 5);
+    p(body, x + 1, 14, 2, 2);
+  }
+  for (const x of [5, 23]) {
+    p(cream, x, 3, 4, 2);
+    p(ink, x, 17, 4, 19);
+    for (const y of [18, 24, 30]) {
+      p('#386581', x + 1, y, 2, 5);
+      p('#7bb6c7', x + 1, y, 1, 3);
+    }
+    p(gold, x, 36, 4, 2);
+    p(ink, x, 42, 4, 4);
+    p('#ff5445', x, 42, 4, 2);
+    p(gold, x, 44, 4, 1);
+  }
+  p(body, 9, 17, 14, 20);
+  for (const x of [10, 13, 16, 19]) p(edge, x, 18, 1, 18);
+  for (const y of [19, 34]) p(ink, 8, y, 16, 1);
+  p(ink, 7, 21, 18, 12);
+  p('#182137', 8, 22, 16, 10);
+  const digits = {
+    '1': ['010', '110', '010', '010', '111'],
+    '2': ['111', '001', '111', '100', '111'],
+    '4': ['101', '101', '111', '001', '001']
+  };
+  const number = route === '21' ? [digits[2], digits[1]] : [digits[4], digits[2]];
+  number.forEach((rows, n) => rows.forEach((row, y) => {
+    for (let x = 0; x < 3; x++) if (row[x] === '1') p(gold, 9 + n * 8 + x * 2, 22 + 2 * y, 2, 2);
+  }));
+  p(ink, 6, 37, 20, 5);
+  p('#355978', 7, 38, 18, 3);
+  p('#92c8d8', 8, 38, 11, 1);
+  p(cream, 13, 43, 6, 2);
+  p('#8796ac', 6, 46, 20, 1);
+}
+
 function paintHole(ctx: Canvas, oil: boolean) {
   const p = pixels(ctx);
   const rim = oil ? '#b479ee' : '#edb552';

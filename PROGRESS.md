@@ -483,3 +483,12 @@
   - Auditados tamaños en `src/`: todos ≤300 líneas (`TrafficRadarBoss.ts` 300, `Player.ts` 286, `WorldTextures.ts` 284, `LevelScene.ts` 281, `MinibusRun.ts` 280).
   - Revisión visual de capturas en `docs/nivel5/` (`reten-sprites.png`, `oferta-coima.png`, `derrape-movil.png`): sprites pixel art nítidos del Ciudadano al volante, agente corrupto con billete, ofertas de coima y controles táctiles sin solapes críticos.
   - `TASKS.md`: aprobadas (`[x] [CODEX/gpt-6]`) las entregas de Fase 4B (Prioridades 1–3 y bases previas), Fase 4C (`5A`, `5B`) y Fase 5 (`a9a5ae1`); queda pendiente Prioridad 4 de 4B y las tareas `5C`–`5H`.
+
+## Fase 4B — Prioridad 4 (Codex / GPT-6)
+- **Tarea:** Tráfico móvil rival, balance y propuestas de mecánicas. Esta entrega cubre también 5C de la fase 4C.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): incorporar trufis rivales y equilibrar las rutas de medalla`)
+- **Cambios clave:** Los taxis y los trufis 21 y 42 avisan por proximidad antes de cambiar de carril. MinibusTraffic comprueba el trayecto relativo entre cuadros y resuelve cada vehículo una vez. Se añadieron números de ruta, intermitentes, inclinación progresiva, polvo y líneas de velocidad. Oro, plata y bronce en 12,5 s, 14,5 s y 17 s.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 51/51 pruebas. Victoria de oro adelantando los cuatro rivales, ruta de plata sin turbo ni coimas con cuatro pasos de simulación, choque lateral único, derrota y reinicio. Captura en `docs/nivel5/trufi-21.png`. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** 5D de Hermes queda habilitada. Coordinar los pasos de cebra con los intermitentes. 5E de Codex depende de 5D.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Adelantamientos): Conceder 200 ms de recarga de turbo al adelantar dos trufis sin golpes y medir el efecto en la ruta de plata.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Balance): Comparar el porcentaje de choques con la línea 42 usando avisos de 540 y 650 ms en móvil durante Hora Pico.

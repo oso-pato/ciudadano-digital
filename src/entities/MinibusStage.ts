@@ -25,6 +25,8 @@ export class MinibusStage {
   private readonly cars;
   private readonly bottles;
   private readonly holes;
+  private lastBusX: number;
+  private lastTick = 0;
   public readonly bus: Phaser.GameObjects.Image;
   private readonly signalLights: Phaser.GameObjects.Image[][] = [];
   private readonly expressLabels = new Map<Phaser.GameObjects.Image, Phaser.GameObjects.Text>();
@@ -38,12 +40,13 @@ export class MinibusStage {
     this.rush = new MinibusRushFX(scene, config);
     this.skid = new MinibusSkidFX(scene);
     buildRoad(scene, config);
-    this.cars = config.vehicles.map(def => ({
-      body: scene.add.image(0, 0, 'taxi').setDepth(20),
-      lamp: scene.add.text(0, 0, def.toLane > def.lane ? '▶' : '◀', {
-        color: '#ffcf33', fontSize: '24px', backgroundColor: '#161925'
-      }).setOrigin(0.5).setDepth(21)
-    }));
+    this.cars = config.vehicles.map(def => {
+      const key = def.kind === 'trufi' ? `trufi_${def.route}` : 'taxi';
+      return {
+        body: scene.add.image(0, 0, key).setDepth(20),
+        lamp: scene.add.image(0, 0, 'trufi_indicator').setFlipX(def.toLane < def.lane).setDepth(21)
+      };
+    });
     this.holes = config.potholes.map(def => {
       const x = this.laneX(def.lane);
       return def.lengthPx
@@ -67,11 +70,16 @@ export class MinibusStage {
     this.bus = scene.add
       .image(config.lanes[centerLane] ?? 480, config.startY, 'minibus')
       .setDepth(30);
+    this.lastBusX = this.bus.x;
   }
 
   public destroy(): void {
     this.rush.destroy();
     this.skid.destroy();
+    for (const { body, lamp } of this.cars) {
+      body.destroy();
+      lamp.destroy();
+    }
   }
 
   public sync(run: MinibusRun, timeMs: number): void {
@@ -79,11 +87,13 @@ export class MinibusStage {
     run.drinks.bottles.forEach(({ resolved, def }, i) => {
       this.bottles[i].setVisible(!resolved).setY(def.y + Math.round(3 * Math.sin(timeMs / 135)));
     });
-    run.traffic.vehicles.forEach(({ x, y, warning, def }, i) => {
+    run.traffic.vehicles.forEach(({ x, y, warning, def, turn, signalAt, resolved }, i) => {
       const { body, lamp } = this.cars[i];
-      body.setPosition(x, y);
-      lamp.setPosition(x + Math.sign(def.toLane - def.lane) * 34, y + 24)
-        .setVisible(warning && run.traffic.clock % 250 < 170);
+      const side = Math.sign(def.toLane - def.lane);
+      body.setPosition(Math.round(x), Math.round(y)).setAngle(side * 14 * Math.sin(Math.PI * turn));
+      lamp.setPosition(Math.round(x + side * 47), Math.round(y + 24))
+        .setVisible(!resolved && (warning || (turn > 0 && turn < 1)))
+        .setAlpha((run.traffic.clock - signalAt) % 240 < 150 ? 1 : 0.45);
     });
     run.hazards.patches.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
     const rolling = Math.floor(run.traffic.clock / 115) % 2;
@@ -91,9 +101,14 @@ export class MinibusStage {
     if (this.bus.texture.key !== BUS_FRAMES[frame]) this.bus.setTexture(BUS_FRAMES[frame]);
     const bump = run.hazards.slowMs ? Math.sin(run.traffic.clock / 18) * 3 : 0;
     this.bus.setPosition(Math.round(run.x), Math.round(run.y + bump));
-    const targetX = this.config.lanes[run.laneIndex] ?? 480;
-    const lean = run.drinks.inverted ? 0.24 : 0.09;
-    this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * lean, -15, 15));
+    const dt = run.traffic.clock - this.lastTick;
+    if (dt > 0) {
+      const lean = run.drinks.inverted ? -run.drinks.drift * 0.24 : (run.x - this.lastBusX) * 10 / dt;
+      const target = Phaser.Math.Clamp(lean, -15, 15);
+      this.bus.setAngle(target + (this.bus.angle - target) * Math.exp(-dt / 50));
+      this.lastTick = run.traffic.clock;
+      this.lastBusX = run.x;
+    }
     this.skid.sync(run, this.bus.rotation);
     this.bus.setAlpha(run.invulnMs > 0 && Math.floor(timeMs / 75) % 2 === 0 ? 0.45 : 1);
 

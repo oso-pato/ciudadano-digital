@@ -119,6 +119,8 @@ export class MinibusRun {
     }
 
     this.drinks.tick(deltaMs);
+    const previousX = this.x;
+    const previousY = this.y;
     const targetX = (this.config.lanes[this.laneIndex] ?? 480) + this.drinks.drift;
     const maxStep = LANE_STEP_PX_PER_SEC * dt;
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
@@ -128,9 +130,12 @@ export class MinibusRun {
     const road = this.hazards.update(deltaMs, fromY, this.y - CROSS_TOLERANCE, this.laneIndex, this.turboActive);
     if (road) this.events.push({ ...road, x: this.x });
 
-    const hits = this.traffic.hits;
-    this.traffic.update(this, deltaMs);
-    if (hits !== this.traffic.hits) this.addDamage(1);
+    const collision = this.traffic.update(this, deltaMs, previousX, previousY);
+    if (collision) {
+      this.addDamage(1);
+      const rival = collision.kind === 'trufi' ? `TRUFI ${collision.route}` : 'TAXI';
+      this.events.push({ type: 'collision', rival, x: this.x, y: this.y });
+    }
     this.resolveSignals();
     this.resolveCones();
     this.resolveBarriers();

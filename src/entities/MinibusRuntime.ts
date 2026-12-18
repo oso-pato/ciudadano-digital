@@ -42,6 +42,7 @@ export interface MinibusRoadEvent {
 
 export type MinibusEvent =
   | (MinibusRoadEvent & { x: number })
+  | { type: 'collision'; rival: string; x: number; y: number }
   | { type: 'drink'; brand: string; bonusMs: number; x: number; y: number }
   | { type: 'streak'; x: number; y: number }
   | { type: 'turbo'; x: number; y: number }

@@ -6,6 +6,12 @@ import type { MinibusEvent, MinibusRun } from './MinibusRun';
 
 export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, event: MinibusEvent): void {
   switch (event.type) {
+    case 'collision':
+      SoundFX.getInstance().playHitstop();
+      spawnFloatingText(scene, event.x, event.y - 76, `¡CHOQUE! ${event.rival}`, '#ff9851');
+      spawnBurst(scene, event.x, event.y - 30, 0xffd66d, 14, 140, 5);
+      scene.cameras.main.shake(130, 0.008);
+      break;
     case 'road': {
       const color = event.surface === 'oil' ? 0xc592ff : 0xdab795;
       if (event.broken) {

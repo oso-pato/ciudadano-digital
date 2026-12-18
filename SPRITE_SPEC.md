@@ -40,3 +40,6 @@ La tabla anterior describe objetivos para PNG externos. Actualmente el nivel usa
 | `pothole`, `oil` | 102×50 | Bache y aceite |
 | `calamina`, `asphalt` | 128×64 | Baldosas repetidas hasta completar la longitud del tramo de calamina o asfalto roto |
 | `PACEÑA`, `HUARI` | 40×66 | Botellas con espuma |
+| `taxi` | 54×80 | Taxi amarillo con franja a cuadros |
+| `trufi_21`, `trufi_42` | 64×96 | Minibuses rojo y verde con el número de línea en el techo |
+| `trufi_indicator` | 40×28 | Doble flecha ámbar orientada al carril de destino |

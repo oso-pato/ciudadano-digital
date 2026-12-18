@@ -120,7 +120,9 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusVehiclesDodged: run.traffic.dodged,
     minibusVehicleHits: run.traffic.hits,
     minibusPotholesBroken: run.hazards.broken,
-    minibusTraffic: run.traffic.vehicles.map(({ x, y, warning }) => ({ x, y, warning })),
+    minibusTraffic: run.traffic.vehicles.map(({ x, y, warning, turn, def }) => ({
+      x, y, warning, kind: def.kind, route: def.route, turning: turn > 0 && turn < 1, toLane: def.toLane + 1
+    })),
     minibusSector: run.sector.name,
     minibusSpeed: Math.round(run.currentSpeed)
   };

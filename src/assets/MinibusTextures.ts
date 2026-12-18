@@ -1,6 +1,6 @@
-import { generateStreetSprites } from './MinibusPixelArt';
+import { generateStreetSprites, paintTrufi } from './MinibusPixelArt';
 import type Phaser from 'phaser';
-import { createTexture } from './WorldTextures';
+import { createPixelTexture, createTexture } from './WorldTextures';
 
 /**
  * Texturas procedurales del Nivel 5 (Tránsito Vertical — Minibús del Ciudadano):
@@ -8,6 +8,19 @@ import { createTexture } from './WorldTextures';
  */
 export function generateMinibusTextures(scene: Phaser.Scene): void {
   generateStreetSprites(scene);
+  for (const route of ['21', '42'] as const) {
+    createPixelTexture(scene, `trufi_${route}`, 64, 96, ctx => paintTrufi(ctx, route));
+  }
+  createTexture(scene, 'trufi_indicator', 40, 28, g => {
+    g.fillStyle(0x0b101e).fillRect(2, 0, 36, 28).fillRect(0, 2, 40, 24);
+    for (const x of [5, 19]) {
+      for (let i = 0; i < 5; i++) {
+        const offset = x + (2 - Math.abs(2 - i)) * 4;
+        g.fillStyle(0xfa922b).fillRect(offset, 4 + 4 * i, 8, 4);
+        g.fillStyle(0xffed84).fillRect(offset + 2, 4 + 4 * i, 6, 2);
+      }
+    }
+  });
   generateCheckpoint(scene);
   generateRoadTiles(scene);
   createTexture(scene, 'minibus_token', 26, 28, (g) => {
