@@ -70,6 +70,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     const initial = await readState(page);
     expect(initial.hudStatusNotice).toBe('PRÓXIMO: SEMÁFORO • CARRIL 2');
     expect(initial.minibusSector).toBe('Avenida Fiscal');
+    expect(['minibus', 'minibus_roll']).toContain(initial.minibusSprite);
     expect(initial.scene).toBe('MinibusScene');
     expect(initial.levelId).toBe('minibus');
     expect(initial.status).toBe('playing');
@@ -100,6 +101,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
       timeout: 1500
     });
     const boosting = await readState(page);
+    expect(boosting.minibusSprite).toBe('minibus_turbo');
     expect(boosting.minibusSpeed ?? 0).toBeGreaterThan(MINIBUS_CONFIG.cruiseSpeed);
     expect(boosting.minibusTurboReady).toBe(false);
     await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTurboActive === false, {
@@ -126,6 +128,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
       { timeout: 5000 }
     );
     const restarted = await readState(page);
+    expect(['minibus', 'minibus_roll']).toContain(restarted.minibusSprite);
     expect(restarted.minibusGreenStreak).toBe(0);
     expect(restarted.minibusBribes).toBe(0);
     expect(restarted.minibusConesHit).toBe(0);
@@ -147,6 +150,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     });
 
     const fined = await readState(page);
+    expect(fined.minibusSprite).toBe('minibus_hit');
     expect(fined.status).toBe('playing');
     expect(fined.minibusTickets).toBeGreaterThanOrEqual(1);
     expect(fined.playerHp).toBeLessThanOrEqual(4);
@@ -370,6 +374,7 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinks === 1);
   const first = await readState(page);
   expect(first.minibusDrinkBonusMs).toBe(800);
+  expect(first.minibusSprite).toBe('minibus_skid');
   expect(first.minibusInverted).toBe(true);
   expect(first.minibusDrinkNotice).toContain('IZQ → DER / DER → IZQ');
   await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) > 760);
@@ -382,6 +387,7 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
   const second = await readState(page);
   expect(second.minibusSkidMs).toBeGreaterThan(2400);
   expect(second.minibusDrinkNotice).toContain('HUARI');
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('reten.png') });
   expect(second.minibusDrinkBonusMs).toBe(1900);
   await page.keyboard.press('KeyA');
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 2);
@@ -391,6 +397,7 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
   await page.keyboard.press('KeyR');
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinks === 0);
   const reset = await readState(page);
+  expect(['minibus', 'minibus_roll']).toContain(reset.minibusSprite);
   expect(reset.minibusInverted).toBe(false);
   expect(reset.minibusSkidMs).toBe(0);
   expect(reset.minibusDrinkNotice).toBe('');

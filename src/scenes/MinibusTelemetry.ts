@@ -7,6 +7,7 @@ import type { MinibusLevelConfig } from '../types/minibus';
 
 export interface MinibusTelemetryParams {
   game: Phaser.Game;
+  sprite: string;
   levelDef: LevelDefinition;
   config: MinibusLevelConfig;
   run: MinibusRun;
@@ -103,6 +104,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusSiren: !!run.siren,
     minibusExpress: run.tokens.filter(t => t.collected && t.def.express).length,
     minibusPhase: run.sector.name,
+    minibusSprite: params.sprite,
     minibusHudActive: game.scene.isActive('HudScene'),
     minibusSurface: run.traffic.surface,
     minibusSlowed: run.traffic.slowMs > 0,

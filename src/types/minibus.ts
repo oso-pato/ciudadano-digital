@@ -107,6 +107,7 @@ export interface MinibusDebugFields {
   minibusSiren?: boolean;
   minibusExpress?: number;
   minibusPhase?: string;
+  minibusSprite?: string;
   minibusHudActive?: boolean;
   minibusSurface?: MinibusPotholeDef['kind'];
   minibusSlowed?: boolean;

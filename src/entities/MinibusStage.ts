@@ -14,6 +14,7 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
 };
 
 interface RetenView {
+  officer: Phaser.GameObjects.Image;
   partner?: Phaser.GameObjects.Image;
   image: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
@@ -81,15 +82,17 @@ export class MinibusStage {
         .setVisible(warning && run.traffic.clock % 250 < 170);
     });
     run.traffic.holes.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
-    const frame = run.hitFlashMs ? 3 : run.turboActive ? 2 : Math.floor(run.traffic.clock / 115) % 2;
+    const rolling = Math.floor(run.traffic.clock / 115) % 2;
+    const frame = run.hitFlashMs ? 3 : run.drinks.inverted ? 4 : run.turboActive ? 2 : rolling;
     if (this.bus.texture.key !== BUS_FRAMES[frame]) this.bus.setTexture(BUS_FRAMES[frame]);
     this.bus.setPosition(Math.round(run.x), Math.round(run.y));
     const targetX = this.config.lanes[run.laneIndex] ?? 480;
-    this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * 0.09, -10, 10));
+    const lean = run.drinks.inverted ? 0.24 : 0.09;
+    this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * lean, -15, 15));
     this.bus.setAlpha(run.invulnMs > 0 && Math.floor(timeMs / 75) % 2 === 0 ? 0.45 : 1);
 
-    if (run.turboActive) this.bus.setTint(0x7ff7ea);
-    else if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
+    if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
+    else if (run.turboActive) this.bus.setTint(0x7ff7ea);
     else if (run.traffic.slowMs) this.bus.setTint(0xbb88ff);
     else this.bus.clearTint();
 
@@ -122,10 +125,14 @@ export class MinibusStage {
       const view = this.retenViews[i];
       const reten = run.retenes[i];
       if (!view || !reten) continue;
+      const offer = !reten.resolved && !reten.bribed && Math.floor(run.traffic.clock / 380) % 2;
+      const pose = offer ? 'cop_offer' : 'cop_corrupt';
+      if (view.officer.texture.key !== pose) view.officer.setTexture(pose);
       if (reten.bribed && view.label.text !== 'COIMA PAGADA') {
         view.label.setText('COIMA PAGADA').setColor('#3fb950');
         view.partner?.setAlpha(0.5);
         view.image.setAlpha(0.6);
+        if (!view.partner) view.image.setVisible(false);
       }
     }
   }
@@ -191,7 +198,10 @@ export class MinibusStage {
   private buildRetenes(): void {
     for (const reten of this.config.retenes) {
       const laneX = this.laneX(reten.lane);
-      const image = this.scene.add.image(laneX, reten.y, 'minibus_police').setDepth(17);
+      const texture = reten.secondLane === undefined ? 'minibus_barrier' : 'minibus_police';
+      const image = this.scene.add.image(laneX, reten.y, texture).setDepth(17);
+      const side = reten.lane === this.config.lanes.length - 1 ? -1 : 1;
+      const officer = this.scene.add.image(laneX + side * 82, reten.y, 'cop_corrupt').setDepth(18);
       const label = this.scene.add
         .text(laneX, reten.y - 42, reten.label ?? 'COIMA $50 • BOCINA', {
           fontSize: '9px',
@@ -204,7 +214,7 @@ export class MinibusStage {
         .setDepth(18);
       const partner = reten.secondLane === undefined ? undefined :
         this.scene.add.image(this.laneX(reten.secondLane), reten.y, 'minibus_police').setDepth(17);
-      this.retenViews.push({ image, label, partner });
+      this.retenViews.push({ image, label, partner, officer });
     }
   }
 

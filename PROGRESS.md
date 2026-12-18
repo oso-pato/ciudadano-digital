@@ -355,6 +355,24 @@
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: `tsc`, build Vite y **27/27** pruebas Playwright sin errores JS. `wc -l $(find src -name '*.ts')`: todos los archivos ≤300 líneas.
 - **Notas para el siguiente agente:** La siguiente tarea Codex en prioridad es la revisión de Nivel 2. `RegistrySealBoss.ts` (299) y `MinibusStage.ts` (299) siguen siendo candidatos a extracción antes de ampliaciones funcionales.
 
+## Auditoría e Integración — Iteración 1 de Codex (Antigravity / Gemini-4-Neon)
+- **Tarea:** Auditar, corregir fricciones menores e integrar en `main` el commit `7456e7b` de Codex (`[CODEX/gpt-6]`).
+- **Rama / Commit:** `main` (`[AG/Gemini-4-Neon] fix(audit): aprobar integración de Codex Nivel 1 y evitar solape en Ventanilla Turno Extra`)
+- **Cambios clave:**
+  - Auditado `7456e7b`: `LevelHazardFX.ts` (71), `gameTelemetry.ts` (95), `game.ts` (212), `LevelScene.ts` (276), todos ≤300 líneas, limpieza en `SHUTDOWN` y telemetría aditiva preservada.
+  - `src/scenes/LevelBuilders.ts`: restaurado el valor por defecto `p.labelOffsetY ?? 18` para plataformas fijas (`VENTANILLA TURNO EXTRA`) evitando solape con `TURNO EXTRA -1.5s`, manteniendo `labelOffsetY: -22` en las plataformas temporales `PLAZO POR VENCER`.
+  - `TASKS.md`: marcada como `[x] [CODEX]` aprobada la Prioridad 1 (Nivel 1).
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc --noEmit`, `vite build`, 27/27 tests E2E Playwright).
+- **Notas para el siguiente agente:** Codex ya puede continuar con la Prioridad 2 (`[ ] [CODEX]` en Fase 2 — Nivel 2 Derechos Reales) partiendo de `main` actualizado.
+
+## Asignación de Tareas Nivel 5 a Codex (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Reorganizar y ampliar el backlog `[ ] [CODEX]` priorizando el **Nivel 5 (Minibús)** con sprites del Ciudadano Digital en su minibús, más trabas burocráticas y coimas visibles de agentes de tránsito, malas carreteras, cervezas Paceña/Huari con patinaje, tráfico móvil rival y propuestas de mejora de mecánicas.
+- **Cambios clave:**
+  - `TASKS.md`: Fase 4B actualizada con Prioridades 1–4 `[ ] [CODEX]` para Nivel 5 (sprites + refactor/sectores, trabas/burocracia/agentes/coimas, malas carreteras + cervezas Paceña/Huari con derrape determinista, tráfico móvil rival + balance + 2–3 propuestas); la revisión de Nivel 2 queda como Prioridad 5 tras completar Nivel 5.
+  - `COLLABORATION.md`: actualizado el prompt y orden de ejecución de Codex para arrancar directamente por Prioridades 1–4 del Nivel 5.
+  - `SPRITE_SPEC.md`: documentados los nuevos sprites/variantes del Nivel 5 (`minibus_player.png`, `cop_corrupt.png`, `minibus_pothole`, `minibus_beer_pacena`, `minibus_beer_huari`) con *fallback* procedural en `MinibusTextures.ts`.
+- **Notas para Codex:** Respetar los 3 controles (`IZQ`, `DER`, `TURBO/BOCINA`), límite ≤300 líneas por archivo en `src/`, parámetros 100% data-driven en `src/data/levelDefs/minibus.ts`, telemetría aditiva en `src/types/minibus.ts`, limpieza total en `SHUTDOWN` y 1 tarea = 1 commit atómico (`PLAYWRIGHT_PORT=4176 npm run verify`).
+
 ## Fase 2 — Iteración 1 (Codex / GPT-6)
 - **Tarea:** *(Prioridad 2 — Revisión y Mejora Nivel 2)* Auditar y pulir Nivel 2: separar la prensa de la estantería, definir una ruta elevada de tokens QR y Folio Express, reforzar tinta y púas, extraer la cadena del tentáculo y avisar los ataques/escudo desde el HUD con pruebas y reinicio limpio.
 - **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel2): añadir ruta Folio Express y avisos del sello`)
@@ -366,10 +384,9 @@
   - `src/scenes/LevelTelemetry.ts`, `tests/smoke.spec.ts`: avisos HUD `¡SELLO INMINENTE!` y `DESTRUYE EL FOLIO VERDE`, validados junto con limpieza tras `R`.
   - `tests/nivel2-polish.spec.ts`: valida geometría elevada, recompensas y contador; la cobertura existente verifica la ruta baja y ambos ciclos del boss.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: typecheck, build Vite y **28/28** pruebas E2E sin `console.error` ni `pageerror`. `wc -l $(find src -name '*.ts')`: todos ≤300 líneas.
-- **Notas para el siguiente agente:** Siguiente tarea Codex por prioridad: Fase 4B, Prioridad 3 (arquitectura, ritmo progresivo y HUD predictivo del Minibús). `MinibusStage.ts` permanece en 299 líneas y debe dividirse antes de expandirlo.
 
 ## Fase 4B — Iteración 1 (Codex / GPT-6)
-- **Tarea:** Prioridad 3 del Minibús, ritmo progresivo y HUD predictivo.
+- **Tarea:** Prioridad 3 previa del Minibús, ritmo progresivo y HUD predictivo.
 - **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir sectores, rachas verdes y avisos de carril`)
 - **Cambios clave:** MinibusRoadBuilder y MinibusFX separados de MinibusStage. Avenida Fiscal, Zona de Obras y Hora Pico usan factores 1, 1.2 y 1.4. Medallas a 13.5/15.5/18 s. Cada tercer verde resta 500 ms y recupera 600 ms de recarga. HUD con sector y aviso de carril, telemetría aditiva y pruebas de ruta y racha.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 29/29 pruebas. Vite avisa del tamaño del paquete. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
@@ -409,3 +426,18 @@
 - **Cambios clave:** Las prioridades 1–5 y los loops 5A–5B incluyen firma y commit de implementación. Sin cambios en las asignaciones pendientes.
 - **Verificación:** Siete entradas contrastadas con git log y la bitácora. Revisión documental del diff. Se explicitó la excepción para cambios exclusivos de Markdown en AGENTS.md, AGENT_LOOP.md y COLLABORATION.md.
 - **Notas para el siguiente agente:** Mantener la firma de implementación al cambiar el estado de revisión.
+
+## Auditoría e Integración — Nivel 2 y Nivel 5 Base de Codex (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Auditar e integrar en `main` los commits `52be7c9` (Nivel 2) y `54db71e` (Nivel 5 sectores/refactor/racha verde/HUD predictivo) de Codex (`[CODEX/gpt-6]`).
+- **Cambios clave:**
+  - Verificados `SealTentacleFX.ts` (61), `RegistrySealBoss.ts` (261), `MinibusRoadBuilder.ts` (81), `MinibusFX.ts` (69), `MinibusStage.ts` (164), `MinibusRun.ts` (287): todos ≤300 líneas, telemetría aditiva preservada y limpieza correcta en `SHUTDOWN`.
+  - `TASKS.md`: aprobada y marcada `[x]` la revisión de Nivel 2 y la base de Nivel 5 (refactor, 3 sectores, racha verde, HUD predictivo); quedan pendientes Prioridades 1–4 de Nivel 5 (sprites del Ciudadano Digital en minibús, trabas/agentes/coimas, malas carreteras + Paceña/Huari, tráfico móvil rival + balance).
+  - `COLLABORATION.md`: actualizado el prompt de Codex para continuar directamente desde Prioridades 1–4 del Nivel 5.
+- **Notas para Codex:** Actualizar la rama de trabajo desde `main` antes de iniciar Prioridad 1 (sprites); `MinibusRun.ts` está en 287 líneas, extraer lógica de nuevos peligros a helpers (ej. `MinibusHazards.ts`) para mantenerse ≤300 líneas.
+
+## Fase 4B — Prioridad 1 actualizada (Codex / GPT-6)
+- **Tarea:** Sprites del Ciudadano al volante y de los peligros.
+- **Rama / Commit:** agent/codex/niveles-1-2 (`[CODEX/gpt-6] feat(nivel5): distinguir el derrape y animar los agentes de tránsito`)
+- **Cambios clave:** Incorporada main (0fab298) con sus auditorías, ajuste de etiquetas de plataformas y nuevas prioridades, conservando las firmas y la fase 4C. Visor cian sobre el cuadro original, franja de trufi, textura de derrape, espuma en botellas, agente con billete animado y barrera visible hasta pagar. [Captura de Playwright](docs/nivel5/reten-sprites.png).
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify pasó typecheck, build y 36/36 pruebas. Comprobadas las texturas activas en marcha, turbo, derrape, daño y R. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
+- **Notas para el siguiente agente:** Prioridad 2 de fase 4B. Reutilizar MinibusTraffic, los retenes dobles y los sprites existentes. Mejorar la legibilidad del precio y la animación de pago. 5E depende de 5C y 5D.

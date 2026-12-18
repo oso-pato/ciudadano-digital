@@ -14,12 +14,13 @@ function pixels(ctx: Canvas) {
   };
 }
 
-export const BUS_FRAMES = ['minibus', 'minibus_roll', 'minibus_turbo', 'minibus_hit'] as const;
+export const BUS_FRAMES = ['minibus', 'minibus_roll', 'minibus_turbo', 'minibus_hit', 'minibus_skid'] as const;
 
 function paintBus(ctx: Canvas, driver: CanvasImageSource | undefined, frame: number) {
   const p = pixels(ctx);
   const turbo = frame === 2;
   const hit = frame === 3;
+  const skid = frame === 4;
   const body = hit ? '#ba3b42' : '#255aaf';
   const trim = turbo ? '#69ffed' : gold;
   // Silueta, neumáticos y reflejos escalonados de la carrocería.
@@ -47,6 +48,12 @@ function paintBus(ctx: Canvas, driver: CanvasImageSource | undefined, frame: num
     p(ink, 10, 9, 6, 7);
     p('#d88b54', 11, 11, 5, 4);
   }
+  // Visor translúcido sobre el rostro del cuadro original.
+  p('#0c1b32', 10, 11, 8, 3);
+  p('#20cadf', 11, 11, 7, 2);
+  p('#b7ffff', 12, 11, 2, 1);
+  p('#068699', 15, 12, 2, 1);
+  p('#43f9fa', 10, 7, 6, 1);
   for (const x of [0, 28]) {
     p(ink, x, 14, 4, 5);
     p('#7f9fba', x + 1, 15, 2, 2);
@@ -57,6 +64,17 @@ function paintBus(ctx: Canvas, driver: CanvasImageSource | undefined, frame: num
     p(ink, x, 21, 4, 16);
     p('#37618a', x + 1, 22, 2, 13);
     p(ink, x, 28, 4, 1);
+  }
+  for (const x of [4, 26]) {
+    p('#da3549', x, 19, 2, 19);
+    p(trim, x, 28, 2, 4);
+  }
+  if (skid) {
+    for (const x of [0, 29]) {
+      p('#ffd33d', x, 35, 3, 3);
+      p('#fff1b0', x, 40, 2, 2);
+      p('#ff9840', x + 1, 44, 2, 3);
+    }
   }
   // Techo acanalado, portaequipajes y franja tricolor.
   p(body, 9, 20, 14, 17);
@@ -72,7 +90,7 @@ function paintBus(ctx: Canvas, driver: CanvasImageSource | undefined, frame: num
   p(trim, 13, 43, 6, 2);
   p('#8497af', 6, 45, 20, 1);
   for (const x of [5, 23]) {
-    p(hit ? '#ffeded' : '#fa404c', x, 42, 4, 2);
+    p(hit ? '#ffeded' : skid ? '#ffb42c' : '#fa404c', x, 42, 4, 2);
     p(turbo ? trim : '#ff9b43', x, 44, 4, 1);
     if (turbo) p(trim, x + 1, 46, 2, 2);
   }
@@ -145,6 +163,10 @@ function paintBottle(ctx: Canvas, huari: boolean) {
   p(edge, 7, 2, 6, 12);
   p(glass, 7, 2, 4, 10);
   p(gold, 6, 1, 8, 2);
+  p(cream, 5, 1, 9, 2);
+  p('#ffffff', 7, 0, 4, 2);
+  p(cream, 6, 3, 2, 3);
+  p(cream, 14, 0, 1, 1);
   p(shine, 8, 4, 1, 5);
   p(glass, 5, 10, 10, 4);
   p(edge, 3, 12, 14, 19);

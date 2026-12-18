@@ -124,6 +124,7 @@ export class MinibusScene extends Phaser.Scene {
   private emitTelemetry(): void {
     emitMinibusTelemetry({
       game: this.game,
+      sprite: this.stage.bus.texture.key,
       levelDef: MINIBUS_LEVEL,
       config: MINIBUS_CONFIG,
       run: this.run,

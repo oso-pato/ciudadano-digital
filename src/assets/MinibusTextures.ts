@@ -8,6 +8,7 @@ import { createTexture } from './WorldTextures';
  */
 export function generateMinibusTextures(scene: Phaser.Scene): void {
   generateStreetSprites(scene);
+  generateCheckpoint(scene);
   createTexture(scene, 'minibus_token', 26, 28, (g) => {
     g.fillStyle(0x0d1117, 1);
     g.fillRoundedRect(0, 0, 26, 28, 5);
@@ -97,5 +98,67 @@ export function generateMinibusTextures(scene: Phaser.Scene): void {
     g.fillCircle(19, 19, 12);
     g.fillStyle(0xb7f7c2, 1);
     g.fillCircle(19, 19, 6);
+  });
+}
+
+function generateCheckpoint(scene: Phaser.Scene) {
+  const ink = 0x090f20;
+  const navy = 0x214061;
+  const vest = 0xa5d93c;
+  const skin = 0xe9a066;
+  const gold = 0xffc938;
+  const white = 0xf2f8ff;
+  for (const raised of [false, true]) {
+    createTexture(scene, raised ? 'cop_offer' : 'cop_corrupt', 64, 64, g => {
+      const rect = (color: number, x: number, y: number, w: number, h: number) =>
+        g.fillStyle(color).fillRect(x * 2, y * 2, w * 2, h * 2);
+      // Botas, pantalón azul y chaleco de tránsito con bandas reflectantes.
+      rect(ink, 7, 28, 8, 3);
+      rect(ink, 16, 28, 8, 3);
+      rect(ink, 8, 15, 15, 14);
+      rect(navy, 10, 24, 4, 5);
+      rect(navy, 17, 24, 4, 5);
+      rect(vest, 9, 16, 13, 7);
+      rect(white, 9, 20, 13, 2);
+      rect(navy, 14, 16, 3, 7);
+      rect(gold, 14, 23, 3, 1);
+      // Gorra, escudo y lentes oscuros.
+      rect(ink, 9, 3, 13, 13);
+      rect(skin, 10, 7, 11, 8);
+      rect(ink, 7, 2, 17, 6);
+      rect(navy, 8, 3, 15, 3);
+      rect(gold, 14, 3, 3, 3);
+      rect(ink, 10, 9, 11, 2);
+      rect(ink, 11, 11, 3, 1);
+      rect(ink, 17, 11, 3, 1);
+      rect(0x94eaff, 11, 9, 2, 1);
+      rect(0x94eaff, 17, 9, 2, 1);
+      rect(ink, 14, 13, 5, 1);
+      // Libreta de multas y billete extendido.
+      rect(ink, 3, 16, 7, 9);
+      rect(white, 4, 17, 5, 6);
+      rect(0xe44747, 5, 18, 3, 1);
+      rect(navy, 5, 20, 3, 1);
+      rect(skin, 8, 21, 3, 3);
+      const y = raised ? 10 : 15;
+      rect(ink, 22, y + 3, 6, 18 - y);
+      rect(skin, 23, y + 4, 4, 16 - y);
+      rect(ink, 21, y, 11, 6);
+      rect(0x5cd88d, 22, y + 1, 9, 4);
+      rect(0x18613a, 25, y + 2, 3, 2);
+    });
+  }
+  createTexture(scene, 'minibus_barrier', 112, 46, g => {
+    for (const x of [10, 88]) {
+      g.fillStyle(ink).fillRect(x, 4, 14, 38).fillRect(x - 6, 38, 26, 8);
+      g.fillStyle(0x8599a8).fillRect(x + 4, 6, 6, 32);
+      g.fillStyle(gold).fillRect(x + 2, 0, 10, 8);
+    }
+    g.fillStyle(ink).fillRect(0, 10, 112, 22);
+    g.fillStyle(white).fillRect(2, 12, 108, 16);
+    g.fillStyle(0xdf3941);
+    for (let x = 2; x < 90; x += 21) {
+      for (let i = 0; i < 8; i++) g.fillRect(x + 14 - i * 2, 12 + i * 2, 10, 2);
+    }
   });
 }
