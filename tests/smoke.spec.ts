@@ -11,52 +11,25 @@ async function reachBossTwoArena(page: Page): Promise<void> {
       window.__GAME_DEBUG__?.levelId === 'derechos_reales'
   );
 
+  // La ruta alta tiene suelo a ambos lados de las prensas. Saltar una sola vez
+  // por estantería evita el dash bajo la repisa que acababa en el segundo hueco.
+  const jumps = [144, 370, 594, 825, 1142, 1410, 1720];
   await page.keyboard.down('ArrowRight');
-  const deadline = Date.now() + 34000;
-  let lastProgressX = 0;
-  let lastProgressAt = Date.now();
-  while (Date.now() < deadline) {
-    const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
-    if (st.bossActive) break;
-    if (st.playerX > lastProgressX + 20) {
-      lastProgressX = st.playerX;
-      lastProgressAt = Date.now();
-    }
-    const stalled = Date.now() - lastProgressAt > 3000;
-    if (st.status === 'defeat' || stalled) {
-      await page.keyboard.up('ArrowRight');
-      await page.keyboard.press('KeyR');
-      await page.waitForTimeout(260);
-      lastProgressX = 0;
-      lastProgressAt = Date.now();
-      await page.keyboard.down('ArrowRight');
-      continue;
-    }
-    const x = st.playerX;
-    const grounded = st.playerY >= 460;
-    const onHighShelf = st.playerY < 410;
-    if (
-      (x >= 700 && x <= 780) ||
-      (grounded && x >= 900 && x <= 970) ||
-      (grounded && x >= 1685 && x <= 1725) ||
-      (onHighShelf && x >= 1720 && x <= 1785)
-    ) {
-      if (grounded || onHighShelf) await page.keyboard.press('Space');
-      await page.waitForTimeout(100);
-      await page.keyboard.press('ShiftLeft');
-    } else if (
-      grounded &&
-      ((x >= 285 && x <= 365) ||
-        (x >= 425 && x <= 505) ||
-        (x >= 1000 && x <= 1130) ||
-        (x >= 1310 && x <= 1390) ||
-        (x >= 1515 && x <= 1575))
-    ) {
+  await page.keyboard.down('KeyJ');
+  try {
+    for (const x of jumps) {
+      await page.waitForFunction(target => (window.__GAME_DEBUG__?.playerX ?? 0) >= target,
+        x, { timeout: 5000 });
       await page.keyboard.press('Space');
     }
-    await page.waitForTimeout(45);
+    await page.keyboard.up('KeyJ');
+    await page.waitForTimeout(260);
+    await page.keyboard.press('ShiftLeft');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.bossActive, undefined, { timeout: 5000 });
+  } finally {
+    await page.keyboard.up('KeyJ');
+    await page.keyboard.up('ArrowRight');
   }
-  await page.keyboard.up('ArrowRight');
 }
 
 test.describe('Ciudadano Digital — Smoke E2E', () => {

@@ -60,6 +60,8 @@
 - [x] [CODEX/gpt-6] `cb4e79c` *(Prioridad 4 previa — Nivel 5 Nuevas Mecánicas de Tráfico y Peligros)* Añadir en Nivel 5 **tráfico móvil rival** data-driven (`MinibusVehicleDef` + `MinibusTraffic.ts` + texturas en `MinibusTextures.ts`), **baches / charcos de aceite** (`MinibusPotholeDef`) rompibles con `TURBO/BOCINA`, y **semáforos dinámicos** por `delta`, con telemetría aditiva y E2E en `tests/nivel5-minibus.spec.ts`
 - [x] [CODEX/gpt-6] `df270e6` *(Prioridad 5 previa — Nivel 5 Clímax "Hora Pico" y Pulido Final)* Implementar **Patrulla Corrupta / Retén Doble** en Hora Pico, recibos express y pulido VFX (`MinibusRushFX.ts`, `MinibusRoute.ts`) con validación de victoria, derrota y reinicio con `R` en `tests/nivel5-minibus.spec.ts`
 
+- [x] [REVIEW] [CODEX/gpt-6] **Estabilidad E2E del Nivel 2.** Hacer reproducible el acceso al Sello-Tentáculo con entradas de teclado sin modificar las pruebas del combate.
+
 ## Fase 4C: Nivel 5 — Ciudadano al volante y calles de La Paz
 > Un paso por loop y un commit verificado por tarea. Conservar IZQ, DER y TURBO/BOCINA. Datos en `levelDefs/minibus.ts`, lógica por delta, sprites procedurales con contorno oscuro y paleta de los niveles 1–2 como referencia provisional. No modificar sus escenas ni la hoja original. Cada paso exige Playwright sin errores JS, reinicio con R y telemetría aditiva. Coordinar archivos compartidos en orden de integración.
 
@@ -114,3 +116,4 @@
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Derrape): Probar una ruta completa con ambas botellas y controles invertidos, comparando el tiempo y el número de golpes con la ruta sin beber.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Adelantamientos): Conceder 200 ms de recarga de turbo al adelantar dos trufis sin golpes y medir el efecto en la ruta de plata.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Balance): Comparar el porcentaje de choques con la línea 42 usando avisos de 540 y 650 ms en móvil durante Hora Pico.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 2 / QA): Al fallar un salto, incluir la coordenada del último estante alcanzado en el mensaje de error.

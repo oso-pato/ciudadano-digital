@@ -492,3 +492,11 @@
 - **Notas para el siguiente agente:** 5D de Hermes queda habilitada. Coordinar los pasos de cebra con los intermitentes. 5E de Codex depende de 5D.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Adelantamientos): Conceder 200 ms de recarga de turbo al adelantar dos trufis sin golpes y medir el efecto en la ruta de plata.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Balance): Comparar el porcentaje de choques con la línea 42 usando avisos de 540 y 650 ms en móvil durante Hora Pico.
+
+## Verificación — Acceso al jefe del Nivel 2 (Codex / GPT-6)
+- **Tarea:** Hacer reproducible el acceso al Sello-Tentáculo en las dos pruebas del jefe.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] test(nivel2): recorrer las estanterías para llegar al Sello-Tentáculo`)
+- **Cambios clave:** El recorrido anterior caía en el hueco bajo la segunda estantería y agotaba los 34 s tras reinicios. El helper usa siete marcas de posición en la ruta alta, dispara a los enemigos y suelta las teclas al finalizar. No se modificaron el nivel ni las aserciones del combate.
+- **Verificación:** Tres recorridos de diagnóstico llegaron con cuatro vidas. `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 55/55 pruebas con 5D en el árbol de trabajo.
+- **Notas para el siguiente agente:** Cerrar 5D en su commit de Nivel 5.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 2 / QA): Al fallar un salto, incluir la coordenada del último estante alcanzado en el mensaje de error.
