@@ -40,3 +40,10 @@ La tabla anterior describe objetivos para PNG externos. Actualmente el nivel usa
 | `pothole`, `oil` | 102×50 | Bache y aceite |
 | `calamina`, `asphalt` | 128×64 | Baldosas repetidas hasta completar la longitud del tramo de calamina o asfalto roto |
 | `PACEÑA`, `HUARI` | 40×66 | Botellas con espuma |
+| `taxi` | 54×80 | Taxi amarillo con franja a cuadros |
+| `trufi_21`, `trufi_42` | 64×96 | Minibuses rojo y verde con el número de línea en el techo |
+| `trufi_indicator` | 40×28 | Doble flecha ámbar orientada al carril de destino |
+| `walker_0_0` a `walker_1_1` | 36×48 | Dos peatones, cada uno con dos cuadros de marcha y giro hacia la acera |
+| `pedestrian_red` | 30×50 | Semáforo peatonal en rojo |
+| `driver_guard`, `driver_punch`, `driver_hurt` | 56×52 | Chofer de la línea 21 en guardia, ataque y reacción |
+| `player_sheet` | 56×52 por cuadro | Ciudadano en la parada. Usa los cuadros 0–3, 20–23, 28 y 31 y recurre a `player` si falta la hoja |

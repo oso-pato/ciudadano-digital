@@ -1,6 +1,6 @@
-import { generateStreetSprites } from './MinibusPixelArt';
+import { generateStreetSprites, paintTrufi, generateRival } from './MinibusPixelArt';
 import type Phaser from 'phaser';
-import { createTexture } from './WorldTextures';
+import { createPixelTexture, createTexture } from './WorldTextures';
 
 /**
  * Texturas procedurales del Nivel 5 (Tránsito Vertical — Minibús del Ciudadano):
@@ -8,6 +8,21 @@ import { createTexture } from './WorldTextures';
  */
 export function generateMinibusTextures(scene: Phaser.Scene): void {
   generateStreetSprites(scene);
+  generateRival(scene);
+  generatePedestrians(scene);
+  for (const route of ['21', '42'] as const) {
+    createPixelTexture(scene, `trufi_${route}`, 64, 96, ctx => paintTrufi(ctx, route));
+  }
+  createTexture(scene, 'trufi_indicator', 40, 28, g => {
+    g.fillStyle(0x0b101e).fillRect(2, 0, 36, 28).fillRect(0, 2, 40, 24);
+    for (const x of [5, 19]) {
+      for (let i = 0; i < 5; i++) {
+        const offset = x + (2 - Math.abs(2 - i)) * 4;
+        g.fillStyle(0xfa922b).fillRect(offset, 4 + 4 * i, 8, 4);
+        g.fillStyle(0xffed84).fillRect(offset + 2, 4 + 4 * i, 6, 2);
+      }
+    }
+  });
   generateCheckpoint(scene);
   generateRoadTiles(scene);
   createTexture(scene, 'minibus_token', 26, 28, (g) => {
@@ -205,4 +220,38 @@ function generateCheckpoint(scene: Phaser.Scene) {
       for (let i = 0; i < 8; i++) g.fillRect(x + 14 - i * 2, 12 + i * 2, 10, 2);
     }
   });
+}
+
+function generatePedestrians(scene: Phaser.Scene) {
+  createTexture(scene, 'pedestrian_red', 30, 50, g => {
+    g.fillStyle(0x121926).fillRect(12, 20, 6, 30).fillRect(0, 0, 30, 34);
+    g.fillStyle(0xff4849).fillRect(12, 4, 6, 6).fillRect(8, 12, 14, 10);
+    for (const x of [10, 16]) g.fillRect(x, 22, 4, 8);
+  });
+  for (let i = 0; i < 2; i++) {
+    for (let step = 0; step < 2; step++) {
+      createTexture(scene, `walker_${i}_${step}`, 36, 48, g => {
+        const ink = 0x0b101e;
+        const coat = i ? 0x3fbdab : 0xffaa38;
+        for (const side of [-1, 1]) {
+          const x = 14 + side * (step ? 8 : 4);
+          g.fillStyle(ink).fillRect(x, 32, 8, 14).fillRect(x, 42, 12, 6);
+          g.fillStyle(0x45618c).fillRect(x + 2, 34, 4, 8);
+          g.fillStyle(0xffeabd).fillRect(x + 4, 44, 6, 2);
+        }
+        g.fillStyle(ink).fillRect(6, 16, 22, 20).fillRect(2, 20, 8, 12);
+        g.fillStyle(0xa14e44).fillRect(4, 22, 6, 8);
+        g.fillStyle(coat).fillRect(10, 18, 16, 14);
+        g.fillStyle(0xffed9e).fillRect(10, 22, 16, 4);
+        const arm = step ? 8 : 18;
+        g.fillStyle(ink).fillRect(arm, 24, 12, 8);
+        g.fillStyle(0xf2af73).fillRect(arm + 2, 26, 8, 4);
+        g.fillStyle(ink).fillRect(8, 2, 20, 18).fillRect(6, 6, 24, 10);
+        g.fillStyle(0xe6a36c).fillRect(14, 8, 12, 10);
+        g.fillStyle(ink).fillRect(22, 10, 2, 4);
+        g.fillStyle(i ? 0xeb5367 : 0x4d79c2).fillRect(10, 2, 16, 4).fillRect(8, 6, 24, 4);
+        g.fillStyle(0xffedbc).fillRect(12, 2, 6, 2);
+      });
+    }
+  }
 }

@@ -1,14 +1,18 @@
 export type MinibusLaneSignal = 'green' | 'yellow' | 'red';
 
-export interface MinibusVehicleDef {
+export type MinibusVehicleDef = (
+  | { kind: 'taxi'; route?: never }
+  | { kind: 'trufi'; route: '21' | '42' }
+) & {
+  /** Posición de salida. El vehículo arranca al acercarse el jugador. */
   y: number;
   speed: number;
   lane: number;
   toLane: number;
-  changeMs: number;
+  warningPx: number;
   warningMs: number;
   slideMs: number;
-}
+};
 
 export interface MinibusPotholeDef {
   kind: 'oil' | 'pothole' | 'calamina' | 'asphalt';
@@ -76,7 +80,18 @@ export interface MinibusBeerDef extends Omit<MinibusDrinkDef, 'brand'> {
   skidDirection: -1 | 1;
 }
 
+export type MinibusDuelPhase = 'road' | 'ready' | 'dodge' | 'counter' | 'hit' | 'miss' | 'won' | 'done' | 'lost';
+
 export interface MinibusLevelConfig {
+  duel: {
+    y: number;
+    dodges: (-1 | 1)[];
+    readyMs: number;
+    dodgeMs: number;
+    counterMs: number;
+    reactionMs: number;
+    maxMisses: number;
+  };
   drinks: MinibusBeerDef[];
   worldHeight: number;
   startY: number;
@@ -92,6 +107,8 @@ export interface MinibusLevelConfig {
   maxHp: number;
   hitCooldownMs: number;
   yellowPenaltyMs: number;
+  crossings: { y: number; lane: number; warningPx: number; stopPx: number; brakeMs: number; penaltyMs: number }[];
+  trafficStartPx: number;
   vehicles: MinibusVehicleDef[];
   potholes: MinibusPotholeDef[];
   slowFactor: number;
@@ -104,6 +121,10 @@ export interface MinibusLevelConfig {
 
 /** Campos aditivos de solo lectura en `window.__GAME_DEBUG__` para el Nivel 5. */
 export interface MinibusDebugFields {
+  minibusDuelPhase?: MinibusDuelPhase;
+  minibusDodgeSide?: -1 | 1;
+  minibusDuelHits?: number;
+  minibusDuelMisses?: number;
   minibusLane?: number;
   minibusDrinkNotice?: string;
   minibusHazardNotice?: string;
@@ -134,7 +155,14 @@ export interface MinibusDebugFields {
   minibusVehiclesDodged?: number;
   minibusVehicleHits?: number;
   minibusPotholesBroken?: number;
-  minibusTraffic?: { x: number; y: number; warning: boolean }[];
+  minibusCrosswalkLane?: number;
+  minibusPedestriansWarned?: number;
+  minibusEmergencyStops?: number;
+  minibusBraking?: boolean;
+  minibusTraffic?: {
+    x: number; y: number; warning: boolean;
+    kind?: MinibusVehicleDef['kind']; route?: string; turning?: boolean; toLane?: number;
+  }[];
   minibusSector?: string;
   minibusGreenStreak?: number;
   minibusSpeed?: number;
@@ -142,6 +170,7 @@ export interface MinibusDebugFields {
 
 /** Campos aditivos del snapshot del HUD para el modo minibús. */
 export interface MinibusHudFields {
+  minibusUseHorn?: boolean;
   mode?: 'platformer' | 'minibus';
   minibusLane?: number;
   minibusDrinkNotice?: string;

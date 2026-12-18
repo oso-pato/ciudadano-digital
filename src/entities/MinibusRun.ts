@@ -1,3 +1,6 @@
+import { MinibusDuel } from './MinibusDuel';
+import { resolveBarriers, resolveTokens } from './MinibusRoadRows';
+import { MinibusCrossings } from './MinibusCrossings';
 import { MinibusDrinks } from './MinibusDrinks';
 import { MinibusHazards } from './MinibusHazards';
 import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
@@ -33,6 +36,8 @@ export class MinibusRun {
   public invulnMs = 0;
   public hitFlashMs = 0;
 
+  readonly duel: MinibusDuel;
+  readonly crossings: MinibusCrossings;
   readonly drinks: MinibusDrinks;
   readonly hazards: MinibusHazards;
   readonly traffic: MinibusTraffic;
@@ -50,6 +55,8 @@ export class MinibusRun {
     this.x = config.lanes[this.laneIndex] ?? 480;
     this.y = config.startY;
     this.hp = config.maxHp;
+    this.duel = new MinibusDuel(config.duel);
+    this.crossings = new MinibusCrossings(config);
     this.hazards = new MinibusHazards(config.potholes);
     this.drinks = new MinibusDrinks(config.drinks);
     this.traffic = new MinibusTraffic(config);
@@ -74,6 +81,7 @@ export class MinibusRun {
   }
 
   public get currentSpeed(): number {
+    if (this.duel.active || this.crossings.brakeMs) return 0;
     const factor = this.turboActive ? this.config.turboMultiplier : this.hazards.slowMs ? this.config.slowFactor : 1;
     return this.config.cruiseSpeed * this.sector.speedFactor * factor;
   }
@@ -86,6 +94,7 @@ export class MinibusRun {
 
   public moveLane(direction: -1 | 1): boolean {
     if (this.status !== 'playing') return false;
+    if (this.duel.active) return this.duel.dodge(direction);
     const next = Math.max(0, Math.min(this.config.lanes.length - 1, this.laneIndex + (this.drinks.inverted ? -direction : direction)));
     if (next === this.laneIndex) return false;
     this.laneIndex = next;
@@ -94,6 +103,9 @@ export class MinibusRun {
 
   public pressHorn(): void {
     if (this.status !== 'playing') return;
+    if (this.duel.active) return this.duel.counter();
+    if (this.crossings.brakeMs) return;
+    if (this.crossings.horn()) this.events.push({ type: 'horn' });
     const bribed = this.tryBribe();
     const turboStarted = this.turboCooldownMs <= 0 && this.turboTimerMs <= 0;
     if (turboStarted) {
@@ -109,8 +121,19 @@ export class MinibusRun {
 
   public update(deltaMs: number): void {
     if (this.status !== 'playing') return;
-    const dt = deltaMs / 1000;
+    if (this.duel.active) {
+      this.duel.tick(deltaMs);
+      if (this.duel.phase === 'lost') {
+        this.hp = 0;
+        this.status = 'defeat';
+        this.events.push({ type: 'defeat', x: this.x, y: this.y });
+      }
+      return;
+    }
     this.elapsedMs += deltaMs;
+    deltaMs = this.crossings.tick(deltaMs);
+    if (!deltaMs) return;
+    const dt = deltaMs / 1000;
     this.turboCooldownMs = Math.max(0, this.turboCooldownMs - deltaMs);
     this.invulnMs = Math.max(0, this.invulnMs - deltaMs);
     this.hitFlashMs = Math.max(0, this.hitFlashMs - deltaMs);
@@ -119,23 +142,33 @@ export class MinibusRun {
     }
 
     this.drinks.tick(deltaMs);
+    const previousX = this.x;
+    const previousY = this.y;
     const targetX = (this.config.lanes[this.laneIndex] ?? 480) + this.drinks.drift;
     const maxStep = LANE_STEP_PX_PER_SEC * dt;
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
 
     const fromY = this.y - CROSS_TOLERANCE;
     this.y -= this.currentSpeed * dt;
+    const stop = this.crossings.approach(this.y, this.laneIndex);
+    if (stop) {
+      this.elapsedMs += stop.penaltyMs;
+      this.events.push({ type: 'brake', x: this.x, y: this.y, penaltyMs: stop.penaltyMs });
+    }
     const road = this.hazards.update(deltaMs, fromY, this.y - CROSS_TOLERANCE, this.laneIndex, this.turboActive);
     if (road) this.events.push({ ...road, x: this.x });
 
-    const hits = this.traffic.hits;
-    this.traffic.update(this, deltaMs);
-    if (hits !== this.traffic.hits) this.addDamage(1);
+    const collision = this.traffic.update(this, deltaMs, previousX, previousY);
+    if (collision) {
+      this.addDamage(1);
+      const rival = collision.kind === 'trufi' ? `TRUFI ${collision.route}` : 'TAXI';
+      this.events.push({ type: 'collision', rival, x: this.x, y: this.y });
+    }
     this.resolveSignals();
     this.resolveCones();
-    this.resolveBarriers();
+    resolveBarriers(this, this.config, this.events, this.y - CROSS_TOLERANCE);
     this.resolveRetenes();
-    this.resolveTokens();
+    resolveTokens(this, this.config, this.events, this.y - CROSS_TOLERANCE);
     const drink = this.drinks.cross(this.y, this.laneIndex, CROSS_TOLERANCE);
     if (drink) {
       this.elapsedMs = Math.max(0, this.elapsedMs - drink.bonusMs);
@@ -148,6 +181,7 @@ export class MinibusRun {
       this.events.push({ type: 'defeat', x: this.x, y: this.y });
       return;
     }
+    if (previousY > this.config.duel.y) this.duel.start(this.y);
     if (this.y <= this.config.finishY) {
       this.status = 'victory';
       this.events.push({ type: 'finish', x: this.x, y: this.y });
@@ -237,19 +271,6 @@ export class MinibusRun {
     }
   }
 
-  private resolveBarriers(): void {
-    for (const row of this.barriers) {
-      const { def } = row;
-      if (row.resolved || this.y > def.y + CROSS_TOLERANCE) continue;
-      row.resolved = true;
-      if (this.laneIndex !== def.lane) continue;
-      row.hit = true;
-      this.barriersHit++;
-      this.elapsedMs += def.penaltyMs;
-      this.events.push({ type: 'barrier', x: this.config.lanes[def.lane], y: def.y, penaltyMs: def.penaltyMs });
-    }
-  }
-
   private resolveRetenes(): void {
     for (const reten of this.retenes) {
       if (reten.resolved || this.y > reten.def.y + CROSS_TOLERANCE) continue;
@@ -262,19 +283,6 @@ export class MinibusRun {
       this.y += 30;
       const laneX = this.config.lanes[this.laneIndex] ?? this.x;
       this.events.push({ type: 'reten', x: laneX, y: reten.def.y });
-    }
-  }
-
-  private resolveTokens(): void {
-    for (const token of this.tokens) {
-      if (token.resolved || this.y > token.def.y + CROSS_TOLERANCE) continue;
-      token.resolved = true;
-      if (token.def.lane !== this.laneIndex) continue;
-      token.collected = true;
-      this.tokensCollected += 1;
-      this.elapsedMs = Math.max(0, this.elapsedMs - token.def.bonusMs);
-      const laneX = this.config.lanes[token.def.lane] ?? this.x;
-      this.events.push({ type: 'token', x: laneX, y: token.def.y, bonusMs: token.def.bonusMs });
     }
   }
 }

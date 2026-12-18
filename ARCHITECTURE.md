@@ -52,8 +52,13 @@ src/
 │   ├── MinibusRoadBuilder.ts        # Calzada vertical, meta y señalética lateral del Nivel 5
 │   ├── MinibusFX.ts                 # Feedback visual y sonoro de eventos del Nivel 5
 │   ├── MinibusRushFX.ts             # Estelas, escape y luces de patrulla
-│   ├── MinibusTraffic.ts            # Vehículos y fases de semáforo
+│   ├── MinibusTraffic.ts            # Taxis y trufis, intermitentes por proximidad, colisiones y fases de semáforo
 │   ├── MinibusHazards.ts            # Baches, aceite, calamina y asfalto roto, frenado y rotura con turbo
+│   ├── MinibusCrossings.ts          # Bocina, tiempo de frenado y penalización por invadir la cebra
+│   ├── MinibusCrossingView.ts       # Peatones, franjas y señal peatonal roja
+│   ├── MinibusDuel.ts               # Esquivas, contraataques y tiempos del duelo de choferes
+│   ├── MinibusDuelView.ts           # Parada, rival y animación con la hoja del Ciudadano
+│   ├── MinibusRoadRows.ts           # Resolución de trancas y recibos
 │   ├── MinibusRoute.ts              # Avisos y carriles de retén
 │   ├── MinibusDrinks.ts             # Recogida, patinaje y controles invertidos
 │   └── bosses/
@@ -95,10 +100,11 @@ tests/
 ├── nivel4-aduana.spec.ts            # Cintas transportadoras y Boss Retenedor de Carga
 ├── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ├── nivel5-superficies.spec.ts       # Entrada lateral, turbo y patinaje con distintos pasos de simulación
+├── nivel5-trafico.spec.ts           # Colisiones laterales y ruta de plata sin turbo ni coimas
 └── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ```
 
-> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (280), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
+> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
 
 ## Contratos Clave para Escalar Niveles
 1. **Para agregar un nuevo nivel:**

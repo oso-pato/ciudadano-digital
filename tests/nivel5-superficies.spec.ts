@@ -1,3 +1,4 @@
+import { MinibusCrossings } from '../src/entities/MinibusCrossings';
 import { test, expect } from '@playwright/test';
 import { MINIBUS_CONFIG } from '../src/data/levelDefs/minibus';
 import { MinibusHazards } from '../src/entities/MinibusHazards';
@@ -54,4 +55,17 @@ test('cada marca derrapa en su sentido inicial y conserva la trayectoria al vari
     expect(stepped.skidNotice).toBe('');
     expect(stepped.inverted).toBe(false);
   }
+});
+
+test('un cruce anterior al inicio no se cobra y un frenazo no consume el derrape restante', () => {
+  const [first, second] = MINIBUS_CONFIG.crossings;
+  const crossings = new MinibusCrossings({ ...MINIBUS_CONFIG, startY: first.y - 1 });
+  expect(crossings.approach(first.y - 5, first.lane)).toBeUndefined();
+  expect(crossings.approach(second.y + second.stopPx, second.lane)).toBe(second);
+  expect(crossings.stops).toBe(1);
+  const drinks = new MinibusDrinks(MINIBUS_CONFIG.drinks);
+  const beer = MINIBUS_CONFIG.drinks[0];
+  drinks.cross(beer.y, beer.lane, 0);
+  drinks.tick(crossings.tick(second.brakeMs + 50));
+  expect(drinks.remainingMs).toBe(beer.durationMs - 50);
 });

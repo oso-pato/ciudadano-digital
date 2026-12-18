@@ -483,3 +483,43 @@
   - Auditados tamaños en `src/`: todos ≤300 líneas (`TrafficRadarBoss.ts` 300, `Player.ts` 286, `WorldTextures.ts` 284, `LevelScene.ts` 281, `MinibusRun.ts` 280).
   - Revisión visual de capturas en `docs/nivel5/` (`reten-sprites.png`, `oferta-coima.png`, `derrape-movil.png`): sprites pixel art nítidos del Ciudadano al volante, agente corrupto con billete, ofertas de coima y controles táctiles sin solapes críticos.
   - `TASKS.md`: aprobadas (`[x] [CODEX/gpt-6]`) las entregas de Fase 4B (Prioridades 1–3 y bases previas), Fase 4C (`5A`, `5B`) y Fase 5 (`a9a5ae1`); queda pendiente Prioridad 4 de 4B y las tareas `5C`–`5H`.
+
+## Fase 4B — Prioridad 4 (Codex / GPT-6)
+- **Tarea:** Tráfico móvil rival, balance y propuestas de mecánicas. Esta entrega cubre también 5C de la fase 4C.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): incorporar trufis rivales y equilibrar las rutas de medalla`)
+- **Cambios clave:** Los taxis y los trufis 21 y 42 avisan por proximidad antes de cambiar de carril. MinibusTraffic comprueba el trayecto relativo entre cuadros y resuelve cada vehículo una vez. Se añadieron números de ruta, intermitentes, inclinación progresiva, polvo y líneas de velocidad. Oro, plata y bronce en 12,5 s, 14,5 s y 17 s.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 51/51 pruebas. Victoria de oro adelantando los cuatro rivales, ruta de plata sin turbo ni coimas con cuatro pasos de simulación, choque lateral único, derrota y reinicio. Captura en `docs/nivel5/trufi-21.png`. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** 5D de Hermes queda habilitada. Coordinar los pasos de cebra con los intermitentes. 5E de Codex depende de 5D.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Adelantamientos): Conceder 200 ms de recarga de turbo al adelantar dos trufis sin golpes y medir el efecto en la ruta de plata.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Balance): Comparar el porcentaje de choques con la línea 42 usando avisos de 540 y 650 ms en móvil durante Hora Pico.
+
+## Verificación — Acceso al jefe del Nivel 2 (Codex / GPT-6)
+- **Tarea:** Hacer reproducible el acceso al Sello-Tentáculo en las dos pruebas del jefe.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] test(nivel2): recorrer las estanterías para llegar al Sello-Tentáculo`)
+- **Cambios clave:** El recorrido anterior caía en el hueco bajo la segunda estantería y agotaba los 34 s tras reinicios. El helper usa siete marcas de posición en la ruta alta, dispara a los enemigos y suelta las teclas al finalizar. No se modificaron el nivel ni las aserciones del combate.
+- **Verificación:** Tres recorridos de diagnóstico llegaron con cuatro vidas. `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 55/55 pruebas con 5D en el árbol de trabajo.
+- **Notas para el siguiente agente:** Cerrar 5D en su commit de Nivel 5.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 2 / QA): Al fallar un salto, incluir la coordenada del último estante alcanzado en el mensaje de error.
+
+## Fase 4C — 5D (Codex / GPT-6)
+- **Tarea:** Peatones en rojo. 5D y 5G reasignadas de Hermes a Codex por solicitud del usuario.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir cruces peatonales en rojo y frenado de emergencia`)
+- **Cambios clave:** Dos peatones pixel art avanzan sobre la cebra con la señal en rojo. La bocina los hace volver a la acera incluso durante la recarga. Invadir el paso detiene la marcha 500 ms y suma 600 ms de penalización una vez. MinibusCrossings y MinibusCrossingView separan estado y presentación.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 55/55 pruebas. Cruce libre, frenado, reinicio, derrape y rutas completas. Captura en `docs/nivel5/cebra.png`. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** 5E de Codex. Congelar los relojes de carretera y no registrar nuevos listeners para el duelo.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Peatones): Comparar la anticipación del aviso de cebra en móvil con turbo y velocidad normal, y ajustar el margen si el aviso dura menos de medio segundo.
+
+## Fase 4C — 5E (Codex / GPT-6)
+- **Tarea:** Pelea de choferes en la parada de Hora Pico.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): enfrentar al Ciudadano con el chofer de la línea 21`)
+- **Cambios clave:** MinibusDuel pausa el viaje y el cronómetro. El jugador esquiva con IZQ y DER y contraataca con BOCINA. Dos aciertos abren el paso y dos errores terminan el viaje. MinibusDuelView anima al Ciudadano desde player_sheet.png frente al chofer 21 procedural. Se reutilizan las entradas de teclado y móvil. Trancas y recibos se resolvieron en MinibusRoadRows para conservar el límite de líneas.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 57/57 pruebas. Victoria, derrota por dirección incorrecta y tiempo agotado, pausa de vehículos, reinicio y vuelta a carretera sin cambiar de carril ni gastar turbo durante el encuentro. Captura en `docs/nivel5/duelo.png`. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Probar el recorrido completo en táctil y repetir la comparación visual al recibir los barrios de 5F.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Duelo): Medir aciertos en la primera esquiva en pantallas de 640×360 y comparar con 844×390 antes de ajustar los 1550 ms disponibles.
+
+## Auditoría e Integración — Nivel 5 Trufis, Peatones y Duelo de Choferes (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Fusionar y subir a `main` los 4 commits de `agent/codex/niveles-1-2` (`c1bf64c`, `35a2fd7`, `e3c467a`, `1f9055a`) sin ejecutar Playwright por instrucción del usuario.
+- **Cambios clave:**
+  - Auditados tamaños en `src/`: todos ≤300 líneas (`TrafficRadarBoss.ts` 300, `MinibusRun.ts` 288, `Player.ts` 286, `WorldTextures.ts` 284, `MinibusPixelArt.ts` 283, `LevelScene.ts` 281).
+  - Verificados `npm run typecheck` y `npm run build` en verde tras el merge, además de revisión visual de `docs/nivel5/trufi-21.png`, `cebra.png` y `duelo.png`.
+  - `TASKS.md`: aprobadas (`[x] [CODEX/gpt-6]`) Prioridad 4 de 4B (`c1bf64c`), estabilidad E2E Nivel 2 (`35a2fd7`), `5C`, `5D` (`e3c467a`) y `5E` (`1f9055a`). Quedan pendientes `5F` (`[OC]`), `5G` (`[CODEX]`) y `5H` (`[AG]`).
