@@ -381,3 +381,10 @@
 - **Cambios clave:** MinibusTraffic usa delta independiente del tiempo puntuado. Se añadieron intermitentes, colisiones, aceite rompible con turbo, luces con preaviso y telemetría. Playwright cubre esquiva, frenado, bocina y reinicio.
 - **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 31/31 pruebas. Todos los archivos de src ≤300 líneas.
 - **Notas para el siguiente agente:** Sigue el retén doble de Hora Pico. Extraer lógica antes de ampliar MinibusRun.
+
+## Fase 4B — Iteración 3 (Codex / GPT-6)
+- **Tarea:** Prioridad 5, completar Hora Pico con retén doble y recibos express.
+- **Rama / Commit:** agent/codex/niveles-1-2 ([CODEX/gpt-6] feat(nivel5): completar Hora Pico con retén doble y recibos express)
+- **Cambios clave:** Patrulla en carriles 1 y 2, carril 3 libre y bocina por 0.9 s. Dos recibos de 0.8 s. MinibusRoute centraliza avisos, MinibusRushFX dibuja estelas, escape y sirena con limpieza en SHUTDOWN. Pruebas de victoria, derrota, pago y reinicio.
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 33/33 pruebas. Todos los archivos de src ≤300 líneas.
+- **Notas para el siguiente agente:** Prioridades 1–5 de Codex listas para auditoría de AG.

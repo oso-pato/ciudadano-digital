@@ -111,6 +111,7 @@ export class MinibusScene extends Phaser.Scene {
       kb.off('keydown-N', this.onNext);
       kb.off('keydown-ENTER', this.onNext);
     }
+    this.stage.destroy();
     this.keyboardRef = null;
     this.scene.stop('HudScene');
   }

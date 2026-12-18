@@ -32,12 +32,15 @@ function trackErrors(page: Page): string[] {
 
 interface RowGoal {
   y: number;
-  kind: 'signal' | 'cone' | 'reten';
+  kind: 'signal' | 'cone' | 'reten' | 'express';
   safeLane: number;
   bribe?: boolean;
 }
 
 const ROW_GOALS: RowGoal[] = [
+  ...MINIBUS_CONFIG.tokens.filter(t => t.express && t.y < 1060).map<RowGoal>(t => ({
+    y: t.y, kind: 'express', safeLane: t.lane
+  })),
   ...MINIBUS_CONFIG.signals.map<RowGoal>((signal) => ({
     y: signal.y,
     kind: 'signal',
@@ -51,7 +54,7 @@ const ROW_GOALS: RowGoal[] = [
   ...MINIBUS_CONFIG.retenes.map<RowGoal>((reten, index) => ({
     y: reten.y,
     kind: 'reten',
-    safeLane: index === 0 ? reten.lane : reten.lane === 2 ? 0 : 0,
+    safeLane: index === 0 ? reten.lane : reten.secondLane === undefined ? 0 : 2,
     bribe: index === 0
   }))
 ].sort((a, b) => b.y - a.y);
@@ -177,9 +180,11 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     const deadline = Date.now() + 44_000;
     const sectors = new Set<string>();
     const warnings = new Set<string>();
+    let siren = false;
     let finished = false;
     while (Date.now() < deadline) {
       const st = await readState(page);
+      if (st.minibusSiren) siren = true;
       if (st.minibusSector) sectors.add(st.minibusSector);
       if (st.hudStatusNotice) warnings.add(st.hudStatusNotice.split(' • ')[0]);
       if (st.status === 'victory') {
@@ -219,7 +224,10 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect(finalState.status, JSON.stringify(finalState)).toBe('victory');
     expect(finished).toBe(true);
     expect([...sectors]).toEqual(['Avenida Fiscal', 'Zona de Obras', 'Hora Pico']);
-    expect([...warnings]).toEqual(['PRÓXIMO: SEMÁFORO', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA']);
+    expect([...warnings]).toEqual(['PRÓXIMO: SEMÁFORO', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA', 'RETÉN DOBLE']);
+    expect(siren).toBe(true);
+    expect(finalState.minibusSiren).toBe(false);
+    expect(finalState.minibusExpress).toBe(1);
     expect(finalState.minibusGreenStreak).toBe(6);
     expect(finalState.minibusVehiclesDodged).toBe(2);
     expect(finalState.playerHp).toBe(5);
@@ -290,4 +298,42 @@ test('el semáforo avisa, rota y vuelve al estado inicial con el reloj de tráfi
   expect(signalPhase(signal, 949).warning).toBe(true);
   expect(signalPhase(signal, 950).lanes.indexOf('green')).toBe(2);
   expect(signalPhase(signal, 3300).lanes).toEqual(signal.lanes);
+});
+
+test('Hora Pico termina en derrota sin maniobras y R limpia sirena, recibos y daños', async ({ page }) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSiren);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.status === 'defeat');
+  const lost = await readState(page);
+  expect(lost.playerHp).toBe(0);
+  expect(lost.minibusPhase).toBe('Hora Pico');
+  expect(lost.minibusExpress).toBeGreaterThan(0);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.status === 'playing' &&
+    window.__GAME_DEBUG__.minibusPhase === 'Avenida Fiscal');
+  const start = await readState(page);
+  expect(start.minibusSiren).toBe(false);
+  expect(start.minibusExpress).toBe(0);
+  expect(start.playerHp).toBe(5);
+  expect(start.minibusVehicleHits).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('el retén doble cobra una sola vez en cualquiera de los carriles cerrados', () => {
+  const patrol = MINIBUS_CONFIG.retenes.find(row => row.secondLane !== undefined)!;
+  for (const lane of [patrol.lane, patrol.secondLane!]) {
+    const run = new MinibusRun({ ...MINIBUS_CONFIG, startY: patrol.y + 120,
+      retenes: [patrol], signals: [], cones: [], tokens: [], vehicles: [], potholes: [] });
+    run.laneIndex = lane;
+    expect(run.siren).toBe(patrol);
+    run.pressHorn();
+    run.pressHorn();
+    expect(run.elapsedMs).toBe(patrol.bribeCostMs);
+    expect(run.siren).toBeUndefined();
+    run.update(300);
+    expect(run.retenes[0].resolved).toBe(true);
+    expect(run.tickets).toBe(0);
+    expect(run.bribes).toBe(1);
+  }
 });

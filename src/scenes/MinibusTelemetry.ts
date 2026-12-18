@@ -1,3 +1,4 @@
+import { routePrompt } from '../entities/MinibusRoute';
 import type Phaser from 'phaser';
 import { getMedalForTime } from '../effects/GameJuice';
 import type { MinibusRun } from '../entities/MinibusRun';
@@ -24,7 +25,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const lane = run.laneIndex + 1;
   const lanes = config.lanes.length;
   const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
-  const statusNotice = run.getPrompt();
+  const statusNotice = routePrompt(run);
 
   const snapshot: HudSnapshot = {
     mode: 'minibus',
@@ -92,6 +93,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusTurboActive: run.turboActive,
     minibusTurboReady: run.turboReadyRatio >= 1,
     minibusGreenStreak: run.greenStreak,
+    minibusSiren: !!run.siren,
+    minibusExpress: run.tokens.filter(t => t.collected && t.def.express).length,
     minibusPhase: run.sector.name,
     minibusSlowed: run.traffic.slowMs > 0,
     minibusVehiclesDodged: run.traffic.dodged,

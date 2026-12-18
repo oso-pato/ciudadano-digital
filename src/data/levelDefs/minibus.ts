@@ -53,14 +53,16 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   // Retenes corruptos: cambia de carril o pulsa BOCINA en zona para pagar coima.
   retenes: [
     { y: 2780, lane: 1, bribeCostMs: 600, label: 'COIMA $50 • BOCINA' },
-    { y: 1640, lane: 2, bribeCostMs: 600, label: 'RETÉN • COIMA $50' }
+    { y: 1640, lane: 2, bribeCostMs: 600, label: 'RETÉN • COIMA $50' },
+    { y: 1200, lane: 0, secondLane: 1, sirenRange: 365, bribeCostMs: 900, label: 'PATRULLA • BOCINA +0.9s' }
   ],
   tokens: [
     { y: 3220, lane: 0, bonusMs: 400 },
     { y: 2960, lane: 1, bonusMs: 400 },
     { y: 2330, lane: 2, bonusMs: 400 },
     { y: 1780, lane: 0, bonusMs: 400 },
-    { y: 1180, lane: 1, bonusMs: 400 },
+    { y: 1450, lane: 1, bonusMs: 800, express: true },
+    { y: 960, lane: 1, bonusMs: 800, express: true },
     { y: 760, lane: 0, bonusMs: 400 }
   ]
 };

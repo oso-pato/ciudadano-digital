@@ -1,3 +1,4 @@
+import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
 import { MinibusTraffic, signalPhase } from './MinibusTraffic';
 import type {
   MinibusConeDef,
@@ -46,7 +47,6 @@ export type MinibusEvent =
 
 const CROSS_TOLERANCE = 28;
 const LANE_STEP_PX_PER_SEC = 1500;
-const BRIBE_ZONE_AHEAD = 170;
 const BRIBE_ZONE_BEHIND = 24;
 
 /**
@@ -183,20 +183,10 @@ export class MinibusRun {
     return drained;
   }
 
-  public getPrompt(): string {
-    if (this.status !== 'playing') return '';
-    const signal = this.signals.find(row => !row.resolved)?.def;
-    const cone = this.cones.find(row => !row.resolved)?.def;
-    const reten = this.retenes.find(row => !row.resolved && !row.bribed)?.def;
-    const next = Math.max(signal?.y ?? -1, cone?.y ?? -1, reten?.y ?? -1);
-    if (signal && signal.y === next) {
-      return `PRÓXIMO: SEMÁFORO • CARRIL ${signalPhase(signal, this.traffic.clock).lanes.indexOf('green') + 1}`;
-    }
-    if (cone && cone.y === next) return `PRÓXIMO: OBRA • EVITA CARRIL ${cone.lane + 1}`;
-    if (!reten) return '';
-    const canPay = this.laneIndex === reten.lane && this.y - reten.y <= BRIBE_ZONE_AHEAD;
-    const action = canPay ? `CAMBIA O BOCINA +${reten.bribeCostMs / 1000}s` : `EVITA CARRIL ${reten.lane + 1}`;
-    return `PRÓXIMO: RETÉN • ${action}`;
+  public get siren() {
+    if (this.status !== 'playing') return undefined;
+    return this.retenes.find(r => !r.resolved && !r.bribed && r.def.sirenRange &&
+      this.y - r.def.y <= r.def.sirenRange)?.def;
   }
 
   private addDamage(amount: number): void {
@@ -208,13 +198,13 @@ export class MinibusRun {
 
   private tryBribe(): boolean {
     for (const reten of this.retenes) {
-      if (reten.resolved || reten.bribed || reten.def.lane !== this.laneIndex) continue;
+      if (reten.resolved || reten.bribed || !blocksLane(reten.def, this.laneIndex)) continue;
       const dy = this.y - reten.def.y;
       if (dy < -BRIBE_ZONE_BEHIND || dy > BRIBE_ZONE_AHEAD) continue;
       reten.bribed = true;
       this.bribes += 1;
       this.elapsedMs += reten.def.bribeCostMs;
-      const laneX = this.config.lanes[reten.def.lane] ?? this.x;
+      const laneX = this.config.lanes[this.laneIndex] ?? this.x;
       this.events.push({
         type: 'bribe',
         x: laneX,
@@ -270,11 +260,11 @@ export class MinibusRun {
     for (const reten of this.retenes) {
       if (reten.resolved || this.y > reten.def.y + CROSS_TOLERANCE) continue;
       reten.resolved = true;
-      if (reten.def.lane !== this.laneIndex || reten.bribed) continue;
+      if (!blocksLane(reten.def, this.laneIndex) || reten.bribed) continue;
       this.tickets += 1;
       this.addDamage(1);
       this.y += 30;
-      const laneX = this.config.lanes[reten.def.lane] ?? this.x;
+      const laneX = this.config.lanes[this.laneIndex] ?? this.x;
       this.events.push({ type: 'reten', x: laneX, y: reten.def.y });
     }
   }

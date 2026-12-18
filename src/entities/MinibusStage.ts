@@ -1,3 +1,4 @@
+import { MinibusRushFX } from './MinibusRushFX';
 import { signalPhase } from './MinibusTraffic';
 import Phaser from 'phaser';
 import { buildRoad } from './MinibusRoadBuilder';
@@ -12,6 +13,7 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
 };
 
 interface RetenView {
+  partner?: Phaser.GameObjects.Image;
   image: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
 }
@@ -21,10 +23,12 @@ interface RetenView {
  * engañosa, semáforos por carril, retenes, recibos y el minibús.
  */
 export class MinibusStage {
+  private readonly rush: MinibusRushFX;
   private readonly cars;
   private readonly holes;
   public readonly bus: Phaser.GameObjects.Image;
   private readonly signalLights: Phaser.GameObjects.Image[][] = [];
+  private readonly expressLabels = new Map<Phaser.GameObjects.Image, Phaser.GameObjects.Text>();
   private readonly tokenSprites: Phaser.GameObjects.Image[] = [];
   private readonly retenViews: RetenView[] = [];
 
@@ -32,6 +36,7 @@ export class MinibusStage {
     private readonly scene: Phaser.Scene,
     private readonly config: MinibusLevelConfig
   ) {
+    this.rush = new MinibusRushFX(scene, config);
     buildRoad(scene, config);
     this.cars = config.vehicles.map(def => ({
       body: scene.add.image(0, 0, 'taxi').setDepth(20),
@@ -50,7 +55,12 @@ export class MinibusStage {
       .setDepth(30);
   }
 
+  public destroy(): void {
+    this.rush.destroy();
+  }
+
   public sync(run: MinibusRun, timeMs: number): void {
+    this.rush.sync(run);
     run.traffic.vehicles.forEach(({ x, y, warning, def }, i) => {
       const { body, lamp } = this.cars[i];
       body.setPosition(x, y);
@@ -73,6 +83,7 @@ export class MinibusStage {
       const token = run.tokens[i];
       if (!sprite || !token) continue;
       sprite.setVisible(!token.collected);
+      this.expressLabels.get(sprite)?.setVisible(!token.collected);
       if (!token.collected) {
         sprite.setScale(1 + 0.06 * Math.sin(timeMs * 0.006 + i));
       }
@@ -98,6 +109,7 @@ export class MinibusStage {
       if (!view || !reten) continue;
       if (reten.bribed && view.label.text !== 'COIMA PAGADA') {
         view.label.setText('COIMA PAGADA').setColor('#3fb950');
+        view.partner?.setAlpha(0.5);
         view.image.setAlpha(0.6);
       }
     }
@@ -175,7 +187,9 @@ export class MinibusStage {
         })
         .setOrigin(0.5)
         .setDepth(18);
-      this.retenViews.push({ image, label });
+      const partner = reten.secondLane === undefined ? undefined :
+        this.scene.add.image(this.laneX(reten.secondLane), reten.y, 'minibus_police').setDepth(17);
+      this.retenViews.push({ image, label, partner });
     }
   }
 
@@ -184,6 +198,12 @@ export class MinibusStage {
       const sprite = this.scene.add
         .image(this.laneX(token.lane), token.y, 'minibus_token')
         .setDepth(15);
+      if (token.express) {
+        sprite.setTint(0xffd34a);
+        this.expressLabels.set(sprite, this.scene.add.text(sprite.x + 34, token.y, 'EXPRESS', {
+          fontSize: '12px', color: '#ffd34a', backgroundColor: '#11161d'
+        }).setOrigin(0, 0.5).setDepth(16));
+      }
       this.tokenSprites.push(sprite);
     }
   }

@@ -35,6 +35,8 @@ export interface MinibusConeDef {
 }
 
 export interface MinibusRetenDef {
+  secondLane?: number;
+  sirenRange?: number;
   y: number;
   lane: number;
   /** Coste en milisegundos de pagar la coima con la bocina para pasar el retén. */
@@ -45,6 +47,7 @@ export interface MinibusRetenDef {
 export interface MinibusTokenDef {
   y: number;
   lane: number;
+  express?: boolean;
   bonusMs: number;
 }
 
@@ -84,6 +87,8 @@ export interface MinibusDebugFields {
   minibusTokens?: number;
   minibusTurboActive?: boolean;
   minibusTurboReady?: boolean;
+  minibusSiren?: boolean;
+  minibusExpress?: number;
   minibusPhase?: string;
   minibusSlowed?: boolean;
   minibusVehiclesDodged?: number;
