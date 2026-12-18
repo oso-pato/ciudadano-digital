@@ -96,7 +96,7 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
 
 ## 5. Contratos Compartidos (No Romper Nunca)
 
-1. **`npm run verify` obligatorio:** Ningún cambio entra a `main` si falla TypeScript, Vite o Playwright.
+1. **`npm run verify` obligatorio para código/tests/assets:** Ningún cambio en `src/`, `tests/`, `public/` o configuración entra a `main` si falla TypeScript, Vite o Playwright. **Excepción (solo documentación):** cuando una tarea modifique únicamente archivos `.md` (sin tocar código, assets ni tests), **no hace falta ejecutar Playwright**; basta validar `git status` / `git diff` y hacer el commit `docs(...)` correspondiente.
 2. **Tamaño máximo:** Ningún archivo en `src/` puede superar **300 líneas**. Si crece, extrae un helper (`*FX.ts`, `*Builders.ts`, `*Telemetry.ts`).
 3. **Zero hacks:** Prohibido `@ts-ignore`, `@ts-nocheck`, `any` sin justificación o desactivar/suavizar tests para "hacerlos pasar".
 4. **Data-driven primero:** Parámetros de niveles, tiempos de medalla, enemigos y bosses van en `src/data/levels.ts` (o `src/data/levelDefs/*.ts`), no hardcodeados en escenas.
