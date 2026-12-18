@@ -2,13 +2,17 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>Ciudadano Digital vs. La Burocracia</title>
     <style>
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
+        -webkit-tap-highlight-color: transparent;
       }
       html,
       body {
@@ -16,24 +20,50 @@
         height: 100%;
         background-color: #0d1117;
         overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       }
       #game-container {
         width: 100%;
         height: 100%;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
+        touch-action: none;
       }
       canvas {
         display: block;
+        touch-action: none;
         border: 1px solid #30363d;
         box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      }
+      #rotate-hint {
+        display: none;
+        margin-top: 10px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #30363d;
+        background: rgba(22, 27, 34, 0.9);
+        color: #8b949e;
+        font-size: 11px;
+        text-align: center;
+      }
+      @media (orientation: portrait) and (pointer: coarse) {
+        #rotate-hint {
+          display: block;
+        }
       }
     </style>
   </head>
   <body>
     <div id="game-container"></div>
+    <div id="rotate-hint">↻ Gira tu celular en horizontal para controles más cómodos</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

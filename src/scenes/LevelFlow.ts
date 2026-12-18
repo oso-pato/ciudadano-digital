@@ -23,6 +23,7 @@ export function bindLevelHotkeys(ctx: LevelFlowContext): void {
     if (ctx.getStatus() !== 'victory') return;
     const totalMs = ctx.getAccumulatedMs() + ctx.getElapsedMs();
     const nextData = buildNextLevelData(ctx.getLevelId(), ctx.isFullRun(), totalMs);
+    if (!nextData) ctx.scene.scene.stop('HudScene');
     ctx.scene.scene.start(nextData ? 'LevelScene' : 'MenuScene', nextData ?? undefined);
   };
 
@@ -30,6 +31,7 @@ export function bindLevelHotkeys(ctx: LevelFlowContext): void {
     ctx.scene.scene.restart(buildRestartData(ctx.getLevelId(), ctx.isFullRun()));
   });
   ctx.scene.input.keyboard?.on('keydown-ESC', () => {
+    ctx.scene.scene.stop('HudScene');
     ctx.scene.scene.start('MenuScene');
   });
   ctx.scene.input.keyboard?.on('keydown-N', advance);

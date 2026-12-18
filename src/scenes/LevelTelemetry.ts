@@ -14,6 +14,7 @@ import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
+import { getTouchInputState, isMobileControlsEnabled } from '../utils/mobile';
 import { getBestTimeMs } from '../utils/storage';
 
 export interface TelemetryParams {
@@ -136,6 +137,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const boostPadTelemetry = boostPads?.getTelemetry();
   const trafficTelemetry = trafficLights?.getTelemetry();
   const conveyorTelemetry = conveyors?.getTelemetry();
+  const touchState = getTouchInputState();
+  const mobileVisible = isMobileControlsEnabled();
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
@@ -184,7 +187,11 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     fullRun,
     fullRunTotalMs: Math.round(fullRunTotalMs),
     fullRunStageIndex,
-    fullRunCompleted
+    fullRunCompleted,
+    mobileControlsVisible: mobileVisible,
+    mobileAutoShoot: touchState.autoShoot,
+    touchLeft: touchState.left,
+    touchRight: touchState.right
   };
 
   game.events.emit('hud:update', snapshot);

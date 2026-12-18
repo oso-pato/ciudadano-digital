@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { formatMedalBadge } from '../effects/GameJuice';
+import { MobileControls } from '../entities/MobileControls';
 import type { HudSnapshot } from '../types/game';
 import { formatSpeedrunTime } from '../utils/storage';
+import { HudOverlay } from './HudOverlay';
 
 export class HudScene extends Phaser.Scene {
   private hpText!: Phaser.GameObjects.Text;
@@ -22,10 +24,8 @@ export class HudScene extends Phaser.Scene {
   private bossGroup!: Phaser.GameObjects.Container;
   private bossNameText!: Phaser.GameObjects.Text;
   private bossBarFill!: Phaser.GameObjects.Rectangle;
-
-  private overlayGroup!: Phaser.GameObjects.Container;
-  private overlayTitle!: Phaser.GameObjects.Text;
-  private overlaySub!: Phaser.GameObjects.Text;
+  private mobileControls!: MobileControls;
+  private overlay!: HudOverlay;
 
   constructor() {
     super({ key: 'HudScene' });
@@ -97,8 +97,10 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0);
 
-    // Guía breve por nivel: salto/dash o detención en luz roja.
-    this.tutorialGroup = this.add.container(170, height - 148);
+    // Guía breve por nivel: salto/dash o detención en luz roja (despejada sobre controles táctiles).
+    this.mobileControls = new MobileControls(this);
+    const tutorialY = this.mobileControls.isEnabled ? height - 166 : height - 148;
+    this.tutorialGroup = this.add.container(170, tutorialY);
     this.tutorialPanel = this.add
       .rectangle(0, 0, 380, 62, 0x0d1117, 0.8)
       .setStrokeStyle(1, 0x58a6ff, 0.65);
@@ -131,21 +133,23 @@ export class HudScene extends Phaser.Scene {
     this.bossBarFill = this.add.rectangle(-208, 0, 416, 10, 0xf85149).setOrigin(0, 0.5);
     this.bossGroup.add([this.bossNameText, bossBg, this.bossBarFill]);
 
-    // Victory / Defeat overlay
-    this.overlayGroup = this.add.container(width / 2, height / 2).setVisible(false);
-    const panel = this.add.rectangle(0, 0, 560, 210, 0x0d1117, 0.94).setStrokeStyle(2, 0x58a6ff);
-    this.overlayTitle = this.add
-      .text(0, -52, '', { fontSize: '26px', fontStyle: 'bold', color: '#f0f6fc' })
-      .setOrigin(0.5);
-    this.overlaySub = this.add
-      .text(0, 22, '', { fontSize: '14px', color: '#c9d1d9', align: 'center', lineSpacing: 6 })
-      .setOrigin(0.5);
-    this.overlayGroup.add([panel, this.overlayTitle, this.overlaySub]);
+    this.overlay = new HudOverlay(this, {
+      onRestart: () => this.mobileControls.triggerOverlayAction('keydown-R'),
+      onNext: () => this.mobileControls.triggerOverlayAction('keydown-N'),
+      onMenu: () => this.mobileControls.triggerOverlayAction('keydown-ESC')
+    });
 
     this.game.events.on('hud:update', this.handleHudUpdate, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off('hud:update', this.handleHudUpdate, this);
+      this.mobileControls.destroy();
     });
+  }
+
+  public override update(): void {
+    if (this.scene.isActive('MenuScene')) {
+      this.scene.stop();
+    }
   }
 
   private handleHudUpdate(s: HudSnapshot): void {
@@ -198,7 +202,8 @@ export class HudScene extends Phaser.Scene {
       this.bossGroup.setVisible(false);
     }
 
-    this.renderOverlay(s, badge.label, totalMs);
+    this.mobileControls.sync(s);
+    this.overlay.render(s, badge.label, totalMs);
   }
 
   private renderTutorial(s: HudSnapshot): void {
@@ -224,54 +229,5 @@ export class HudScene extends Phaser.Scene {
       text.setText(`${step.done ? '✔' : '▰'} ${step.label}`);
       text.setColor(step.done ? '#3fb950' : '#58a6ff');
     });
-  }
-
-  private renderOverlay(s: HudSnapshot, medalLabel: string, totalMs: number): void {
-    if (s.mode === 'minibus' && s.status === 'victory') {
-      const best = s.bestMs ? formatSpeedrunTime(s.bestMs) : formatSpeedrunTime(s.elapsedMs);
-      this.overlayGroup.setVisible(true);
-      this.overlayTitle.setText('¡LICENCIA APROBADA!').setColor('#00f5d4');
-      this.overlaySub.setText(
-        `Medalla: ${medalLabel}  |  Tiempo: ${formatSpeedrunTime(s.elapsedMs)}  |  Récord: ${best}\n[R] Repetir Viaje  •  [ESC] Menú`
-      );
-    } else if (s.mode === 'minibus' && s.status === 'defeat') {
-      this.overlayGroup.setVisible(true);
-      this.overlayTitle.setText('TRÁMITE RECHAZADO').setColor('#f85149');
-      this.overlaySub.setText(
-        'Los retenes y desvíos frenaron tu minibús.\n[R] Reinicio Rápido  •  [ESC] Menú'
-      );
-    } else if (s.status === 'victory') {
-      this.overlayGroup.setVisible(true);
-      if (s.fullRun && s.fullRunCompleted) {
-        const bestFull = s.fullRunBestMs ? formatSpeedrunTime(s.fullRunBestMs) : formatSpeedrunTime(totalMs);
-        this.overlayTitle.setText('¡RUN COMPLETO APROBADO!').setColor('#ffd33d');
-        this.overlaySub.setText(
-          `Medalla Run: ${medalLabel}  |  Total: ${formatSpeedrunTime(totalMs)}  |  Récord: ${bestFull}\nÚltimo trámite: ${formatSpeedrunTime(s.elapsedMs)}\n[R] Nuevo Run Completo  •  [ESC] Menú`
-        );
-      } else if (s.fullRun) {
-        const stageNum = (s.fullRunStageIndex ?? 0) + 1;
-        const stageCount = s.fullRunStageCount ?? 2;
-        this.overlayTitle.setText(`¡TRÁMITE ${stageNum}/${stageCount} APROBADO!`).setColor('#00f5d4');
-        this.overlaySub.setText(
-          `Nivel: ${formatSpeedrunTime(s.elapsedMs)}  |  Acumulado: ${formatSpeedrunTime(totalMs)}\n[N] o [ENTER] Siguiente Trámite (auto)  •  [R] Reiniciar Run  •  [ESC] Menú`
-        );
-      } else {
-        const best = s.bestMs ? formatSpeedrunTime(s.bestMs) : formatSpeedrunTime(s.elapsedMs);
-        this.overlayTitle.setText('¡TRÁMITE APROBADO!').setColor('#00f5d4');
-        this.overlaySub.setText(
-          `Medalla: ${medalLabel}  |  Tiempo: ${formatSpeedrunTime(s.elapsedMs)}  |  Récord: ${best}\n[N] Siguiente Nivel  •  [R] Repetir Speedrun  •  [ESC] Menú`
-        );
-      }
-    } else if (s.status === 'defeat') {
-      this.overlayGroup.setVisible(true);
-      this.overlayTitle.setText('TRÁMITE RECHAZADO').setColor('#f85149');
-      this.overlaySub.setText(
-        s.fullRun
-          ? 'La burocracia frenó tu Run Completo.\n[R] Reiniciar Run Completo  •  [ESC] Menú'
-          : 'La burocracia te venció esta vez.\n[R] Reinicio Rápido  •  [ESC] Menú'
-      );
-    } else {
-      this.overlayGroup.setVisible(false);
-    }
   }
 }

@@ -10,6 +10,7 @@ import {
   registerPlayerAnimations,
   syncPlayerAnimation
 } from './PlayerAnims';
+import { readPlayerInput } from './PlayerInput';
 
 export type { PlayerKeys };
 
@@ -172,22 +173,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.updateVisualFeedback();
 
-    const leftDown = Boolean(this.cursors?.left.isDown || this.keys?.left.isDown);
-    const rightDown = Boolean(this.cursors?.right.isDown || this.keys?.right.isDown);
-    const jumpPressed = Boolean(
-      (this.cursors && Phaser.Input.Keyboard.JustDown(this.cursors.up)) ||
-        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.up)) ||
-        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.jumpSpace))
-    );
-    const dashPressed = Boolean(
-      (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.dashShift)) ||
-        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.dashAlt))
-    );
-    const shootDown = Boolean(
-      this.keys?.shootPrimary.isDown ||
-        this.keys?.shootAlt.isDown ||
-        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.shootPrimary)) ||
-        (this.keys && Phaser.Input.Keyboard.JustDown(this.keys.shootAlt))
+    const { leftDown, rightDown, jumpPressed, dashPressed, shootDown } = readPlayerInput(
+      this.cursors,
+      this.keys
     );
 
     if (jumpPressed) this.jumpBufferTimerMs = 110;
