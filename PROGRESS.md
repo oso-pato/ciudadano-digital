@@ -402,3 +402,10 @@
 - **Cambios clave:** MinibusDrinks usa delta para el desplazamiento lateral y la inversión. Paceña descuenta 800 ms y dura 2400 ms. Huari descuenta 1100 ms y dura 3000 ms. La segunda renueva el efecto. HUD independiente del aviso de ruta y sprites procedurales. [Captura](docs/nivel5/pacena-5b.png).
 - **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify en verde, typecheck, build y 36/36 pruebas. Incluye victoria sin botellas, recogida encadenada con flechas y A/D, turbo, expiración y R. Todos los TS de src ≤300 líneas.
 - **Notas para el siguiente agente:** 5C (OC) y 5D (Hermes) preceden a 5E (Codex). MinibusRun tiene 294 líneas. Extraer la coordinación del duelo en un módulo propio.
+
+## Documentación — Autoría de Codex
+- **Tarea:** Identificar en TASKS.md el agente y modelo que realizaron cada tarea.
+- **Rama / Commit:** agent/codex/niveles-1-2 (`[CODEX/gpt-6] docs(agentes): registrar autoría y eximir cambios exclusivos de Markdown`)
+- **Cambios clave:** Las prioridades 1–5 y los loops 5A–5B incluyen firma y commit de implementación. Sin cambios en las asignaciones pendientes.
+- **Verificación:** Siete entradas contrastadas con git log y la bitácora. Revisión documental del diff. Se explicitó la excepción para cambios exclusivos de Markdown en AGENTS.md, AGENT_LOOP.md y COLLABORATION.md.
+- **Notas para el siguiente agente:** Mantener la firma de implementación al cambiar el estado de revisión.

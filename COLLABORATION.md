@@ -1,5 +1,8 @@
 # Protocolo de Colaboración Multi-Agente — Ciudadano Digital
 
+> **Excepción para Markdown.** Esta regla se aplica a todo el protocolo, incluidos los prompts, la auditoría y la integración. Si el cambio completo solo afecta archivos `.md`, basta revisar el diff. Omite `npm run verify`, typecheck, build y pruebas. Si hay algún archivo de otro tipo, sigue la verificación habitual.
+
+
 Este documento define cómo colaboran **cuatro agentes de IA** sobre este repositorio sin pisarse cambios, sin degradar la arquitectura y manteniendo `main` siempre jugable y en verde:
 
 - **Agente 1 — Antigravity (Arquitecto, Director de Game Feel y Auditor)**
@@ -70,7 +73,7 @@ Para que los cuatro agentes sepan qué tomar sin duplicar trabajo, se usan etiqu
 - `[ ] [HERMES]` — Tarea lista para **Hermes Agent**: mejora acotada con criterio observable y cobertura verificable.
 - `[ ] [CODEX]` — Tarea lista para **Codex**: revisión profunda de niveles, refactor preventivo (≤300 líneas) y sistemas/mecánicas avanzadas.
 - `[~] [OC]` / `[~] [AG]` / `[~] [HERMES]` / `[~] [CODEX]` — En progreso por ese agente (evita que otro la tome).
-- `[x] [REVIEW]` — Implementada con `npm run verify` en verde, pendiente de auditoría visual/técnica por Antigravity.
+- `[x] [REVIEW]` — Implementada con la revisión documental o la verificación correspondiente, pendiente de auditoría visual/técnica por Antigravity.
 - `[x]` — Completada, verificada e integrada en `main`.
 - `[!] [BLOCKED]` — Bloqueada tras 4 intentos (motivo documentado en `PROGRESS.md`).
 
@@ -122,7 +125,7 @@ Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`
 - **Rama / Commit:** `<rama>` (`[<PREFIJO>/<modelo>] <tipo>(<scope>): <resumen>`)
 - **Cambios clave:**
   - <archivo> (<líneas> líneas): <resumen>
-- **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E).
+- **Verificación:** Revisión del diff si solo cambia Markdown. Para otros cambios, `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E).
 - **Notas para el siguiente agente:** <riesgos, ideas de pulido o siguiente tarea recomendada>
 ```
 

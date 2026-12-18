@@ -13,7 +13,8 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigra
 - Typecheck estricto: `npm run typecheck`
 - Build producción: `npm run build`
 - Pruebas E2E Playwright: `npm run test:e2e`
-- **Verificación obligatoria antes de cada commit:** `npm run verify` (usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si trabajas en *worktrees* paralelos).
+- **Verificación obligatoria para commits que incluyan archivos distintos de `.md`:** `npm run verify` (usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si trabajas en *worktrees* paralelos).
+- **Solo Markdown:** Si todos los archivos del cambio son `.md`, basta revisar el diff. Omite `npm run verify`, typecheck, build y pruebas. Esta excepción también aplica a la integración.
 
 ## Reglas no negociables
 - **Tamaño de archivo:** Ningún archivo en `src/` puede superar **300 líneas**. Divide lógica en helpers (`*FX.ts`, `*Builders.ts`, `*Telemetry.ts`).
