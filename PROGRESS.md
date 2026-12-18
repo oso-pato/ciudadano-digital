@@ -372,3 +372,29 @@
   - `COLLABORATION.md`: actualizado el prompt y orden de ejecución de Codex para arrancar directamente por Prioridades 1–4 del Nivel 5.
   - `SPRITE_SPEC.md`: documentados los nuevos sprites/variantes del Nivel 5 (`minibus_player.png`, `cop_corrupt.png`, `minibus_pothole`, `minibus_beer_pacena`, `minibus_beer_huari`) con *fallback* procedural en `MinibusTextures.ts`.
 - **Notas para Codex:** Respetar los 3 controles (`IZQ`, `DER`, `TURBO/BOCINA`), límite ≤300 líneas por archivo en `src/`, parámetros 100% data-driven en `src/data/levelDefs/minibus.ts`, telemetría aditiva en `src/types/minibus.ts`, limpieza total en `SHUTDOWN` y 1 tarea = 1 commit atómico (`PLAYWRIGHT_PORT=4176 npm run verify`).
+
+## Fase 2 — Iteración 1 (Codex / GPT-6)
+- **Tarea:** *(Prioridad 2 — Revisión y Mejora Nivel 2)* Auditar y pulir Nivel 2: separar la prensa de la estantería, definir una ruta elevada de tokens QR y Folio Express, reforzar tinta y púas, extraer la cadena del tentáculo y avisar los ataques/escudo desde el HUD con pruebas y reinicio limpio.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel2): añadir ruta Folio Express y avisos del sello`)
+- **Cambios clave:**
+  - `src/data/levels.ts`: prensa reubicada a `x=1530`, trampa separada de su área de impacto, 3 QR de `-0.5s` y Folio Express dorado de `-1.5s` en estanterías.
+  - `src/types/game.ts`, `src/scenes/LevelTelemetry.ts`: nombre HUD opcional para tokens dorados, preservando el texto “TURNO EXTRA” del Nivel 1.
+  - `src/entities/bosses/SealTentacleFX.ts`, `RegistrySealBoss.ts`: extracción de construcción, animación y destrucción de la cadena visual; boss queda en 261 líneas.
+  - `src/scenes/LevelHazardFX.ts`: contorno púrpura de tinta, amarillo de zonas lentas y rojo de púas con pulso determinista.
+  - `src/scenes/LevelTelemetry.ts`, `tests/smoke.spec.ts`: avisos HUD `¡SELLO INMINENTE!` y `DESTRUYE EL FOLIO VERDE`, validados junto con limpieza tras `R`.
+  - `tests/nivel2-polish.spec.ts`: valida geometría elevada, recompensas y contador; la cobertura existente verifica la ruta baja y ambos ciclos del boss.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: typecheck, build Vite y **28/28** pruebas E2E sin `console.error` ni `pageerror`. `wc -l $(find src -name '*.ts')`: todos ≤300 líneas.
+
+## Fase 4B — Iteración 1 (Codex / GPT-6)
+- **Tarea:** Prioridad 3 previa del Minibús, ritmo progresivo y HUD predictivo.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir sectores, rachas verdes y avisos de carril`)
+- **Cambios clave:** `MinibusRoadBuilder.ts` (81) y `MinibusFX.ts` (69) separados de `MinibusStage.ts` (164). `Avenida Fiscal`, `Zona de Obras` y `Hora Pico` usan factores `1`, `1.2` y `1.4`. Medallas a `13.5/15.5/18 s`. Cada tercer verde resta `500 ms` y recupera `600 ms` de recarga. HUD con sector y aviso de carril, telemetría aditiva y pruebas de ruta y racha.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 29/29 pruebas. Todos los archivos TypeScript de `src/` cumplen el límite de 300 líneas.
+
+## Auditoría e Integración — Nivel 2 y Nivel 5 Base de Codex (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Auditar e integrar en `main` los commits `52be7c9` (Nivel 2) y `54db71e` (Nivel 5 sectores/refactor/racha verde/HUD predictivo) de Codex (`[CODEX/gpt-6]`).
+- **Cambios clave:**
+  - Verificados `SealTentacleFX.ts` (61), `RegistrySealBoss.ts` (261), `MinibusRoadBuilder.ts` (81), `MinibusFX.ts` (69), `MinibusStage.ts` (164), `MinibusRun.ts` (287): todos ≤300 líneas, telemetría aditiva preservada y limpieza correcta en `SHUTDOWN`.
+  - `TASKS.md`: aprobada y marcada `[x]` la revisión de Nivel 2 y la base de Nivel 5 (refactor, 3 sectores, racha verde, HUD predictivo); quedan pendientes Prioridades 1–4 de Nivel 5 (sprites del Ciudadano Digital en minibús, trabas/agentes/coimas, malas carreteras + Paceña/Huari, tráfico móvil rival + balance).
+  - `COLLABORATION.md`: actualizado el prompt de Codex para continuar directamente desde Prioridades 1–4 del Nivel 5.
+- **Notas para Codex:** Actualizar la rama de trabajo desde `main` antes de iniciar Prioridad 1 (sprites); `MinibusRun.ts` está en 287 líneas, extraer lógica de nuevos peligros a helpers (ej. `MinibusHazards.ts`) para mantenerse ≤300 líneas.

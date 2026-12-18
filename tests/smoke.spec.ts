@@ -35,7 +35,12 @@ async function reachBossTwoArena(page: Page): Promise<void> {
     const x = st.playerX;
     const grounded = st.playerY >= 460;
     const onHighShelf = st.playerY < 410;
-    if ((x >= 768 && x <= 818) || (grounded && x >= 1685 && x <= 1725) || (onHighShelf && x >= 1720 && x <= 1785)) {
+    if (
+      (x >= 700 && x <= 780) ||
+      (grounded && x >= 900 && x <= 970) ||
+      (grounded && x >= 1685 && x <= 1725) ||
+      (onHighShelf && x >= 1720 && x <= 1785)
+    ) {
       if (grounded || onHighShelf) await page.keyboard.press('Space');
       await page.waitForTimeout(100);
       await page.keyboard.press('ShiftLeft');
@@ -211,7 +216,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     await reachBossTwoArena(page);
 
     const bossStart = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
-    expect(bossStart.bossActive).toBe(true);
+    expect(bossStart.bossActive, JSON.stringify({ ...bossStart, errors })).toBe(true);
     expect(bossStart.status).toBe('boss');
 
     // Espera inicio de telegrafiado del Sello-Tentáculo (0.7s)
@@ -220,6 +225,8 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     });
     const telegraphStart = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(telegraphStart.bossState).toBe('telegraph_slam');
+    expect(telegraphStart.bossWarning).toBe('⚠ ¡SELLO INMINENTE!');
+    expect(telegraphStart.hudNoticeText).toBe('⚠ ¡SELLO INMINENTE!');
 
     // Esquiva ligeramente para sobrevivir el impacto mientras el telegrafiado dura ~700ms
     await page.keyboard.down('ArrowRight');
@@ -263,7 +270,7 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
 
     await reachBossTwoArena(page);
     const bossReady = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
-    expect(bossReady.bossActive).toBe(true);
+    expect(bossReady.bossActive, JSON.stringify({ ...bossReady, errors })).toBe(true);
 
     // Esquiva ataques del Boss 2: en telegraph_slam corre ~80px fuera de targetX; en sweep_floor salta
     let dodgedSlam = false;
@@ -300,6 +307,8 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     expect(shieldedState.bossFolioHp).toBeGreaterThanOrEqual(1);
     expect(shieldedState.bossFolioHp).toBeLessThanOrEqual(3);
     expect(shieldedState.bossHp).toBeLessThan(13);
+    expect(shieldedState.bossWarning).toBe('⚠ DESTRUYE EL FOLIO VERDE');
+    expect(shieldedState.hudNoticeText).toBe('⚠ DESTRUYE EL FOLIO VERDE');
 
     // Asegura estar en suelo firme (y>=460, debajo del Folio Verde en y=352) antes de disparar al Boss
     const groundDeadline = Date.now() + 3000;
@@ -382,6 +391,20 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     await page.keyboard.up('KeyJ');
     const afterVulnerable = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
     expect(afterVulnerable.bossHp).toBeLessThan(hpWhileShielded);
+
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(
+      () =>
+        window.__GAME_DEBUG__?.levelId === 'derechos_reales' &&
+        window.__GAME_DEBUG__?.playerX === 90 &&
+        window.__GAME_DEBUG__?.bossWarning === '',
+      undefined,
+      { timeout: 5000 }
+    );
+    const restarted = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(restarted.bossShielded).toBe(false);
+    expect(restarted.bossTelegraphActive).toBe(false);
+    expect(restarted.bossInkPuddles).toBe(0);
     expect(errors).toEqual([]);
   });
 

@@ -31,6 +31,7 @@ export interface RuntimeToken {
 }
 
 export type MinibusEvent =
+  | { type: 'streak'; x: number; y: number }
   | { type: 'turbo'; x: number; y: number }
   | { type: 'signal-green'; x: number; y: number }
   | { type: 'signal-yellow'; x: number; y: number }
@@ -61,6 +62,7 @@ export class MinibusRun {
   public elapsedMs = 0;
   public tickets = 0;
   public bribes = 0;
+  public greenStreak = 0;
   public signalsPassed = 0;
   public conesHit = 0;
   public tokensCollected = 0;
@@ -87,6 +89,10 @@ export class MinibusRun {
     this.cones = config.cones.map((def) => ({ def, resolved: false }));
     this.retenes = config.retenes.map((def) => ({ def, resolved: false, bribed: false }));
     this.tokens = config.tokens.map((def) => ({ def, resolved: false, collected: false }));
+  }
+
+  public get sector() {
+    return this.config.sectors.reduce((active, sector) => this.y <= sector.startY ? sector : active);
   }
 
   public get turboActive(): boolean {
@@ -143,7 +149,7 @@ export class MinibusRun {
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
 
     const turboFactor = this.turboActive ? this.config.turboMultiplier : 1;
-    this.speedNow = this.config.cruiseSpeed * turboFactor;
+    this.speedNow = this.config.cruiseSpeed * this.sector.speedFactor * turboFactor;
     this.y -= this.speedNow * dt;
 
     this.resolveSignals();
@@ -172,17 +178,18 @@ export class MinibusRun {
 
   public getPrompt(): string {
     if (this.status !== 'playing') return '';
-    for (const reten of this.retenes) {
-      if (reten.resolved || reten.bribed) continue;
-      const dy = this.y - reten.def.y;
-      if (dy < -10 || dy > 210) continue;
-      if (reten.def.lane === this.laneIndex && dy <= BRIBE_ZONE_AHEAD) {
-        const cost = (reten.def.bribeCostMs / 1000).toFixed(1);
-        return `RETÉN CORRUPTO: BOCINA = COIMA +${cost}s  •  CAMBIA DE CARRIL`;
-      }
-      return '¡RETÉN POLICIAL ADELANTE! CAMBIA DE CARRIL O USA BOCINA';
+    const signal = this.signals.find(row => !row.resolved)?.def;
+    const cone = this.cones.find(row => !row.resolved)?.def;
+    const reten = this.retenes.find(row => !row.resolved && !row.bribed)?.def;
+    const next = Math.max(signal?.y ?? -1, cone?.y ?? -1, reten?.y ?? -1);
+    if (signal && signal.y === next) {
+      return `PRÓXIMO: SEMÁFORO • CARRIL ${signal.lanes.indexOf('green') + 1}`;
     }
-    return '';
+    if (cone && cone.y === next) return `PRÓXIMO: OBRA • EVITA CARRIL ${cone.lane + 1}`;
+    if (!reten) return '';
+    const canPay = this.laneIndex === reten.lane && this.y - reten.y <= BRIBE_ZONE_AHEAD;
+    const action = canPay ? `CAMBIA O BOCINA +${reten.bribeCostMs / 1000}s` : `EVITA CARRIL ${reten.lane + 1}`;
+    return `PRÓXIMO: RETÉN • ${action}`;
   }
 
   private addDamage(amount: number): void {
@@ -218,6 +225,7 @@ export class MinibusRun {
       if (signal.resolved || this.y > signal.def.y + CROSS_TOLERANCE) continue;
       signal.resolved = true;
       const state = signal.def.lanes[this.laneIndex] ?? 'green';
+      if (state !== 'green') this.greenStreak = 0;
       if (state === 'red') {
         this.tickets += 1;
         this.addDamage(1);
@@ -227,7 +235,13 @@ export class MinibusRun {
         this.events.push({ type: 'signal-yellow', x: laneX, y: signal.def.y });
       } else {
         this.signalsPassed += 1;
-        this.events.push({ type: 'signal-green', x: laneX, y: signal.def.y });
+        this.greenStreak += 1;
+        const reward = this.greenStreak % 3 === 0;
+        if (reward) {
+          this.elapsedMs = Math.max(0, this.elapsedMs - this.config.streakBonusMs);
+          this.turboCooldownMs = Math.max(0, this.turboCooldownMs - this.config.streakRechargeMs);
+        }
+        this.events.push({ type: reward ? 'streak' : 'signal-green', x: laneX, y: signal.def.y });
       }
     }
   }

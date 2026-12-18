@@ -30,7 +30,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     mode: 'minibus',
     levelId: 'minibus',
     levelTitle: levelDef.title,
-    institution: levelDef.institution,
+    institution: run.sector.name,
     hp: run.hp,
     maxHp: config.maxHp,
     dashReadyRatio: run.turboReadyRatio,
@@ -91,6 +91,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusTokens: run.tokensCollected,
     minibusTurboActive: run.turboActive,
     minibusTurboReady: run.turboReadyRatio >= 1,
+    minibusGreenStreak: run.greenStreak,
+    minibusSector: run.sector.name,
     minibusSpeed: Math.round(run.currentSpeed)
   };
 

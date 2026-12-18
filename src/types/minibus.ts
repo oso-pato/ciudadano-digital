@@ -35,6 +35,9 @@ export interface MinibusLevelConfig {
   startY: number;
   finishY: number;
   lanes: number[];
+  sectors: { name: string; startY: number; speedFactor: number }[];
+  streakRechargeMs: number;
+  streakBonusMs: number;
   cruiseSpeed: number;
   turboMultiplier: number;
   turboDurationMs: number;
@@ -60,6 +63,8 @@ export interface MinibusDebugFields {
   minibusTokens?: number;
   minibusTurboActive?: boolean;
   minibusTurboReady?: boolean;
+  minibusSector?: string;
+  minibusGreenStreak?: number;
   minibusSpeed?: number;
 }
 
