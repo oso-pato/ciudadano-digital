@@ -13,47 +13,18 @@ export function signalPhase(def: MinibusSignalDef, clock: number) {
 
 export class MinibusTraffic {
   clock = 0;
-  slowMs = 0;
   dodged = 0;
   hits = 0;
-  broken = 0;
   readonly vehicles;
-  readonly holes;
 
   constructor(private readonly config: MinibusLevelConfig) {
     this.vehicles = config.vehicles.map(def => ({
       def, x: config.lanes[def.lane]!, y: def.y, warning: false, resolved: false
     }));
-    this.holes = config.potholes.map(def => ({ def, resolved: false, broken: false }));
-  }
-
-  private activeHole?: (typeof this.holes)[number];
-
-  get surface() {
-    return this.slowMs ? this.activeHole?.def.kind : undefined;
-  }
-
-  clearSlow() {
-    if (!this.slowMs) return;
-    this.slowMs = 0;
-    const hole = this.activeHole;
-    if (hole) {
-      hole.broken = true;
-      this.broken++;
-    }
   }
 
   update(run: MinibusRun, delta: number) {
     this.clock += delta;
-    this.slowMs = Math.max(0, this.slowMs - delta);
-    for (const hole of this.holes) {
-      if (hole.resolved || run.y > hole.def.y + 28) continue;
-      hole.resolved = true;
-      if (run.laneIndex !== hole.def.lane) continue;
-      this.activeHole = hole;
-      this.slowMs = hole.def.slowMs;
-      if (run.turboActive) this.clearSlow();
-    }
     for (const car of this.vehicles) {
       const { def } = car;
       const t = this.clock - def.changeMs;

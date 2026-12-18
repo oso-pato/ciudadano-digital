@@ -38,4 +38,5 @@ La tabla anterior describe objetivos para PNG externos. Actualmente el nivel usa
 | `cop_corrupt`, `cop_offer` | 64×64 | Agente en reposo y ofreciendo el billete |
 | `minibus_barrier` | 112×46 | Barrera de retén simple |
 | `pothole`, `oil` | 102×50 | Bache y aceite |
+| `calamina`, `asphalt` | 128×64 | Baldosas repetidas hasta completar la longitud del tramo de calamina o asfalto roto |
 | `PACEÑA`, `HUARI` | 40×66 | Botellas con espuma |

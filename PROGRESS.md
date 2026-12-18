@@ -467,3 +467,12 @@
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 42/42 pruebas. Se probaron reinicios con ↻ y R, cambio de un solo carril por toque, turbo y retorno al nivel en 844×390. Todos los TS de src ≤300 líneas.
 - **Notas para el siguiente agente:** Continuar la prioridad 3 de 4B comprobando también la inversión de los botones táctiles.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Móvil): Probar el botón de repetir del panel de derrota en un dispositivo táctil y comprobar que las acciones del viaje anterior no se repiten.
+
+## Fase 4B — Prioridad 3 (Codex / GPT-6)
+- **Tarea:** Malas carreteras y cervezas Paceña y Huari con patinaje en el Nivel 5.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir calamina, asfalto roto y derrapes diferenciados por cerveza`)
+- **Cambios clave:** `MinibusHazards` detecta baches, aceite, calamina y asfalto roto, incluso al entrar de lado. El turbo despeja la superficie antes o después del contacto. `MinibusDrinks` separa el sentido inicial de cada derrape y conserva el bonus y la inversión temporal. `MinibusStage` y `MinibusFX` dibujan huellas, espuma y sacudidas. El HUD muestra el peligro, la recuperación y la dirección de los controles. Se añadieron `minibusSkidding`, `minibusSkids` y `minibusHazardNotice`.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 48/48 pruebas. El primer recorrido de la suite se quedó antes del jefe del Nivel 2. Se repitió sin modificar la prueba. Se validaron la entrada lateral, la rotura con turbo, la duración independiente del derrape y el frenado, los botones táctiles invertidos y R. Capturas en `docs/nivel5/` y todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Prioridad 4. El primer taxi puede completar su aviso fuera de la pantalla. Conviene activar los intermitentes según la distancia al jugador.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Calzada): Añadir un aviso breve de la próxima franja de asfalto a quien aún tiene el turbo en recarga para que pueda cambiar de carril a tiempo.
+- [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Derrape): Probar una ruta completa con ambas botellas y controles invertidos, comparando el tiempo y el número de golpes con la ruta sin beber.

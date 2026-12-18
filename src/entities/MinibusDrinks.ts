@@ -1,4 +1,9 @@
-import type { MinibusDrinkDef } from '../types/minibus';
+import type { MinibusBeerDef, MinibusDrinkDef } from '../types/minibus';
+
+const names: Record<MinibusBeerDef['brand'], MinibusDrinkDef['brand']> = {
+  pacena: 'PACEÑA',
+  huari: 'HUARI'
+};
 
 /** El derrape usa tiempo de simulación, independiente de multas y descuentos. */
 export class MinibusDrinks {
@@ -6,9 +11,9 @@ export class MinibusDrinks {
   collected = 0;
   bonusMs = 0;
   remainingMs = 0;
-  private active?: MinibusDrinkDef;
+  private active?: MinibusBeerDef;
 
-  constructor(defs: MinibusDrinkDef[]) {
+  constructor(defs: MinibusBeerDef[]) {
     this.bottles = defs.map(def => ({ def, resolved: false }));
   }
 
@@ -17,7 +22,12 @@ export class MinibusDrinks {
   get drift() {
     if (!this.active || !this.inverted) return 0;
     const progress = 1 - this.remainingMs / this.active.durationMs;
-    return Math.sin(progress * Math.PI * 4) * this.active.driftPx;
+    return this.active.skidDirection * Math.sin(progress * Math.PI * 4) * this.active.driftPx;
+  }
+
+  get skidNotice() {
+    if (!this.active || !this.inverted) return '';
+    return this.active.brand === 'pacena' ? '¡PATINASTE CON PACEÑA!' : '¡DERRAPE HUARI!';
   }
 
   tick(deltaMs: number) {
@@ -34,7 +44,7 @@ export class MinibusDrinks {
       this.bonusMs += def.bonusMs;
       this.active = def;
       this.remainingMs = def.durationMs;
-      return def;
+      return { ...def, brand: names[def.brand] };
     }
   }
 
@@ -42,10 +52,14 @@ export class MinibusDrinks {
     const next = this.bottles.find(b => !b.resolved && y - b.def.y <= b.def.warningPx)?.def;
     if (this.inverted && this.active) {
       const seconds = (Math.ceil(this.remainingMs / 100) / 10).toFixed(1);
-      const upcoming = next ? ` • ${next.brand} C${next.lane + 1}` : '';
-      return `${this.active.brand} ${seconds}s · IZQ → DER / DER → IZQ${upcoming}`;
+      const upcoming = next ? ` • ${names[next.brand]} C${next.lane + 1}` : '';
+      return `${names[this.active.brand]} ${seconds}s · IZQ → DER / DER → IZQ${upcoming}`;
     }
     if (!next) return '';
-    return `${next.brand} C${next.lane + 1} · PATINA E INVIERTE ${next.durationMs / 1000}s`;
+    return `${names[next.brand]} C${next.lane + 1} · PATINA E INVIERTE ${next.durationMs / 1000}s`;
   }
+}
+
+export function drinkName(beer: MinibusBeerDef) {
+  return names[beer.brand];
 }

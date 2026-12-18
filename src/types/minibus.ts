@@ -11,7 +11,9 @@ export interface MinibusVehicleDef {
 }
 
 export interface MinibusPotholeDef {
-  kind: 'oil' | 'pothole';
+  kind: 'oil' | 'pothole' | 'calamina' | 'asphalt';
+  /** Longitud jugable del tramo, centrado en y. Sin longitud es un impacto puntual. */
+  lengthPx?: number;
   y: number;
   lane: number;
   slowMs: number;
@@ -69,8 +71,13 @@ export interface MinibusDrinkDef {
   warningPx: number;
 }
 
+export interface MinibusBeerDef extends Omit<MinibusDrinkDef, 'brand'> {
+  brand: 'pacena' | 'huari';
+  skidDirection: -1 | 1;
+}
+
 export interface MinibusLevelConfig {
-  drinks: MinibusDrinkDef[];
+  drinks: MinibusBeerDef[];
   worldHeight: number;
   startY: number;
   finishY: number;
@@ -99,11 +106,14 @@ export interface MinibusLevelConfig {
 export interface MinibusDebugFields {
   minibusLane?: number;
   minibusDrinkNotice?: string;
+  minibusHazardNotice?: string;
   minibusLanes?: number;
   minibusDrinks?: number;
   minibusDrinkBonusMs?: number;
   minibusInverted?: boolean;
   minibusSkidMs?: number;
+  minibusSkidding?: boolean;
+  minibusSkids?: number;
   minibusDistancePct?: number;
   minibusTickets?: number;
   minibusBribes?: number;
@@ -135,6 +145,7 @@ export interface MinibusHudFields {
   mode?: 'platformer' | 'minibus';
   minibusLane?: number;
   minibusDrinkNotice?: string;
+  minibusHazardNotice?: string;
   minibusLanes?: number;
   minibusProgressPct?: number;
   minibusTickets?: number;

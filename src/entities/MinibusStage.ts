@@ -1,10 +1,11 @@
 import { MinibusCheckpoints } from './MinibusCheckpoints';
+import { drinkName } from './MinibusDrinks';
 import { BUS_FRAMES } from '../assets/MinibusPixelArt';
 import { MinibusRushFX } from './MinibusRushFX';
 import { signalPhase } from './MinibusTraffic';
 import Phaser from 'phaser';
 import { buildRoad } from './MinibusRoadBuilder';
-import { playMinibusFX } from './MinibusFX';
+import { MinibusSkidFX, playMinibusFX } from './MinibusFX';
 import type { MinibusLevelConfig, MinibusLaneSignal } from '../types/minibus';
 import type { MinibusEvent, MinibusRun } from './MinibusRun';
 
@@ -20,6 +21,7 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
  */
 export class MinibusStage {
   private readonly rush: MinibusRushFX;
+  private readonly skid: MinibusSkidFX;
   private readonly cars;
   private readonly bottles;
   private readonly holes;
@@ -34,6 +36,7 @@ export class MinibusStage {
     private readonly config: MinibusLevelConfig
   ) {
     this.rush = new MinibusRushFX(scene, config);
+    this.skid = new MinibusSkidFX(scene);
     buildRoad(scene, config);
     this.cars = config.vehicles.map(def => ({
       body: scene.add.image(0, 0, 'taxi').setDepth(20),
@@ -41,10 +44,16 @@ export class MinibusStage {
         color: '#ffcf33', fontSize: '24px', backgroundColor: '#161925'
       }).setOrigin(0.5).setDepth(21)
     }));
-    this.holes = config.potholes.map(def => scene.add.image(this.laneX(def.lane), def.y, def.kind).setDepth(7));
+    this.holes = config.potholes.map(def => {
+      const x = this.laneX(def.lane);
+      return def.lengthPx
+        ? scene.add.tileSprite(x, def.y, scene.textures.getFrame(def.kind).width, def.lengthPx, def.kind).setDepth(7)
+        : scene.add.image(x, def.y, def.kind).setDepth(7);
+    });
     this.bottles = config.drinks.map(def => {
-      const bottle = scene.add.image(0, 0, def.brand);
-      const label = scene.add.text(0, 38, `${def.brand} -${def.bonusMs / 1000}s`, {
+      const brand = drinkName(def);
+      const bottle = scene.add.image(0, 0, brand);
+      const label = scene.add.text(0, 38, `${brand} -${def.bonusMs / 1000}s`, {
         fontSize: '13px', fontStyle: 'bold', color: '#ffdb74', backgroundColor: '#111827',
         padding: { x: 5, y: 2 }
       }).setOrigin(0.5, 0);
@@ -62,6 +71,7 @@ export class MinibusStage {
 
   public destroy(): void {
     this.rush.destroy();
+    this.skid.destroy();
   }
 
   public sync(run: MinibusRun, timeMs: number): void {
@@ -75,19 +85,21 @@ export class MinibusStage {
       lamp.setPosition(x + Math.sign(def.toLane - def.lane) * 34, y + 24)
         .setVisible(warning && run.traffic.clock % 250 < 170);
     });
-    run.traffic.holes.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
+    run.hazards.patches.forEach((hole, i) => this.holes[i].setVisible(!hole.broken));
     const rolling = Math.floor(run.traffic.clock / 115) % 2;
     const frame = run.hitFlashMs ? 3 : run.drinks.inverted ? 4 : run.turboActive ? 2 : rolling;
     if (this.bus.texture.key !== BUS_FRAMES[frame]) this.bus.setTexture(BUS_FRAMES[frame]);
-    this.bus.setPosition(Math.round(run.x), Math.round(run.y));
+    const bump = run.hazards.slowMs ? Math.sin(run.traffic.clock / 18) * 3 : 0;
+    this.bus.setPosition(Math.round(run.x), Math.round(run.y + bump));
     const targetX = this.config.lanes[run.laneIndex] ?? 480;
     const lean = run.drinks.inverted ? 0.24 : 0.09;
     this.bus.setAngle(Phaser.Math.Clamp((targetX - run.x) * lean, -15, 15));
+    this.skid.sync(run, this.bus.rotation);
     this.bus.setAlpha(run.invulnMs > 0 && Math.floor(timeMs / 75) % 2 === 0 ? 0.45 : 1);
 
     if (run.hitFlashMs > 0) this.bus.setTint(0xff6b6b);
     else if (run.turboActive) this.bus.setTint(0x7ff7ea);
-    else if (run.traffic.slowMs) this.bus.setTint(0xbb88ff);
+    else if (run.hazards.surface) this.bus.setTint(run.hazards.surface === 'oil' ? 0xbb88ff : 0xffd09e);
     else this.bus.clearTint();
 
     for (let i = 0; i < this.tokenSprites.length; i += 1) {

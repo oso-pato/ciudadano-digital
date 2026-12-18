@@ -2,10 +2,20 @@ import Phaser from 'phaser';
 import { SoundFX } from '../audio/SoundFX';
 import { spawnBurst, spawnFloatingText } from '../effects/GameJuice';
 import type { MinibusLevelConfig } from '../types/minibus';
-import type { MinibusEvent } from './MinibusRun';
+import type { MinibusEvent, MinibusRun } from './MinibusRun';
 
 export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, event: MinibusEvent): void {
   switch (event.type) {
+    case 'road': {
+      const color = event.surface === 'oil' ? 0xc592ff : 0xdab795;
+      if (event.broken) {
+        spawnFloatingText(scene, event.x, event.y - 60, '¡PASO LIBRE!', '#65ffe6');
+      } else {
+        scene.cameras.main.shake(140, 0.005);
+      }
+      spawnBurst(scene, event.x, event.y, color, 12, event.broken ? 175 : 120, 6);
+      break;
+    }
     case 'drink':
       SoundFX.getInstance().playPickup();
       spawnFloatingText(scene, event.x, event.y - 50, `${event.brand} -${event.bonusMs / 1000}s`, '#ffd35c');
@@ -76,5 +86,65 @@ export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, e
     case 'defeat':
       SoundFX.getInstance().playHitstop();
       break;
+  }
+}
+
+interface TrackSample {
+  time: number;
+  x: number;
+  y: number;
+  acrossX: number;
+  acrossY: number;
+}
+
+/** Las huellas se quedan en la calzada, incluso al cambiar de carril durante un derrape. */
+export class MinibusSkidFX {
+  private readonly ink: Phaser.GameObjects.Graphics;
+  private readonly history: TrackSample[] = [];
+
+  constructor(scene: Phaser.Scene) {
+    this.ink = scene.add.graphics().setDepth(9);
+  }
+
+  sync(run: MinibusRun, rotation: number) {
+    const now = run.traffic.clock;
+    const g = this.ink.clear();
+    const lifetime = 630;
+    if (run.status !== 'playing') {
+      this.history.length = 0;
+      return;
+    }
+    while (this.history.length && now - this.history[0].time > lifetime) this.history.shift();
+    const last = this.history.at(-1);
+    if (run.drinks.inverted && (!last || now - last.time >= 15)) {
+      const cos = Math.cos(rotation);
+      const sin = Math.sin(rotation);
+      this.history.push({
+        time: now,
+        x: run.x - 33 * sin, y: run.y + 33 * cos,
+        acrossX: 23 * cos, acrossY: 23 * sin
+      });
+    }
+    for (let i = 1; i < this.history.length; i++) {
+      const a = this.history[i - 1];
+      const b = this.history[i];
+      if (b.time - a.time > 100) continue;
+      const age = (now - b.time) / lifetime;
+      for (const side of [-1, 1]) {
+        const x = b.x + side * b.acrossX;
+        const y = b.y + side * b.acrossY;
+        g.lineStyle(6, 0x070e18, 1 - age)
+          .lineBetween(a.x + side * a.acrossX, a.y + side * a.acrossY, x, y);
+        const size = age < 0.4 ? 5 : 3;
+        const spray = side * (5 + 20 * age + Math.sin(b.time * 0.04) * 5);
+        g.fillStyle(0xfff1ca, (1 - age) * 0.9)
+          .fillRect(Math.round(x + spray), Math.round(y + 9 * age), size, size);
+      }
+    }
+  }
+
+  destroy() {
+    this.history.length = 0;
+    this.ink.destroy();
   }
 }

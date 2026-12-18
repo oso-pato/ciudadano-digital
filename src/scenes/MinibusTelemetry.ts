@@ -27,6 +27,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const lanes = config.lanes.length;
   const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
   const minibusDrinkNotice = run.status === 'playing' ? run.drinks.notice(run.y) : '';
+  const minibusHazardNotice = run.status === 'playing' ? run.hazards.notice || run.drinks.skidNotice : '';
+  const slowed = run.hazards.slowMs > 0;
   const statusNotice = routePrompt(run);
 
   const snapshot: HudSnapshot = {
@@ -38,7 +40,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     maxHp: config.maxHp,
     dashReadyRatio: run.turboReadyRatio,
     frozen: false,
-    slowed: run.traffic.slowMs > 0,
+    slowed,
     statusNotice,
     elapsedMs,
     bossActive: false,
@@ -57,6 +59,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     tutorialDashUsed: false,
     tutorialGuideVisible: false,
     minibusDrinkNotice,
+    minibusHazardNotice,
     minibusLane: lane,
     minibusLanes: lanes,
     minibusProgressPct: progressPct,
@@ -72,7 +75,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     playerX: Math.round(run.x),
     playerY: Math.round(run.y),
     frozen: false,
-    playerSlowed: run.traffic.slowMs > 0,
+    playerSlowed: slowed,
     hudStatusNotice: statusNotice,
     bossActive: false,
     bossHp: 0,
@@ -86,12 +89,15 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     tutorialDashUsed: false,
     tutorialGuideVisible: false,
     minibusDrinkNotice,
+    minibusHazardNotice,
     minibusLane: lane,
     minibusLanes: lanes,
     minibusDrinks: run.drinks.collected,
     minibusDrinkBonusMs: run.drinks.bonusMs,
     minibusInverted: run.drinks.inverted,
     minibusSkidMs: Math.ceil(run.drinks.remainingMs),
+    minibusSkidding: run.drinks.inverted,
+    minibusSkids: run.drinks.collected,
     minibusDistancePct: progressPct,
     minibusTickets: run.tickets,
     minibusBribes: run.bribes,
@@ -109,11 +115,11 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusPhase: run.sector.name,
     minibusSprite: params.sprite,
     minibusHudActive: game.scene.isActive('HudScene'),
-    minibusSurface: run.traffic.surface,
-    minibusSlowed: run.traffic.slowMs > 0,
+    minibusSurface: run.hazards.surface,
+    minibusSlowed: slowed,
     minibusVehiclesDodged: run.traffic.dodged,
     minibusVehicleHits: run.traffic.hits,
-    minibusPotholesBroken: run.traffic.broken,
+    minibusPotholesBroken: run.hazards.broken,
     minibusTraffic: run.traffic.vehicles.map(({ x, y, warning }) => ({ x, y, warning })),
     minibusSector: run.sector.name,
     minibusSpeed: Math.round(run.currentSpeed)

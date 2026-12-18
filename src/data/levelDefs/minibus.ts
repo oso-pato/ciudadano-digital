@@ -26,8 +26,8 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   hitCooldownMs: 700,
   yellowPenaltyMs: 350,
   drinks: [
-    { brand: 'PACEÑA', y: 3330, lane: 2, bonusMs: 800, durationMs: 2400, driftPx: 52, warningPx: 340 },
-    { brand: 'HUARI', y: 2960, lane: 0, bonusMs: 1100, durationMs: 3000, driftPx: 68, warningPx: 340 }
+    { brand: 'pacena', y: 3330, lane: 2, bonusMs: 800, durationMs: 2400, driftPx: 52, skidDirection: 1, warningPx: 340 },
+    { brand: 'huari', y: 2960, lane: 0, bonusMs: 1100, durationMs: 3000, driftPx: 68, skidDirection: -1, warningPx: 340 }
   ],
   vehicles: [
     { y: 3840, speed: 54, lane: 1, toLane: 2, changeMs: 1000, warningMs: 800, slideMs: 500 },
@@ -36,9 +36,12 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   slowFactor: 0.48,
   potholes: [
     { kind: 'pothole', y: 4130, lane: 0, slowMs: 750 },
+    { kind: 'calamina', y: 4120, lane: 2, lengthPx: 128, slowMs: 1000 },
     { kind: 'oil', y: 3780, lane: 1, slowMs: 1500 },
     { kind: 'pothole', y: 2890, lane: 2, slowMs: 900 },
-    { kind: 'pothole', y: 1810, lane: 2, slowMs: 1200 }
+    { kind: 'asphalt', y: 2330, lane: 0, lengthPx: 128, slowMs: 1200 },
+    { kind: 'pothole', y: 1810, lane: 2, slowMs: 1200 },
+    { kind: 'calamina', y: 820, lane: 2, lengthPx: 160, slowMs: 1100 }
   ],
   signals: [
     { y: 3970, lanes: ['red', 'green', 'yellow'], label: 'AV. FISCAL' },

@@ -1,4 +1,5 @@
 import { MinibusDrinks } from './MinibusDrinks';
+import { MinibusHazards } from './MinibusHazards';
 import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
 import { MinibusTraffic, signalPhase } from './MinibusTraffic';
 import type { MinibusLevelConfig } from '../types/minibus';
@@ -33,6 +34,7 @@ export class MinibusRun {
   public hitFlashMs = 0;
 
   readonly drinks: MinibusDrinks;
+  readonly hazards: MinibusHazards;
   readonly traffic: MinibusTraffic;
   public readonly signals: RuntimeSignal[];
   public readonly cones: RuntimeCone[];
@@ -41,7 +43,6 @@ export class MinibusRun {
 
   private turboTimerMs = 0;
   private turboCooldownMs = 0;
-  private speedNow: number;
   private events: MinibusEvent[] = [];
 
   constructor(private readonly config: MinibusLevelConfig) {
@@ -49,7 +50,7 @@ export class MinibusRun {
     this.x = config.lanes[this.laneIndex] ?? 480;
     this.y = config.startY;
     this.hp = config.maxHp;
-    this.speedNow = config.cruiseSpeed;
+    this.hazards = new MinibusHazards(config.potholes);
     this.drinks = new MinibusDrinks(config.drinks);
     this.traffic = new MinibusTraffic(config);
     this.signals = config.signals.map((def) => ({ def, resolved: false }));
@@ -73,7 +74,8 @@ export class MinibusRun {
   }
 
   public get currentSpeed(): number {
-    return this.speedNow;
+    const factor = this.turboActive ? this.config.turboMultiplier : this.hazards.slowMs ? this.config.slowFactor : 1;
+    return this.config.cruiseSpeed * this.sector.speedFactor * factor;
   }
 
   public get progressPct(): number {
@@ -95,7 +97,10 @@ export class MinibusRun {
     const bribed = this.tryBribe();
     const turboStarted = this.turboCooldownMs <= 0 && this.turboTimerMs <= 0;
     if (turboStarted) {
-      this.traffic.clearSlow();
+      const surface = this.hazards.surface;
+      if (surface && this.hazards.breakActive()) {
+        this.events.push({ type: 'road', surface, broken: true, x: this.x, y: this.y });
+      }
       this.turboTimerMs = this.config.turboDurationMs;
       this.turboCooldownMs = this.config.turboCooldownMs;
       if (!bribed) this.events.push({ type: 'turbo', x: this.x, y: this.y });
@@ -118,9 +123,10 @@ export class MinibusRun {
     const maxStep = LANE_STEP_PX_PER_SEC * dt;
     this.x += Math.max(-maxStep, Math.min(maxStep, targetX - this.x));
 
-    const turboFactor = this.turboActive ? this.config.turboMultiplier : 1;
-    this.speedNow = this.config.cruiseSpeed * this.sector.speedFactor * turboFactor * (this.traffic.slowMs ? this.config.slowFactor : 1);
-    this.y -= this.speedNow * dt;
+    const fromY = this.y - CROSS_TOLERANCE;
+    this.y -= this.currentSpeed * dt;
+    const road = this.hazards.update(deltaMs, fromY, this.y - CROSS_TOLERANCE, this.laneIndex, this.turboActive);
+    if (road) this.events.push({ ...road, x: this.x });
 
     const hits = this.traffic.hits;
     this.traffic.update(this, deltaMs);

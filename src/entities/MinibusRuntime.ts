@@ -1,5 +1,6 @@
 import type {
   MinibusConeDef,
+  MinibusPotholeDef,
   MinibusRetenDef,
   MinibusSignalDef,
   MinibusTokenDef
@@ -32,7 +33,15 @@ export interface RuntimeToken {
   collected: boolean;
 }
 
+export interface MinibusRoadEvent {
+  type: 'road';
+  surface: MinibusPotholeDef['kind'];
+  broken: boolean;
+  y: number;
+}
+
 export type MinibusEvent =
+  | (MinibusRoadEvent & { x: number })
   | { type: 'drink'; brand: string; bonusMs: number; x: number; y: number }
   | { type: 'streak'; x: number; y: number }
   | { type: 'turbo'; x: number; y: number }

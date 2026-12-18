@@ -9,6 +9,7 @@ import { createTexture } from './WorldTextures';
 export function generateMinibusTextures(scene: Phaser.Scene): void {
   generateStreetSprites(scene);
   generateCheckpoint(scene);
+  generateRoadTiles(scene);
   createTexture(scene, 'minibus_token', 26, 28, (g) => {
     g.fillStyle(0x0d1117, 1);
     g.fillRoundedRect(0, 0, 26, 28, 5);
@@ -99,6 +100,44 @@ export function generateMinibusTextures(scene: Phaser.Scene): void {
     g.fillStyle(0xb7f7c2, 1);
     g.fillCircle(19, 19, 6);
   });
+}
+
+/** Baldosas repetibles, con los bordes de advertencia fuera de las huellas del bus. */
+function generateRoadTiles(scene: Phaser.Scene) {
+  for (const kind of ['calamina', 'asphalt']) {
+    createTexture(scene, kind, 128, 64, g => {
+      g.fillStyle(0x111722).fillRect(0, 0, 128, 64);
+      if (kind === 'calamina') {
+        for (let y = 0; y < 64; y += 16) {
+          g.fillStyle(0x46566e).fillRect(10, y, 108, 14);
+          g.fillStyle(0x869ab1).fillRect(10, y + 2, 108, 6);
+          g.fillStyle(0xc9d9dd).fillRect(10, y + 2, 108, 2);
+          g.fillStyle(0x26364a).fillRect(10, y + 12, 108, 2);
+          for (const x of [16, 106]) {
+            g.fillStyle(0x203346).fillRect(x, y + 4, 6, 6);
+            g.fillStyle(0xe4edf5).fillRect(x, y + 4, 4, 2);
+          }
+        }
+      } else {
+        g.fillStyle(0x70412e).fillRect(10, 0, 108, 64);
+        // Losas desiguales y piedra suelta, sin aleatoriedad entre reinicios.
+        for (const [x, y, w, h] of [
+          [10, 0, 30, 24], [44, 0, 34, 10], [88, 0, 30, 34], [40, 16, 32, 20],
+          [12, 30, 20, 32], [34, 44, 24, 18], [66, 40, 30, 22], [104, 44, 14, 18]
+        ]) {
+          g.fillStyle(0x141923).fillRect(x, y, w, h);
+          g.fillStyle(0x495463).fillRect(x, y, w - 4, h - 4);
+          g.fillStyle(0x838b90).fillRect(x, y, w - 6, 2);
+        }
+        for (const [x, y] of [[16, 24], [34, 32], [56, 38], [74, 20], [80, 28], [98, 44]]) {
+          g.fillStyle(0xd69057).fillRect(x, y, 6, 4);
+        }
+      }
+      for (const x of [0, 120]) {
+        for (let y = 0; y < 64; y += 16) g.fillStyle(0xffba42).fillRect(x, y, 8, 8);
+      }
+    });
+  }
 }
 
 function generateCheckpoint(scene: Phaser.Scene) {

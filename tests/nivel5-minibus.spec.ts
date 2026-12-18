@@ -289,6 +289,7 @@ test('el taxi avisa y cambia, la bocina rompe el aceite y R restaura el tráfico
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSlowed);
   const slow = await readState(page);
   expect(slow.minibusSurface).toBe('oil');
+  expect(slow.minibusHazardNotice).toBe('¡ACEITE EN LA VÍA!');
   expect(slow.minibusTraffic![0].x).toBe(725);
   expect(slow.minibusTraffic![0].y).toBeLessThan(taxi.y);
   await page.keyboard.press('Space');
@@ -360,6 +361,7 @@ test('la hoja del Ciudadano carga y el bache de la avenida frena solo temporalme
     window.__GAME_DEBUG__.minibusSpeed! < 200);
   const hit = await readState(page);
   expect(hit.minibusSlowed).toBe(true);
+  expect(hit.minibusHazardNotice).toBe('¡MALA CARRETERA / BACHE!');
   expect(hit.playerHp).toBe(MINIBUS_CONFIG.maxHp);
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSpeed === 215);
   expect((await readState(page)).minibusSlowed).toBe(false);
@@ -382,6 +384,9 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
   expect(first.minibusDrinkBonusMs).toBe(800);
   expect(first.minibusSprite).toBe('minibus_skid');
   expect(first.minibusInverted).toBe(true);
+  expect(first.minibusSkids).toBe(1);
+  expect(first.minibusSkidding).toBe(true);
+  expect(first.minibusHazardNotice).toBe('¡PATINASTE CON PACEÑA!');
   expect(first.minibusDrinkNotice).toContain('IZQ → DER / DER → IZQ');
   await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) > 760);
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinkNotice?.includes("HUARI C1"));
@@ -392,7 +397,10 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusDrinks === 2);
   const second = await readState(page);
   expect(second.minibusSkidMs).toBeGreaterThan(2400);
+  expect(second.minibusSkids).toBe(2);
+  expect(second.minibusHazardNotice).toBe('¡DERRAPE HUARI!');
   expect(second.minibusDrinkNotice).toContain('HUARI');
+  await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 960) < 200);
   await page.locator('canvas').first().screenshot({ path: info.outputPath('reten.png') });
   expect(second.minibusDrinkBonusMs).toBe(1900);
   await page.keyboard.press('KeyA');
@@ -406,6 +414,9 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
   expect(['minibus', 'minibus_roll']).toContain(reset.minibusSprite);
   expect(reset.minibusInverted).toBe(false);
   expect(reset.minibusSkidMs).toBe(0);
+  expect(reset.minibusSkidding).toBe(false);
+  expect(reset.minibusSkids).toBe(0);
+  expect(reset.minibusHazardNotice).toBe('');
   expect(reset.minibusDrinkNotice).toBe('');
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusLane === 3);
@@ -429,6 +440,50 @@ test('cada botella resta tiempo real y al expirar restaura dirección y centro d
     run.moveLane(drink.lane === 0 ? 1 : -1);
     expect(run.laneIndex).toBe(1);
   }
+});
+
+test('la calamina frena una vez, el turbo la rompe antes o después de entrar y R la repone', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSurface === 'calamina');
+  const impact = await readState(page);
+  expect(impact.minibusHazardNotice).toBe('¡MALA CARRETERA / CALAMINA!');
+  expect(impact.minibusSpeed).toBe(Math.round(MINIBUS_CONFIG.cruiseSpeed * MINIBUS_CONFIG.slowFactor));
+  expect(impact.minibusPotholesBroken).toBe(0);
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('calamina.png') });
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusPotholesBroken === 1);
+  expect((await readState(page)).minibusSlowed).toBe(false);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusPotholesBroken === 0);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusPotholesBroken === 1);
+  const passed = await readState(page);
+  expect(passed.minibusSpeed).toBeGreaterThan(MINIBUS_CONFIG.cruiseSpeed);
+  expect(passed.minibusSurface).toBeUndefined();
+  expect(passed.minibusHazardNotice).toBe('');
+  expect(passed.minibusSlowed).toBe(false);
+  expect(passed.playerHp).toBe(MINIBUS_CONFIG.maxHp);
+  expect(errors).toEqual([]);
+});
+
+test('el derrape Huari y la ralentización del asfalto roto expiran por separado', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSurface === 'asphalt');
+  const slip = await readState(page);
+  expect(slip.minibusSkidding).toBe(true);
+  expect(slip.minibusHazardNotice).toBe('¡ASFALTO ROTO!');
+  expect(slip.minibusDrinkNotice).toContain('HUARI');
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('asfalto.png') });
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSkidding === false);
+  expect((await readState(page)).minibusSlowed).toBe(true);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusSlowed === false);
+  expect((await readState(page)).minibusHazardNotice).toBe('');
+  expect(errors).toEqual([]);
 });
 
 test('cada tranca cobra su demora una sola vez y deja libres los otros carriles', () => {
