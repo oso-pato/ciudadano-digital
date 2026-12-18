@@ -364,3 +364,11 @@
   - `TASKS.md`: marcada como `[x] [CODEX]` aprobada la Prioridad 1 (Nivel 1).
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc --noEmit`, `vite build`, 27/27 tests E2E Playwright).
 - **Notas para el siguiente agente:** Codex ya puede continuar con la Prioridad 2 (`[ ] [CODEX]` en Fase 2 — Nivel 2 Derechos Reales) partiendo de `main` actualizado.
+
+## Asignación de Tareas Nivel 5 a Codex (Antigravity / Gemini-4-Hydrogen)
+- **Tarea:** Reorganizar y ampliar el backlog `[ ] [CODEX]` priorizando el **Nivel 5 (Minibús)** con sprites del Ciudadano Digital en su minibús, más trabas burocráticas y coimas visibles de agentes de tránsito, malas carreteras, cervezas Paceña/Huari con patinaje, tráfico móvil rival y propuestas de mejora de mecánicas.
+- **Cambios clave:**
+  - `TASKS.md`: Fase 4B actualizada con Prioridades 1–4 `[ ] [CODEX]` para Nivel 5 (sprites + refactor/sectores, trabas/burocracia/agentes/coimas, malas carreteras + cervezas Paceña/Huari con derrape determinista, tráfico móvil rival + balance + 2–3 propuestas); la revisión de Nivel 2 queda como Prioridad 5 tras completar Nivel 5.
+  - `COLLABORATION.md`: actualizado el prompt y orden de ejecución de Codex para arrancar directamente por Prioridades 1–4 del Nivel 5.
+  - `SPRITE_SPEC.md`: documentados los nuevos sprites/variantes del Nivel 5 (`minibus_player.png`, `cop_corrupt.png`, `minibus_pothole`, `minibus_beer_pacena`, `minibus_beer_huari`) con *fallback* procedural en `MinibusTextures.ts`.
+- **Notas para Codex:** Respetar los 3 controles (`IZQ`, `DER`, `TURBO/BOCINA`), límite ≤300 líneas por archivo en `src/`, parámetros 100% data-driven en `src/data/levelDefs/minibus.ts`, telemetría aditiva en `src/types/minibus.ts`, limpieza total en `SHUTDOWN` y 1 tarea = 1 commit atómico (`PLAYWRIGHT_PORT=4176 npm run verify`).

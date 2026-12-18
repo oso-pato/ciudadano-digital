@@ -15,8 +15,10 @@ Especificación para integrar sprites animados generados con **Nano Banana** den
 | Archivo en `public/assets/sprites/` | Uso | Tamaño por frame | Frames | Animación |
 |---|---|---:|---:|---|
 | `player_sheet.png` | Ciudadano Digital (Niveles 1–4) | `48x48` | `6` | `0`: idle, `1-2`: correr, `3`: salto, `4`: dash, `5`: daño |
-| `minibus_player.png` | Minibús Ciudadano Digital (Nivel 5) | `48x72` | `4` | `0-1`: marcha, `2`: turbo/bocina, `3`: daño/frenazo |
-| `cop_corrupt.png` | Policía Corrupto / Retén (Nivel 5) | `48x48` | `4` | `0-1`: señal de alto/coima, `2-3`: alerta con silbato |
+| `minibus_player.png` | Minibús Ciudadano Digital (Nivel 5, conductor con visor visible) | `58x86` o `48x72` | `4` | `0-1`: marcha, `2`: turbo/bocina, `3`: derrape/daño |
+| `cop_corrupt.png` | Agente de Tránsito Corrupto / Retén (Nivel 5) | `48x48` | `4` | `0-1`: señal de alto/coima, `2-3`: alerta con silbato |
+| `minibus_pothole` *(procedural o PNG)* | Mala carretera / Bache / Calamina (Nivel 5) | `64x48` | `1` | Asfalto roto / socavón de carril |
+| `minibus_beer_pacena` / `minibus_beer_huari` *(procedural o PNG)* | Cervezas Paceña (rojo/oro) y Huari (verde/oro) con espuma | `36x40` | `1` | Obstáculo de patinaje en calzada |
 | `trap_spikes.png` | Trampa de Multas / Pinchos | `64x32` | `2` | `0-1`: brillo metálico/advertencia |
 | `trap_ink_puddle.png` | Charco de Tinta / Sello Rechazo | `96x24` | `3` | `0-2`: burbujeo lento |
 | `trap_stamp_press.png` | Cabezal Prensa "Sello Denegado" | `96x48` | `3` | `0`: reposo, `1`: telegrafiado rojo, `2`: impacto |
