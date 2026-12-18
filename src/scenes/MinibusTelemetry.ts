@@ -96,6 +96,9 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusTickets: run.tickets,
     minibusBribes: run.bribes,
     minibusSignalsPassed: run.signalsPassed,
+    minibusBarriersHit: run.barriersHit,
+    minibusCheckpointResult: run.retenes.find(r => r.outcomeAt !== undefined &&
+      run.traffic.clock - r.outcomeAt < 900)?.outcome,
     minibusConesHit: run.conesHit,
     minibusTokens: run.tokensCollected,
     minibusTurboActive: run.turboActive,

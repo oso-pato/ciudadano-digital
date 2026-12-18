@@ -441,3 +441,10 @@
 - **Cambios clave:** Incorporada main (0fab298) con sus auditorías, ajuste de etiquetas de plataformas y nuevas prioridades, conservando las firmas y la fase 4C. Visor cian sobre el cuadro original, franja de trufi, textura de derrape, espuma en botellas, agente con billete animado y barrera visible hasta pagar. [Captura de Playwright](docs/nivel5/reten-sprites.png).
 - **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify pasó typecheck, build y 36/36 pruebas. Comprobadas las texturas activas en marcha, turbo, derrape, daño y R. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
 - **Notas para el siguiente agente:** Prioridad 2 de fase 4B. Reutilizar MinibusTraffic, los retenes dobles y los sprites existentes. Mejorar la legibilidad del precio y la animación de pago. 5E depende de 5C y 5D.
+
+## Fase 4B — Prioridad 2 (Codex / GPT-6)
+- **Tarea:** Trancas burocráticas y coimas visibles del Nivel 5.
+- **Rama / Commit:** agent/codex/niveles-1-2 (`[CODEX/gpt-6] feat(nivel5): añadir trancas burocráticas y animar el pago de coimas`)
+- **Cambios clave:** Cuatro trancas con demora única de 0.7–1 s y aviso de carril. Retenes con [oferta](docs/nivel5/oferta-coima.png), [pago](docs/nivel5/pago-coima.png) y boleta por desacato. MinibusRuntime separa los contratos y MinibusCheckpoints dibuja las vistas. Se conservan el semáforo dinámico y la patrulla doble.
+- **Verificación:** PLAYWRIGHT_PORT=4176 npm run verify pasó typecheck, build y 40/40 pruebas. Incluye cobro único de las trancas, pago, desacato, R y victoria sin golpes. Todos los TS de src ≤300 líneas.
+- **Notas para el siguiente agente:** Prioridad 3. Reutilizar MinibusDrinks y MinibusTraffic para calamina, avisos y telemetría de patinaje.

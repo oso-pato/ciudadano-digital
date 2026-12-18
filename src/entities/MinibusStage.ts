@@ -1,3 +1,4 @@
+import { MinibusCheckpoints } from './MinibusCheckpoints';
 import { BUS_FRAMES } from '../assets/MinibusPixelArt';
 import { MinibusRushFX } from './MinibusRushFX';
 import { signalPhase } from './MinibusTraffic';
@@ -13,13 +14,6 @@ const SIGNAL_COLORS: Record<MinibusLaneSignal, number> = {
   green: 0x3fb950
 };
 
-interface RetenView {
-  officer: Phaser.GameObjects.Image;
-  partner?: Phaser.GameObjects.Image;
-  image: Phaser.GameObjects.Image;
-  label: Phaser.GameObjects.Text;
-}
-
 /**
  * Capa visual del Nivel 5: calzada vertical de 3 carriles, señalética
  * engañosa, semáforos por carril, retenes, recibos y el minibús.
@@ -33,7 +27,7 @@ export class MinibusStage {
   private readonly signalLights: Phaser.GameObjects.Image[][] = [];
   private readonly expressLabels = new Map<Phaser.GameObjects.Image, Phaser.GameObjects.Text>();
   private readonly tokenSprites: Phaser.GameObjects.Image[] = [];
-  private readonly retenViews: RetenView[] = [];
+  private readonly checkpoints: MinibusCheckpoints;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -58,7 +52,7 @@ export class MinibusStage {
     });
     this.buildSignals();
     this.buildCones();
-    this.buildRetenes();
+    this.checkpoints = new MinibusCheckpoints(scene, config);
     this.buildTokens();
     const centerLane = Math.floor(config.lanes.length / 2);
     this.bus = scene.add
@@ -121,20 +115,7 @@ export class MinibusStage {
         lamp.setAlpha(phase.warning && run.traffic.clock % 150 < 75 ? 0.4 : 1);
       });
     }
-    for (let i = 0; i < this.retenViews.length; i += 1) {
-      const view = this.retenViews[i];
-      const reten = run.retenes[i];
-      if (!view || !reten) continue;
-      const offer = !reten.resolved && !reten.bribed && Math.floor(run.traffic.clock / 380) % 2;
-      const pose = offer ? 'cop_offer' : 'cop_corrupt';
-      if (view.officer.texture.key !== pose) view.officer.setTexture(pose);
-      if (reten.bribed && view.label.text !== 'COIMA PAGADA') {
-        view.label.setText('COIMA PAGADA').setColor('#3fb950');
-        view.partner?.setAlpha(0.5);
-        view.image.setAlpha(0.6);
-        if (!view.partner) view.image.setVisible(false);
-      }
-    }
+    this.checkpoints.sync(run);
   }
 
   public handleEvent(event: MinibusEvent): void {
@@ -192,29 +173,6 @@ export class MinibusStage {
           .setOrigin(0.5)
           .setDepth(16);
       }
-    }
-  }
-
-  private buildRetenes(): void {
-    for (const reten of this.config.retenes) {
-      const laneX = this.laneX(reten.lane);
-      const texture = reten.secondLane === undefined ? 'minibus_barrier' : 'minibus_police';
-      const image = this.scene.add.image(laneX, reten.y, texture).setDepth(17);
-      const side = reten.lane === this.config.lanes.length - 1 ? -1 : 1;
-      const officer = this.scene.add.image(laneX + side * 82, reten.y, 'cop_corrupt').setDepth(18);
-      const label = this.scene.add
-        .text(laneX, reten.y - 42, reten.label ?? 'COIMA $50 • BOCINA', {
-          fontSize: '9px',
-          fontStyle: 'bold',
-          color: '#ffa657',
-          stroke: '#0d1117',
-          strokeThickness: 2
-        })
-        .setOrigin(0.5)
-        .setDepth(18);
-      const partner = reten.secondLane === undefined ? undefined :
-        this.scene.add.image(this.laneX(reten.secondLane), reten.y, 'minibus_police').setDepth(17);
-      this.retenViews.push({ image, label, partner, officer });
     }
   }
 

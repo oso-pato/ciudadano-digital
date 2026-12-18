@@ -44,6 +44,8 @@ src/
 │   ├── TutorialGuide.ts             # Guías breves de onboarding (teclas / luz roja) con limpieza en SHUTDOWN
 │   ├── MinibusRun.ts                # Lógica determinista del Nivel 5 (carriles, turbo/bocina, coimas, semáforos, sectores)
 │   ├── MinibusStage.ts              # Capa visual del Nivel 5 (semáforos, desvíos, retenes, minibús)
+│   ├── MinibusRuntime.ts            # Estados y eventos de la partida
+│   ├── MinibusCheckpoints.ts        # Trancas, agentes, carteles y animación del pago
 │   ├── MinibusRoadBuilder.ts        # Calzada vertical, meta y señalética lateral del Nivel 5
 │   ├── MinibusFX.ts                 # Feedback visual y sonoro de eventos del Nivel 5
 │   ├── MinibusRushFX.ts             # Estelas, escape y luces de patrulla
@@ -88,7 +90,7 @@ tests/
 └── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ```
 
-> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (294), `WorldTextures.ts` (284), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
+> **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (274), `WorldTextures.ts` (284), `Player.ts` (298). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
 
 ## Contratos Clave para Escalar Niveles
 1. **Para agregar un nuevo nivel:**

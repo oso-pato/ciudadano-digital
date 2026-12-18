@@ -13,7 +13,11 @@ export function routePrompt(run: MinibusRun): string {
   const signal = run.signals.find(row => !row.resolved)?.def;
   const cone = run.cones.find(row => !row.resolved)?.def;
   const reten = run.retenes.find(row => !row.resolved && !row.bribed)?.def;
-  const next = Math.max(signal?.y ?? -1, cone?.y ?? -1, reten?.y ?? -1);
+  const barrier = run.barriers.find(row => !row.resolved)?.def;
+  const next = Math.max(barrier?.y ?? -1, signal?.y ?? -1, cone?.y ?? -1, reten?.y ?? -1);
+  if (barrier && barrier.y === next) {
+    return `PRÓXIMO: TRANCA • ${barrier.label} • EVITA CARRIL ${barrier.lane + 1}`;
+  }
   if (signal && signal.y === next) {
     return `PRÓXIMO: SEMÁFORO • CARRIL ${signalPhase(signal, run.traffic.clock).lanes.indexOf('green') + 1}`;
   }

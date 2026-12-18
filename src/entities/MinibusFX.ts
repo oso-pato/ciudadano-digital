@@ -38,6 +38,12 @@ export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, e
       spawnBurst(scene, event.x, event.y, 0xf85149, 12, 150, 5);
       scene.cameras.main.shake(150, 0.01);
       break;
+    case 'barrier':
+      SoundFX.getInstance().playTrafficFine();
+      spawnFloatingText(scene, event.x, event.y - 80, `TRÁMITE +${event.penaltyMs / 1000}s`, '#ffb44e');
+      spawnBurst(scene, event.x, event.y, 0xffb44e, 10, 130, 5);
+      scene.cameras.main.shake(100, 0.006);
+      break;
     case 'cone':
       SoundFX.getInstance().playHitstop();
       spawnFloatingText(scene, event.x, event.y - 34, '¡OBRA! GOLPE', '#f0883e');
@@ -47,13 +53,13 @@ export function playMinibusFX(scene: Phaser.Scene, config: MinibusLevelConfig, e
     case 'bribe': {
       SoundFX.getInstance().playBusHorn();
       const cost = (event.costMs / 1000).toFixed(1);
-      spawnFloatingText(scene, event.x, event.y - 46, `COIMA PAGADA +${cost}s`, '#ffa657');
+      spawnFloatingText(scene, event.x, event.y - 104, `COIMA PAGADA +${cost}s`, '#ffa657');
       spawnBurst(scene, event.x, event.y, 0xffd33d, 12, 130, 5);
       break;
     }
     case 'reten':
       SoundFX.getInstance().playHitstop();
-      spawnFloatingText(scene, event.x, event.y - 46, '¡RETÉN! MULTA', '#f85149');
+      spawnFloatingText(scene, event.x, event.y - 104, '¡BOLETA POR DESACATO!', '#f85149');
       spawnBurst(scene, event.x, event.y, 0xf85149, 12, 150, 5);
       scene.cameras.main.shake(150, 0.01);
       break;

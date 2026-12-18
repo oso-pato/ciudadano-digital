@@ -102,6 +102,11 @@ export function generateMinibusTextures(scene: Phaser.Scene): void {
 }
 
 function generateCheckpoint(scene: Phaser.Scene) {
+  createTexture(scene, 'minibus_bill', 34, 20, g => {
+    g.fillStyle(0x093924).fillRect(0, 0, 34, 20);
+    g.fillStyle(0x91ffa1).fillRect(2, 2, 30, 16);
+    g.fillStyle(0x197547).fillRect(12, 5, 10, 10).fillRect(4, 8, 4, 4).fillRect(26, 8, 4, 4);
+  });
   const ink = 0x090f20;
   const navy = 0x214061;
   const vest = 0xa5d93c;

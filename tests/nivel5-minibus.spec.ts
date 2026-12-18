@@ -184,10 +184,12 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     const deadline = Date.now() + 44_000;
     const sectors = new Set<string>();
     const warnings = new Set<string>();
+    let paid = false;
     let siren = false;
     let finished = false;
     while (Date.now() < deadline) {
       const st = await readState(page);
+      if (st.minibusCheckpointResult === 'paid') paid = true;
       if (st.minibusSiren) siren = true;
       if (st.minibusSector) sectors.add(st.minibusSector);
       if (st.hudStatusNotice) warnings.add(st.hudStatusNotice.split(' • ')[0]);
@@ -228,8 +230,12 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect(finalState.status, JSON.stringify(finalState)).toBe('victory');
     expect(finished).toBe(true);
     expect([...sectors]).toEqual(['Avenida Fiscal', 'Zona de Obras', 'Hora Pico']);
-    expect([...warnings]).toEqual(['PRÓXIMO: SEMÁFORO', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA', 'RETÉN DOBLE']);
+    expect([...warnings]).toEqual([
+      'PRÓXIMO: SEMÁFORO', 'PRÓXIMO: TRANCA', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA', 'RETÉN DOBLE'
+    ]);
+    expect(finalState.minibusBarriersHit).toBe(0);
     expect(siren).toBe(true);
+    expect(paid).toBe(true);
     expect(finalState.minibusSiren).toBe(false);
     expect(finalState.minibusExpress).toBe(1);
     expect(finalState.minibusGreenStreak).toBe(6);
@@ -330,7 +336,7 @@ test('el retén doble cobra una sola vez en cualquiera de los carriles cerrados'
   const patrol = MINIBUS_CONFIG.retenes.find(row => row.secondLane !== undefined)!;
   for (const lane of [patrol.lane, patrol.secondLane!]) {
     const run = new MinibusRun({ ...MINIBUS_CONFIG, startY: patrol.y + 120,
-      retenes: [patrol], signals: [], cones: [], tokens: [], vehicles: [], potholes: [] });
+      barriers: [], retenes: [patrol], signals: [], cones: [], tokens: [], vehicles: [], potholes: [] });
     run.laneIndex = lane;
     expect(run.siren).toBe(patrol);
     run.pressHorn();
@@ -409,7 +415,7 @@ test('Paceña y Huari avisan, invierten una vez, permiten bocina y se limpian co
 test('cada botella resta tiempo real y al expirar restaura dirección y centro del carril', () => {
   for (const drink of MINIBUS_CONFIG.drinks) {
     const run = new MinibusRun({ ...MINIBUS_CONFIG, drinks: [drink], startY: drink.y + 30,
-      signals: [], retenes: [], cones: [], tokens: [], vehicles: [], potholes: [] });
+      barriers: [], signals: [], retenes: [], cones: [], tokens: [], vehicles: [], potholes: [] });
     run.elapsedMs = 5000;
     run.laneIndex = drink.lane;
     run.update(20);
@@ -423,4 +429,68 @@ test('cada botella resta tiempo real y al expirar restaura dirección y centro d
     run.moveLane(drink.lane === 0 ? 1 : -1);
     expect(run.laneIndex).toBe(1);
   }
+});
+
+test('cada tranca cobra su demora una sola vez y deja libres los otros carriles', () => {
+  for (const barrier of MINIBUS_CONFIG.barriers) {
+    for (const lane of [0, 1, 2]) {
+      const run = new MinibusRun({ ...MINIBUS_CONFIG, startY: barrier.y + 30,
+        barriers: [barrier], signals: [], retenes: [], cones: [], tokens: [], vehicles: [], potholes: [], drinks: [] });
+      run.laneIndex = lane;
+      run.update(20);
+      run.update(20);
+      const hit = lane === barrier.lane;
+      expect(run.elapsedMs).toBe(40 + (hit ? barrier.penaltyMs : 0));
+      expect(run.barriersHit).toBe(hit ? 1 : 0);
+      expect(run.hp).toBe(MINIBUS_CONFIG.maxHp);
+      expect(run.consumeEvents().filter(e => e.type === 'barrier')).toHaveLength(hit ? 1 : 0);
+    }
+  }
+});
+
+test('FALTA SOAT avisa, la tranca penaliza y R limpia el contador', async ({ page }) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.hudStatusNotice?.includes('FALTA SOAT'));
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusBarriersHit === 1);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusBarriersHit === 0);
+  expect((await readState(page)).minibusCheckpointResult).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('pasar sin pagar da una boleta y resta una vida, R borra el resultado', async ({ page }) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.hudStatusNotice?.includes('BOCINA'));
+  const before = await readState(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusCheckpointResult === 'fined');
+  const fined = await readState(page);
+  expect(fined.playerHp).toBe(before.playerHp - 1);
+  expect(fined.minibusTickets).toBe(before.minibusTickets! + 1);
+  expect(fined.minibusBribes).toBe(0);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusTickets === 0);
+  expect((await readState(page)).minibusCheckpointResult).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('el pago con bocina abre el paso sin multa y el billete se limpia al reiniciar', async ({ page }, info) => {
+  const errors = trackErrors(page);
+  await enterMinibus(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.hudStatusNotice?.includes('BOCINA'));
+  const before = await readState(page);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusCheckpointResult === 'paid');
+  await page.locator('canvas').first().screenshot({ path: info.outputPath('pago.png') });
+  await page.waitForFunction(y => (window.__GAME_DEBUG__?.playerY ?? Infinity) < y, MINIBUS_CONFIG.retenes[0].y);
+  const paid = await readState(page);
+  expect(paid.minibusBribes).toBe(1);
+  expect(paid.minibusTickets).toBe(before.minibusTickets);
+  expect(paid.playerHp).toBe(before.playerHp);
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.minibusBribes === 0);
+  expect((await readState(page)).minibusCheckpointResult).toBeUndefined();
+  expect(errors).toEqual([]);
 });

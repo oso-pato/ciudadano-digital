@@ -85,12 +85,12 @@ export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void
     if (y >= config.worldHeight - 60) return;
     const leftSide = idx % 2 === 0;
     const x = leftSide ? 55 : 905;
-    scene.add.rectangle(x, y, 102, 28, 0x0d1117, 0.85).setStrokeStyle(1, 0x394453, 0.9).setDepth(-18);
+    scene.add.rectangle(x, y, 102, 54, 0x0d1117, 0.95).setStrokeStyle(1, 0x394453, 0.9).setDepth(-18);
     scene.add
       .text(x, y, label, {
-        fontSize: '8px',
+        fontSize: '12px',
         fontStyle: 'bold',
-        color: '#8b949e',
+        color: '#ffdb8a',
         align: 'center',
         wordWrap: { width: 92 }
       })

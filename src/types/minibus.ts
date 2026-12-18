@@ -35,6 +35,13 @@ export interface MinibusConeDef {
   signLabel?: string;
 }
 
+export interface MinibusBarrierDef {
+  y: number;
+  lane: number;
+  label: string;
+  penaltyMs: number;
+}
+
 export interface MinibusRetenDef {
   secondLane?: number;
   sirenRange?: number;
@@ -83,6 +90,7 @@ export interface MinibusLevelConfig {
   slowFactor: number;
   signals: MinibusSignalDef[];
   cones: MinibusConeDef[];
+  barriers: MinibusBarrierDef[];
   retenes: MinibusRetenDef[];
   tokens: MinibusTokenDef[];
 }
@@ -100,6 +108,8 @@ export interface MinibusDebugFields {
   minibusTickets?: number;
   minibusBribes?: number;
   minibusSignalsPassed?: number;
+  minibusBarriersHit?: number;
+  minibusCheckpointResult?: 'paid' | 'fined';
   minibusConesHit?: number;
   minibusTokens?: number;
   minibusTurboActive?: boolean;

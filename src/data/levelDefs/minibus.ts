@@ -48,6 +48,12 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
     { y: 1930, lanes: ['green', 'yellow', 'red'], label: 'ÓVALO DEL SELLO' },
     { y: 1060, lanes: ['red', 'green', 'yellow'], label: 'ÚLTIMO CRUCE' }
   ],
+  barriers: [
+    { y: 3390, lane: 0, label: 'FALTA SOAT', penaltyMs: 700 },
+    { y: 2620, lane: 0, label: 'VENTANILLA CERRADA', penaltyMs: 800 },
+    { y: 2070, lane: 2, label: 'SISTEMA CAÍDO', penaltyMs: 900 },
+    { y: 1490, lane: 2, label: 'INSPECCIÓN TÉCNICA', penaltyMs: 1000 }
+  ],
   // Desvíos engañosos: la señal apunta al carril con obras.
   cones: [
     { y: 2200, lane: 0, signLabel: '◂ VÍA RÁPIDA' },
@@ -57,9 +63,9 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   ],
   // Retenes corruptos: cambia de carril o pulsa BOCINA en zona para pagar coima.
   retenes: [
-    { y: 2780, lane: 1, bribeCostMs: 600, label: 'COIMA $50 • BOCINA' },
-    { y: 1640, lane: 2, bribeCostMs: 600, label: 'RETÉN • COIMA $50' },
-    { y: 1200, lane: 0, secondLane: 1, sirenRange: 365, bribeCostMs: 900, label: 'PATRULLA • BOCINA +0.9s' }
+    { y: 2780, lane: 1, bribeCostMs: 600, label: '¿NO QUIERE ARREGLAR?' },
+    { y: 1640, lane: 2, bribeCostMs: 600, label: 'FALTA TRIÁNGULO: Bs 50' },
+    { y: 1200, lane: 0, secondLane: 1, sirenRange: 365, bribeCostMs: 900, label: 'PATRULLA CORRUPTA' }
   ],
   tokens: [
     { y: 3220, lane: 0, bonusMs: 400 },
