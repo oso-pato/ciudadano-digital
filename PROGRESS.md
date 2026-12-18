@@ -367,3 +367,10 @@
   - `tests/nivel2-polish.spec.ts`: valida geometría elevada, recompensas y contador; la cobertura existente verifica la ruta baja y ambos ciclos del boss.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde: typecheck, build Vite y **28/28** pruebas E2E sin `console.error` ni `pageerror`. `wc -l $(find src -name '*.ts')`: todos ≤300 líneas.
 - **Notas para el siguiente agente:** Siguiente tarea Codex por prioridad: Fase 4B, Prioridad 3 (arquitectura, ritmo progresivo y HUD predictivo del Minibús). `MinibusStage.ts` permanece en 299 líneas y debe dividirse antes de expandirlo.
+
+## Fase 4B — Iteración 1 (Codex / GPT-6)
+- **Tarea:** Prioridad 3 del Minibús, ritmo progresivo y HUD predictivo.
+- **Rama / Commit:** `agent/codex/niveles-1-2` (`[CODEX/gpt-6] feat(nivel5): añadir sectores, rachas verdes y avisos de carril`)
+- **Cambios clave:** MinibusRoadBuilder y MinibusFX separados de MinibusStage. Avenida Fiscal, Zona de Obras y Hora Pico usan factores 1, 1.2 y 1.4. Medallas a 13.5/15.5/18 s. Cada tercer verde resta 500 ms y recupera 600 ms de recarga. HUD con sector y aviso de carril, telemetría aditiva y pruebas de ruta y racha.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` pasó typecheck, build y 29/29 pruebas. Vite avisa del tamaño del paquete. Todos los archivos TypeScript de src cumplen el límite de 300 líneas.
+- **Notas para el siguiente agente:** Auditar el bloque de tres commits. Sigue la prioridad 4. Mantener cada lista de obstáculos ordenada por Y descendente para el HUD.

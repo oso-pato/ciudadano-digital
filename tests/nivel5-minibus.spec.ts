@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { MinibusRun } from '../src/entities/MinibusRun';
 import { MINIBUS_CONFIG } from '../src/data/levelDefs/minibus';
 import type { GameDebugState } from '../src/types/game';
 
@@ -63,6 +64,8 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     await enterMinibus(page);
 
     const initial = await readState(page);
+    expect(initial.hudStatusNotice).toBe('PRÓXIMO: SEMÁFORO • CARRIL 2');
+    expect(initial.minibusSector).toBe('Avenida Fiscal');
     expect(initial.scene).toBe('MinibusScene');
     expect(initial.levelId).toBe('minibus');
     expect(initial.status).toBe('playing');
@@ -119,6 +122,7 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
       { timeout: 5000 }
     );
     const restarted = await readState(page);
+    expect(restarted.minibusGreenStreak).toBe(0);
     expect(restarted.minibusBribes).toBe(0);
     expect(restarted.minibusConesHit).toBe(0);
     expect(restarted.minibusSignalsPassed).toBe(0);
@@ -170,9 +174,13 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     await enterMinibus(page);
 
     const deadline = Date.now() + 44_000;
+    const sectors = new Set<string>();
+    const warnings = new Set<string>();
     let finished = false;
     while (Date.now() < deadline) {
       const st = await readState(page);
+      if (st.minibusSector) sectors.add(st.minibusSector);
+      if (st.hudStatusNotice) warnings.add(st.hudStatusNotice.split(' • ')[0]);
       if (st.status === 'victory') {
         finished = true;
         break;
@@ -209,6 +217,9 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     const finalState = await readState(page);
     expect(finalState.status, JSON.stringify(finalState)).toBe('victory');
     expect(finished).toBe(true);
+    expect([...sectors]).toEqual(['Avenida Fiscal', 'Zona de Obras', 'Hora Pico']);
+    expect([...warnings]).toEqual(['PRÓXIMO: SEMÁFORO', 'PRÓXIMO: RETÉN', 'PRÓXIMO: OBRA']);
+    expect(finalState.minibusGreenStreak).toBe(6);
     expect(finalState.playerHp).toBe(5);
     expect(finalState.minibusTickets).toBe(0);
     expect(finalState.minibusBribes).toBe(1);
@@ -218,4 +229,32 @@ test.describe('Ciudadano Digital — Nivel 5: Tránsito Vertical (Minibús)', ()
     expect(finalState.elapsedMs).toBeGreaterThan(5000);
     expect(errors).toEqual([]);
   });
+});
+
+test('el tercer verde descuenta medio segundo y recarga turbo, amarillo corta la racha', () => {
+  const run = new MinibusRun(MINIBUS_CONFIG);
+  function cross(index: number, lane: number) {
+    const signal = MINIBUS_CONFIG.signals[index]!;
+    run.laneIndex = lane;
+    for (let frame = 0; frame < 500; frame++) {
+      if (run.y <= signal.y + 80 && index === 2 && run.turboReadyRatio === 1) run.pressHorn();
+      const time = run.elapsedMs;
+      const charge = run.turboReadyRatio;
+      run.update(10);
+      if (!run.signals[index]!.resolved) continue;
+      if (index === 2) {
+        expect(run.elapsedMs).toBe(time + 10 - 500);
+        expect(run.turboReadyRatio - charge).toBeCloseTo(610 / MINIBUS_CONFIG.turboCooldownMs);
+        expect(run.consumeEvents().some(event => event.type === 'streak')).toBe(true);
+      }
+      return;
+    }
+    throw new Error('No se alcanzó el cruce');
+  }
+  cross(0, 1);
+  cross(1, 0);
+  cross(2, 1);
+  expect(run.greenStreak).toBe(3);
+  cross(3, 0);
+  expect(run.greenStreak).toBe(0);
 });

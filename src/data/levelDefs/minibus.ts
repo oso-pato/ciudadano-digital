@@ -7,10 +7,17 @@ import type { MinibusLevelConfig } from '../../types/minibus';
  * necesita 3 botones: IZQ, DER y TURBO/BOCINA (Space/Shift).
  */
 export const MINIBUS_CONFIG: MinibusLevelConfig = {
-  worldHeight: 3600,
-  startY: 3440,
+  worldHeight: 4500,
+  startY: 4340,
   finishY: 520,
   lanes: [235, 480, 725],
+  sectors: [
+    { name: 'Avenida Fiscal', startY: 4340, speedFactor: 1 },
+    { name: 'Zona de Obras', startY: 2660, speedFactor: 1.2 },
+    { name: 'Hora Pico', startY: 1500, speedFactor: 1.4 }
+  ],
+  streakRechargeMs: 600,
+  streakBonusMs: 500,
   cruiseSpeed: 215,
   turboMultiplier: 1.75,
   turboDurationMs: 650,
@@ -20,6 +27,8 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   yellowPenaltyMs: 350,
   // Semáforos de carril: rojo = multa, amarillo = +0.35s, verde = seguro.
   signals: [
+    { y: 3970, lanes: ['red', 'green', 'yellow'], label: 'AV. FISCAL' },
+    { y: 3530, lanes: ['green', 'yellow', 'red'], label: 'ADUANA' },
     { y: 3090, lanes: ['red', 'green', 'yellow'], label: 'CRUCE FISCAL' },
     { y: 2470, lanes: ['yellow', 'red', 'green'], label: 'AV. TRÁMITE' },
     { y: 1930, lanes: ['green', 'yellow', 'red'], label: 'ÓVALO DEL SELLO' },
@@ -29,7 +38,8 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
   cones: [
     { y: 2200, lane: 0, signLabel: '◂ VÍA RÁPIDA' },
     { y: 1350, lane: 1, signLabel: 'DESVÍO ▸' },
-    { y: 780, lane: 2, signLabel: 'VÍA LIBRE ▸' }
+    { y: 860, lane: 1, signLabel: 'ATAJO ▸' },
+    { y: 650, lane: 2, signLabel: 'VÍA LIBRE ▸' }
   ],
   // Retenes corruptos: cambia de carril o pulsa BOCINA en zona para pagar coima.
   retenes: [
@@ -42,7 +52,7 @@ export const MINIBUS_CONFIG: MinibusLevelConfig = {
     { y: 2330, lane: 2, bonusMs: 400 },
     { y: 1780, lane: 0, bonusMs: 400 },
     { y: 1180, lane: 1, bonusMs: 400 },
-    { y: 880, lane: 1, bonusMs: 400 }
+    { y: 760, lane: 0, bonusMs: 400 }
   ]
 };
 
@@ -59,9 +69,9 @@ export const MINIBUS_LEVEL: LevelDefinition = {
   spawnX: MINIBUS_CONFIG.lanes[1] ?? 480,
   spawnY: MINIBUS_CONFIG.startY,
   targetTimes: {
-    goldMs: 17000,
-    silverMs: 25000,
-    bronzeMs: 36000
+    goldMs: 13500,
+    silverMs: 15500,
+    bronzeMs: 18000
   },
   platforms: [],
   hazards: [],
