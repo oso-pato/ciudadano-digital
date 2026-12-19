@@ -16,7 +16,23 @@ const ROADSIDE_SIGNS = [
 export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void {
   const roadLeft = 110;
   const roadRight = 850;
+  if (scene.textures.exists('avenue')) {
+    for (let y = 0; y < config.worldHeight; y += 540) {
+      scene.add.image(480, y + 270, 'avenue').setDisplaySize(960, 540)
+        .setFlipY(y % 1080 !== 0).setDepth(-22);
+    }
+  } else {
+    drawAsphalt(scene, config, roadLeft, roadRight);
+  }
   const g = scene.add.graphics().setDepth(-20);
+  for (const y of config.sectors.slice(1).map(s => s.startY)) {
+    g.fillStyle(0xf8dfae, 0.3).fillRect(roadLeft, y, 740, 3);
+  }
+  drawMarkings(scene, config, g, roadLeft, roadRight);
+}
+
+function drawAsphalt(scene: Phaser.Scene, config: MinibusLevelConfig, roadLeft: number, roadRight: number): void {
+  const g = scene.add.graphics().setDepth(-22);
   g.fillStyle(0x151d27, 1);
   g.fillRect(0, 0, roadLeft, config.worldHeight);
   g.fillRect(roadRight, 0, 960 - roadRight, config.worldHeight);
@@ -44,7 +60,12 @@ export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void
     g.fillStyle(0x121b28, 0.3);
     for (const offset of [-34, 22]) g.fillRect(lane + offset, 0, 12, config.worldHeight);
   }
-  g.fillStyle(0x99a8b7, 0.85);
+}
+function drawMarkings(
+  scene: Phaser.Scene, config: MinibusLevelConfig, g: Phaser.GameObjects.Graphics,
+  roadLeft: number, roadRight: number
+): void {
+  g.fillStyle(0xe5e1c8, 0.65);
   for (let y = 0; y < config.worldHeight; y += 90) {
     g.fillRect(354, y, 5, 46);
     g.fillRect(600, y, 5, 46);

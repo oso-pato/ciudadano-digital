@@ -41,7 +41,7 @@ test('Nivel 2 — guía de tinta y prensas: marca salto/dash y reinicia con R', 
   expect(st.tutorialSteps?.map((s) => s.id)).toEqual(['jump', 'dash']);
   expect(st.tutorialSteps?.every((s) => !s.done)).toBe(true);
   expect(st.tutorialSteps?.some((s) => s.label.includes('TINTA'))).toBe(true);
-  expect(st.tutorialSteps?.some((s) => s.label.includes('PRENAS'))).toBe(true);
+  expect(st.tutorialSteps?.some((s) => s.label.includes('PRENSAS'))).toBe(true);
 
   await page.keyboard.press('Space');
   await page.waitForFunction(

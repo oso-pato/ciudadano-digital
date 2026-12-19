@@ -158,6 +158,8 @@ export class RegistrySealBoss extends BaseBoss {
     this.stateTimerMs -= deltaMs;
     const sealBody = this.tentacleFx.head.body as Phaser.Physics.Arcade.Body;
 
+    this.pose(this.sealState === 'telegraph_slam' ? 'ready' :
+      this.sealState === 'slamming' || this.sealState === 'sweep_floor' ? 'attack' : 'idle');
     switch (this.sealState) {
       case 'idle': {
         this.tentacleFx.hide();

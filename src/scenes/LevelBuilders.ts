@@ -37,6 +37,23 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
     tile.refreshBody();
 
     if (p.temporary) tile.setData('crumbling', false);
+    else {
+      const edge = scene.add.graphics().setDepth(10);
+      const x = p.x - p.width / 2, y = p.y - p.height / 2;
+      edge.fillStyle(0x152133).fillRect(x, y, p.width, p.height);
+      edge.fillStyle(0xffdeb0).fillRect(x, y, p.width, 2);
+      edge.fillStyle(level.accentColor, 0.68).fillRect(x, y + 2, p.width, 3);
+      for (let n = 4; n < p.width - 8; n += 40) {
+        const w = Math.min(36, p.width - n - 3);
+        edge.fillStyle(0x273546).fillRect(x + n, y + 7, w, p.height - 10);
+        if (w < 18) continue;
+        edge.lineStyle(1, 0xecba74, 0.32).strokeRect(x + n + 2, y + 9, w - 4, p.height - 14);
+        const mid = x + n + w / 2;
+        const cy = y + p.height / 2 + 2;
+        edge.fillStyle(0xf4c581, 0.64).fillTriangle(mid - 3, cy, mid + 3, cy, mid, cy - 3);
+        edge.fillStyle(0xd79352, 0.48).fillTriangle(mid - 3, cy, mid + 3, cy, mid, cy + 3);
+      }
+    }
     if (p.label) {
       const color = p.temporary ? '#ffd33d' : '#f2cc60';
       scene.add

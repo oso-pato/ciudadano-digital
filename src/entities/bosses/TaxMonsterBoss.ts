@@ -17,6 +17,7 @@ export class TaxMonsterBoss extends BaseBoss {
   private patternIndex = 0;
   private floatPhase = 0;
   private phaseTwoTriggered = false;
+  private strikingMs = 0;
   private pendingAttack: Exclude<TaxAttackPattern, 'deudas_infinitas'> | null = null;
   private telegraphRemainingMs = 0;
   private aimedX = 0;
@@ -89,6 +90,8 @@ export class TaxMonsterBoss extends BaseBoss {
     this.floatPhase += deltaMs * (enraged ? 0.0045 : 0.003);
     this.y = this.bossDef.spawnY - 40 + Math.sin(this.floatPhase) * 42;
     this.setFlipX(player.x < this.x);
+    this.strikingMs = Math.max(0, this.strikingMs - deltaMs);
+    this.pose(this.pendingAttack ? 'ready' : this.strikingMs ? 'attack' : 'idle');
     this.bossFx.update(deltaMs, this.x, this.y, enraged);
 
     const pace = enraged ? 0.78 : 1;
@@ -97,6 +100,7 @@ export class TaxMonsterBoss extends BaseBoss {
       this.telegraphRemainingMs -= deltaMs;
       if (this.telegraphRemainingMs > 0) return;
 
+      this.strikingMs = 260;
       const attack = this.pendingAttack;
       this.pendingAttack = null;
       this.bossFx.clearTelegraph();
@@ -117,6 +121,7 @@ export class TaxMonsterBoss extends BaseBoss {
     this.patternIndex += 1;
 
     if (pattern === 'deudas_infinitas') {
+      this.strikingMs = 260;
       this.castInfiniteDebts(enraged);
       this.attackCooldownMs = Math.round(1500 * pace);
       return;

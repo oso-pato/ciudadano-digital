@@ -86,7 +86,7 @@ export const TRANSITO_LEVEL: LevelDefinition = {
     }
   ],
   boss: {
-    kind: 'traffic_radar',
+    kind: 'traffic_radar', counterDamage: 2,
     name: 'RADAR BLINDADO',
     subtitle: 'Fotomultas • Conos • Barrido de Radar',
     maxHp: 24,

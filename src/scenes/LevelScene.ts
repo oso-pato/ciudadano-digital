@@ -3,6 +3,7 @@ import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { TUTORIALS } from '../data/tutorials';
 import { LEVELS } from '../data/levels';
 import { spawnFloatingText } from '../effects/GameJuice';
+import { CarbonCopy } from '../entities/CarbonCopy';
 import { Minion } from '../entities/Minion';
 import { shouldAutoShoot } from '../entities/AutoAim';
 import { Player } from '../entities/Player';
@@ -43,6 +44,7 @@ export class LevelScene extends Phaser.Scene {
   private advanceTimer?: Phaser.Time.TimerEvent;
   private hazardFx?: LevelHazardFX;
 
+  private copy!: CarbonCopy;
   private player!: Player;
   private boss!: BaseBoss;
   private minions: Minion[] = [];
@@ -113,6 +115,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.spawnMinions();
     this.boss = this.createBoss();
+    this.copy = new CarbonCopy(this, this.levelDef, this.player, this.boss, this.enemyShots);
     this.setupCollisions();
     bindLevelHotkeys(this.getFlowContext());
 
@@ -135,6 +138,7 @@ export class LevelScene extends Phaser.Scene {
       this.elapsedMs += delta;
       setAutoShootActive(shouldAutoShoot(this.player, this.minions, this.boss));
       this.player.updatePlayer(delta);
+      this.elapsedMs = Math.max(0, this.elapsedMs - this.copy.update(delta));
       this.conveyors?.update(delta);
       this.stampPresses?.update(delta);
       this.boostPads?.update(delta);
@@ -257,6 +261,7 @@ export class LevelScene extends Phaser.Scene {
     emitLevelTelemetry({
       game: this.game,
       levelDef: this.levelDef,
+      copy: this.copy,
       status: this.status,
       elapsedMs: this.elapsedMs,
       tokensCollected: this.tokensCollected,

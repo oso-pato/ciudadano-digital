@@ -37,6 +37,7 @@ export class TutorialGuide {
     def: TutorialDef
   ) {
     this.def = def;
+    scene.events.on('citizen:action', this.complete, this);
     for (const step of def.steps) {
       for (const action of step.actions) {
         if (action.kind !== 'key') continue;
@@ -73,6 +74,7 @@ export class TutorialGuide {
   }
 
   public destroy(): void {
+    this.scene.events.off('citizen:action', this.complete, this);
     for (const { event, handler } of this.listeners) {
       this.scene.input.keyboard?.off(event, handler);
     }

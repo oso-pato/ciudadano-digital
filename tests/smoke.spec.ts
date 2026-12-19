@@ -174,6 +174,23 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
     expect(errors).toEqual([]);
   });
 
+  test('la copia recibe el sello y devuelve daño sin disparar de nuevo', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', err => errors.push(err.message));
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+    await reachBossTwoArena(page);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.bossTelegraphActive);
+    const before = await page.evaluate(() => window.__GAME_DEBUG__!.bossHp);
+    await page.keyboard.press('KeyK');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.copyCounters === 1, undefined, { timeout: 4500 });
+    const state = await page.evaluate(() => window.__GAME_DEBUG__!);
+    expect(state.bossHp).toBeLessThanOrEqual(before - 2);
+    expect(state.copyActive).toBe(false);
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.copyCounters === 0);
+    expect(errors).toEqual([]);
+  });
+
   test('Nivel 2 Boss Sello-Tentáculo telegrafía 0.7s y deja charco de tinta por 3s', async ({
     page
   }) => {

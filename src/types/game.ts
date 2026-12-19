@@ -176,6 +176,7 @@ export interface BossDef {
   triggerX: number;
   arenaLeftX: number;
   arenaRightX: number;
+  counterDamage?: number;
   registrySeal?: RegistrySealConfig;
   trafficRadar?: TrafficRadarConfig;
   customsHolder?: CustomsHolderConfig;
@@ -201,6 +202,11 @@ export interface LevelDefinition {
   spawnY: number;
   targetTimes: TargetTimes;
   platforms: PlatformDef[];
+  copyPuzzle?: {
+    source: { x: number; y: number };
+    target: { x: number; y: number };
+    bonusMs: number;
+  };
   tokens?: TokenDef[];
   hazards: HazardDef[];
   minions: MinionSpawnDef[];

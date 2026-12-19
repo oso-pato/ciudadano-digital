@@ -67,7 +67,7 @@ export const ADUANA_LEVEL: LevelDefinition = {
     }
   ],
   boss: {
-    kind: 'customs_holder',
+    kind: 'customs_holder', counterDamage: 2,
     name: 'RETENEDOR DE CARGA',
     subtitle: 'Aranceles • Paquetes • Retención Pesada',
     maxHp: 26,

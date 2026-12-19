@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { generateProceduralTextures } from '../assets/TextureFactory';
 import {
+  ACTIONS_KEY,
   PLAYER_FRAME_H,
   PLAYER_FRAME_W,
   PLAYER_SHEET_KEY,
@@ -27,6 +28,15 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    for (const name of ['funcionarios', 'jefes']) {
+      this.load.atlas(name, 'assets/sprites/' + name + '.png', 'assets/sprites/' + name + '.json');
+    }
+    this.load.image('cover', 'assets/portada.jpg');
+    this.load.image('avenue', 'assets/avenida.jpg');
+    this.load.spritesheet('panoramas', 'assets/panoramas.jpg', { frameWidth: 672, frameHeight: 378 });
+    this.load.spritesheet(ACTIONS_KEY, 'assets/sprites/player_actions.png', {
+      frameWidth: PLAYER_FRAME_W, frameHeight: PLAYER_FRAME_H
+    });
     this.load.spritesheet(PLAYER_SHEET_KEY, PLAYER_SHEET_PATH, {
       frameWidth: PLAYER_FRAME_W,
       frameHeight: PLAYER_FRAME_H
@@ -37,6 +47,12 @@ export class BootScene extends Phaser.Scene {
   }
 
   public create(): void {
+    for (const name of ['funcionarios', 'jefes']) {
+      if (this.textures.exists(name)) this.textures.get(name).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    if (this.textures.exists(ACTIONS_KEY)) {
+      this.textures.get(ACTIONS_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
     if (this.textures.exists(PLAYER_SHEET_KEY)) {
       this.textures.get(PLAYER_SHEET_KEY).setFilter(Phaser.Textures.FilterMode.NEAREST);
     }

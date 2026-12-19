@@ -39,6 +39,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private shootAnimTimerMs = 0;
   private walkAnimTimerMs = 0;
   private afterimageTimerMs = 0;
+  private landingMs = 0;
   private wasOnFloor = false;
 
   private iceShell: Phaser.GameObjects.Image | null = null;
@@ -156,8 +157,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const body = this.arcadeBody;
     const onFloor = body.blocked.down || body.touching.down;
+    this.landingMs = Math.max(0, this.landingMs - deltaMs);
     if (onFloor && !this.wasOnFloor && body.velocity.y >= 0) {
       spawnBurst(this.scene, this.x, this.y + 20, 0x8b949e, 5, 65, 4);
+      this.landingMs = 125;
       SoundFX.getInstance().playLand();
     }
     this.wasOnFloor = onFloor;
@@ -189,6 +192,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.syncAnimation(onFloor, true, 0);
       spawnDashAfterimage(this.scene, this);
       spawnBurst(this.scene, this.x - this.facing * 10, this.y, 0x00f5d4, 8, 120, 5);
+      this.scene.events.emit('citizen:action', 'dash');
       SoundFX.getInstance().playDash();
       return;
     }
@@ -228,13 +232,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.coyoteTimerMs = 0;
       this.jumpBufferTimerMs = 0;
       spawnBurst(this.scene, this.x, this.y + 18, 0x58a6ff, 6, 80, 4);
+      this.scene.events.emit('citizen:action', 'jump');
       SoundFX.getInstance().playJump();
     }
 
     if (shootDown && this.shootCooldownMs <= 0) {
       this.fireShot();
       this.shootCooldownMs = this.shootCooldownTotalMs;
-      this.shootAnimTimerMs = 240;
+      this.shootAnimTimerMs = 160;
       SoundFX.getInstance().playShoot();
     }
 
@@ -257,6 +262,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       slowed: this.slowTimerMs > 0,
       dashing: this.isDashing,
       velocityY: this.arcadeBody.velocity.y,
+      landingMs: this.landingMs,
       hurtAnimTimerMs: this.hurtAnimTimerMs,
       shootAnimTimerMs: this.shootAnimTimerMs,
       walkAnimTimerMs: this.walkAnimTimerMs

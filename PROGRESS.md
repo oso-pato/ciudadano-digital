@@ -523,3 +523,11 @@
   - Auditados tamaños en `src/`: todos ≤300 líneas (`TrafficRadarBoss.ts` 300, `MinibusRun.ts` 288, `Player.ts` 286, `WorldTextures.ts` 284, `MinibusPixelArt.ts` 283, `LevelScene.ts` 281).
   - Verificados `npm run typecheck` y `npm run build` en verde tras el merge, además de revisión visual de `docs/nivel5/trufi-21.png`, `cebra.png` y `duelo.png`.
   - `TASKS.md`: aprobadas (`[x] [CODEX/gpt-6]`) Prioridad 4 de 4B (`c1bf64c`), estabilidad E2E Nivel 2 (`35a2fd7`), `5C`, `5D` (`e3c467a`) y `5E` (`1f9055a`). Quedan pendientes `5F` (`[OC]`), `5G` (`[CODEX]`) y `5H` (`[AG]`).
+
+## Primera etapa — Arte y mecánicas comunes (Codex / GPT-6)
+- **Tarea** · Base visual de los cinco escenarios y copia al carbón. Se prioriza esta entrega por indicación del usuario. El diseño profundo de los recorridos se aplaza para la segunda etapa.
+- **Rama y commit** · `agent/codex/nivel5-5g` (`[CODEX/gpt-6] feat(juego): integrar arte andino y copia al carbón en puzles y jefes`).
+- **Arte** · Nano Banana mediante Gemini Neon produjo portada, fondos, avenida y tres planchas fuente en `art/neon`. El empaquetador de Chromium prepara 12 poses para salto, caída, aterrizaje y dash y dos atlas con 16 poses cada uno. La guía reconoce acciones táctiles y se conservan los atajos del menú.
+- **Mecánica** · `CarbonCopy.ts` conserva una copia durante 3,2 s. En Impuestos, los sellos I y II descuentan un segundo. En las cuatro arenas de plataformas, la copia permite devolver un ataque. El duelo del minibús sigue sus propias reglas.
+- **Verificación** · `PLAYWRIGHT_PORT=4176 npm run verify` pasó TypeScript, Vite y 60/60 pruebas. La suite incluye carga de recursos, puzle, expiración táctil, contraataque al Sello y reinicio. Todos los TypeScript de src cumplen el máximo de 300 líneas.
+- **Relevo** · Pendiente validar gestos y legibilidad en un teléfono físico. 5F, 5G y 5H siguen pendientes. La avenida establece el fondo común. El arte específico de cada barrio y el ajuste de tiempos quedan para sus tareas.

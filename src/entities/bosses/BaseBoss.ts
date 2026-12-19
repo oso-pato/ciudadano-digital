@@ -10,6 +10,7 @@ export abstract class BaseBoss extends Phaser.Physics.Arcade.Sprite {
   public isDefeated = false;
 
   protected readonly enemyShots: Phaser.Physics.Arcade.Group;
+  private readonly poseKey: string;
   private readonly onDefeated: () => void;
 
   constructor(
@@ -19,7 +20,9 @@ export abstract class BaseBoss extends Phaser.Physics.Arcade.Sprite {
     enemyShots: Phaser.Physics.Arcade.Group,
     onDefeated: () => void
   ) {
-    super(scene, def.spawnX, def.spawnY, textureKey);
+    const animated = scene.textures.exists('jefes') && scene.textures.get('jefes').has(textureKey + '3');
+    super(scene, def.spawnX, def.spawnY, animated ? 'jefes' : textureKey, animated ? textureKey + '0' : undefined);
+    this.poseKey = animated ? textureKey : '';
     this.bossDef = def;
     this.hp = def.maxHp;
     this.maxHp = def.maxHp;
@@ -35,6 +38,13 @@ export abstract class BaseBoss extends Phaser.Physics.Arcade.Sprite {
 
   public get arcadeBody(): Phaser.Physics.Arcade.Body {
     return this.body as Phaser.Physics.Arcade.Body;
+  }
+
+  protected pose(state: 'idle' | 'ready' | 'attack'): void {
+    if (!this.poseKey) return;
+    const idle = Math.floor(this.scene.time.now / 580) % 2;
+    const frame = this.poseKey + (state === 'ready' ? 2 : state === 'attack' ? 3 : idle);
+    if (frame !== this.frame.name) this.setFrame(frame);
   }
 
   public activate(): void {

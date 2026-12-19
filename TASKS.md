@@ -2,6 +2,10 @@
 
 > Al cerrar una tarea, Codex conserva la firma del modelo activo (por ejemplo, `[CODEX/gpt-6]`) junto al estado de revisión. La firma identifica al agente y modelo que implementaron la tarea y se mantiene tras la auditoría.
 
+## Etapa actual · Base visual y mecánica compartida
+
+- [x] [REVIEW] [CODEX/gpt-6] Integrar arte de Nano Banana mediante Gemini Neon en el menú y los cinco escenarios. Animar al Ciudadano, funcionarios y jefes. Incorporar la copia al carbón como regla de puzle y respuesta a los ataques de los jefes, con pruebas de reinicio y uso táctil. El laberinto completo queda para la segunda etapa.
+
 ## Fase 0: Esqueleto Base
 - [x] Inicializar proyecto Vite + TypeScript + Phaser 3
 - [x] Crear `GAME_DESIGN.md`, `ARCHITECTURE.md`, `AGENT_LOOP.md`
@@ -119,3 +123,5 @@
 - [PROPUESTA][CODEX/gpt-6] (Nivel 2 / QA): Al fallar un salto, incluir la coordenada del último estante alcanzado en el mensaje de error.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Peatones): Comparar la anticipación del aviso de cebra en móvil con turbo y velocidad normal, y ajustar el margen si el aviso dura menos de medio segundo.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 5 / Duelo): Medir aciertos en la primera esquiva en pantallas de 640×360 y comparar con 844×390 antes de ajustar los 1550 ms disponibles.
+- [PROPUESTA][CODEX/gpt-6] (Combate) Probar la devolución de conos, cajas y facturas con recorridos de teclado y medir si el aviso permite anticipar cada ataque. Incluir un intento sin copia y otro con una copia expirada.
+- [PROPUESTA][CODEX/gpt-6] (Arte) Preparar poses de guardia, esquiva, puñetazo y daño para el rival de la línea 21 con el mismo detalle de los funcionarios, sin cambiar los tiempos del duelo.

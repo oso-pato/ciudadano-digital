@@ -2,6 +2,21 @@
 
 Especificación para integrar sprites animados generados con **Nano Banana** dentro de `public/assets/sprites/` con *fallback* automático a las texturas procedurales de `src/assets/TextureFactory.ts` y `src/assets/WorldTextures.ts`.
 
+## Arte integrado con Gemini Neon y Nano Banana
+
+La ilustración de portada, la avenida cenital y los cuatro fondos se cargan desde `public/assets/`. La hoja `panoramas.jpg` tiene cuatro cuadrantes de 672 × 378 en orden Impuestos, Derechos Reales, Aduana y Tránsito. Cada escena muestra solo su cuadrante.
+
+Las tres planchas fuente de acciones, funcionarios y jefes se conservan en `art/neon/`. Para repetir el empaquetado desde la raíz del proyecto, ejecuta `node scripts/pack-actions.mjs art/neon/acciones.jpg art/neon/funcionarios.jpg art/neon/jefes.jpg`. El proceso usa Chromium de Playwright, elimina el verde del croma y escribe los PNG y los índices de los dos atlas en `public/assets/sprites/`. Las alturas y apoyos del Ciudadano están ajustados a estas poses. Al cambiar de plancha hay que revisar los pies y las manos de cada cuadro.
+
+| Recurso activo | Lectura |
+|---|---|
+| `player_sheet.png` | Hoja original de 39 celdas para reposo, caminar, correr, disparar, daño y conductor |
+| `player_actions.png` | 12 celdas de 56 × 52. Despegue 1–2, ápice 3, caída 4–5, aterrizaje 6–0–7 y dash 8–11 |
+| `funcionarios.png` | Cuatro pasos por inspector, cajero, archivador y guardia. El segundo es la pose de reposo |
+| `jefes.png` | Cuatro cuadros por jefe. Dos para el reposo, uno de preparación y otro de ataque |
+
+Las celdas de los atlas mantienen las dimensiones de los sprites reemplazados. La colisión depende de Arcade y el cambio de pose solo afecta la presentación. Cuando falta una hoja se conserva la ruta anterior de texturas individuales o procedurales.
+
 ## Reglas Generales de Exportación
 - **Formato:** PNG con fondo **100% transparente** (sin sombras difusas cortadas ni fondo ajedrezado).
 - **Layout:** *Spritesheet* horizontal en una sola fila (`width = frameWidth * frameCount`, `height = frameHeight`), todos los frames alineados al mismo eje base (pies/ruedas apoyados en la parte inferior del frame).

@@ -1,257 +1,104 @@
 import Phaser from 'phaser';
+import { addPaperDrift } from '../assets/EnvironmentFactory';
 import { LEVEL_ORDER, LEVELS } from '../data/levels';
 import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes } from '../utils/fullRun';
 import {
-  cycleMobileModePreference,
-  getMobileModePreference,
-  isAutoShootPreferenceEnabled,
-  isMobileControlsEnabled
+  cycleMobileModePreference, getMobileModePreference, isAutoShootPreferenceEnabled, isMobileControlsEnabled
 } from '../utils/mobile';
 import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
 
+const PAPER = '#ffedca';
+const GOLD = '#ffce78';
+const keys = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
+
 export class MenuScene extends Phaser.Scene {
-  constructor() {
-    super({ key: 'MenuScene' });
-  }
+  constructor() { super({ key: 'MenuScene' }); }
 
   public create(): void {
-    const { width, height } = this.scale;
-    this.cameras.main.setBackgroundColor('#0d1117');
-
-    this.add
-      .text(width / 2, 46, 'CIUDADANO DIGITAL', {
-        fontSize: '38px',
-        fontStyle: 'bold',
-        color: '#58a6ff'
-      })
-      .setOrigin(0.5);
-
-    this.add
-      .text(width / 2, 82, 'VS. LA BUROCRACIA — SPEEDRUN EDITION', {
-        fontSize: '15px',
-        color: '#8b949e'
-      })
-      .setOrigin(0.5);
-
-    const cardWidth = 720;
-    const leftX = width / 2 - cardWidth / 2 + 22;
-    const btnX = width / 2 + cardWidth / 2 - 22;
-
-    const menuLevels: LevelId[] = [...LEVEL_ORDER, 'minibus'];
-    menuLevels.forEach((levelId, idx) => {
-      const def = LEVELS[levelId];
-      const y = 114 + idx * 50;
-      const best = getBestTimeMs(levelId);
-      const badge = best !== null ? formatMedalBadge(getMedalForTime(best, def.targetTimes)) : null;
-      const bestLabel =
-        best !== null && badge
-          ? `Mejor tiempo: ${formatSpeedrunTime(best)}  (${badge.label})`
-          : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(def.targetTimes.goldMs)}`;
-
-      const card = this.add
-        .rectangle(width / 2, y, cardWidth, 48, 0x161b22)
-        .setStrokeStyle(2, def.accentColor)
-        .setInteractive({ useHandCursor: true });
-
-      this.add.text(leftX, y - 20, `${def.order}. ${def.institution.toUpperCase()}`, {
-        fontSize: '13px',
-        fontStyle: 'bold',
-        color: '#f0f6fc'
-      });
-
-      this.add.text(leftX, y - 3, def.description, {
-        fontSize: '10px',
-        color: '#8b949e',
-        wordWrap: { width: 530 }
-      });
-
-      this.add.text(leftX, y + 11, bestLabel, {
-        fontSize: '10px',
-        color: badge ? badge.color : '#00f5d4'
-      });
-
-      const pill = this.add
-        .rectangle(btnX - 52, y, 104, 24, 0x1f2937)
-        .setStrokeStyle(1, def.accentColor, 0.85);
-      this.add
-        .text(btnX - 52, y, 'JUGAR ▸', {
-          fontSize: '12px',
-          fontStyle: 'bold',
-          color: '#58a6ff'
-        })
-        .setOrigin(0.5);
-
-      card.on('pointerover', () => {
-        card.setFillStyle(0x1f2937);
-        pill.setFillStyle(0x283548);
-      });
-      card.on('pointerout', () => {
-        card.setFillStyle(0x161b22);
-        pill.setFillStyle(0x1f2937);
-      });
-      card.on('pointerdown', () => this.startLevel(levelId));
-    });
-
-    this.createFullRunCard(width, 366, cardWidth, leftX, btnX);
-
-    const controlsText = this.add
-      .text(width / 2, height - 58, this.getControlsSummary(), {
-        fontSize: '11px',
-        color: '#8b949e'
-      })
-      .setOrigin(0.5);
-
-    this.createMobileToggle(width - 110, 44, controlsText);
-
-    this.add
-      .text(
-        width / 2,
-        height - 32,
-        'Pulsa [1] Impuestos • [2] Derechos Reales • [3] Tránsito • [4] Aduana • [5] Minibús • [F] Run Completo • [ENTER] Empezar',
-        { fontSize: '11px', color: '#d29922' }
-      )
-      .setOrigin(0.5);
-
-    this.input.keyboard?.on('keydown-ENTER', () => this.startLevel('impuestos'));
-    this.input.keyboard?.on('keydown-ONE', () => this.startLevel('impuestos'));
-    this.input.keyboard?.on('keydown-TWO', () => this.startLevel('derechos_reales'));
-    this.input.keyboard?.on('keydown-THREE', () => this.startLevel('transito'));
-    this.input.keyboard?.on('keydown-FOUR', () => this.startLevel('aduana'));
-    this.input.keyboard?.on('keydown-FIVE', () => this.startLevel('minibus'));
-    this.input.keyboard?.on('keydown-F', () => this.startFullRun());
-
-    window.__GAME_DEBUG__ = {
-      scene: 'MenuScene',
-      levelId: null,
-      status: 'menu',
-      playerHp: 0,
-      playerX: 0,
-      playerY: 0,
-      frozen: false,
-      bossActive: false,
-      bossHp: 0,
-      elapsedMs: 0,
-      minionCount: 0,
-      fullRun: false,
-      fullRunTotalMs: 0,
-      mobileControlsVisible: isMobileControlsEnabled(),
-      mobileAutoShoot: isMobileControlsEnabled() && isAutoShootPreferenceEnabled()
+    if (this.textures.exists('cover')) this.add.image(480, 270, 'cover').setDisplaySize(960, 540);
+    addPaperDrift(this, 0);
+    const heading = (y: number, title: string, size: number, color: string) => {
+      this.add.text(210, y, title, {
+        fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: size + 'px', color,
+        shadow: { offsetY: 3, blur: 4, color: '#081325', fill: true }
+      }).setOrigin(0.5);
     };
-  }
+    heading(80, 'CIUDADANO', 46, PAPER);
+    heading(135, 'DIGITAL', 64, GOLD);
+    heading(186, 'vs. la burocracia', 23, PAPER);
 
-  private getControlsSummary(): string {
-    if (isMobileControlsEnabled()) {
-      return 'Móvil: ◀ MOVER ▶ + SALTAR + DASH (Auto-disparo) | Minibús: ◀ IZQ / DER ▶ + ⚡ TURBO';
+    const panel = this.add.graphics();
+    panel.fillStyle(0x0c1d2c, 0.93).fillRoundedRect(432, 21, 502, 498, 13);
+    panel.lineStyle(1, 0xebbf80, 0.8).strokeRoundedRect(438, 27, 490, 486, 10);
+    const label = (x: number, y: number, text: string, size: number, color = PAPER) =>
+      this.add.text(x, y, text, {
+        fontFamily: 'Arial, sans-serif', fontSize: size + 'px', fontStyle: 'bold', color
+      }).setOrigin(0, 0.5);
+    label(464, 60, 'Elige tu trámite', 25);
+    const toggle = this.add.rectangle(842, 57, 134, 36, 0x192f40)
+      .setStrokeStyle(1, 0x789798).setInteractive({ useHandCursor: true });
+    const mobileLabel = label(842, 57, '', 14).setOrigin(0.5);
+    const help = label(461, 443, '', 15).setLineSpacing(6);
+    const detail = label(461, 485, '', 14, GOLD);
+    const ids: LevelId[] = [...LEVEL_ORDER, 'minibus'];
+    const shortcuts: [string, () => void][] = [];
+    const keyboard = this.input.keyboard;
+    const bind = (key: string, action: () => void) => {
+      const event = 'keydown-' + key;
+      keyboard?.on(event, action);
+      shortcuts.push([event, action]);
+    };
+    const choose = (id: LevelId, fullRun = false) => {
+      if (id === 'minibus') this.scene.start('MinibusScene');
+      else this.scene.start('LevelScene', { levelId: id, fullRun, accumulatedMs: 0 });
+    };
+    bind('ENTER', () => choose('impuestos'));
+    for (let i = 0; i <= ids.length; i++) {
+      const full = i === ids.length;
+      const id = full ? LEVEL_ORDER[0] : ids[i];
+      const level = LEVELS[id];
+      const targets = full ? getFullRunTargetTimes() : level.targetTimes;
+      const best = full ? getBestFullRunMs() : getBestTimeMs(id);
+      const medal = best === null ? null : formatMedalBadge(getMedalForTime(best, targets));
+      const y = 114 + i * 50 + (full ? 14 : 0);
+      const accent = full ? 0xf4c783 : level.accentColor;
+      const base = full ? 0x493928 : 0x1b3343;
+      const card = this.add.rectangle(683, y, 450, 46, base)
+        .setStrokeStyle(1, accent, 0.56).setInteractive({ useHandCursor: true });
+      this.add.rectangle(461, y, 5, 46, accent);
+      label(477, y, full ? 'F' : '0' + level.order, 17, GOLD);
+      const title = full ? 'Carrera completa  ·  1–4' : id === 'minibus' ? 'Minibús  ·  La Paz' : level.institution;
+      label(516, y, title, 17);
+      label(875, y - 8, medal?.label ?? 'ORO', 11, medal?.color ?? GOLD).setOrigin(1, 0.5);
+      label(875, y + 8, formatSpeedrunTime(best ?? targets.goldMs), 13).setOrigin(1, 0.5);
+      label(887, y - 1, '›', 22, GOLD);
+      const open = () => choose(id, full);
+      card.on('pointerover', () => card.setFillStyle(0x375467));
+      card.on('pointerout', () => card.setFillStyle(base));
+      card.on('pointerdown', open);
+      bind(full ? 'F' : keys[i], open);
     }
-    return 'Controles: A/D = Mover/Carril | Espacio = Saltar/Turbo | Shift/K = Dash | J/F = Disparar | R = Reiniciar';
-  }
-
-  private createMobileToggle(
-    x: number,
-    y: number,
-    controlsText: Phaser.GameObjects.Text
-  ): void {
-    const pill = this.add
-      .rectangle(x, y, 168, 30, 0x161b22)
-      .setStrokeStyle(1.5, 0x58a6ff, 0.85)
-      .setInteractive({ useHandCursor: true });
-    const label = this.add
-      .text(x, y, '', { fontSize: '11px', fontStyle: 'bold', color: '#f0f6fc' })
-      .setOrigin(0.5);
-
-    const syncLabel = (): void => {
-      const pref = getMobileModePreference();
-      const active = isMobileControlsEnabled();
-      const modeTag = pref === 'auto' ? 'AUTO' : pref === 'on' ? 'ON' : 'OFF';
-      label.setText(`📱 MÓVIL: ${modeTag}`);
-      pill.setStrokeStyle(1.5, active ? 0x00f5d4 : 0x30363d, 0.9);
-      label.setColor(active ? '#00f5d4' : '#8b949e');
-      controlsText.setText(this.getControlsSummary());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      for (const [event, action] of shortcuts) keyboard?.off(event, action);
+    });
+    window.__GAME_DEBUG__ = {
+      scene: 'MenuScene', levelId: null, status: 'menu', playerHp: 0, playerX: 0, playerY: 0,
+      frozen: false, bossActive: false, bossHp: 0, elapsedMs: 0, minionCount: 0, fullRun: false, fullRunTotalMs: 0
+    };
+    const sync = () => {
+      const mobile = isMobileControlsEnabled();
+      mobileLabel.setText('MÓVIL  ' + getMobileModePreference().toUpperCase()).setColor(mobile ? '#71eddb' : PAPER);
+      help.setText(mobile ? 'Mover  ·  Saltar  ·  Dash con copia\nMinibús     Izquierda, derecha y turbo / bocina'
+        : 'A/D   Mover      Espacio   Saltar      Shift   Dash\nJ   Disparar       R   Repetir       Esc   Menú');
+      detail.setText(mobile ? 'Toca un trámite para empezar' : '1–5   Elegir nivel       F   Carrera       Enter   Empezar');
       if (window.__GAME_DEBUG__) {
-        window.__GAME_DEBUG__.mobileControlsVisible = active;
-        window.__GAME_DEBUG__.mobileAutoShoot = active && isAutoShootPreferenceEnabled();
+        window.__GAME_DEBUG__.mobileControlsVisible = mobile;
+        window.__GAME_DEBUG__.mobileAutoShoot = mobile && isAutoShootPreferenceEnabled();
       }
     };
-
-    syncLabel();
-    pill.on('pointerover', () => pill.setFillStyle(0x1f2937));
-    pill.on('pointerout', () => pill.setFillStyle(0x161b22));
-    pill.on('pointerdown', () => {
-      cycleMobileModePreference();
-      syncLabel();
-    });
-  }
-
-  private createFullRunCard(
-    width: number,
-    y: number,
-    cardWidth: number,
-    leftX: number,
-    btnX: number
-  ): void {
-    const targetTimes = getFullRunTargetTimes();
-    const bestFull = getBestFullRunMs();
-    const badge = bestFull !== null ? formatMedalBadge(getMedalForTime(bestFull, targetTimes)) : null;
-    const bestLabel =
-      bestFull !== null && badge
-        ? `Récord Run Completo: ${formatSpeedrunTime(bestFull)}  (${badge.label})`
-        : `Sin récord todavía  •  Oro ≤ ${formatSpeedrunTime(targetTimes.goldMs)}`;
-
-    const card = this.add
-      .rectangle(width / 2, y, cardWidth, 48, 0x102027)
-      .setStrokeStyle(2, 0x00f5d4)
-      .setInteractive({ useHandCursor: true });
-
-    this.add.text(leftX, y - 19, `★ MODO RUN COMPLETO (NIVEL 1 → NIVEL ${LEVEL_ORDER.length})`, {
-      fontSize: '13px',
-      fontStyle: 'bold',
-      color: '#00f5d4'
-    });
-
-    this.add.text(leftX, y - 3, 'Completa todos los trámites seguidos con cronómetro acumulado.', {
-      fontSize: '10px',
-      color: '#c9d1d9',
-      wordWrap: { width: 520 }
-    });
-
-    this.add.text(leftX, y + 11, bestLabel, {
-      fontSize: '10px',
-      color: badge ? badge.color : '#ffd33d'
-    });
-
-    const pill = this.add
-      .rectangle(btnX - 58, y, 116, 24, 0x16313a)
-      .setStrokeStyle(1, 0x00f5d4, 0.9);
-    this.add
-      .text(btnX - 58, y, 'RUN [F] ▸', {
-        fontSize: '12px',
-        fontStyle: 'bold',
-        color: '#00f5d4'
-      })
-      .setOrigin(0.5);
-
-    card.on('pointerover', () => {
-      card.setFillStyle(0x16313a);
-      pill.setFillStyle(0x1d4350);
-    });
-    card.on('pointerout', () => {
-      card.setFillStyle(0x102027);
-      pill.setFillStyle(0x16313a);
-    });
-    card.on('pointerdown', () => this.startFullRun());
-  }
-
-  private startLevel(levelId: LevelId): void {
-    if (levelId === 'minibus') {
-      this.scene.start('MinibusScene');
-      return;
-    }
-    this.scene.start('LevelScene', { levelId, fullRun: false, accumulatedMs: 0 });
-  }
-
-  private startFullRun(): void {
-    this.scene.start('LevelScene', { levelId: LEVEL_ORDER[0], fullRun: true, accumulatedMs: 0 });
+    toggle.on('pointerdown', () => { cycleMobileModePreference(); sync(); });
+    sync();
   }
 }

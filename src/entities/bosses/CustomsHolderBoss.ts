@@ -129,6 +129,7 @@ export class CustomsHolderBoss extends BaseBoss {
     if (!this.isBossActive || this.isDefeated) return;
     this.stateTimerMs -= deltaMs;
 
+    this.pose(this.customsState === 'idle' ? 'idle' : this.customsState === 'slam_telegraph' ? 'ready' : 'attack');
     switch (this.customsState) {
       case 'idle': {
         this.slamZone.setVisible(false);

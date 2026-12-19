@@ -47,6 +47,12 @@ export interface GameDebugState extends MinibusDebugFields {
   playerY: number;
   frozen: boolean;
   playerSlowed?: boolean;
+  playerAnimation?: string;
+  playerSheet?: string;
+  copyActive?: boolean;
+  copyStamped?: boolean;
+  copySolved?: boolean;
+  copyCounters?: number;
   hudStatusNotice?: string;
   bossActive: boolean;
   bossHp: number;
