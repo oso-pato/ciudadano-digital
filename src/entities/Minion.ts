@@ -16,6 +16,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   private readonly patrolMinX: number;
   private readonly patrolMaxX: number;
   private readonly enemyShots: Phaser.Physics.Arcade.Group;
+  private readonly walkKey: string;
   private direction: 1 | -1;
   private attackCooldownMs = 1100;
   private exposedTimerMs = 0;
@@ -41,7 +42,15 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
             ? 'minion_tramoyista'
             : 'minion_archivador';
 
-    super(scene, x, y, textureKey);
+    const animated = scene.textures.exists('funcionarios') && scene.textures.get('funcionarios').has(textureKey + '3');
+    super(scene, x, y, animated ? 'funcionarios' : textureKey, animated ? textureKey + '1' : undefined);
+    if (animated && !scene.anims.exists(textureKey)) {
+      scene.anims.create({
+        key: textureKey, repeat: -1, frameRate: 9,
+        frames: [0, 1, 2, 3].map(n => ({ key: 'funcionarios', frame: textureKey + n }))
+      });
+    }
+    this.walkKey = animated ? textureKey : '';
 
     this.kind = kind;
     this.patrolMinX = patrolMinX;
@@ -120,6 +129,10 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   public updateMinion(deltaMs: number, player: Player): void {
     if (!this.active) return;
 
+    if (this.walkKey) {
+      if (Math.abs(this.arcadeBody.velocity.x) > 1) this.play(this.walkKey, true);
+      else if (this.anims.isPlaying) this.stop().setFrame(this.walkKey + '1');
+    }
     this.attackCooldownMs = Math.max(0, this.attackCooldownMs - deltaMs);
     this.exposedTimerMs = Math.max(0, this.exposedTimerMs - deltaMs);
     this.blockTextCooldownMs = Math.max(0, this.blockTextCooldownMs - deltaMs);

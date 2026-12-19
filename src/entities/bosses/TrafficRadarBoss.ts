@@ -156,8 +156,8 @@ export class TrafficRadarBoss extends BaseBoss {
 
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
-
     this.stateTimerMs -= deltaMs;
+    this.pose(this.radarState === 'idle' ? 'idle' : this.radarState.endsWith('telegraph') ? 'ready' : 'attack');
     if (this.radarState === 'flash_telegraph' || this.radarState === 'flashing') {
       this.positionFlashCone();
     } else {

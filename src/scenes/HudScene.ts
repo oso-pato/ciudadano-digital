@@ -100,21 +100,21 @@ export class HudScene extends Phaser.Scene {
     // Guía breve por nivel: salto/dash o detención en luz roja (despejada sobre controles táctiles).
     this.mobileControls = new MobileControls(this);
     const tutorialY = this.mobileControls.isEnabled ? height - 166 : height - 148;
-    this.tutorialGroup = this.add.container(170, tutorialY);
+    this.tutorialGroup = this.add.container(151, tutorialY - 78);
     this.tutorialPanel = this.add
-      .rectangle(0, 0, 380, 62, 0x0d1117, 0.8)
+      .rectangle(0, 0, 272, 62, 0x0d1117, 0.8)
       .setStrokeStyle(1, 0x58a6ff, 0.65);
-    this.tutorialHeader = this.add.text(-180, -20, 'ONBOARDING', {
+    this.tutorialHeader = this.add.text(-124, -20, 'GUÍA DE TRÁMITE', {
       fontSize: '10px',
       fontStyle: 'bold',
       color: '#ffd33d'
     });
     this.tutorialStepTexts = [0, 1, 2].map(
       () =>
-        this.add.text(-180, 0, '', {
+        this.add.text(-124, 0, '', {
           fontSize: '12px',
           fontStyle: 'bold',
-          color: '#58a6ff'
+          color: '#ffdda0'
         })
     );
     this.tutorialGroup.add([
@@ -171,7 +171,9 @@ export class HudScene extends Phaser.Scene {
         ? `MULTAS ${s.minibusTickets ?? 0} • COIMAS ${s.minibusBribes ?? 0}`
         : s.hudGoldenText
     );
-    this.levelText.setText(s.minibusHazardNotice || `${s.institution.toUpperCase()} — ${s.levelTitle}`)
+    const title = this.mobileControls.isEnabled || s.institution.length + s.levelTitle.length > 50
+      ? s.levelTitle : s.institution.toUpperCase() + ' — ' + s.levelTitle;
+    this.levelText.setText(s.minibusHazardNotice || title)
       .setColor(s.minibusHazardNotice ? '#ffcf65' : '#f0f6fc');
 
     const totalMs = s.fullRun ? (s.fullRunTotalMs ?? s.elapsedMs) : s.elapsedMs;
@@ -196,7 +198,7 @@ export class HudScene extends Phaser.Scene {
       .setScale(compact && this.runBadgeText.width > 300 ? 300 / this.runBadgeText.width : 1);
 
     this.statusNotice.setText(s.hudNoticeText ?? s.statusNotice);
-    this.statusNotice.setColor(s.bossWarning ? '#ff7b72' : '#7dd3fc');
+    this.statusNotice.setColor(s.bossWarning ? '#ff927c' : '#affbf3');
 
     this.renderTutorial(s);
 
@@ -222,7 +224,7 @@ export class HudScene extends Phaser.Scene {
     const headerHeight = 18;
     const padding = 10;
     const height = padding + headerHeight + steps.length * rowHeight + padding;
-    this.tutorialPanel.setSize(380, height);
+    this.tutorialPanel.setSize(272, height);
     this.tutorialHeader.setY(-height / 2 + padding + 8);
     const startY = -height / 2 + padding + headerHeight + rowHeight / 2;
     this.tutorialStepTexts.forEach((text, index) => {
@@ -232,8 +234,11 @@ export class HudScene extends Phaser.Scene {
         return;
       }
       text.setVisible(true).setY(startY + index * rowHeight);
-      text.setText(`${step.done ? '✔' : '▰'} ${step.label}`);
-      text.setColor(step.done ? '#3fb950' : '#58a6ff');
+      const label = this.mobileControls.isEnabled
+        ? step.label.replace('SALTA: ESPACIO', 'TOCA SALTAR').replace('DASH: SHIFT / K', 'TOCA DASH')
+        : step.label;
+      text.setText((step.done ? '✔ ' : '▰ ') + label);
+      text.setColor(step.done ? '#67f2ce' : '#ffebc4');
     });
   }
 }

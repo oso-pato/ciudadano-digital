@@ -21,6 +21,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       silverMs: 42000,
       bronzeMs: 65000
     },
+    copyPuzzle: { source: { x: 122, y: 492 }, target: { x: 340, y: 399 }, bonusMs: 1000 },
     platforms: [
       // Suelo principal y arena del boss
       { x: 450, y: 516, width: 900, height: 48 },
@@ -85,7 +86,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       }
     ],
     boss: {
-      kind: 'tax_monster',
+      kind: 'tax_monster', counterDamage: 2,
       name: 'EL MONSTRUO DE IMPUESTOS',
       subtitle: 'Deudas Infinitas • Citaciones • Congelamiento',
       maxHp: 22,
@@ -183,7 +184,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       }
     ],
     boss: {
-      kind: 'registry_seal',
+      kind: 'registry_seal', counterDamage: 2,
       name: 'GUARDIÁN DE DERECHOS REALES',
       subtitle: 'Sello-Tentáculo • Barrido • Requisito Faltante',
       maxHp: 26,

@@ -1,3 +1,4 @@
+import type { CarbonCopy } from '../entities/CarbonCopy';
 import type Phaser from 'phaser';
 import { LEVEL_ORDER } from '../data/levels';
 import { getMedalForTime } from '../effects/GameJuice';
@@ -30,6 +31,7 @@ export interface TelemetryParams {
   tutorialSteps: Array<{ id: string; label: string; done: boolean }>;
   frontShieldBlocks: number;
   player: Player;
+  copy: CarbonCopy;
   boss: BaseBoss;
   minions: Minion[];
   stampPresses?: StampPressManager;
@@ -94,7 +96,12 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
       : '⚠ FOTOMULTA: PREPARATE'
     : '';
   const bossWarning = radarWarning || taxWarning || sealWarning;
-  const hudNoticeText = bossWarning || statusNotice;
+  const copyHint = boss.isBossActive && boss.bossDef.counterDamage && params.copy.counters === 0
+    ? 'DASH · Tu copia devuelve ' + (sealBoss ? 'el sello' : radarBoss ? 'conos' : customsBoss ? 'cajas' : 'facturas')
+    : levelDef.copyPuzzle && !params.copy.solved && player.x < 380
+      ? params.copy.stamped ? 'Copia en I · Salta al sello II' : 'DASH sobre I · Deja una copia y alcanza II'
+      : '';
+  const hudNoticeText = bossWarning || statusNotice || copyHint;
 
   const snapshot: HudSnapshot = {
     levelId: levelDef.id,
@@ -144,6 +151,12 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     levelId: levelDef.id,
     status,
     playerHp: player.hp,
+    playerAnimation: player.anims.currentAnim?.key,
+    playerSheet: player.texture.key,
+    copyActive: params.copy.active,
+    copyStamped: params.copy.stamped,
+    copySolved: params.copy.solved,
+    copyCounters: params.copy.counters,
     playerX: Math.round(player.x),
     playerY: Math.round(player.y),
     frozen: player.isFrozen,

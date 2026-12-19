@@ -1,5 +1,15 @@
 # Ciudadano Digital vs. La Burocracia — Game Design Document (GDD)
 
+## Dirección actual · Primera etapa
+
+La primera etapa fija la identidad visual, el movimiento y las reglas que compartirán los capítulos. La segunda desarrollará los recorridos completos. La prioridad es una aventura de plataformas para jóvenes y adultos, con controles directos y espacio para descubrir soluciones. El cronómetro premia el dominio de una ruta y permite explorar sin límite de tiempo.
+
+- **Mundo.** La Paz pintada a mano, luz cálida y profundidad atmosférica. El papel queda en movimiento entre los planos. Las plataformas tienen bordes claros y los elementos interactivos conservan siluetas y colores legibles.
+- **Movimiento.** Respuesta inmediata al salto y al dash. La anticipación de una animación nunca retrasa el control. El ascenso, la suspensión, la caída, el aterrizaje y la embestida tienen poses propias.
+- **Copia al carbón.** Un dash deja una única copia fija durante 3,2 segundos. Otro dash la reemplaza. El primer ejemplo opcional está al inicio de Impuestos. Haz dash desde el sello I, salta al terminar el impulso y avanza en el aire para caer en II. Si ambos sellos coinciden, se legaliza la copia y se descuenta un segundo una sola vez. El tiempo acumulado tiene un mínimo de cero.
+- **Jefes.** La copia intercepta un ataque y se consume. Devuelve facturas, citaciones y congelamiento al Monstruo, conos al Radar y cajas al Retenedor. El golpe del Sello contra la copia daña al jefe o al Folio Verde si lo protege. El tentáculo sigue su trayectoria. El jugador debe esquivarlo. Los rayos, barridos del Radar y aplastamientos de Aduana siguen siendo peligros directos.
+- **Segunda etapa.** El laberinto fiscal usará papeles, sellos y jerga contradictoria como pistas espaciales. Un ejemplo pendiente es una ventanilla que exige a la vez original y copia en dos salas. Dibujar primero ambas salas al alcance de la vista para enseñar la regla y después separar rutas. Conservar una solución rápida para quien ya la descubrió.
+
 ## 1. Concepto Central
 Juego **2D Side-Scrolling Action-Platformer estilo Speedrun** donde el **Ciudadano Digital** atraviesa distintas instituciones del Estado superando obstáculos burocráticos, venciendo esbirros de funcionarios maltratadores y derrotando al Boss final de cada ministerio para conseguir sus documentos al día en el menor tiempo posible.
 

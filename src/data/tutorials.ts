@@ -25,7 +25,7 @@ export const TUTORIALS: Record<string, TutorialDef> = {
       { id: 'jump', label: 'SALTA: ESPACIO · TINTA', actions: [{ kind: 'key', key: 'SPACE' }] },
       {
         id: 'dash',
-        label: 'DASH: SHIFT / K · PRENAS',
+        label: 'DASH: SHIFT / K · PRENSAS',
         actions: [
           { kind: 'key', key: 'K' },
           { kind: 'key', key: 'SHIFT' }

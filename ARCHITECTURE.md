@@ -6,6 +6,13 @@
 - **Audio procedural:** Web Audio API en `src/audio/SoundFX.ts` (sin archivos MP3 externos).
 - **Verificación E2E:** Playwright con Chromium headless + telemetría en `window.__GAME_DEBUG__`.
 
+## Presentación y acción compartida
+
+- `BootScene` carga la portada, panoramas, avenida y hojas de acciones, funcionarios y jefes. Consulte [SPRITE_SPEC.md](./SPRITE_SPEC.md) para el empaquetado y los índices de pose.
+- `EnvironmentFactory` dibuja la lámina de cada institución con paralaje y papeles en movimiento. En Tránsito agrega las cabinas del teleférico. El menú y la calle del minibús tienen su propia lámina.
+- `CarbonCopy` se crea antes de registrar los contactos del jugador. Recibe el estado del dash, conserva una sola copia de duración limitada y comprueba los sellos opcionales de `LevelDefinition.copyPuzzle`. Cada jefe de plataformas define su daño de devolución con `counterDamage`. El estado se reinicia por escena y se publica en `LevelTelemetry`.
+- `tests/carbon-copy.spec.ts` comprueba los recursos, el puzle y la guía táctil. `tests/smoke.spec.ts` recorre el archivo hasta el Sello para probar la devolución del golpe.
+
 ## Estructura de Carpetas
 ```text
 src/

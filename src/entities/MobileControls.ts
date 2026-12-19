@@ -14,9 +14,9 @@ interface TouchPill {
 }
 
 const PAD_CENTER_X = 126;
-const PAD_CENTER_Y = 474;
+const PAD_CENTER_Y = 503;
 const PAD_WIDTH = 208;
-const PAD_HEIGHT = 72;
+const PAD_HEIGHT = 70;
 const PAD_DEADZONE_PX = 10;
 
 /**
@@ -49,11 +49,12 @@ export class MobileControls {
 
     // Control 1 (Plataformas): deslizador / rocker unificado ◀ MOVER ▶
     const padBg = scene.add
-      .rectangle(PAD_CENTER_X, PAD_CENTER_Y, PAD_WIDTH, PAD_HEIGHT, 0x0d1117, 0.8)
-      .setStrokeStyle(2, 0x58a6ff, 0.9)
+      .rectangle(PAD_CENTER_X, PAD_CENTER_Y, PAD_WIDTH, PAD_HEIGHT, 0x0d1117, 0.05)
       .setInteractive({ useHandCursor: true });
+    const rim = scene.add.rectangle(PAD_CENTER_X, PAD_CENTER_Y + 10, PAD_WIDTH, 50, 0x0d1117, 0.28)
+      .setStrokeStyle(2, 0x58a6ff, 0.8);
     const padHints = scene.add
-      .text(PAD_CENTER_X, PAD_CENTER_Y, '◀        ▶', {
+      .text(PAD_CENTER_X, PAD_CENTER_Y + 8, '◀        ▶', {
         fontSize: '18px',
         fontStyle: 'bold',
         color: '#8b949e'
@@ -67,7 +68,7 @@ export class MobileControls {
       })
       .setOrigin(0.5);
     this.moveKnob = scene.add
-      .circle(PAD_CENTER_X, PAD_CENTER_Y - 4, 18, 0x58a6ff, 0.88)
+      .circle(PAD_CENTER_X, PAD_CENTER_Y - 1, 16, 0x58a6ff, 0.77)
       .setStrokeStyle(2, 0xf0f6fc, 0.9);
 
     padBg.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -77,13 +78,13 @@ export class MobileControls {
     });
 
     // Control 2 & 3 (Plataformas): SALTAR y DASH
-    const jumpBtn = this.createActionButton(768, 474, 104, 72, 'SALTAR', 0x58a6ff, () => {
+    const jumpBtn = this.createActionButton(768, 503, 104, 70, 'SALTAR', 0x58a6ff, () => {
       if (this.activeMode === 'platformer') queueTouchJump();
     });
-    this.dashBtn = this.createActionButton(886, 474, 104, 72, 'DASH', 0x00f5d4, () => {
+    this.dashBtn = this.createActionButton(886, 503, 104, 70, 'DASH', 0x00f5d4, () => {
       if (this.activeMode === 'platformer') queueTouchDash();
     });
-    this.platformGroup.add([padBg, padHints, padCaption, this.moveKnob, jumpBtn.bg, jumpBtn.label, this.dashBtn.bg, this.dashBtn.label]);
+    this.platformGroup.add([padBg, rim, padHints, padCaption, this.moveKnob, jumpBtn.bg, jumpBtn.label, this.dashBtn.bg, this.dashBtn.label]);
 
     // 3 botones (Nivel 5 Minibús): IZQ, DER y TURBO
     const leftBtn = this.createActionButton(76, 474, 108, 72, '◀ IZQ', 0x58a6ff, () => {
