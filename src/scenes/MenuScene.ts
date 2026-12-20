@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { addPaperDrift } from '../assets/EnvironmentFactory';
+import { buildMenuBackground } from '../assets/EnvironmentFactory';
 import { LEVEL_ORDER, LEVELS } from '../data/levels';
 import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
@@ -17,8 +17,7 @@ export class MenuScene extends Phaser.Scene {
   constructor() { super({ key: 'MenuScene' }); }
 
   public create(): void {
-    if (this.textures.exists('cover')) this.add.image(480, 270, 'cover').setDisplaySize(960, 540);
-    addPaperDrift(this, 0);
+    buildMenuBackground(this);
     const heading = (y: number, title: string, size: number, color: string) => {
       this.add.text(210, y, title, {
         fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: size + 'px', color,

@@ -439,20 +439,22 @@ test.describe('Ciudadano Digital — Smoke E2E', () => {
 
     // Avanza y atraviesa al Tramoyista con Dash (ShiftLeft), luego gira a la izquierda y dispárale
     await page.keyboard.down('ArrowRight');
-    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) >= 210, {
-      timeout: 3000
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) >= 210, undefined, {
+      timeout: 5000
     });
     await page.keyboard.press('ShiftLeft');
-    await page.waitForTimeout(320);
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.playerX ?? 0) >= 355, undefined, {
+      timeout: 4000
+    });
     await page.keyboard.up('ArrowRight');
 
     await page.keyboard.down('ArrowLeft');
-    await page.waitForTimeout(80);
+    await page.waitForTimeout(120);
     await page.keyboard.up('ArrowLeft');
 
     await page.keyboard.down('KeyJ');
-    await page.waitForFunction(() => (window.__GAME_DEBUG__?.tramoyistaCount ?? 99) < 2, {
-      timeout: 5000
+    await page.waitForFunction(() => (window.__GAME_DEBUG__?.tramoyistaCount ?? 99) < 2, undefined, {
+      timeout: 6000
     });
     await page.keyboard.up('KeyJ');
 

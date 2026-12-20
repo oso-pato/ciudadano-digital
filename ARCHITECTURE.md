@@ -8,8 +8,8 @@
 
 ## Presentación y acción compartida
 
-- `BootScene` carga la portada, panoramas, avenida y hojas de acciones, funcionarios y jefes. Consulte [SPRITE_SPEC.md](./SPRITE_SPEC.md) para el empaquetado y los índices de pose.
-- `EnvironmentFactory` dibuja la lámina de cada institución con paralaje y papeles en movimiento. En Tránsito agrega las cabinas del teleférico. El menú y la calle del minibús tienen su propia lámina.
+- `BootScene` carga las hojas de acciones, funcionarios y jefes (`player_actions`, `funcionarios`, `jefes`). Consulte [SPRITE_SPEC.md](./SPRITE_SPEC.md) para el empaquetado y los índices de pose.
+- `EnvironmentFactory` + `BackgroundThemes` + `BackgroundAtmosphereFX` generan fondos 100% procedurales por capas inspirados en **Braid** y **Super Meat Boy** (cielos pictóricos horneados a textura, siluetas andinas/institucionales en paralaje, rayos de luz volumétricos, nubes en movimiento, engranajes/péndulos/teleférico, partículas ambientales y atmósfera de arena de jefe). El menú y la calzada del minibús también usan fondos procedurales con ambiente vivo.
 - `CarbonCopy` se crea antes de registrar los contactos del jugador. Recibe el estado del dash, conserva una sola copia de duración limitada y comprueba los sellos opcionales de `LevelDefinition.copyPuzzle`. Cada jefe de plataformas define su daño de devolución con `counterDamage`. El estado se reinicia por escena y se publica en `LevelTelemetry`.
 - `tests/carbon-copy.spec.ts` comprueba los recursos, el puzle y la guía táctil. `tests/smoke.spec.ts` recorre el archivo hasta el Sello para probar la devolución del golpe.
 
@@ -28,7 +28,9 @@ src/
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
 │   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
 │   ├── MinibusPixelArt.ts           # Conductor, marcha, turbo, daño, derrape, taxi, baches y botellas
-│   └── EnvironmentFactory.ts        # Fondos parallax burocráticos, relojes, luces y señalética por nivel
+│   ├── BackgroundThemes.ts          # Paletas pictóricas y configuraciones temáticas por nivel (Braid/SMB)
+│   ├── BackgroundAtmosphereFX.ts    # Nubes, rayos de luz, engranajes, péndulos, teleférico y deriva ambiental
+│   └── EnvironmentFactory.ts        # Orquestador de fondos procedurales en paralaje y menú (texturas horneadas)
 ├── audio/
 │   └── SoundFX.ts                   # Síntesis procedural Web Audio API segura para headless
 ├── effects/

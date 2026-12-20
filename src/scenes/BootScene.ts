@@ -31,9 +31,6 @@ export class BootScene extends Phaser.Scene {
     for (const name of ['funcionarios', 'jefes']) {
       this.load.atlas(name, 'assets/sprites/' + name + '.png', 'assets/sprites/' + name + '.json');
     }
-    this.load.image('cover', 'assets/portada.jpg');
-    this.load.image('avenue', 'assets/avenida.jpg');
-    this.load.spritesheet('panoramas', 'assets/panoramas.jpg', { frameWidth: 672, frameHeight: 378 });
     this.load.spritesheet(ACTIONS_KEY, 'assets/sprites/player_actions.png', {
       frameWidth: PLAYER_FRAME_W, frameHeight: PLAYER_FRAME_H
     });

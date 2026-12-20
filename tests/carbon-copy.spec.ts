@@ -8,9 +8,12 @@ async function open(page: Page) {
   page.on('response', r => { if (r.ok()) loaded.add(new URL(r.url()).pathname); });
   await page.goto('/');
   await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
-  for (const file of ['portada.jpg', 'panoramas.jpg', 'avenida.jpg', 'sprites/player_actions.png',
+  for (const file of ['sprites/player_actions.png',
     'sprites/funcionarios.json', 'sprites/funcionarios.png', 'sprites/jefes.json', 'sprites/jefes.png']) {
     expect(loaded.has('/assets/' + file), file).toBeTruthy();
+  }
+  for (const removedBg of ['portada.jpg', 'panoramas.jpg', 'avenida.jpg']) {
+    expect(loaded.has('/assets/' + removedBg), removedBg).toBeFalsy();
   }
   await page.keyboard.press('Digit1');
   await page.waitForFunction(() => window.__GAME_DEBUG__?.playerAnimation === 'player_idle');

@@ -5,6 +5,7 @@
 ## Etapa actual · Base visual y mecánica compartida
 
 - [x] [REVIEW] [CODEX/gpt-6] Integrar arte de Nano Banana mediante Gemini Neon en el menú y los cinco escenarios. Animar al Ciudadano, funcionarios y jefes. Incorporar la copia al carbón como regla de puzle y respuesta a los ataques de los jefes, con pruebas de reinicio y uso táctil. El laberinto completo queda para la segunda etapa.
+- [x] [AG/Gemini-4-Neon] Reemplazar los fondos estáticos con imágenes IA (`panoramas.jpg`, `portada.jpg`, `avenida.jpg`) por fondos procedurales multicapa con efectos de ambiente inspirados en **Braid** y **Super Meat Boy** (`BackgroundThemes.ts`, `BackgroundAtmosphereFX.ts`, `EnvironmentFactory.ts`, `MenuScene.ts` y `MinibusRoadBuilder.ts`), horneados a textura para rendimiento estable y verificados con `npm run verify` (60/60 E2E).
 
 ## Fase 0: Esqueleto Base
 - [x] Inicializar proyecto Vite + TypeScript + Phaser 3

@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { addAmbientDrift } from '../assets/BackgroundAtmosphereFX';
+import { LEVEL_BG_THEMES } from '../assets/BackgroundThemes';
 import type { MinibusLevelConfig } from '../types/minibus';
 
 const ROADSIDE_SIGNS = [
@@ -16,19 +18,28 @@ const ROADSIDE_SIGNS = [
 export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void {
   const roadLeft = 110;
   const roadRight = 850;
-  if (scene.textures.exists('avenue')) {
-    for (let y = 0; y < config.worldHeight; y += 540) {
-      scene.add.image(480, y + 270, 'avenue').setDisplaySize(960, 540)
-        .setFlipY(y % 1080 !== 0).setDepth(-22);
-    }
-  } else {
-    drawAsphalt(scene, config, roadLeft, roadRight);
-  }
+  drawAsphalt(scene, config, roadLeft, roadRight);
   const g = scene.add.graphics().setDepth(-20);
   for (const y of config.sectors.slice(1).map(s => s.startY)) {
     g.fillStyle(0xf8dfae, 0.3).fillRect(roadLeft, y, 740, 3);
   }
+  drawStreetLampGlows(scene, config, roadLeft, roadRight);
+  addAmbientDrift(scene, LEVEL_BG_THEMES.minibus, -16, 1.35);
   drawMarkings(scene, config, g, roadLeft, roadRight);
+}
+
+function drawStreetLampGlows(
+  scene: Phaser.Scene, config: MinibusLevelConfig, roadLeft: number, roadRight: number
+): void {
+  const glow = scene.add.graphics().setDepth(-19);
+  for (let y = 180; y < config.worldHeight; y += 340) {
+    for (const x of [roadLeft + 14, roadRight - 14]) {
+      glow.fillStyle(0xffc978, 0.035).fillCircle(x, y, 118);
+      glow.fillStyle(0xffd28a, 0.055).fillCircle(x, y, 72);
+      glow.fillStyle(0xffe1a8, 0.085).fillCircle(x, y, 34);
+      glow.fillStyle(0xfff1cc, 0.72).fillCircle(x, y, 4);
+    }
+  }
 }
 
 function drawAsphalt(scene: Phaser.Scene, config: MinibusLevelConfig, roadLeft: number, roadRight: number): void {
