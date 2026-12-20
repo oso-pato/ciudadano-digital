@@ -166,6 +166,26 @@ export interface RegistrySealConfig {
   folioSpawns: Array<{ x: number; y: number }>;
 }
 
+export interface BossRoarConfig {
+  enabled: boolean;
+  /** Usa la hoja de la gárgola con respaldo procedural. */
+  useGargoyleVisual?: boolean;
+  intro?: {
+    gateMs: number;
+    stareMs: number;
+    inhaleMs: number;
+    roarMs: number;
+    recoverMs: number;
+  };
+  /** Duración de la inhalación/aviso previo antes de abrir las fauces. */
+  inhaleMs: number;
+  /** Duración del rugido activo con ondas sónicas y sacudida de cámara. */
+  roarMs: number;
+  /** Si el boss vuelve a rugir (variante furiosa) al entrar en Fase 2. */
+  phaseTwoRoar?: boolean;
+  warningLabel?: string;
+}
+
 export interface BossDef {
   kind: BossKind;
   name: string;
@@ -177,6 +197,7 @@ export interface BossDef {
   arenaLeftX: number;
   arenaRightX: number;
   counterDamage?: number;
+  roar?: BossRoarConfig;
   registrySeal?: RegistrySealConfig;
   trafficRadar?: TrafficRadarConfig;
   customsHolder?: CustomsHolderConfig;

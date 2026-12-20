@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { GameDebugState } from '../src/types/game';
 import { LEVELS } from '../src/data/levels';
 
@@ -21,11 +21,12 @@ test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
     expect(errors).toEqual([]);
   });
 
-  test('entra a Fase 2 del Monstruo de Impuestos con telegrafiado y reinicia limpio sin errores JS', async ({
-    page
-  }) => {
-    test.setTimeout(45_000);
+  async function reachGargoyle(page: Page, mobile = false): Promise<string[]> {
     const errors: string[] = [];
+    const assets = new Set(['gargola.webp', 'ciudadano-prision.webp', 'prision.webp']);
+    page.on('response', response => {
+      if (response.ok()) assets.delete(response.url().split('/').pop() ?? '');
+    });
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.stack || err.message}`));
     page.on('console', (msg) => {
       if (msg.type() === 'error') {
@@ -33,8 +34,9 @@ test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
       }
     });
 
-    await page.goto('/');
+    await page.goto(mobile ? '/?mobile=1' : '/');
     await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+    expect([...assets]).toEqual([]);
 
     await page.keyboard.press('Digit1');
     await page.waitForFunction(
@@ -42,14 +44,22 @@ test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
         window.__GAME_DEBUG__?.scene === 'LevelScene' &&
         window.__GAME_DEBUG__?.levelId === 'impuestos'
     );
+    const initialState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(initialState.bossRoarCount).toBe(0);
+    expect(initialState.bossRoarActive).toBe(false);
+    expect(initialState.bossRoarPhase).toBe('none');
 
     // Avanza hacia la arena del Boss 1
     await page.keyboard.down('ArrowRight');
     await page.keyboard.down('KeyJ');
     const reachDeadline = Date.now() + 18000;
+    let sawIntroRoar = false;
     while (Date.now() < reachDeadline) {
       const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
-      if (st.bossActive) break;
+      if (st.bossActive) {
+        sawIntroRoar = (st.bossRoarCount ?? 0) >= 1;
+        break;
+      }
       if (st.status === 'defeat') {
         await page.keyboard.up('ArrowRight');
         await page.keyboard.up('KeyJ');
@@ -76,12 +86,53 @@ test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
       await page.waitForTimeout(75);
     }
     await page.keyboard.up('ArrowRight');
+    expect(sawIntroRoar).toBe(true);
+    return errors;
+  }
 
-    // Salta a la plataforma de la arena y baja al Boss 1 por debajo del 50% (<= 11 HP) para activar Fase 2
-    await page.keyboard.down('ArrowRight');
-    await page.keyboard.press('Space');
-    await page.waitForTimeout(360);
-    await page.keyboard.up('ArrowRight');
+  test('cierra la reja, mira, inspira y ruge antes del combate y de la segunda fase', async ({ page }) => {
+    const errors = await reachGargoyle(page);
+    const atGate = await page.evaluate(() => window.__GAME_DEBUG__!);
+    expect(atGate.bossIntroActive).toBe(true);
+    expect(atGate.bossRoarPhase).toBe('gate');
+    expect(atGate.bossGateClosed).toBe(false);
+    expect(atGate.bossIntroFrame).toBe(0);
+
+    // J sigue pulsada. La presentación tampoco debe consumir el tiempo de medalla.
+    const sequence = await page.evaluate(() => new Promise<GameDebugState[]>(resolve => {
+      const frames: GameDebugState[] = [];
+      const poll = () => {
+        const state = window.__GAME_DEBUG__!;
+        if (!state.bossIntroActive) return resolve(frames);
+        if (state.bossIntroFrame !== frames.at(-1)?.bossIntroFrame) frames.push(state);
+        requestAnimationFrame(poll);
+      };
+      poll();
+    }));
+    expect(sequence.map(s => s.bossIntroFrame)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(sequence.map(s => s.bossRoarPhase)).toEqual([
+      'gate', 'stare', 'stare', 'inhale', 'inhale', 'roar', 'roar', 'roar', 'recover'
+    ]);
+    for (const frame of sequence) {
+      expect(frame.elapsedMs).toBe(atGate.elapsedMs);
+      expect(frame.playerX).toBe(atGate.playerX);
+      expect(frame.playerY).toBe(atGate.playerY);
+      expect(frame.playerHp).toBe(atGate.playerHp);
+      expect(frame.bossHp).toBe(LEVELS.impuestos.boss.maxHp);
+      if (frame.bossIntroFrame) expect(frame.bossGateClosed).toBe(true);
+      if (frame.bossRoarPhase === 'roar') expect(frame.bossWarning).toContain('RUGE');
+    }
+
+    // Solo salta si no aterrizó ya sobre la plataforma izquierda de la arena al activar el boss
+    const onArena = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(onArena.bossRoarPhase).toBe('none');
+    expect(onArena.bossGateClosed).toBe(true);
+    if (onArena.playerY > 400) {
+      await page.keyboard.down('ArrowRight');
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(360);
+      await page.keyboard.up('ArrowRight');
+    }
 
     const phaseTwoDeadline = Date.now() + 20000;
     let reachedPhaseTwo = false;
@@ -123,6 +174,9 @@ test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
     await page.keyboard.up('KeyJ');
 
     expect(reachedPhaseTwo).toBe(true);
+    const phaseTwoState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(phaseTwoState.bossRoarCount).toBeGreaterThanOrEqual(2);
+    expect(phaseTwoState.bossIntroActive).toBe(false);
     // Deja correr el aura de Fase 2 + ciclo de telegrafiado unos frames
     await page.waitForTimeout(600);
 
@@ -137,6 +191,31 @@ test.describe('Nivel 1 — Pulido Visual y Boss Monstruo de Impuestos', () => {
       { timeout: 4000 }
     );
     await page.waitForTimeout(250);
+    const resetState = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(resetState.bossRoarCount).toBe(0);
+    expect(resetState.bossRoarActive).toBe(false);
+    expect(resetState.bossRoarPhase).toBe('none');
+    expect(errors).toEqual([]);
+  });
+
+  test('reinicia durante el rugido y recupera física, reloj y controles móviles', async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 360 });
+    const errors = await reachGargoyle(page, true);
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.bossIntroFrame === 6);
+    expect((await page.evaluate(() => window.__GAME_DEBUG__!)).mobileControlsVisible).toBe(false);
+    await page.keyboard.up('KeyJ');
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.status === 'playing' && window.__GAME_DEBUG__.playerX < 160);
+    await page.keyboard.down('ArrowRight');
+    await page.waitForFunction(() => window.__GAME_DEBUG__!.playerX > 180);
+    await page.keyboard.up('ArrowRight');
+    const state = await page.evaluate(() => window.__GAME_DEBUG__!);
+    expect(state.mobileControlsVisible).toBe(true);
+    expect(state.bossIntroActive).toBe(false);
+    expect(state.bossIntroFrame).toBeUndefined();
+    expect(state.bossGateClosed).toBe(false);
+    expect(state.bossRoarCount).toBe(0);
+    expect(state.elapsedMs).toBeGreaterThan(0);
     expect(errors).toEqual([]);
   });
 });

@@ -540,3 +540,11 @@
   - Refactorizado `src/assets/EnvironmentFactory.ts` (199 líneas): horneado a textura (`generateTexture`) de cielos pictóricos, horizontes andinos/institucionales y arcos arquitectónicos en paralaje para 60 FPS fluidos en móvil y headless; añadido `buildMenuBackground()` para `MenuScene.ts`.
   - Actualizados `src/scenes/BootScene.ts`, `src/scenes/MenuScene.ts`, `src/entities/MinibusRoadBuilder.ts` (asfalto procedural + halos suaves de faroles + deriva ambiental) y `tests/carbon-copy.spec.ts` (confirma que ya no se cargan los JPG de fondo IA) + endurecido el paso de Dash del test de Tramoyista en `tests/smoke.spec.ts`.
 - **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, 60/60 tests E2E Playwright sin `console.error` ni `pageerror`). Todos los archivos modificados en `src/` están muy por debajo del límite de 300 líneas.
+
+## Fase 1B — Entrada del Funcionario Gárgola (Codex / GPT-6)
+
+- **Tarea** · Animar con sprites la entrada del Funcionario Gárgola en la prisión, con cierre de reja, música, mirada, inhalación y rugido antes del ataque.
+- **Rama y commit** · `main` (`[CODEX/gpt-6] feat(nivel1): animar la entrada y el rugido del Funcionario Gárgola`).
+- **Cambios** · Se completó la base local del rugido, su síntesis y el respaldo procedural. Nueve poses de la gárgola y seis del Ciudadano para una presentación de 4,42 s. Arcade y el reloj de medalla se pausan durante la entrada. La reja se mantiene cerrada durante la pelea y el segundo rugido deja el control al jugador. [Vídeo, recursos e indicaciones de arte](docs/nivel1/README.md).
+- **Verificación** · `PLAYWRIGHT_PORT=4176 npm run verify` pasó TypeScript, Vite y 61/61 pruebas. La suite comprueba la carga de los tres WebP, el orden de las poses, la pausa, la segunda fase, el reinicio con R y el avance de Run Completo. Ningún archivo de `src/` supera las 300 líneas. En Chromium a 640 × 360 se comprobó además que ESC corta el audio y que SALTAR responde al volver a entrar.
+- **Relevo** · Pendiente escuchar la mezcla en los altavoces de un teléfono físico. En una próxima iteración se puede probar un salto opcional de la secuencia en reintentos.

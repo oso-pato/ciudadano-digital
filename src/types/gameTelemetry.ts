@@ -14,6 +14,7 @@ export interface HudSnapshot extends MinibusHudFields {
   elapsedMs: number;
   bossActive: boolean;
   bossName: string;
+  bossIntroActive?: boolean;
   bossHp: number;
   bossMaxHp: number;
   status: GameStatus;
@@ -85,6 +86,12 @@ export interface GameDebugState extends MinibusDebugFields {
   tutorialSteps?: Array<{ id: string; label: string; done: boolean }>;
   bossFlashConeVisible?: boolean;
   bossFlashAlpha?: number;
+  bossRoarCount?: number;
+  bossRoarActive?: boolean;
+  bossRoarPhase?: 'none' | 'gate' | 'stare' | 'inhale' | 'roar' | 'recover';
+  bossIntroActive?: boolean;
+  bossIntroFrame?: number;
+  bossGateClosed?: boolean;
   bossWarning?: string;
   hudGoldenText?: string;
   hudNoticeText?: string;

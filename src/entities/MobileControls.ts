@@ -124,7 +124,7 @@ export class MobileControls {
     const mode = s.mode === 'minibus' ? 'minibus' : 'platformer';
     this.activeMode = mode;
     const isPlaying = s.status === 'playing' || s.status === 'boss';
-    this.playingVisible = this.enabled && isPlaying;
+    this.playingVisible = this.enabled && isPlaying && !s.bossIntroActive;
     this.root.setVisible(this.playingVisible);
 
     if (!this.playingVisible) {

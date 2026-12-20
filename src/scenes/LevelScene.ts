@@ -134,6 +134,12 @@ export class LevelScene extends Phaser.Scene {
   }
 
   public override update(_time: number, delta: number): void {
+    if (this.boss instanceof TaxMonsterBoss && this.boss.inIntro) {
+      this.boss.updateBoss(delta, this.player);
+      if (!this.boss.inIntro) this.physics.resume();
+      this.emitHudAndDebug();
+      return;
+    }
     if (this.status === 'playing' || this.status === 'boss') {
       this.elapsedMs += delta;
       setAutoShootActive(shouldAutoShoot(this.player, this.minions, this.boss));
@@ -153,7 +159,7 @@ export class LevelScene extends Phaser.Scene {
         if (minion.active) minion.updateMinion(delta, this.player);
       }
 
-      if (!this.boss.isBossActive && !this.boss.isDefeated && this.player.x >= this.levelDef.boss.triggerX) {
+      if (this.player.hp > 0 && !this.boss.isBossActive && !this.boss.isDefeated && this.player.x >= this.levelDef.boss.triggerX) {
         this.activateBossArena();
       }
       if (this.boss.isBossActive) {
@@ -164,6 +170,7 @@ export class LevelScene extends Phaser.Scene {
       }
       if (this.player.hp <= 0) {
         this.status = 'defeat';
+        if (this.boss instanceof TaxMonsterBoss) this.boss.stopAudio();
       }
     }
 
@@ -210,6 +217,12 @@ export class LevelScene extends Phaser.Scene {
 
     this.cameras.main.stopFollow();
     this.cameras.main.pan(this.levelDef.boss.arenaLeftX + 440, 270, 400, 'Power2');
+    if (this.boss instanceof TaxMonsterBoss && this.boss.inIntro) {
+      this.physics.pause();
+      setAutoShootActive(false);
+      gate.setVisible(false);
+      return;
+    }
     spawnFloatingText(this, this.player.x + 120, 140, `¡${this.levelDef.boss.name}!`, '#ff7b72', '18px');
   }
 

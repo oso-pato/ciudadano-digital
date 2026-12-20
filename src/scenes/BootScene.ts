@@ -28,6 +28,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload(): void {
+    this.load.spritesheet('gargola', 'assets/sprites/gargola.webp', { frameWidth: 384, frameHeight: 384 });
+    this.load.image('prision', 'assets/sprites/prision.webp');
+    this.load.spritesheet('ciudadano-prision', 'assets/sprites/ciudadano-prision.webp', {
+      frameWidth: 176, frameHeight: 176
+    });
     for (const name of ['funcionarios', 'jefes']) {
       this.load.atlas(name, 'assets/sprites/' + name + '.png', 'assets/sprites/' + name + '.json');
     }

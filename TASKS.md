@@ -24,6 +24,7 @@
 - [x] Agregar plataformas temporales ("Plazo por Vencer") que parpadean antes de desaparecer y reaparecen a los 2s
 
 ## Fase 1B: Mejora Continua Nivel 1 (Ciclo de Retroalimentación)
+- [x] [REVIEW] [CODEX/gpt-6] Animar con sprites la entrada del Funcionario Gárgola en la prisión, con cierre de reja, música, mirada, inhalación y rugido antes del ataque. [Ver la secuencia](docs/nivel1/funcionario-gargola.webm).
 - [x] Añadir impulsores speedrun **"Trámite Express"** (`BoostPad`) en Nivel 1 que lancen al jugador hacia la ruta alta de tokens QR con VFX y SFX
 - [x] Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
 - [x] Añadir segundo tramo de riesgo/recompensa en Nivel 1: **Ventanilla de Turno Extra** (botón/palanca o token dorado de `-1.5s` protegido en plataforma elevada) y recolocar espinas `MULTAS` sobre suelo firme
@@ -92,6 +93,7 @@
 - [ ] [OC] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
+- [PROPUESTA][CODEX/gpt-6] (Nivel 1) Tras la primera visita, permitir saltar la presentación con una pulsación nueva de SALTAR y comprobar que el jugador conserva el impulso de entrada.
 > Al cerrar cada iteración del loop (en especial al revisar Nivel 1 y Nivel 2), los agentes deben proponer aquí **1–2 mejoras concretas** que el Arquitecto (`[AG]`) o el usuario podrán promover a tareas oficiales `[ ] [OC]`, `[ ] [HERMES]`, `[ ] [CODEX]` o `[ ] [AG]`.
 > Formato: `- [PROPUESTA][<PREFIJO>/<modelo>] (<área>): <descripción breve y verificable>` (ej.: `[HERMES/Nous-Welcome]`, `[OC/deepseek-v4.1-flash-free]`, `[CODEX/gpt-5.4-codex]`, `[AG/Gemini-4-Neon]`).
 - [PROPUESTA][AG/Gemini-4-Neon] (Mobile / Plataformas): *(Completada en Fase 5 `[AG]`)* Añadir modo opcional **Auto-Disparo Inteligente** en pantallas táctiles (dispara automáticamente al detectar enemigo/boss al frente) para reducir los botones en móvil a solo 2–3 (`IZQ/DER` o `SALTO` + `DASH`).

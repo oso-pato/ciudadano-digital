@@ -88,6 +88,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
   const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
   const taxBoss = boss instanceof TaxMonsterBoss ? boss : null;
+  const taxRoar = taxBoss?.getRoarTelemetry();
   const taxWarning = taxBoss?.getWarningText() ?? '';
   const sealWarning = sealBoss?.getWarningText() ?? '';
   const radarWarning = radarBoss?.isFlashConeVisible()
@@ -116,6 +117,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     elapsedMs,
     bossActive: boss.isBossActive,
     bossName: levelDef.boss.name,
+    bossIntroActive: taxBoss?.inIntro,
     bossHp: boss.hp,
     bossMaxHp: boss.maxHp,
     status,
@@ -145,7 +147,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const trafficTelemetry = trafficLights?.getTelemetry();
   const conveyorTelemetry = conveyors?.getTelemetry();
   const touchState = getTouchInputState();
-  const mobileVisible = isMobileControlsEnabled();
+  const mobileVisible = isMobileControlsEnabled() && !taxBoss?.inIntro;
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
@@ -178,6 +180,12 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     tutorialSteps,
     bossFlashConeVisible: radarBoss?.isFlashConeVisible() ?? false,
     bossFlashAlpha: radarBoss?.getFlashAlpha() ?? 0,
+    bossRoarCount: taxRoar?.roarCount,
+    bossRoarActive: taxRoar?.roarActive,
+    bossRoarPhase: taxRoar?.roarPhase,
+    bossIntroActive: taxBoss?.inIntro,
+    bossIntroFrame: taxRoar?.introFrame,
+    bossGateClosed: taxRoar?.gateClosed,
     bossState:
       sealBoss?.getSealState() ?? radarBoss?.getRadarState() ?? customsBoss?.getCustomsState(),
     bossTelegraphActive: sealBoss?.isTelegraphingSlam(),

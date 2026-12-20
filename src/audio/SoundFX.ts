@@ -1,3 +1,6 @@
+import { playBossRoarFX, type BossRoarVariant } from './BossRoarFX';
+import { GargoyleScore } from './GargoyleScore';
+
 /**
  * Procedural Web Audio synthesizer for Ciudadano Digital.
  * Safe in headless browsers (Playwright) and resumes cleanly on user gesture.
@@ -106,6 +109,15 @@ export class SoundFX {
 
   public playBossAttack(): void {
     this.tone('sawtooth', 140, 55, 0.22, 0.16);
+  }
+
+  public playBossRoar(variant: BossRoarVariant, inhaleMs: number, roarMs: number): (() => void) | undefined {
+    return playBossRoarFX(this.getContext(), variant, inhaleMs, roarMs);
+  }
+
+  public startGargoyleScore(): GargoyleScore | undefined {
+    const ctx = this.getContext();
+    if (ctx) return new GargoyleScore(ctx);
   }
 
   public playSealTelegraph(): void {

@@ -35,7 +35,8 @@ async function defeatBossOneInFullRun(page: Page): Promise<GameDebugState> {
   }
   await page.keyboard.up('ArrowRight');
 
-  // Nada más entrar a la arena (x~1960), salta hacia la plataforma izquierda (x=2130, y=385)
+  // La entrada congela el mundo. Inicia la maniobra al recuperar el control.
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.bossIntroActive === false && window.__GAME_DEBUG__.bossActive);
   await page.keyboard.down('ArrowRight');
   await page.keyboard.press('Space');
   await page.waitForTimeout(380);

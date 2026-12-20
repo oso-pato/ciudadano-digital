@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { generateGargoyleTextures } from './GargoyleTextures';
 import { createTexture, generateWorldAndFxTextures } from './WorldTextures';
 
 function drawPlayerBase(
@@ -235,5 +236,6 @@ export function generateProceduralTextures(scene: Phaser.Scene): void {
     g.fillRect(3, 10, 16, 2);
   });
 
+  generateGargoyleTextures(scene);
   generateWorldAndFxTextures(scene);
 }

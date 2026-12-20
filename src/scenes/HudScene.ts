@@ -153,6 +153,9 @@ export class HudScene extends Phaser.Scene {
   }
 
   private handleHudUpdate(s: HudSnapshot): void {
+    this.cameras.main.setVisible(!s.bossIntroActive);
+    this.mobileControls.sync(s);
+    if (s.bossIntroActive) return;
     const filled = '♥'.repeat(Math.max(0, s.hp));
     const empty = '♡'.repeat(Math.max(0, s.maxHp - s.hp));
     this.hpText.setText(`${filled}${empty} ${s.hp}/${s.maxHp}`);
@@ -210,7 +213,6 @@ export class HudScene extends Phaser.Scene {
       this.bossGroup.setVisible(false);
     }
 
-    this.mobileControls.sync(s);
     this.overlay.render(s, badge.label, totalMs);
   }
 

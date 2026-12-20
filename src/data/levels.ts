@@ -9,7 +9,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     order: 1,
     title: 'Nivel 1: El Laberinto Fiscal',
     institution: 'Ministerio de Impuestos',
-    description: 'Esquiva filas, plazos y multas. Derrota al Monstruo de Impuestos.',
+    description: 'Esquiva filas, plazos y multas. Derrota al Funcionario Gárgola.',
     worldWidth: 2800,
     worldHeight: 540,
     backgroundColor: '#101520',
@@ -87,14 +87,23 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     ],
     boss: {
       kind: 'tax_monster', counterDamage: 2,
-      name: 'EL MONSTRUO DE IMPUESTOS',
-      subtitle: 'Deudas Infinitas • Citaciones • Congelamiento',
+      name: 'FUNCIONARIO GÁRGOLA',
+      subtitle: 'Monstruo de Impuestos • Rugido • Citaciones • Congelamiento',
       maxHp: 22,
       spawnX: 2660,
       spawnY: 430,
       triggerX: 1960,
       arenaLeftX: 1900,
-      arenaRightX: 2780
+      arenaRightX: 2780,
+      roar: {
+        enabled: true,
+        useGargoyleVisual: true,
+        intro: { gateMs: 720, stareMs: 900, inhaleMs: 780, roarMs: 1440, recoverMs: 580 },
+        inhaleMs: 280,
+        roarMs: 1120,
+        phaseTwoRoar: true,
+        warningLabel: '⚠ FUNCIONARIO GÁRGOLA: ¡RUGE!'
+      }
     }
   },
   derechos_reales: {
