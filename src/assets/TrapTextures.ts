@@ -119,13 +119,15 @@ export function generateTrapTextures(scene: Phaser.Scene): void {
     g.fillStyle(0x0d1117, 1);
     g.fillRect(4, 0, 2, 150);
     g.fillRect(38, 0, 2, 150);
-    g.fillStyle(0x58a6ff, 0.45);
+    g.fillStyle(0x58a6ff, 0.6);
     for (let y = 8; y < 130; y += 22) g.fillRect(12, y, 20, 4);
     g.fillStyle(0xffd33d, 1);
     g.fillRect(0, 140, 44, 10);
     g.fillStyle(0x161b22, 1);
     g.fillRect(6, 142, 32, 5);
-    g.lineStyle(1.5, 0x8b98a9, 0.7);
+    g.lineStyle(1.5, 0x0d1117, 1);
+    g.strokeRect(0.5, 140, 43, 9.5);
+    g.lineStyle(1.5, 0x9eb1c7, 0.8);
     g.strokeRect(5, 0, 34, 140);
   });
 

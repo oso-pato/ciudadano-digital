@@ -22,12 +22,16 @@ export function generateTransitTextures(scene: Phaser.Scene): void {
     g.fillRoundedRect(2, 2, 40, 96, 7);
     g.fillStyle(0x2a3340, 1);
     g.fillRoundedRect(4, 4, 36, 88, 6);
-    g.lineStyle(2, 0xffd33d, 0.55);
+    g.lineStyle(2, 0xffd33d, 0.85);
     g.strokeRoundedRect(2, 2, 40, 96, 7);
     g.fillStyle(0x05070a, 1);
     g.fillCircle(22, 22, 14);
     g.fillCircle(22, 50, 14);
     g.fillCircle(22, 78, 14);
+    g.lineStyle(1.5, 0x4b5b70, 0.7);
+    g.strokeCircle(22, 22, 14);
+    g.strokeCircle(22, 50, 14);
+    g.strokeCircle(22, 78, 14);
     g.fillStyle(0xf0883e, 1);
     g.fillRect(8, 94, 28, 4);
     g.fillStyle(0x8b98a9, 0.7);
