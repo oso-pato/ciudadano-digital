@@ -13,12 +13,12 @@ class EditorWorld extends LevelScene {
   override create() {
     this.rendered = this.readDraft();
     const level = draftLevel(this.rendered);
-    this.buildWorld(level);
-    this.physics.pause();
     // Cada cámara muestra una pantalla del juego con sus propias capas de paralaje.
     const { worldWidth, worldHeight } = level;
     const width = 960;
     this.cameras.main.setSize(Math.min(width, worldWidth), worldHeight);
+    this.buildWorld(level);
+    this.physics.pause();
     for (let x = width; x < worldWidth; x += width) {
       this.cameras.add(x, 0, Math.min(width, worldWidth - x), worldHeight).setScroll(x, 0);
     }

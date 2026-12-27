@@ -11,6 +11,8 @@
 
 ## Editor · Mejora continua
 
+- [x] [REVIEW] [CODEX/gpt-6] Ajustar la iluminación al ancho de cámara y comparar cielo y suelo con Probar en los cuatro niveles.
+
 - [x] [REVIEW] [CODEX/gpt-6] Separar arte y parametrización y preparar el ciclo local de Grok.
 
 - [x] [REVIEW] [CODEX/gpt-6] Compartir la construcción del mundo Phaser entre edición y juego, alinear el lienzo y comprobar los cuatro escenarios.
@@ -184,5 +186,5 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [PROPUESTA][CODEX/gpt-6] (Editor) Dibujar el alcance del salto y del dash al seleccionar una plataforma.
 - [PROPUESTA][CODEX/gpt-6] (Editor) Añadir un modo de diseño vertical para los tres carriles del minibús.
 
-- [PROPUESTA][CODEX/gpt-6] (Editor) Comparar recortes del lienzo con la primera imagen del juego para detectar desvíos de escala y posición.
+- [PROPUESTA][CODEX/gpt-6] (Editor) Comparar la posición de los sprites y las plataformas a ambos lados de las uniones entre cámaras en los mapas ampliados.
 - [PROPUESTA][CODEX/gpt-6] (Colaboración) Añadir un informe de las opciones pendientes por categoría al cierre de cada auditoría del editor.

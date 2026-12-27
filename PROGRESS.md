@@ -659,3 +659,10 @@
 - **Cambios clave:** A1–A4 para Gemini, E1–E10 para Grok. El script local comprueba la rama, el árbol de trabajo y la entrega de un commit por vuelta. COLLABORATION.md explica inicio, consulta y parada.
 - **Verificación:** `npm run verify` completado sin pruebas seleccionadas por el cambio de scripts y documentación. Bash validó la sintaxis y el script rechazó su ejecución en main.
 - **Notas para el siguiente agente:** Revisar cada rama antes de incorporar entregas. Grok mantiene la cola con un inventario de opciones fijas.
+
+## Editor — Comparación visual (Codex/gpt-6)
+- **Tarea:** Ajustar la iluminación al ancho de cámara y comparar cielo y suelo con Probar en los cuatro niveles.
+- **Rama / Commit:** `main` (`[CODEX/gpt-6] fix(editor): alinear el cielo con la cámara del juego`)
+- **Cambios clave:** `editor/previewScene.ts` (47 líneas) dimensiona la cámara antes de construir el mundo. `EnvironmentFactory.ts` (209 líneas) genera la textura del cielo por tamaño de cámara. `tests/editor.spec.ts` (213 líneas) mide diferencias de color en dos recortes de cada escenario.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde con TypeScript, compilación y 3/3 pruebas. En la comparación inicial la diferencia media por canal del cielo fue de 18,1 a 28,7 sobre 255. Tras el ajuste se midieron de 0,8 a 9,7 puntos.
+- **Notas para el siguiente agente:** Se comprueba la primera pantalla de cada escenario. Las uniones entre cámaras y la continuidad del paralaje siguen en A1.

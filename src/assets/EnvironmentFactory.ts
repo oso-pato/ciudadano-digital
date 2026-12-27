@@ -48,9 +48,9 @@ function drawLayeredBackdrop(scene: Phaser.Scene, id: LevelId, theme: Background
 }
 
 function drawPainterlySky(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
-  const width = scene.scale.width;
-  const height = scene.scale.height;
-  const texKey = `bg_sky_${id}`;
+  // El cielo permanece fijo en cada cámara, incluso en el panorama del editor.
+  const { width, height } = scene.cameras.main;
+  const texKey = `bg_sky_${id}_${width}x${height}`;
   if (!scene.textures.exists(texKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     const stops = theme.skyStops;

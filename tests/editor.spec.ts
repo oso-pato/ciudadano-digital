@@ -160,3 +160,54 @@ test('Editor local · gestor de sprites, importación local, Nano Banana y resta
   await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('Editor · la primera pantalla conserva la iluminación y la geometría de Probar', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('pageerror', err => errors.push(err.message));
+  await page.goto(url + 'editor.html');
+  await page.addStyleTag({ content: '.preview iframe { flex:none; width:960px; height:540px }' });
+  const editor = page.getByTestId('game-view-canvas').locator('canvas');
+  for (const id of mapIds) {
+    await page.getByLabel('Nivel').selectOption(id);
+    await expect(editor).toHaveAttribute('data-level', id, { timeout: 15000 });
+    await page.getByRole('button', { name: 'Probar' }).click();
+    const frame = page.frameLocator('iframe');
+    const game = frame.locator('canvas');
+    await expect.poll(() => game.evaluate(() => window.__GAME_DEBUG__?.levelId), { timeout: 15000 }).toBe(id);
+    const image = await game.screenshot();
+    const difference = await editor.evaluate(async (canvas: HTMLCanvasElement, png) => {
+      const play = new Image();
+      play.src = 'data:image/png;base64,' + png;
+      await play.decode();
+      const buffer = document.createElement('canvas');
+      buffer.width = play.width;
+      buffer.height = play.height;
+      const ctx = buffer.getContext('2d')!;
+      // Se excluyen el HUD y el jugador. El polvo animado puede variar entre fotogramas.
+      function compare(x: number, y: number, width: number, height: number) {
+        function pixels(source: CanvasImageSource) {
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(source, x, y, width, height, 0, 0, width, height);
+          return ctx.getImageData(0, 0, width, height).data;
+        }
+        const a = pixels(canvas);
+        const b = pixels(play);
+        let delta = 0;
+        for (let i = 0; i < a.length; i++) {
+          if (i % 4 !== 3) delta += Math.abs(a[i] - b[i]);
+        }
+        return delta / (width * height * 3);
+      }
+      return { sky: compare(215, 175, 115, 100), floor: compare(180, 495, 180, 40) };
+    }, image.toString('base64'));
+    // Diferencia absoluta media por canal RGB (0–255). Las nubes y los engranajes
+    // se mueven en Probar, mientras que la plataforma debe quedar en el mismo sitio.
+    expect(difference.sky, id + ' · iluminación').toBeLessThan(14);
+    expect(difference.floor, id + ' · suelo').toBeLessThan(2);
+    await page.getByRole('button', { name: /Volver al editor/ }).click();
+    await expect(page.locator('iframe')).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
