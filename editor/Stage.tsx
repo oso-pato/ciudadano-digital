@@ -8,7 +8,7 @@ import { change, clamp, insert, library, mapWidth, move, pieces, replace, title,
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
-export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; spriteVersion:number}) {
+export function Stage({tool,clear,spriteVersion,extendPreview=0}:{tool?: Piece; clear:()=>void; spriteVersion:number; extendPreview?:number}) {
   const {map,id,selected} = useEditor();
   const area = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -143,6 +143,11 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
             <path d="M16 0H0V16" fill="none" stroke="#c6cbff" strokeOpacity=".22"/>
           </pattern>
         </defs>}
+        {extendPreview > 0 && <g data-testid="extend-preview">
+          <rect x={boss.arenaLeftX} width={extendPreview} height={H} fill="#5fe2be22" stroke="#59dfbf" strokeDasharray="6 4"/>
+          <text x={boss.arenaLeftX+12} y={72} fill="#9ff5df">INSERCIÓN · {extendPreview} px</text>
+          <rect x={boss.arenaLeftX+extendPreview} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill="none" stroke="#9ff5df" strokeDasharray="4 6"/>
+        </g>}
         <rect x={boss.arenaLeftX} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill={gameView ? 'none' : '#f5807110'} stroke="#f58071" strokeDasharray="8 6"/>
         <text x={boss.arenaLeftX+20} y={42} fill="#ffb8a9">ARENA · {boss.name}</text>
         {objects.map(obj=>{

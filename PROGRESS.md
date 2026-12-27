@@ -670,3 +670,13 @@
   - El despacho de Impuestos mueve estantes, reloj, placas y aterrizaje con la arena. `tests/editor-world.spec.ts` cubre el mapa antiguo y uno de 4200 px con `R` y acceso al jefe.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 15/15 tests de los últimos cambios).
 - **Notas para el siguiente agente:** E2 puede insertar el tramo nuevo antes de la arena ya desplazable. Los mapas antiguos siguen sin `worldWidth` en disco.
+
+## Editor — E2 Extender a mano (Grok / grok-4.7)
+- **Tarea:** **E2 · Extender a mano.** Añadir «Extender nivel» con longitud en píxeles y vista previa de la inserción antes de la arena. Conservar el inicio y el recorrido previo, trasladar el tramo final con sus objetos y permitir editar el espacio añadido. Probar dos ampliaciones seguidas, deshacer cada una en un paso, guardar y reabrir.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): extender el nivel a mano antes de la arena`)
+- **Cambios clave:**
+  - `editor/extend.ts` (68 líneas) inserta una longitud validada antes de la arena, desplaza el tramo final con patrullas y restaura la extensión guardada.
+  - El diálogo «Extender nivel» usa 400 px por defecto, rango en px, vista previa en el lienzo, cancelar, deshacer/rehacer y persistencia en JSON.
+  - `tests/editor-extend.spec.ts` cubre dos ampliaciones de 400 px, un deshacer por paso, edición del hueco, guardado y reapertura.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests de los últimos cambios). Además, 5/5 pruebas de `editor.spec.ts`, `editor-world.spec.ts` y `editor-extend.spec.ts`.
+- **Notas para el siguiente agente:** E3 puede generar el recorrido sobre este mismo corte previo a la arena. El hueco insertado queda vacío hasta que se edita.
