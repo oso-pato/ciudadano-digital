@@ -86,7 +86,7 @@ src/
 │       ├── BossRoarState.ts         # Bajada del estante, aterrizaje, inhalación y superrugido por delta
 │       ├── TaxArenaBuilder.ts       # Ensamblado tiled del corredor y Despacho Final con estante superior
 │       ├── TaxArenaStage.ts         # Reja tiled, impacto en suelo y sacudida sísmica de todo el escenario final
-│       ├── RegistrySealBoss.ts      # Boss 2: Sello-Tentáculo (+ SealSlamFX.ts, SealTentacleFX.ts, GreenFolioShield.ts)
+│       ├── RegistrySealBoss.ts      # Boss 2: Sello que a mitad de vida rompe la armadura y pelea como pulpo
 │       ├── SealTentacleFX.ts        # Cadena visual del tentáculo y limpieza de sus sprites
 │       ├── TrafficRadarBoss.ts      # Boss 3: Radar Blindado (fotomulta, conos, barrido Fase 2)
 │       └── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)

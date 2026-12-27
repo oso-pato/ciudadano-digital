@@ -618,3 +618,13 @@
   - Telemetría aditiva `bossRevealStage`, `bossRevealFrame`, `bossShownFrame` y `registryPropCount`. `tests/nivel2-polish.spec.ts` exige pose inicial, props y que en Fase 2 el cuadro visible coincida con la revelación.
 - **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, 8/8 tests de los últimos cambios).
 - **Notas para el siguiente agente:** A mitad de vida el Sello todavía conserva parte del caparazón y no se desplaza. El siguiente paso es romper la armadura del todo y hacerlo pelear como pulpo.
+
+## Fase 2B — Pulpo a mitad de vida (Grok / grok-4.7)
+- **Tarea:** Cuando el Sello llegue a la mitad de vida, romper del todo la armadura y hacer que se mueva y ataque como pulpo.
+- **Rama / Commit:** `main` (cambio local posterior a `809e793`, sin commit nuevo)
+- **Cambios clave:**
+  - `SealBossReveal.ts`: con vida ≤ 50% pasa al pulpo y muestra un instante el cuadro del caparazón roto.
+  - `SealOctopusMove.ts`: en Fase 2 persigue al Ciudadano con velocidad de Arcade, respeta la arena y deja una distancia mínima. Los valores `octopusSpeed`, `octopusStandoff` y `octopusHopMs` están en `levels.ts`.
+  - `SealBossMotion.ts` sigue la X del pulpo y añade un salto corto. Telemetría aditiva `bossX`. El test de Fase 2 exige etapa 3, cuadro de pulpo y desplazamiento.
+- **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, 8/8 tests de los últimos cambios).
+- **Notas para el siguiente agente:** El sello que cae en el ataque telegrafiado sigue siendo el proyectil de la Fase 1. El cuerpo ya usa las poses de mazo del pulpo.

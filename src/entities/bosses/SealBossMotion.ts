@@ -13,7 +13,7 @@ export interface SealMotionDebug {
  * La posición lógica vuelve al ancla con suavizado; no hay saltos de escala.
  */
 export class SealBossMotion {
-  private readonly anchorX: number;
+  private anchorX: number;
   private readonly anchorY: number;
   private readonly wax: Phaser.GameObjects.Image;
   private readonly glow: Phaser.GameObjects.Arc;
@@ -54,12 +54,18 @@ export class SealBossMotion {
     this.kick = Math.min(this.kick, -4);
   }
 
+  public noteHop(): void {
+    this.kick = Math.min(this.kick, -11);
+    this.impulse = Math.max(this.impulse, 0.12);
+  }
+
   public update(deltaMs: number, state: string, phaseTwo: boolean): void {
     if (this.destroyed) return;
+    if (phaseTwo) this.anchorX = this.sprite.x;
     const now = this.sprite.scene.time.now;
     const idle = state === 'idle' || state === 'retracting';
-    const amp = phaseTwo ? 6 : 4.5;
-    const targetFloat = idle ? Math.sin(now * 0.0042) * amp : 0;
+    const amp = phaseTwo ? 7 : 4.5;
+    const targetFloat = idle ? Math.sin(now * (phaseTwo ? 0.0074 : 0.0042)) * amp : 0;
     const floatBlend = 1 - Math.exp(-deltaMs / 90);
     this.floatPx += (targetFloat - this.floatPx) * floatBlend;
     this.kick += (0 - this.kick) * (1 - Math.exp(-deltaMs / 80));

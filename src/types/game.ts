@@ -165,6 +165,9 @@ export interface RegistrySealConfig {
   folioMaxHp: number;
   folioReshieldMs: number;
   folioSpawns: Array<{ x: number; y: number }>;
+  octopusSpeed?: number;
+  octopusStandoff?: number;
+  octopusHopMs?: number;
 }
 
 export interface BossRoarConfig {

@@ -9,6 +9,7 @@ import { REGISTRY_DISPLAY_SCALE, REGISTRY_FRAME_H, REGISTRY_FRAME_W } from '../.
 import { SealAttackCycle, type SealState } from './SealAttackCycle';
 import { SealBossMotion, type SealMotionDebug } from './SealBossMotion';
 import { SealBossReveal } from './SealBossReveal';
+import { SealOctopusMove } from './SealOctopusMove';
 import { SealSlamFX } from './SealSlamFX';
 import { SealTentacleFX } from './SealTentacleFX';
 
@@ -24,6 +25,7 @@ export class RegistrySealBoss extends BaseBoss {
   private readonly folioShield: GreenFolioShield;
   private readonly motion: SealBossMotion;
   private readonly reveal: SealBossReveal;
+  private readonly octopus: SealOctopusMove;
   private readonly attacks: SealAttackCycle;
   private readonly onSceneShutdown: () => void;
 
@@ -65,6 +67,12 @@ export class RegistrySealBoss extends BaseBoss {
     }
 
     this.motion = new SealBossMotion(this, sheet ? REGISTRY_DISPLAY_SCALE : 1, !sheet);
+    this.octopus = new SealOctopusMove(
+      this,
+      def.registrySeal?.octopusSpeed ?? 86,
+      def.registrySeal?.octopusStandoff ?? 168,
+      def.registrySeal?.octopusHopMs ?? 1280
+    );
     this.tentacleFx = new SealTentacleFX(scene, this.x, this.y);
 
     this.slamFx = new SealSlamFX(scene, this.x, 492, puddleWidth, puddleDurationMs);
@@ -204,6 +212,17 @@ export class RegistrySealBoss extends BaseBoss {
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
 
+    const busy = this.attacks.state !== 'idle' && this.attacks.state !== 'retracting';
+    if (this.octopus.update(
+      deltaMs,
+      player.x,
+      this.bossDef.arenaLeftX,
+      this.bossDef.arenaRightX,
+      this.phaseTwoTriggered,
+      busy
+    )) {
+      this.motion.noteHop();
+    }
     this.motion.update(deltaMs, this.attacks.state, this.phaseTwoTriggered);
     this.reveal.update(deltaMs, this.hp, this.maxHp, this.attacks.state);
     this.slamFx.updatePuddles(deltaMs);

@@ -16,6 +16,7 @@ const IDLE_FRAMES: ReadonlyArray<readonly number[]> = [
 export class SealBossReveal {
   private stage = 0;
   private hurtMs = 0;
+  private breakMs = 0;
   private frame = 0;
   private readonly enabled: boolean;
 
@@ -45,15 +46,17 @@ export class SealBossReveal {
   public update(deltaMs: number, hp: number, maxHp: number, state: string): void {
     if (!this.enabled) return;
     this.hurtMs = Math.max(0, this.hurtMs - deltaMs);
+    this.breakMs = Math.max(0, this.breakMs - deltaMs);
     const next = stageForHp(hp, maxHp);
     if (next > this.stage) {
       this.stage = next;
       spawnBurst(this.sprite.scene, this.sprite.x, this.sprite.y, 0xc4b5fd, 10 + next * 4, 140, 5);
       this.sprite.scene.events.emit('registry:reveal', next);
+      if (next >= 3) this.breakMs = 340;
     } else {
       this.stage = next;
     }
-    const frame = this.pickFrame(state);
+    const frame = this.breakMs > 0 ? 12 : this.pickFrame(state);
     this.frame = frame;
     if (this.sprite.frame.name !== String(frame)) {
       this.sprite.setFrame(String(frame));
@@ -89,6 +92,5 @@ export function stageForHp(hp: number, maxHp: number): number {
   const ratio = maxHp <= 0 ? 0 : hp / maxHp;
   if (ratio > 0.75) return 0;
   if (ratio > 0.5) return 1;
-  if (ratio > 0.25) return 2;
   return 3;
 }

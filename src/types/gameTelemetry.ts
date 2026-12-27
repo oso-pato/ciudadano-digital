@@ -84,6 +84,7 @@ export interface GameDebugState extends MinibusDebugFields {
   bossRevealStage?: number;
   bossRevealFrame?: number;
   bossShownFrame?: string;
+  bossX?: number;
   registryPropCount?: number;
   frontShieldBlocks?: number;
   tramoyistaCount?: number;

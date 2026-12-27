@@ -132,9 +132,28 @@ test('Nivel 2 — el Sello respira, encaja el golpe y entra en Fase 2', async ({
   expect(phase.bossPhaseAura).toBe(true);
   expect(phase.bossHp).toBeGreaterThan(0);
   expect(phase.bossHp).toBeLessThan(13);
-  expect(phase.bossRevealStage).toBeGreaterThanOrEqual(2);
-  expect(phase.bossShownFrame).toBe(String(phase.bossRevealFrame));
-  expect(Number(phase.bossShownFrame)).toBeGreaterThanOrEqual(9);
+  expect(phase.bossRevealStage).toBe(3);
+  await page.waitForFunction(
+    () => Number(window.__GAME_DEBUG__?.bossShownFrame) >= 13,
+    undefined,
+    { timeout: 2000 }
+  );
+  const revealed = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+  expect(revealed.bossShownFrame).toBe(String(revealed.bossRevealFrame));
+  expect(Number(revealed.bossShownFrame)).toBeGreaterThanOrEqual(13);
+
+  const startX = revealed.bossX ?? 0;
+  const crawlDeadline = Date.now() + 1600;
+  let moved = 0;
+  while (Date.now() < crawlDeadline) {
+    const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(st.status).not.toBe('defeat');
+    moved = Math.max(moved, Math.abs((st.bossX ?? startX) - startX));
+    if (moved >= 18) break;
+    if (st.bossState === 'sweep_floor' && st.playerY >= 460) await page.keyboard.press('Space');
+    await page.waitForTimeout(80);
+  }
+  expect(moved).toBeGreaterThanOrEqual(18);
 
   await page.keyboard.press('KeyR');
   await page.waitForFunction(

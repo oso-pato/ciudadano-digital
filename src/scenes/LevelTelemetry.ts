@@ -209,6 +209,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossRevealStage: sealBoss?.getRevealStage() ?? 0,
     bossRevealFrame: sealBoss?.getRevealFrame() ?? 0,
     bossShownFrame: sealBoss?.getShownFrame(),
+    bossX: sealBoss ? Math.round(sealBoss.x) : undefined,
     registryPropCount: Number(game.scene.getScene('LevelScene')?.data.get('registryPropCount') ?? 0),
     bossFloatPx: sealMotion?.floatPx,
     bossSquashMilli: sealMotion?.squashMilli,

@@ -216,6 +216,9 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
         inkPuddleWidth: 104,
         folioMaxHp: 3,
         folioReshieldMs: 11000,
+        octopusSpeed: 86,
+        octopusStandoff: 168,
+        octopusHopMs: 1280,
         folioSpawns: [
           { x: 2080, y: 352 },
           { x: 2420, y: 352 }
