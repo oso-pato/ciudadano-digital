@@ -194,6 +194,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
       sealBoss?.getSealState() ?? radarBoss?.getRadarState() ?? customsBoss?.getCustomsState(),
     bossTelegraphActive: sealBoss?.isTelegraphingSlam(),
     bossInkPuddles: sealBoss?.getActiveInkPuddleCount(),
+    bossInkFx: sealBoss?.getInkFxCount(),
     bossShielded: sealBoss?.isShieldActive(),
     bossFolioActive: sealBoss?.isFolioActive(),
     bossFolioHp: sealBoss?.getFolioHp(),

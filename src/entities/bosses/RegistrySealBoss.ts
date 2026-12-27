@@ -88,6 +88,10 @@ export class RegistrySealBoss extends BaseBoss {
     return this.slamFx.getActiveInkPuddleCount();
   }
 
+  public getInkFxCount(): number {
+    return this.slamFx.getLiveFxCount();
+  }
+
   public isShieldActive(): boolean {
     return this.folioShield.isShieldActive();
   }
@@ -175,7 +179,8 @@ export class RegistrySealBoss extends BaseBoss {
       x: this.x,
       y: this.y,
       bossDef: this.bossDef,
-      noteImpact: () => this.motion.noteImpact()
+      noteImpact: () => this.motion.noteImpact(),
+      phaseTwo: this.phaseTwoTriggered
     }, this.scene.time.now);
   }
 

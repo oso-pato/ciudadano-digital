@@ -10,6 +10,7 @@ interface SealAttackHost {
   y: number;
   bossDef: BossDef;
   noteImpact: () => void;
+  phaseTwo: boolean;
 }
 
 /** Ciclo de ataques del Sello: sello telegrafiado, barrido avisado y retracción por delta. */
@@ -75,7 +76,7 @@ export class SealAttackCycle {
           if (!this.slamImpacted) {
             this.slamImpacted = true;
             host.noteImpact();
-            this.slamFx.triggerImpact(this.tentacleFx.head.x, this.floorY - 34);
+            this.slamFx.triggerImpact(this.tentacleFx.head.x, this.floorY - 34, host.phaseTwo);
           }
         }
         this.tentacleFx.sync(host.x, host.y);

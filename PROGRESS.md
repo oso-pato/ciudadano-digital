@@ -588,3 +588,12 @@
   - `RegistrySealBoss.ts` (188 líneas) avisa `⚠ ¡BARRIDO EN EL SUELO!` en HUD. Test de telegrafiado y reinicio con `R` en `tests/nivel2-polish.spec.ts`.
 - **Verificación:** `npm run verify` en verde (6/6 tests de los últimos cambios). Además pasaron los 3 smoke del Sello (copia, charco de 3 s y Folio Verde).
 - **Notas para el siguiente agente:** Prioridad 3 es `SealSlamFX` (línea de caída, salpicadura, burbujas del charco y sacudida de Fase 2). No acortar `telegraphMs: 700`: el smoke mide el charco contra ese aviso.
+
+## Fase 2B — Iteración 3 (Grok / grok-4.7)
+- **Tarea:** *(Prioridad 3 — Efectos de Impacto y Charcos de Tinta)* Línea de caída, onda previa, destello, salpicaduras, burbujas del charco y sacudida de Fase 2, sin fugas al pulsar `R`.
+- **Rama / Commit:** `main` (`[GROK/grok-4.7] feat(nivel2): dar impacto y burbujas al sello y a los charcos`)
+- **Cambios clave:**
+  - `src/entities/bosses/SealSlamFX.ts` (271 líneas): el aviso plano pasa a línea de caída con cabezal, onda previa que se cierra y destello al impacto. El choque suelta gotas; cada charco mantiene 3 burbujas hasta expirar. Fase 2 aumenta polvo y sacudida. `destroy()` borra gotas, burbujas y destello.
+  - Telemetría aditiva `bossInkFx`. Test en `tests/nivel2-polish.spec.ts` espera salpicadura/burbujas y comprueba que `R` deja charcos y efectos en 0.
+- **Verificación:** `npm run verify` en verde (7/7 tests de los últimos cambios).
+- **Notas para el siguiente agente:** Prioridad 4 es el vínculo visual boss–Folio Verde, anillos orbitales del escudo, rebote al bloquear y cancelar el `delayedCall` del folio.
