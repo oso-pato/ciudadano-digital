@@ -43,8 +43,10 @@ export function applyMapToLevel(level: LevelDefinition, map: LevelMap): LevelDef
   const worldWidth = resolveWorldWidth(map);
   return {
     ...level,
+    boostPads: undefined, conveyors: undefined,
+    trafficLights: undefined, stampPresses: undefined,
     ...map,
     worldWidth,
-    boss: shiftBoss(level.boss, worldWidth)
+    boss: shiftBoss(restoreBoss(level.boss, level.worldWidth), worldWidth)
   };
 }

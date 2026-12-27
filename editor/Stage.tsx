@@ -8,8 +8,9 @@ import { change, clamp, insert, library, mapWidth, move, pieces, replace, title,
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
-export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; spriteVersion:number}) {
-  const {map,id,selected} = useEditor();
+export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map: mapProp,locked=false}:{tool?: Piece; clear:()=>void; spriteVersion:number; extendPreview?:number; stretchPx?:number; map?: ReturnType<typeof useEditor.getState>['map']; locked?:boolean}) {
+  const {map: storeMap,id,template,title: mapTitle,selected} = useEditor();
+  const map = mapProp ?? storeMap;
   const area = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [zoom,setZoom] = useState(1);
@@ -23,7 +24,7 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
   const [view,setView] = useState({x:0,y:0,w:800,h:540});
   const [pos,setPos] = useState('');
   const W = mapWidth(map);
-  const compiled = LEVELS[id];
+  const compiled = LEVELS[template];
   const boss = shiftBoss(restoreBoss(compiled.boss, compiled.worldWidth), W);
   function viewport() {
     const el = area.current!;
@@ -77,6 +78,7 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
   function start(e: PointerEvent<SVGSVGElement>) {
     const {x,y} = coords(e);
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (locked) return;
     if ((hand && !tool) || e.button===1 || e.altKey) {
       setPan({x:e.clientX+area.current!.scrollLeft,y:e.clientY+area.current!.scrollTop}); return;
     }
@@ -121,7 +123,7 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
     </div>
     <div className="area" ref={area} onScroll={viewport}>
       <div className="map-surface" style={{width:W*zoom,height:H*zoom}}>
-      {gameView && <GameView key={`${spriteVersion}:${W}`} id={id} map={map}/>}
+      {gameView && map && <GameView key={`${spriteVersion}:${W}`} id={id} template={template} title={mapTitle} map={map}/>}
       <svg ref={svg} data-testid="map" className={gameView ? 'overlay-stage' : ''} width={W*zoom} height={H*zoom} viewBox={`0 0 ${W} 540`}
         style={{cursor:tool?'crosshair':pan?'grabbing':hand?'grab':'default'}}
         onPointerDown={start} onPointerMove={pointer} onPointerUp={()=>finish(true)} onPointerCancel={()=>finish(false)}
@@ -129,7 +131,7 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
           e.preventDefault();
           const p = library.find(t=>t.name===e.dataTransfer.getData('text/plain'));
           const {x,y} = coords(e);
-          if (p) insert(p,align(x),align(y));
+          if (!locked && p) insert(p,align(x),align(y));
           clear();
         }}>
         {gameView ? (
@@ -143,6 +145,15 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
             <path d="M16 0H0V16" fill="none" stroke="#c6cbff" strokeOpacity=".22"/>
           </pattern>
         </defs>}
+        {locked && stretchPx > 0 && <g data-testid="stretch-preview">
+          <rect x={boss.arenaLeftX - stretchPx} width={stretchPx} height={H} fill="#5fe2be22" stroke="#59dfbf" strokeDasharray="6 4"/>
+          <text x={boss.arenaLeftX - stretchPx + 12} y={72} fill="#9ff5df">TRAMO · {stretchPx} px</text>
+        </g>}
+        {extendPreview > 0 && <g data-testid="extend-preview">
+          <rect x={boss.arenaLeftX} width={extendPreview} height={H} fill="#5fe2be22" stroke="#59dfbf" strokeDasharray="6 4"/>
+          <text x={boss.arenaLeftX+12} y={72} fill="#9ff5df">INSERCIÓN · {extendPreview} px</text>
+          <rect x={boss.arenaLeftX+extendPreview} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill="none" stroke="#9ff5df" strokeDasharray="4 6"/>
+        </g>}
         <rect x={boss.arenaLeftX} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill={gameView ? 'none' : '#f5807110'} stroke="#f58071" strokeDasharray="8 6"/>
         <text x={boss.arenaLeftX+20} y={42} fill="#ffb8a9">ARENA · {boss.name}</text>
         {objects.map(obj=>{

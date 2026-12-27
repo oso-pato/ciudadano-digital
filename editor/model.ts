@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { mapSchema, type LevelMap, type MapId } from '../src/data/levelDefs/mapSchema';
 import { resolveWorldWidth } from '../src/data/levelDefs/mapWorld';
+import { fetchCatalog, templateOf, type ListedMap } from './library';
 
 export const groups = ['platforms','hazards','boostPads','conveyors','trafficLights','stampPresses','tokens','minions'] as const;
 export type Group = typeof groups[number];
@@ -68,11 +69,13 @@ export function replace(map: LevelMap, piece: Piece, item?: Item): LevelMap {
 }
 
 type State = {
-  id: MapId; map?: LevelMap; saved?: LevelMap; revision: string; selected: string;
+  id: string; template: MapId; title: string; catalog: ListedMap[];
+  map?: LevelMap; saved?: LevelMap; revision: string; selected: string;
   undo: LevelMap[]; redo: LevelMap[]; busy: boolean; error: string;
 };
 export const useEditor = create<State>(() => ({
-  id:'derechos_reales', revision:'', selected:'', undo:[], redo:[], busy:false, error:''
+  id:'derechos_reales', template:'derechos_reales', title:'derechos_reales', catalog:[],
+  revision:'', selected:'', undo:[], redo:[], busy:false, error:''
 }));
 export const update = useEditor.setState;
 const read = useEditor.getState;
@@ -97,15 +100,24 @@ export function step(back: boolean) {
   update({ map:target, undo:back ? undo.slice(0,-1) : [...undo,map],
     redo:back ? [...redo,map] : redo.slice(0,-1), selected:'', error:'' });
 }
-export async function openMap(id: MapId) {
+export async function loadCatalog() {
+  try { update({ catalog: await fetchCatalog() }); }
+  catch { update({ error: 'No se pudo leer el catálogo de mapas.' }); }
+}
+export async function openMap(id: string) {
   if (read().busy || (dirty(read()) && !confirm('¿Descartar los cambios sin guardar?'))) return;
   update({busy:true,error:''});
   try {
+    const catalog = await fetchCatalog();
     const response = await fetch('/api/maps/'+id);
     const data = await response.json();
     if (!response.ok) throw Error(data.error);
     const map = mapSchema.parse(data.map);
-    update({id,map,saved:map,revision:data.revision,selected:'',undo:[],redo:[]});
+    const template = (data.template as MapId | undefined) ?? templateOf(id, catalog);
+    update({
+      id, template, title: data.title ?? id, catalog, map, saved:map,
+      revision:data.revision, selected:'', undo:[], redo:[]
+    });
   } catch { update({error:'No se pudo abrir el mapa. Inicia el editor con npm run editor.'}); }
   finally { update({busy:false}); }
 }

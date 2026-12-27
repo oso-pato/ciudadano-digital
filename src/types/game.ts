@@ -1,6 +1,7 @@
 export type { GameDebugState, HudSnapshot } from './gameTelemetry';
 
-export type LevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'minibus';
+export type BuiltinLevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'minibus';
+export type LevelId = BuiltinLevelId | (string & {});
 
 export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
 
@@ -217,6 +218,7 @@ export interface TargetTimes {
 
 export interface LevelDefinition {
   id: LevelId;
+  templateId?: 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
   order: number;
   title: string;
   institution: string;

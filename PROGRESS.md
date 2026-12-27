@@ -719,3 +719,61 @@
 - **Cambios clave:** Se conservan ambas bitácoras, las texturas y los PNG de la prensa, el semáforo y la cinta. El nuevo bloque en TASKS.md cubre recurso activo, formatos, cuadros individuales, vista previa y recuperación.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde con 11/11 pruebas. Se añadieron 5/5 pruebas ejecutadas de editor y prensa. Comprobados los nombres únicos, cabeceras y dimensiones de 244 PNG contra el manifiesto.
 - **Notas para el siguiente agente:** S1–S5 se trabajan en `agent/ag/arte-editor`. Las diez tareas de Grok se mantienen en su sección.
+
+## Editor — E2 Extender a mano (Grok / grok-4.7)
+- **Tarea:** **E2 · Extender a mano.** Añadir «Extender nivel» con longitud en píxeles y vista previa de la inserción antes de la arena. Conservar el inicio y el recorrido previo, trasladar el tramo final con sus objetos y permitir editar el espacio añadido. Probar dos ampliaciones seguidas, deshacer cada una en un paso, guardar y reabrir.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): extender el nivel a mano antes de la arena`)
+- **Cambios clave:**
+  - `editor/extend.ts` (68 líneas) inserta una longitud validada antes de la arena, desplaza el tramo final con patrullas y restaura la extensión guardada.
+  - El diálogo «Extender nivel» usa 400 px por defecto, rango en px, vista previa en el lienzo, cancelar, deshacer/rehacer y persistencia en JSON.
+  - `tests/editor-extend.spec.ts` cubre dos ampliaciones de 400 px, un deshacer por paso, edición del hueco, guardado y reapertura.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests de los últimos cambios). Además, 5/5 pruebas de `editor.spec.ts`, `editor-world.spec.ts` y `editor-extend.spec.ts`.
+- **Notas para el siguiente agente:** E3 puede generar el recorrido sobre este mismo corte previo a la arena. El hueco insertado queda vacío hasta que se edita.
+
+## Editor — E3 Generar un recorrido (Grok / grok-4.7)
+- **Tarea:** **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): generar un recorrido reproducible desde la plantilla`)
+- **Cambios clave:**
+  - `editor/generate.ts` (154 líneas) crea el borrador con longitud, dificultad y semilla; conserva inicio y arena de la plantilla y coloca plataformas, fichas, patrullas y peligros del escenario.
+  - `editor/physics.ts` y `editor/routeCheck.ts` comprueban salto/dash y dejan libres la salida y el acceso al jefe.
+  - El diálogo «Generar recorrido» valida rangos, restaura valores iniciales, deshace en un paso y no escribe disco hasta guardar.
+  - `tests/editor-generate.spec.ts` cubre varias semillas, igualdad con los mismos parámetros, persistencia y un recorrido jugable en Phaser.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 2/2 pruebas de `editor-generate.spec.ts`.
+- **Notas para el siguiente agente:** E4 puede reutilizar este generador para rellenar solo el hueco de «Extender nivel».
+
+## Editor — E4 Generar solo la extensión (Grok / grok-4.7)
+- **Tarea:** **E4 · Generar solo la extensión.** Ofrecer «Generar tramo» en el diálogo de E2. Enlazar ambos extremos sin alterar el recorrido anterior. Permitir regenerar, probar, aceptar o cancelar. Comprobar que cancelar conserva el borrador, aceptar se deshace en un paso y el disco solo cambia al guardar.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): generar solo el tramo de la extensión`)
+- **Cambios clave:**
+  - `editor/generateStretch.ts` (152 líneas) inserta la longitud, rellena el hueco con plataformas, fichas, patrullas y peligros del escenario y enlaza el recorrido previo con la arena.
+  - El diálogo «Extender nivel» ofrece «Generar tramo» con dificultad y semilla, vista previa, regenerar, probar, aceptar o cancelar.
+  - `tests/editor-stretch.spec.ts` cubre varias semillas, conservación del recorrido previo, cancelar, regenerar, probar, un deshacer, guardado y acceso al jefe.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 5/5 pruebas de `editor-stretch.spec.ts`, `editor-extend.spec.ts` y `editor-generate.spec.ts`.
+- **Notas para el siguiente agente:** E5 puede guardar el mapa extendido o generado como un nivel nuevo sin tocar los cuatro originales.
+
+## Editor — Auditoría E2–E4 (Grok / grok-4.7)
+- **Tarea:** Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] fix(editor): restaurar la extensión sin dejar el tramo generado`)
+- **Cambios clave:**
+  - La auditoría de E2–E4 encontró que «Restaurar extensión original» dejaba plataformas y fichas del tramo generado dentro de la arena, y que «Restaurar ancho original» recortaba el ancho sin recolocar los objetos desplazados.
+  - `editor/extend.ts` (103 líneas) retira el hueco insertado antes de devolver el tramo final y distingue una extensión real de un cambio de `worldWidth`.
+  - El inspector usa esa restauración cuando el tramo final se desplazó. `tests/editor-stretch.spec.ts` cubre los cuatro mapas, el botón de extensión y el de ancho.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 8/8 pruebas de `editor-world.spec.ts`, `editor-extend.spec.ts`, `editor-generate.spec.ts` y `editor-stretch.spec.ts`.
+- **Notas para el siguiente agente:** E5 puede guardar el mapa restaurado o extendido como un nivel nuevo. Queda pendiente el foco inicial de los diálogos.
+
+## Editor — E5 Guardar como nivel nuevo (Grok / grok-4.7)
+- **Tarea:** **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): guardar copias independientes y jugarlas desde el menú`)
+- **Cambios clave:**
+  - `src/data/levelDefs/mapCatalog.ts` valida identificadores, títulos, plantillas y conflictos. Las copias viven en `maps/custom/` con catálogo `maps/catalog.json`.
+  - El editor crea, nombra, duplica y reabre copias. Conserva la plantilla de jefe y no escribe los cuatro JSON originales.
+  - El juego compilado carga `dist/level-maps/` y lista las copias en el menú. `tests/editor-library.spec.ts` cubre persistencia, conflictos, originales intactos y juego desde el menú.
+  - El flujo queda documentado en `README.md`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 2/2 pruebas de `editor-library.spec.ts`.
+- **Notas para el siguiente agente:** E6 puede exponer propiedades opcionales del inspector sobre originales y copias. Queda pendiente borrar una copia del catálogo.
+
+## Integración de mapas E2–E5 (Codex/gpt-6)
+- **Tarea:** Integrar las cinco entregas de Grok hasta `6872a0e` en `main`.
+- **Cambios clave:** El tema de la plantilla respeta el tamaño de cámara. La carga de archivos de Vite se limita al arranque del navegador. Las copias y los borradores aplican una sola vez el desplazamiento de la arena. El encabezado queda dentro de la ventana al editar extensiones.
+- **Verificación:** `npm run verify` en verde con 12/12 pruebas, incluidas las de generación, extensión, persistencia y acceso desde el menú. La prueba de extensión manual pasó también dos veces por separado.
+- **Notas para el siguiente agente:** Los módulos de datos compartidos con Playwright deben poder importarse en Node sin transformaciones de Vite.
