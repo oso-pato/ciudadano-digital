@@ -3,10 +3,11 @@ import { readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { mapIds, mapSchema } from '../src/data/levelDefs/mapSchema';
+import { createSpriteMiddleware } from './spriteServer';
 
 const revision = (raw: string) => createHash('sha256').update(raw).digest('hex');
 
-export function localMaps(folder = resolve('src/data/levelDefs/maps')): Plugin {
+export function localMaps(folder = resolve('src/data/levelDefs/maps'), spritesDir = resolve('public/assets/sprites')): Plugin {
   return {
     name: 'local-level-editor',
     apply: 'serve',
@@ -14,6 +15,7 @@ export function localMaps(folder = resolve('src/data/levelDefs/maps')): Plugin {
       if (mapIds.some(id => file === resolve(folder, id + '.json'))) return [];
     },
     configureServer(server) {
+      server.middlewares.use('/api/sprites', createSpriteMiddleware(spritesDir));
       server.middlewares.use('/api/maps', async (req, res) => {
         const send = (code: number, body: object) => {
           res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });

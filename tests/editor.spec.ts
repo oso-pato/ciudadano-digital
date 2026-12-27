@@ -8,13 +8,16 @@ import { mapIds, mapSchema } from '../src/data/levelDefs/mapSchema';
 
 let server: ViteDevServer;
 let folder: string;
+let spritesFolder: string;
 let url: string;
 
 test.beforeAll(async () => {
   folder = await mkdtemp(join(tmpdir(), 'cd-maps-'));
+  spritesFolder = await mkdtemp(join(tmpdir(), 'cd-sprites-'));
   await cp('src/data/levelDefs/maps', folder, { recursive: true });
+  await cp('public/assets/sprites', spritesFolder, { recursive: true });
   server = await createServer({
-    configFile: false, plugins: [localMaps(folder)], cacheDir: join(folder, 'cache'),
+    configFile: false, plugins: [localMaps(folder, spritesFolder)], cacheDir: join(folder, 'cache'),
     server: { port: 0, host: '127.0.0.1', cors: false }
   });
   await server.listen();
@@ -23,6 +26,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await server?.close();
   if (folder) await rm(folder, { recursive: true, force: true });
+  if (spritesFolder) await rm(spritesFolder, { recursive: true, force: true });
 });
 
 test('Editor local · editar, probar, guardar y recuperar sin perder cambios externos', async ({ page, request }) => {
@@ -86,5 +90,57 @@ test('Editor local · editar, probar, guardar y recuperar sin perder cambios ext
   expect((await request.put(endpoint,{headers,data:original})).status()).toBe(409);
   await page.reload();
   await expect(stage.locator('[data-key^="minions"]')).toHaveCount(saved.minions.length);
+  await expect(page.getByTestId('game-view-canvas').locator('canvas')).toBeVisible({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Juego', exact: true }).click();
+  await expect(page.getByTestId('game-view-canvas')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Juego', exact: true }).click();
+  await expect(page.getByTestId('game-view-canvas').locator('canvas')).toBeVisible({ timeout: 10000 });
+  expect(errors).toEqual([]);
+});
+
+test('Editor local · gestor de sprites, importación local, Nano Banana y restauración', async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type()==='error') errors.push(msg.text()); });
+  page.on('pageerror', err => errors.push(err.message));
+
+  const playerPath = join(spritesFolder, 'player.png');
+  const original = await readFile(playerPath);
+
+  const listRes = await request.get(url + 'api/sprites');
+  expect(listRes.status()).toBe(200);
+  const listData = await listRes.json();
+  expect(listData.items.length).toBeGreaterThanOrEqual(10);
+
+  // Reject path traversal / unknown sprite
+  expect((await request.put(url + 'api/sprites/unknown.png', {
+    headers: { Origin: new URL(url).origin, 'Content-Type': 'image/png' },
+    data: original
+  })).status()).toBe(404);
+
+  await page.goto(url + 'editor.html');
+  await expect(page.getByTestId('map')).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: /Sprites/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'Gestor de Sprites' });
+  await expect(dialog).toBeVisible();
+
+  // Open Nano Banana helper
+  await dialog.getByRole('button', { name: 'Nano Banana' }).click();
+  await expect(dialog.getByText('Prompt para Nano Banana')).toBeVisible();
+  await expect(dialog.locator('textarea')).toHaveValue(/Ciudadano Digital/);
+
+  // Import local PNG (reuse original bytes as test image)
+  const fileInput = dialog.locator('input[type="file"]');
+  await fileInput.setInputFiles(playerPath);
+  await expect(dialog.getByText(/Cargada player\.png/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Guardar en disco' }).click();
+  await expect(dialog.getByText(/Guardado player\.png/)).toBeVisible();
+
+  // Restore original backup
+  await dialog.getByRole('button', { name: 'Restaurar original' }).click();
+  await expect(dialog.getByText(/Restaurado el original de player\.png/)).toBeVisible();
+  expect(Buffer.compare(await readFile(playerPath), original)).toBe(0);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
 });

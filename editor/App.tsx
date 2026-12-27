@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Blocks, Check, Copy, Download, Layers, MousePointer2, Play, Redo2, Save, Search, SlidersHorizontal, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { Blocks, Check, Copy, Download, Layers, MousePointer2, Play, Redo2, Save, Search, SlidersHorizontal, Sparkles, Trash2, Undo2, Upload, X } from 'lucide-react';
 import { LEVELS } from '../src/data/levels';
 import { mapSchema, mapIds, type MapId } from '../src/data/levelDefs/mapSchema';
 import { Icon } from './Art';
+import { SpritesModal } from './SpritesModal';
 import { Stage } from './Stage';
 import { change, dirty, insert, library, move, openMap, pieces, replace, save, step, title, top, update, useEditor, validate, type Piece } from './model';
 import './style.css';
@@ -65,6 +66,8 @@ function App() {
   const [tool,setTool] = useState<Piece>();
   const [query,setQuery] = useState('');
   const [preview,setPreview] = useState('');
+  const [spritesOpen,setSpritesOpen] = useState(false);
+  const [spriteVersion,setSpriteVersion] = useState(0);
   const active = map && pieces(map).find(p=>p.key===selected);
   const unsaved = dirty(state);
   const play = ()=>{ if (map && validate(map)) setPreview(JSON.stringify({id,map})); };
@@ -137,6 +140,7 @@ function App() {
       }}/>
       <button title="Importar JSON" disabled={!map || busy} onClick={()=>picker.current?.click()}><Upload/></button>
       <button title="Exportar JSON"  disabled={!map} onClick={download}><Download/></button>
+      <button title="Sprites y Nano Banana" onClick={()=>setSpritesOpen(true)}><Sparkles/>Sprites</button>
       <button className="save" disabled={busy || !unsaved} onClick={()=>void save()}><Save/>Guardar</button>
       <button className="play" disabled={busy || !map} onClick={play}><Play fill="currentColor"/>Probar</button>
     </header>
@@ -155,7 +159,7 @@ function App() {
           </div></section>;
         })}
       </aside>
-      {map ? <Stage key={id} tool={tool} clear={()=>setTool(undefined)}/> : <main/>}
+      {map ? <Stage key={id} tool={tool} clear={()=>setTool(undefined)} spriteVersion={spriteVersion}/> : <main/>}
       <aside className="right"><h3><SlidersHorizontal/>Propiedades</h3><Inspector piece={active}/></aside>
     </div>
     <footer>
@@ -164,6 +168,7 @@ function App() {
       {tool ? title(tool)+' · Haz clic en el mapa para colocar' : 'Alt + arrastrar para desplazar　·　Rueda para acercar'}
     </footer>
     {error && <div role="alert">{error}<button onClick={()=>update({error:''})}><X/></button></div>}
+    {spritesOpen && <SpritesModal onClose={()=>setSpritesOpen(false)} onSpritesChanged={()=>setSpriteVersion(v=>v+1)}/>}
     {preview && <div className="preview"><button onClick={()=>setPreview('')}><X/>Volver al editor · Esc</button>
       <iframe title="Vista jugable" name={preview} src="/editor.html?play"/></div>}
   </>;

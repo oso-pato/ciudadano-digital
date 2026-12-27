@@ -16,7 +16,7 @@ export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition
   addAmbientDrift(scene, theme, -17, 1);
   drawBureaucraticSigns(scene, theme);
   addBossArenaAtmosphere(scene, theme, level.boss.arenaLeftX, level.boss.arenaRightX, level.worldHeight);
-  if (level.id === 'derechos_reales') {
+  if (level.id === 'derechos_reales' && scene.physics) {
     const arenaFx = new RegistryArenaFX(scene, level.worldWidth, 492);
     const tick = (_time: number, delta: number): void => arenaFx.update(delta);
     scene.events.on(Phaser.Scenes.Events.UPDATE, tick);

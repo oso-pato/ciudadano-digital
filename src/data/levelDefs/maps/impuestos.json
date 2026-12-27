@@ -9,7 +9,7 @@
       "height": 48
     },
     {
-      "x": 1400,
+      "x": 1417,
       "y": 516,
       "width": 820,
       "height": 48
@@ -84,6 +84,20 @@
       "height": 22,
       "label": "VENTANILLA TURNO EXTRA",
       "tint": 13801762
+    },
+    {
+      "x": 1748,
+      "y": 227,
+      "width": 140,
+      "height": 22,
+      "labelOffsetY": -22,
+      "temporary": true
+    },
+    {
+      "x": 1316,
+      "y": 175,
+      "width": 160,
+      "height": 22
     }
   ],
   "tokens": [
@@ -116,6 +130,12 @@
       "x": 300,
       "y": 205,
       "label": "TURNO EXTRA -1.5s",
+      "golden": true,
+      "bonusMs": 1500
+    },
+    {
+      "x": 368,
+      "y": 212,
       "golden": true,
       "bonusMs": 1500
     }

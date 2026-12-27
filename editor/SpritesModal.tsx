@@ -1,0 +1,464 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  ImagePlus,
+  Pipette,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Upload,
+  X
+} from 'lucide-react';
+import { CATEGORY_LABELS, type SpriteEntry } from './spriteMeta';
+import {
+  detectCornerColor,
+  fileToDataUrl,
+  loadImage,
+  processSprite,
+  type ProcessOptions
+} from './spriteProcessor';
+
+interface LiveSprite extends SpriteEntry {
+  exists: boolean;
+  bytes: number;
+  mtimeMs: number;
+  hasBackup: boolean;
+}
+
+interface SpritesModalProps {
+  onClose: () => void;
+  onSpritesChanged: () => void;
+}
+
+export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
+  const [items, setItems] = useState<LiveSprite[]>([]);
+  const [hasGeminiKey, setHasGeminiKey] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<string>('player.png');
+  const [filter, setFilter] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [nanoOpen, setNanoOpen] = useState(false);
+  const [prompt, setPrompt] = useState('');
+  const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
+  const [processed, setProcessed] = useState<{ dataUrl: string; width: number; height: number } | null>(null);
+  const [cacheBust, setCacheBust] = useState(() => Date.now());
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const [options, setOptions] = useState<ProcessOptions>({
+    chromaKey: true,
+    keyColor: '#ff00ff',
+    tolerance: 24,
+    autoTrim: true,
+    resize: true,
+    targetWidth: 44,
+    targetHeight: 46,
+    alignBottom: true
+  });
+
+  const active = useMemo(
+    () => items.find((item) => item.file === selectedFile) ?? items[0],
+    [items, selectedFile]
+  );
+
+  async function refreshCatalog() {
+    const res = await fetch('/api/sprites');
+    if (!res.ok) throw new Error('No se pudo cargar el catálogo de sprites.');
+    const data = (await res.json()) as { items: LiveSprite[]; hasGeminiKey: boolean };
+    setItems(data.items);
+    setHasGeminiKey(data.hasGeminiKey);
+  }
+
+  useEffect(() => {
+    refreshCatalog().catch((err) => setError(err instanceof Error ? err.message : 'Error al cargar sprites'));
+  }, []);
+
+  useEffect(() => {
+    if (!active) return;
+    setPrompt(active.nanoPrompt);
+    setSourceImg(null);
+    setProcessed(null);
+    setStatus('');
+    setError('');
+    setOptions((prev) => ({
+      ...prev,
+      targetWidth: active.width,
+      targetHeight: active.height,
+      resize: active.kind === 'single',
+      autoTrim: active.kind === 'single',
+      chromaKey: active.kind === 'single'
+    }));
+  }, [active?.file]);
+
+  useEffect(() => {
+    if (!sourceImg) {
+      setProcessed(null);
+      return;
+    }
+    try {
+      setProcessed(processSprite(sourceImg, options));
+    } catch {
+      setError('No se pudo procesar la imagen.');
+    }
+  }, [sourceImg, options]);
+
+  async function handleIncomingFile(blob: Blob, label = 'imagen local') {
+    setError('');
+    try {
+      const dataUrl = await fileToDataUrl(blob);
+      const img = await loadImage(dataUrl);
+      const corner = detectCornerColor(img);
+      setSourceImg(img);
+      setOptions((prev) => ({
+        ...prev,
+        keyColor: corner
+      }));
+      setStatus(`Cargada ${label} (${img.naturalWidth}×${img.naturalHeight} px).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo importar la imagen.');
+    }
+  }
+
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+      if (file) {
+        e.preventDefault();
+        void handleIncomingFile(file, 'imagen pegada');
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('paste', onPaste);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('paste', onPaste);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  async function saveSprite() {
+    if (!active || !processed || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/sprites/' + active.file, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl: processed.dataUrl })
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Error al guardar');
+      setCacheBust(Date.now());
+      setSourceImg(null);
+      setProcessed(null);
+      await refreshCatalog();
+      onSpritesChanged();
+      setStatus(`Guardado ${active.file} (${processed.width}×${processed.height} px) y recargado en el editor.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el sprite.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function restoreSprite() {
+    if (!active || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch(`/api/sprites/${active.file}/restore`, { method: 'POST' });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'No se pudo restaurar');
+      setCacheBust(Date.now());
+      await refreshCatalog();
+      onSpritesChanged();
+      setStatus(`Restaurado el original de ${active.file}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al restaurar.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function enhanceWithApi() {
+    if (!active || busy) return;
+    setBusy(true);
+    setError('');
+    setStatus('Consultando Nano Banana / Gemini API…');
+    try {
+      const res = await fetch(`/api/sprites/${active.file}/enhance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt })
+      });
+      const data = (await res.json()) as { dataUrl?: string; error?: string };
+      if (!res.ok || !data.dataUrl) throw new Error(data.error ?? 'No se pudo generar la imagen.');
+      const img = await loadImage(data.dataUrl);
+      setSourceImg(img);
+      setOptions((prev) => ({ ...prev, keyColor: detectCornerColor(img) }));
+      setStatus('Propuesta recibida de Nano Banana. Ajusta el recorte y pulsa Guardar en disco.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al llamar a Nano Banana.');
+      setStatus('');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyPrompt() {
+    await navigator.clipboard.writeText(prompt);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  }
+
+  const visibleItems = items.filter(
+    (item) =>
+      item.label.toLowerCase().includes(filter.toLowerCase()) ||
+      item.file.toLowerCase().includes(filter.toLowerCase())
+  );
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Gestor de Sprites">
+      <div className="sprites-modal">
+        <div className="modal-head">
+          <Sparkles className="accent-icon" />
+          <div>
+            <h2>Sprites y Nano Banana</h2>
+            <p>Importa sprites locales, limpia fondos con chroma-key o prepara mejoras para Nano Banana.</p>
+          </div>
+          <span className="grow" />
+          <button onClick={onClose} title="Cerrar · Esc">
+            <X />
+          </button>
+        </div>
+
+        <div className="sprites-body">
+          <div className="sprites-list">
+            <input
+              type="search"
+              placeholder="Buscar sprite…"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+            {visibleItems.map((item) => (
+              <button
+                key={item.file}
+                className={`sprite-row ${item.file === active?.file ? 'chosen' : ''}`}
+                onClick={() => setSelectedFile(item.file)}
+              >
+                <span className="checker thumb">
+                  <img
+                    src={`/assets/sprites/${item.file}?v=${cacheBust}`}
+                    alt={item.label}
+                  />
+                </span>
+                <span className="sprite-meta">
+                  <strong>{item.label}</strong>
+                  <small>
+                    {CATEGORY_LABELS[item.category]} · {item.width}×{item.height}
+                    {item.hasBackup ? ' · respaldo' : ''}
+                  </small>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="sprites-detail"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const file = e.dataTransfer.files?.[0];
+              if (file && file.type.startsWith('image/')) void handleIncomingFile(file, file.name);
+            }}
+          >
+            {active && (
+              <>
+                <div className="detail-top">
+                  <div>
+                    <small>{active.file}</small>
+                    <h3>{active.label}</h3>
+                    <p>{active.description} Tamaño objetivo: {active.width}×{active.height} px · {Math.max(1, Math.round(active.bytes / 1024))} KB.</p>
+                  </div>
+                  <div className="detail-btns">
+                    <a className="btn-link" href={`/assets/sprites/${active.file}`} download={active.file}>
+                      <Download />
+                      Descargar
+                    </a>
+                    <button className={nanoOpen ? 'on' : ''} onClick={() => setNanoOpen((v) => !v)}>
+                      <Sparkles />
+                      Nano Banana
+                    </button>
+                  </div>
+                </div>
+
+                {nanoOpen && (
+                  <div className="nano-box">
+                    <div className="nano-head">
+                      <strong>Prompt para Nano Banana</strong>
+                      <span className="grow" />
+                      <button onClick={() => void copyPrompt()}>
+                        {copied ? <Check /> : <Copy />}
+                        {copied ? 'Copiado' : 'Copiar prompt'}
+                      </button>
+                      <a
+                        className="btn-link"
+                        href="https://aistudio.google.com/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <ExternalLink />
+                        Abrir AI Studio
+                      </a>
+                      <button
+                        className="play"
+                        disabled={!hasGeminiKey || busy}
+                        title={
+                          hasGeminiKey
+                            ? 'Llamar a la API de Gemini / Nano Banana con tu GEMINI_API_KEY'
+                            : 'Configura GEMINI_API_KEY en tu entorno para generar directo desde aquí'
+                        }
+                        onClick={() => void enhanceWithApi()}
+                      >
+                        <Sparkles />
+                        {hasGeminiKey ? 'Generar con API' : 'Sin API Key'}
+                      </button>
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                    />
+                    <small>
+                      {hasGeminiKey
+                        ? 'API local activa: puedes generar directo o importar/pegar (Ctrl+V) el resultado.'
+                        : 'Descarga la imagen base, mejórala en Nano Banana / AI Studio con este prompt y pégala aquí (Ctrl+V) o impórtala desde local.'}
+                    </small>
+                  </div>
+                )}
+
+                <div className="compare-grid">
+                  <div className="compare-card">
+                    <small>ACTUAL EN EL JUEGO</small>
+                    <div className="checker preview-box">
+                      <img src={`/assets/sprites/${active.file}?v=${cacheBust}`} alt="Actual" />
+                    </div>
+                  </div>
+                  <div className="compare-card">
+                    <small>{processed ? `NUEVO (${processed.width}×${processed.height} px)` : 'IMPORTA O PEGA UNA IMAGEN (CTRL+V)'}</small>
+                    <div
+                      className="checker preview-box drop-target"
+                      onClick={() => fileRef.current?.click()}
+                    >
+                      {processed ? (
+                        <img src={processed.dataUrl} alt="Nuevo" />
+                      ) : (
+                        <div className="drop-empty">
+                          <ImagePlus />
+                          <span>Arrastra PNG/WebP, haz clic o pega (Ctrl+V)</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <input
+                  ref={fileRef}
+                  type="file"
+                  hidden
+                  accept="image/png,image/webp,image/jpeg"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleIncomingFile(file, file.name);
+                    e.target.value = '';
+                  }}
+                />
+
+                <div className="proc-controls">
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={options.chromaKey}
+                      onChange={(e) => setOptions((o) => ({ ...o, chromaKey: e.target.checked }))}
+                    />
+                    Quitar fondo (chroma-key)
+                  </label>
+                  <label className="inline-field">
+                    <Pipette />
+                    <input
+                      type="color"
+                      aria-label="Color de fondo"
+                      value={options.keyColor}
+                      onChange={(e) => setOptions((o) => ({ ...o, keyColor: e.target.value }))}
+                    />
+                  </label>
+                  <label className="inline-field">
+                    Tol. {options.tolerance}
+                    <input
+                      type="range"
+                      min={0}
+                      max={80}
+                      value={options.tolerance}
+                      onChange={(e) => setOptions((o) => ({ ...o, tolerance: Number(e.target.value) }))}
+                    />
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={options.autoTrim}
+                      onChange={(e) => setOptions((o) => ({ ...o, autoTrim: e.target.checked }))}
+                    />
+                    Recortar bordes
+                  </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={options.resize}
+                      onChange={(e) => setOptions((o) => ({ ...o, resize: e.target.checked }))}
+                    />
+                    Ajustar a {active.width}×{active.height} (pixel-art)
+                  </label>
+                </div>
+
+                {(status || error) && (
+                  <div className={`sprite-feedback ${error ? 'is-error' : 'is-ok'}`}>
+                    {error || status}
+                  </div>
+                )}
+
+                <div className="modal-actions">
+                  <button onClick={() => fileRef.current?.click()}>
+                    <Upload />
+                    Importar desde local
+                  </button>
+                  <span className="grow" />
+                  <button
+                    disabled={!active.hasBackup || busy}
+                    onClick={() => void restoreSprite()}
+                  >
+                    <RotateCcw />
+                    Restaurar original
+                  </button>
+                  <button
+                    className="play"
+                    disabled={!processed || busy}
+                    onClick={() => void saveSprite()}
+                  >
+                    <Save />
+                    Guardar en disco
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
