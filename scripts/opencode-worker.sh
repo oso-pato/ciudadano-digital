@@ -75,7 +75,7 @@ REGLAS OBLIGATORIAS (COLLABORATION.md + AGENT_LOOP.md):
 - TypeScript estricto (cero any, cero @ts-ignore), texturas procedurales en src/assets/ o assets existentes.
 - Nunca elimines ni renombres campos existentes de window.__GAME_DEBUG__.
 - Limpia listeners y timers en SHUTDOWN.
-- Ejecuta 'npm run verify' antes de terminar y confirma exit code 0.
+- Ejecuta 'npm run verify' (typecheck, build y test:changed: solo las pruebas de los últimos cambios) antes de terminar y confirma exit code 0.
 - Al terminar, actualiza TASKS.md ([x] [REVIEW] si era tarea [OC]), registra handoff en PROGRESS.md y haz commit con prefijo obligatorio:
   [OC/${short_model}] <tipo>(<alcance>): <resumen>
 
@@ -111,7 +111,7 @@ ${PROMPT_TEXT}"
     continue
   fi
 
-  echo "[$(date '+%H:%M:%S')] Validando gate (<=${MAX_LINES} líneas + npm run verify)..."
+  echo "[$(date '+%H:%M:%S')] Validando gate (<=${MAX_LINES} líneas + npm run verify [test:changed])..."
   if check_line_limits && npm run verify </dev/null; then
     if [ "$AUTO_COMMIT" = "1" ] && [ -n "$(git status --porcelain)" ]; then
       git add -A

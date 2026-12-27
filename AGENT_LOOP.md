@@ -10,7 +10,7 @@ Si un agente autónomo ejecuta iteraciones en bucle sobre este proyecto, **debe 
    ```bash
    npm run verify
    ```
-   (`npm run typecheck && npm run build && npm run test:e2e`; usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si corres en *worktrees* paralelos).
+   (`npm run typecheck && npm run build && npm run test:changed`, solo las pruebas de los últimos cambios; usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si corres en *worktrees* paralelos). No ejecutes la suite completa en cada iteración; `npm run verify:full` queda solo para auditorías globales o releases.
 5. **Si pasa todo:**
    - Marca la tarea como `[x] [REVIEW]` en `TASKS.md` (o `[x]` tras auditoría `[AG]`).
    - Añade **1–2 propuestas concretas** en `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` con formato `- [PROPUESTA][<PREFIJO>/<modelo>] (<área>): <descripción>` (por ejemplo `[HERMES/Nous-Welcome]`, `[OC/deepseek-v4.1-flash-free]` o `[CODEX/gpt-5.4-codex]`).

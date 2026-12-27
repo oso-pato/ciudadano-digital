@@ -86,7 +86,7 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
 1. **Bloque de construcción (3 iteraciones — OpenCode, Hermes y Codex):**
    - Cada agente toma exactamente 1 tarea marcada con su etiqueta (`[OC]`, `[HERMES]` o `[CODEX]`) por iteración, respetando el orden de prioridad indicado en `TASKS.md`.
    - Respeta estrictamente el límite de **≤300 líneas** por archivo en `src/`.
-   - Ejecuta `npm run verify` (`typecheck && build && test:e2e`).
+   - Ejecuta `npm run verify` (`typecheck && build && test:changed`, solo pruebas de los últimos cambios).
    - Commitea con prefijo obligatorio de agente y modelo (`[OC/<modelo>]`, `[HERMES/<modelo>]`, `[CODEX/<modelo>]`; Antigravity usa `[AG/<modelo>]`) y anota el resumen en `PROGRESS.md`.
 2. **Ronda de auditoría y diseño (1 iteración — Antigravity):**
    - Revisa `git log` y diffs de los últimos 3 commits de OpenCode, Hermes y Codex.
@@ -99,7 +99,7 @@ Si una tarea no tiene etiqueta, cualquiera puede tomarla siguiendo el orden de p
 
 ## 5. Contratos Compartidos (No Romper Nunca)
 
-1. **`npm run verify` obligatorio para código/tests/assets:** Ningún cambio en `src/`, `tests/`, `public/` o configuración entra a `main` si falla TypeScript, Vite o Playwright. **Excepción (solo documentación):** cuando una tarea modifique únicamente archivos `.md` (sin tocar código, assets ni tests), **no hace falta ejecutar Playwright**; basta validar `git status` / `git diff` y hacer el commit `docs(...)` correspondiente.
+1. **`npm run verify` obligatorio para código/tests/assets:** Ningún cambio en `src/`, `tests/`, `public/` o configuración entra a `main` si falla TypeScript, Vite o las pruebas Playwright de los últimos cambios (`npm run test:changed`). No se ejecuta la suite completa en cada iteración; `npm run verify:full` se reserva para auditorías globales o releases. **Excepción (solo documentación):** cuando una tarea modifique únicamente archivos `.md` (sin tocar código, assets ni tests), **no hace falta ejecutar Playwright**; basta validar `git status` / `git diff` y hacer el commit `docs(...)` correspondiente.
 2. **Tamaño máximo:** Ningún archivo en `src/` puede superar **300 líneas**. Si crece, extrae un helper (`*FX.ts`, `*Builders.ts`, `*Telemetry.ts`).
 3. **Zero hacks:** Prohibido `@ts-ignore`, `@ts-nocheck`, `any` sin justificación o desactivar/suavizar tests para "hacerlos pasar".
 4. **Data-driven primero:** Parámetros de niveles, tiempos de medalla, enemigos y bosses van en `src/data/levels.ts` (o `src/data/levelDefs/*.ts`), no hardcodeados en escenas.
@@ -125,7 +125,7 @@ Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`
 - **Rama / Commit:** `<rama>` (`[<PREFIJO>/<modelo>] <tipo>(<scope>): <resumen>`)
 - **Cambios clave:**
   - <archivo> (<líneas> líneas): <resumen>
-- **Verificación:** Revisión del diff si solo cambia Markdown. Para otros cambios, `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E).
+- **Verificación:** Revisión del diff si solo cambia Markdown. Para otros cambios, `npm run verify` en verde (`tsc`, `vite build`, X/X tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** <riesgos, ideas de pulido o siguiente tarea recomendada>
 ```
 

@@ -11,7 +11,7 @@ Sigue estrictamente `COLLABORATION.md`, `AGENT_LOOP.md` y `.opencode/commands/lo
    - Cuida el orden de argumentos de Phaser `physics.add.overlap` (`Group vs Group` o `Sprite vs Group`, nunca `Group vs Array`) y limpia listeners/timers en `SHUTDOWN`.
    - Conserva intactos todos los campos existentes de `window.__GAME_DEBUG__` (solo añade campos opcionales).
 5. Añade o actualiza un test E2E en `tests/` verificando la mecánica sin `console.error` ni `pageerror`.
-6. Ejecuta `npm run verify`. Cuando pase al 100%:
+6. Ejecuta `npm run verify` (`typecheck && build && test:changed`, solo las pruebas de los últimos cambios). Cuando pase al 100%:
    - Marca la tarea en `TASKS.md` como `[x] [REVIEW]` (si venía de `TASKS.md`).
    - Agrega **1–2 sugerencias concretas de mejora continua** en la sección `## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)` de `TASKS.md` (sin duplicar las existentes; enfocadas en jugabilidad móvil de 2–3 botones, mejora visual de trampas/escenarios o pulido de los primeros niveles) para que puedan promoverse a futuras tareas.
    - Agrega el bloque de handoff en `PROGRESS.md` (plantilla de `COLLABORATION.md`).

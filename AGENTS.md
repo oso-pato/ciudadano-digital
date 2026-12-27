@@ -12,8 +12,9 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigra
 - Desarrollo local: `npm run dev`
 - Typecheck estricto: `npm run typecheck`
 - Build producción: `npm run build`
-- Pruebas E2E Playwright: `npm run test:e2e`
-- **Verificación obligatoria para commits que incluyan archivos distintos de `.md`:** `npm run verify` (usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si trabajas en *worktrees* paralelos).
+- Pruebas E2E Playwright (últimos cambios): `npm run test:changed`
+- Pruebas E2E Playwright (suite completa opcional): `npm run test:e2e`
+- **Verificación obligatoria para commits que incluyan archivos distintos de `.md`:** `npm run verify` (`typecheck && build && test:changed`, ejecutando **solo** las pruebas de los últimos cambios; usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si trabajas en *worktrees* paralelos). Reserva `npm run verify:full` para auditorías globales o releases.
 - **Solo Markdown:** Si todos los archivos del cambio son `.md`, basta revisar el diff. Omite `npm run verify`, typecheck, build y pruebas. Esta excepción también aplica a la integración.
 
 ## Reglas no negociables
