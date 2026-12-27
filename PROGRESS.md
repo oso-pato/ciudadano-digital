@@ -683,3 +683,20 @@
 - **Cambios clave:** Se conserva el cielo por cámara. Cada capa repetible usa el factor de desplazamiento de Phaser para respetar las cámaras del panorama.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde, 3/3 pruebas. Se comprobaron los nombres únicos, las cabeceras y las dimensiones de los 244 PNG del manifiesto.
 - **Notas para el siguiente agente:** Se mantiene el worktree de Gemini para continuar el arte.
+
+## Editor — E1 Ancho variable (Grok / grok-4.7)
+- **Tarea:** **E1 · Ancho variable y arena final.** Admitir `worldWidth` en el JSON con 2800 px por defecto para mapas antiguos. Compartir límites entre esquema, arrastre, patrullas, lienzo, minimapa, vista previa y juego. Desplazar juntos la arena, el disparador, el jefe y los elementos ligados al combate. Probar un mapa antiguo y otro de 4200 px con reinicio y acceso al jefe.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): admitir ancho variable y desplazar la arena final`)
+- **Cambios clave:**
+  - `src/data/levelDefs/mapSchema.ts` acepta `worldWidth` (1920–8400 px, 2800 por defecto) y rechaza coordenadas fuera de ese ancho.
+  - `src/data/levelDefs/mapWorld.ts` (50 líneas) aplica el ancho al nivel y desplaza arena, disparador, jefe y folios.
+  - El editor expone el control en px, restaura el valor original, deshace/rehace y redimensiona lienzo, minimapa y vista previa.
+  - El despacho de Impuestos mueve estantes, reloj, placas y aterrizaje con la arena. `tests/editor-world.spec.ts` cubre el mapa antiguo y uno de 4200 px con `R` y acceso al jefe.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 15/15 tests de los últimos cambios).
+- **Notas para el siguiente agente:** E2 puede insertar el tramo nuevo antes de la arena ya desplazable. Los mapas antiguos siguen sin `worldWidth` en disco.
+
+## Integración del ancho variable (Codex/gpt-6)
+- **Tarea:** Integrar E1 de Grok desde `13e8abc` sobre la integración de Gemini `2212027` en `main`.
+- **Cambios clave:** Se conserva el ajuste de cámara previo al dibujo y se calcula el ancho desde el borrador. La prueba de la Gárgola usa la posición de la repisa para saltar y disparar después del rugido.
+- **Verificación:** La primera pasada falló en la segunda fase de Impuestos. Tras ajustar los controles del test, el caso pasó dos veces seguidas y `PLAYWRIGHT_PORT=4176 npm run verify` completó TypeScript, compilación y 16/16 pruebas.
+- **Notas para el siguiente agente:** E2 continúa en el worktree de Grok. Cambiar el ancho en E1 desplaza el jefe y deja el tramo nuevo disponible para editar.

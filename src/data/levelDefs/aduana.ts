@@ -1,8 +1,9 @@
 import { mapSchema } from './mapSchema';
+import { applyMapToLevel } from './mapWorld';
 import aduanaMap from './maps/aduana.json' with { type: 'json' };
 import type { LevelDefinition } from '../../types/game';
 
-export const ADUANA_LEVEL: LevelDefinition = {
+export const ADUANA_LEVEL: LevelDefinition = applyMapToLevel({
   id: 'aduana',
   order: 4,
   title: 'Nivel 4: Aduana e Importaciones',
@@ -12,7 +13,11 @@ export const ADUANA_LEVEL: LevelDefinition = {
   worldHeight: 540,
   backgroundColor: '#101c24',
   accentColor: 0x2dd4bf,
-  ...mapSchema.parse(aduanaMap),
+  spawnX: 90,
+  spawnY: 420,
+  platforms: [],
+  hazards: [],
+  minions: [],
   targetTimes: {
     goldMs: 36000,
     silverMs: 55000,
@@ -36,4 +41,4 @@ export const ADUANA_LEVEL: LevelDefinition = {
       phaseTwoBurstCount: 5
     }
   }
-};
+}, mapSchema.parse(aduanaMap));

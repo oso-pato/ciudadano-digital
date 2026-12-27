@@ -30,7 +30,7 @@ Trabajar en `agent/ag/arte-editor`, puerto 4173. Conservar las claves de textura
 
 Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Cada opción debe tener valor inicial compatible, unidad, rango validado, control en el editor, restauración del valor original, deshacer y rehacer, persistencia en JSON y efecto comprobable en el juego y la vista previa cuando corresponda. Mantener los recursos gráficos de Gemini intactos. Usar mapas temporales en Playwright. Tras tres entregas dedicar una vuelta a auditar regresiones, rendimiento y accesibilidad.
 
-- [ ] [GROK] **E1 · Ancho variable y arena final.** Admitir `worldWidth` en el JSON con 2800 px por defecto para mapas antiguos. Compartir límites entre esquema, arrastre, patrullas, lienzo, minimapa, vista previa y juego. Desplazar juntos la arena, el disparador, el jefe y los elementos ligados al combate. Probar un mapa antiguo y otro de 4200 px con reinicio y acceso al jefe.
+- [x] [REVIEW] [GROK/grok-4.7] **E1 · Ancho variable y arena final.** Admitir `worldWidth` en el JSON con 2800 px por defecto para mapas antiguos. Compartir límites entre esquema, arrastre, patrullas, lienzo, minimapa, vista previa y juego. Desplazar juntos la arena, el disparador, el jefe y los elementos ligados al combate. Probar un mapa antiguo y otro de 4200 px con reinicio y acceso al jefe.
 - [ ] [GROK] **E2 · Extender a mano.** Añadir «Extender nivel» con longitud en píxeles y vista previa de la inserción antes de la arena. Conservar el inicio y el recorrido previo, trasladar el tramo final con sus objetos y permitir editar el espacio añadido. Probar dos ampliaciones seguidas, deshacer cada una en un paso, guardar y reabrir.
 - [ ] [GROK] **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
 - [ ] [GROK] **E4 · Generar solo la extensión.** Ofrecer «Generar tramo» en el diálogo de E2. Enlazar ambos extremos sin alterar el recorrido anterior. Permitir regenerar, probar, aceptar o cancelar. Comprobar que cancelar conserva el borrador, aceptar se deshace en un paso y el disco solo cambia al guardar.
@@ -140,6 +140,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Editor) Al ampliar el ancho, ofrecer extender el último suelo hasta la arena desplazada para que el hueco no dependa de colocar plataformas a mano.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Mostrar en el inspector el desplazamiento aplicado a disparador, arena y jefe cuando `worldWidth` deja de ser 2800 px.
 - [PROPUESTA][GROK/grok-4.7] (Nivel 2) En Fase 2, cambiar el sello que cae del tentáculo por un golpe de mazo del pulpo, manteniendo el mismo telegrafiado y el charco de tinta.
 - [PROPUESTA][CODEX/gpt-6] (Impuestos) Añadir una prueba de esquiva que compare el desplazamiento al saltar y al quedarse quieto ante el mismo rugido.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 1) Tras la primera visita, permitir saltar la presentación con una pulsación nueva de SALTAR y comprobar que el jugador conserva el impulso de entrada.

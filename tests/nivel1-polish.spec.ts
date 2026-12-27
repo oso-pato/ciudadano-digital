@@ -191,8 +191,12 @@ test.describe('Nivel 1 — Escenario Tiled y Funcionario Gárgola sin Cinemátic
     await page.keyboard.down('KeyJ');
     const phaseTwoDeadline = Date.now() + 20000;
     let reachedPhaseTwo = false;
-    let combatFramesSeen: number[] = [];
-    let tick = 0;
+    const combatFramesSeen: number[] = [];
+    if (!ledge) throw new Error('Falta la repisa de combate de Impuestos');
+    // Dejar carrera para superar el borde y disparar desde la repisa sin saltar
+    // de nuevo. El empuje del rugido varía con la posición de entrada al combate.
+    const takeoffX = ledge.x - ledge.width / 2 - 110;
+    const aimX = ledge.x - ledge.width / 4;
     while (Date.now() < phaseTwoDeadline) {
       const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
       if (st.bossFrame !== undefined && st.bossFrame >= 24) combatFramesSeen.push(st.bossFrame);
@@ -201,33 +205,25 @@ test.describe('Nivel 1 — Escenario Tiled y Funcionario Gárgola sin Cinemátic
         break;
       }
       if (st.status === 'defeat') break;
-      if (st.playerY > 400) {
-        if (st.playerX >= 2015) {
-          await page.keyboard.down('ArrowLeft');
-          await page.waitForTimeout(220);
-          await page.keyboard.up('ArrowLeft');
+      if (st.playerY > 440 && st.playerX > takeoffX) {
+        await page.keyboard.up('ArrowRight');
+        await page.keyboard.down('ArrowLeft');
+      } else {
+        await page.keyboard.up('ArrowLeft');
+        if (st.playerX < aimX) {
           await page.keyboard.down('ArrowRight');
-          await page.waitForTimeout(30);
-          await page.keyboard.up('ArrowRight');
+          if (st.playerY > 440) {
+            await page.keyboard.press('Space');
+            await page.waitForTimeout(120);
+          }
         } else {
-          await page.keyboard.down('ArrowRight');
-          await page.keyboard.press('Space');
-          await page.waitForTimeout(420);
           await page.keyboard.up('ArrowRight');
         }
-      } else if (st.playerX > 2180) {
-        await page.keyboard.down('ArrowLeft');
-        await page.waitForTimeout(90);
-        await page.keyboard.up('ArrowLeft');
-        await page.keyboard.down('ArrowRight');
-        await page.waitForTimeout(35);
-        await page.keyboard.up('ArrowRight');
-      } else if (tick % 12 === 0) {
-        await page.keyboard.press('Space');
       }
-      tick += 1;
-      await page.waitForTimeout(105);
+      await page.waitForTimeout(50);
     }
+    await page.keyboard.up('ArrowLeft');
+    await page.keyboard.up('ArrowRight');
     await page.keyboard.up('KeyJ');
 
     expect(reachedPhaseTwo).toBe(true);

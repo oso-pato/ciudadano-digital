@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { TAX_ARCHIVES } from '../../data/levelDefs/gargoyle';
+import { taxCombatShift } from '../../data/levelDefs/mapWorld';
 
 export const BOSS_SHELF_X = 2666;
 export const BOSS_SHELF_SPRITE_Y = 160; // Pedestal baseline sits at 160 + 64 = 224
@@ -69,23 +70,25 @@ export function buildTiledTaxScenario(
   }
 
   // 2. Final Boss Arena tiled wall, wainscot, ceiling girder & fluted pillars
+  const shift = taxCombatShift(arenaRightX);
   const left = arenaLeftX - 16;
-  const right = Math.max(arenaRightX + 20, 2800);
+  const right = arenaRightX + 20;
   const width = right - left;
   const cx = left + width / 2;
+  const shelfX = BOSS_SHELF_X + shift;
 
   register(scene.add.tileSprite(cx, 270, width, 444, 'tile_tax_wall').setDepth(-9), 4.5, 3.5, 0, 0.2);
   register(scene.add.tileSprite(cx, 464, width, 56, 'tile_tax_wainscot').setDepth(-8), 5.5, 4.5, 0, 0.6);
   register(scene.add.tileSprite(cx, 58, width, 28, 'tile_tax_girder').setDepth(-5), 5, 3.5, 0, 1.1);
 
-  [left + 32, 2105, 2305, 2515, right - 26].forEach((px, idx) => {
+  [left + 32, 2105 + shift, 2305 + shift, 2515 + shift, right - 26].forEach((px, idx) => {
     register(scene.add.tileSprite(px, 266, 40, 396, 'tile_tax_pillar').setDepth(-7), 6.5, 5, 0.6, idx * 0.9);
   });
 
   // 3. Mid-hall tiled archive bookcases ("Estantes") & metal filing cabinet banks
   TAX_ARCHIVES.forEach((bay, idx) => {
-    const shelf = scene.add.tileSprite(bay.x, 428, 96, bay.shelfH, 'tile_tax_shelf').setOrigin(0.5, 1).setDepth(-7);
-    const cabinet = scene.add.tileSprite(bay.x, 460, 128, 64, 'tile_tax_cabinet').setDepth(-6);
+    const shelf = scene.add.tileSprite(bay.x + shift, 428, 96, bay.shelfH, 'tile_tax_shelf').setOrigin(0.5, 1).setDepth(-7);
+    const cabinet = scene.add.tileSprite(bay.x + shift, 460, 128, 64, 'tile_tax_cabinet').setDepth(-6);
     register(shelf, 7.5, 5.5, 0, idx * 1.2);
     targets[targets.length - 1].shelf = { angle: 0, velocity: 0 };
     register(cabinet, 7.5, 5.5, 1.3, idx * 1.2);
@@ -95,13 +98,13 @@ export function buildTiledTaxScenario(
   const highShelfH = 268;
   const highShelfTopY = BOSS_FLOOR_Y - highShelfH;
   register(
-    scene.add.tileSprite(BOSS_SHELF_X, highShelfTopY + highShelfH / 2, 144, highShelfH, 'tile_tax_shelf').setDepth(-6),
+    scene.add.tileSprite(shelfX, highShelfTopY + highShelfH / 2, 144, highShelfH, 'tile_tax_shelf').setDepth(-6),
     8, 6, 1.8, 2.2
   );
-  register(scene.add.image(BOSS_SHELF_X, highShelfTopY + 15, 'boss_shelf_cornice').setDepth(-5), 8, 6, 1.8, 2.2);
+  register(scene.add.image(shelfX, highShelfTopY + 15, 'boss_shelf_cornice').setDepth(-5), 8, 6, 1.8, 2.2);
   if (scene.textures.exists('boss_shelf')) {
     register(
-      scene.add.image(BOSS_SHELF_X, BOSS_SHELF_SPRITE_Y, 'boss_shelf').setScale(0.76).setDepth(8),
+      scene.add.image(shelfX, BOSS_SHELF_SPRITE_Y, 'boss_shelf').setScale(0.76).setDepth(8),
       8, 6, 1.4, 2.2
     );
   }
@@ -113,11 +116,11 @@ export function buildTiledTaxScenario(
   ].forEach((p, idx) => {
     const bg = scene.add.rectangle(0, 0, 148, 26, 0x0f1622, 0.95).setStrokeStyle(1.5, 0xd29922, 0.9);
     const label = scene.add.text(0, 0, p.text, { fontSize: '10px', fontStyle: 'bold', color: '#ffdda7' }).setOrigin(0.5);
-    register(scene.add.container(p.x, p.y, [bg, label]).setDepth(-5), 7, 5, 3.4, idx * 1.7 + 0.8);
+    register(scene.add.container(p.x + shift, p.y, [bg, label]).setDepth(-5), 7, 5, 3.4, idx * 1.7 + 0.8);
   });
 
   for (const lx of [2010, 2265, 2520]) {
-    const img = scene.add.image(lx, 70, 'tax_hanging_lamp').setOrigin(0.5, 0).setDepth(-4);
+    const img = scene.add.image(lx + shift, 70, 'tax_hanging_lamp').setOrigin(0.5, 0).setDepth(-4);
     ownedObjects.push(img);
     lamps.push({ img, angle: 0, vel: 0 });
   }

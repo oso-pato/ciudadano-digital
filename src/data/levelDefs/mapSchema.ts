@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH } from './mapWorld';
 
 // Los cuatro escenarios horizontales comparten el mismo espacio de juego.
-const x = z.int().min(0).max(2800);
+const x = z.int().min(0).max(MAX_WORLD_WIDTH);
 const y = z.int().min(0).max(540);
 const point = { x, y };
 const floor = { x, floorY: y };
@@ -12,7 +13,8 @@ const time = z.int().positive().max(600000);
 const cycle = { offsetMs: z.int().min(0).max(600000).optional(), damage: z.int().min(1).max(100).optional(), label };
 const list = <T extends z.ZodType>(item: T) => z.array(item).max(500);
 
-export const mapSchema = z.strictObject({
+const rawMapSchema = z.strictObject({
+  worldWidth: z.int().min(MIN_WORLD_WIDTH).max(MAX_WORLD_WIDTH).default(DEFAULT_WORLD_WIDTH),
   spawnX: x, spawnY: y,
   platforms: list(z.strictObject({
     ...point, ...size, label, labelOffsetY, temporary: z.boolean().optional(),
@@ -45,6 +47,32 @@ export const mapSchema = z.strictObject({
   conveyors: list(z.strictObject({
     ...floor, label, width: size.width, height: size.height.optional(), speed: z.int().min(-5000).max(5000)
   })).optional()
+});
+
+function outside(width: number, value: number | undefined): boolean {
+  return value !== undefined && value > width;
+}
+
+export const mapSchema = rawMapSchema.superRefine((map, ctx) => {
+  const width = map.worldWidth;
+  const check = (path: (string | number)[], value: number | undefined) => {
+    if (outside(width, value)) {
+      ctx.addIssue({ code: 'custom', path, message: 'Fuera del ancho del nivel.' });
+    }
+  };
+  check(['spawnX'], map.spawnX);
+  map.platforms.forEach((item, index) => check(['platforms', index, 'x'], item.x));
+  map.tokens.forEach((item, index) => check(['tokens', index, 'x'], item.x));
+  map.hazards.forEach((item, index) => check(['hazards', index, 'x'], item.x));
+  map.minions.forEach((item, index) => {
+    check(['minions', index, 'x'], item.x);
+    check(['minions', index, 'patrolMinX'], item.patrolMinX);
+    check(['minions', index, 'patrolMaxX'], item.patrolMaxX);
+  });
+  map.stampPresses?.forEach((item, index) => check(['stampPresses', index, 'x'], item.x));
+  map.boostPads?.forEach((item, index) => check(['boostPads', index, 'x'], item.x));
+  map.trafficLights?.forEach((item, index) => check(['trafficLights', index, 'x'], item.x));
+  map.conveyors?.forEach((item, index) => check(['conveyors', index, 'x'], item.x));
 });
 
 export type LevelMap = z.infer<typeof mapSchema>;

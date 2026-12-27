@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { LEVELS } from '../src/data/levels';
 import { draftLevel, type Draft } from './draft';
 import { BootScene } from '../src/scenes/BootScene';
 import { LevelScene } from '../src/scenes/LevelScene';
@@ -35,7 +34,7 @@ class EditorWorld extends LevelScene {
 }
 
 export function createEditorPreviewGame(parent: HTMLElement, readDraft: () => Draft) {
-  const { worldWidth, worldHeight } = LEVELS[readDraft().id];
+  const { worldWidth, worldHeight } = draftLevel(readDraft());
   return new Phaser.Game({
     preserveDrawingBuffer: true,
     type: Phaser.AUTO, parent, width: worldWidth, height: worldHeight,

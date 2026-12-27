@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TAX_ARCHIVES } from '../../data/levelDefs/gargoyle';
+import { taxCombatShift } from '../../data/levelDefs/mapWorld';
 import { TaxArenaDamage } from './TaxArenaDamage';
 import { SoundFX } from '../../audio/SoundFX';
 import { spawnBurst, spawnShockwaveRing } from '../../effects/GameJuice';
@@ -52,17 +53,23 @@ export class TaxArenaStage {
   private currentShakeAmplitude = 0;
   private destroyed = false;
   private readonly onShutdown: () => void;
+  public readonly shelfX: number;
+  public readonly landX: number;
+  private readonly shiftX: number;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly arenaLeftX: number,
     private readonly arenaRightX: number
   ) {
+    this.shiftX = taxCombatShift(arenaRightX);
+    this.shelfX = BOSS_SHELF_X + this.shiftX;
+    this.landX = 2596 + this.shiftX;
     const built = buildTiledTaxScenario(scene, arenaLeftX, arenaRightX);
     this.targets = built.targets;
     this.lamps = built.lamps;
     this.ownedObjects = built.ownedObjects;
-    this.damage = new TaxArenaDamage(scene, this.ownedObjects);
+    this.damage = new TaxArenaDamage(scene, this.ownedObjects, this.shiftX);
     this.folderGfx = scene.add.graphics().setDepth(9);
     this.ownedObjects.push(this.folderGfx);
 
@@ -118,7 +125,7 @@ export class TaxArenaStage {
       const bay = TAX_ARCHIVES[this.nextBay++ % TAX_ARCHIVES.length];
       const row = Phaser.Math.Between(1, bay.shelfH / 48);
       this.folders.push({
-        x: bay.x + Phaser.Math.Between(-36, 36),
+        x: bay.x + this.shiftX + Phaser.Math.Between(-36, 36),
         y: 428 - row * 48 + 26,
         vx: dir * Phaser.Math.Between(65, 180) * power + Phaser.Math.Between(-45, 45),
         vy: Phaser.Math.Between(-130, 30),
