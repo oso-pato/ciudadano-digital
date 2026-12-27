@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { mapSchema, type LevelMap, type MapId } from '../src/data/levelDefs/mapSchema';
+import { resolveWorldWidth } from '../src/data/levelDefs/mapWorld';
 
 export const groups = ['platforms','hazards','boostPads','conveyors','trafficLights','stampPresses','tokens','minions'] as const;
 export type Group = typeof groups[number];
@@ -42,14 +43,17 @@ export function pieces(map: LevelMap): Piece[] {
   for (const group of groups) map[group]?.forEach((item,index) => all.push({group,item,key:group + index}));
   return [...all,{ group: 'spawn', item: { x: map.spawnX, y: map.spawnY }, key: 'spawn' }];
 }
-export function move(item: Item, x: number, y: number): Item {
-  const dx = clamp(x,2800) - item.x;
+export function mapWidth(map?: LevelMap) {
+  return resolveWorldWidth(map ?? {});
+}
+export function move(item: Item, x: number, y: number, worldWidth = mapWidth(read().map)): Item {
+  const dx = clamp(x, worldWidth) - item.x;
   const next = { ...item, x: item.x + dx };
   if ('y' in next) next.y = clamp(y,540);
   else next.floorY = clamp(y,540);
   if ('patrolMinX' in next) {
-    next.patrolMinX = clamp(Math.min(next.patrolMinX + dx,2799),2800);
-    next.patrolMaxX = clamp(Math.max(next.patrolMaxX + dx,1),2800);
+    next.patrolMinX = clamp(Math.min(next.patrolMinX + dx, worldWidth - 1), worldWidth);
+    next.patrolMaxX = clamp(Math.max(next.patrolMaxX + dx, 1), worldWidth);
   }
   return next;
 }

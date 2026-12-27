@@ -8,7 +8,6 @@ import type { BossRoarConfig } from '../../types/game';
 import {
   BOSS_GROUNDED_Y,
   BOSS_SHELF_SPRITE_Y,
-  BOSS_SHELF_X,
   type TaxArenaStage
 } from './TaxArenaStage';
 import { blowTaxWind } from './TaxBossWind';
@@ -36,8 +35,6 @@ const DEFAULT_ENTRANCE = {
   perchMs: 420, descentMs: 480, landMs: 480,
   inhaleMs: 520, roarMs: 1280, recoverMs: 520
 };
-const LAND_X = 2596;
-
 export class BossRoarState {
   private readonly gfx: Phaser.GameObjects.Graphics;
   private phase: BossRoarPhase = 'none';
@@ -48,7 +45,7 @@ export class BossRoarState {
   private waveTimerMs = 0;
   private currentFrame: number = GARGOYLE_FRAMES.PERCH_IDLE;
   private hasLanded = false;
-  private posX = BOSS_SHELF_X;
+  private posX = 0;
   private posY = BOSS_SHELF_SPRITE_Y;
   private startY = BOSS_SHELF_SPRITE_Y;
   private score?: GargoyleScore;
@@ -62,6 +59,7 @@ export class BossRoarState {
     private readonly stage: TaxArenaStage
   ) {
     this.gfx = scene.add.graphics().setDepth(23);
+    this.posX = stage.shelfX;
   }
 
   public getPhase(): BossRoarPhase { return this.phase; }
@@ -100,7 +98,7 @@ export class BossRoarState {
     if (variant === 'intro') {
       this.phase = 'perch';
       this.hasLanded = false;
-      this.posX = BOSS_SHELF_X;
+      this.posX = this.stage.shelfX;
       this.posY = BOSS_SHELF_SPRITE_Y;
       this.currentFrame = GARGOYLE_FRAMES.PERCH_IDLE;
       this.stage.closeArenaGate();
@@ -186,9 +184,9 @@ export class BossRoarState {
 
     if (next === 'land') {
       this.hasLanded = true;
-      this.posX = LAND_X;
+      this.posX = this.stage.landX;
       this.posY = BOSS_GROUNDED_Y;
-      this.stage.triggerLandingImpact(LAND_X, 492);
+      this.stage.triggerLandingImpact(this.stage.landX, 492);
     } else if (next === 'inhale') {
       this.playRoar('inhale', this.getPhaseDuration('inhale'));
     } else if (next === 'roar') {
@@ -213,19 +211,19 @@ export class BossRoarState {
   private updatePoseAndMovement(t: number, bossX: number, bossY: number): void {
     const F = GARGOYLE_FRAMES;
     if (this.phase === 'perch') {
-      this.posX = BOSS_SHELF_X;
+      this.posX = this.stage.shelfX;
       this.posY = BOSS_SHELF_SPRITE_Y;
       this.currentFrame = t < 0.34 ? F.PERCH_IDLE : t < 0.72 ? F.PERCH_WINGS : F.PERCH_LEAP;
       return;
     }
     if (this.phase === 'descent') {
       const arcY = t * t * 1.12 - 0.12 * Math.sin(t * Math.PI);
-      this.posX = Phaser.Math.Linear(BOSS_SHELF_X - 8, LAND_X, Phaser.Math.Easing.Sine.Out(t));
+      this.posX = Phaser.Math.Linear(this.stage.shelfX - 8, this.stage.landX, Phaser.Math.Easing.Sine.Out(t));
       this.posY = Phaser.Math.Linear(BOSS_SHELF_SPRITE_Y - 14, BOSS_GROUNDED_Y, Phaser.Math.Clamp(arcY, 0, 1));
       this.currentFrame = t < 0.34 ? F.DESCENT_GLIDE_1 : t < 0.68 ? F.DESCENT_GLIDE_2 : F.DESCENT_DIVE;
       return;
     }
-    this.posX = this.variant === 'intro' ? LAND_X : bossX;
+    this.posX = this.variant === 'intro' ? this.stage.landX : bossX;
     this.posY = this.phase === 'inhale' && this.variant === 'enraged'
       ? Phaser.Math.Linear(this.startY, BOSS_GROUNDED_Y, Math.min(1, t * 1.8))
       : BOSS_GROUNDED_Y;

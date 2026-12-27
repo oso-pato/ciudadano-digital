@@ -6,7 +6,7 @@ import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
 import { BossRoarState, type BossRoarTelemetry } from './BossRoarState';
-import { BOSS_SHELF_SPRITE_Y, BOSS_SHELF_X, TaxArenaStage } from './TaxArenaStage';
+import { BOSS_SHELF_SPRITE_Y, TaxArenaStage } from './TaxArenaStage';
 import {
   resolveGargoyleSheetFrame,
   spawnAccountFreezeOrb,
@@ -73,7 +73,7 @@ export class TaxMonsterBoss extends BaseBoss {
       this.setTexture('gargola', GARGOYLE_FRAMES.PERCH_IDLE);
       this.setScale(GARGOYLE_SCALE);
       this.setFlipX(false);
-      this.setPosition(BOSS_SHELF_X, BOSS_SHELF_SPRITE_Y);
+      this.setPosition(def.spawnX, BOSS_SHELF_SPRITE_Y);
       const uw = Math.round(70 / GARGOYLE_SCALE);
       const uh = Math.round(86 / GARGOYLE_SCALE);
       body.setSize(uw, uh);

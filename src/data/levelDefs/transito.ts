@@ -1,8 +1,9 @@
 import { mapSchema } from './mapSchema';
+import { applyMapToLevel } from './mapWorld';
 import transitoMap from './maps/transito.json' with { type: 'json' };
 import type { LevelDefinition } from '../../types/game';
 
-export const TRANSITO_LEVEL: LevelDefinition = {
+export const TRANSITO_LEVEL: LevelDefinition = applyMapToLevel({
   id: 'transito',
   order: 3,
   title: 'Nivel 3: Vía de Tránsito',
@@ -12,7 +13,11 @@ export const TRANSITO_LEVEL: LevelDefinition = {
   worldHeight: 540,
   backgroundColor: '#0f1a16',
   accentColor: 0xf0883e,
-  ...mapSchema.parse(transitoMap),
+  spawnX: 90,
+  spawnY: 420,
+  platforms: [],
+  hazards: [],
+  minions: [],
   targetTimes: {
     goldMs: 34000,
     silverMs: 52000,
@@ -38,4 +43,4 @@ export const TRANSITO_LEVEL: LevelDefinition = {
       sweepDamage: 1
     }
   }
-};
+}, mapSchema.parse(transitoMap));

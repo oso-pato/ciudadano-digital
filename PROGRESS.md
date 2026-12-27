@@ -659,3 +659,14 @@
 - **Cambios clave:** A1–A4 para Gemini, E1–E10 para Grok. El script local comprueba la rama, el árbol de trabajo y la entrega de un commit por vuelta. COLLABORATION.md explica inicio, consulta y parada.
 - **Verificación:** `npm run verify` completado sin pruebas seleccionadas por el cambio de scripts y documentación. Bash validó la sintaxis y el script rechazó su ejecución en main.
 - **Notas para el siguiente agente:** Revisar cada rama antes de incorporar entregas. Grok mantiene la cola con un inventario de opciones fijas.
+
+## Editor — E1 Ancho variable (Grok / grok-4.7)
+- **Tarea:** **E1 · Ancho variable y arena final.** Admitir `worldWidth` en el JSON con 2800 px por defecto para mapas antiguos. Compartir límites entre esquema, arrastre, patrullas, lienzo, minimapa, vista previa y juego. Desplazar juntos la arena, el disparador, el jefe y los elementos ligados al combate. Probar un mapa antiguo y otro de 4200 px con reinicio y acceso al jefe.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): admitir ancho variable y desplazar la arena final`)
+- **Cambios clave:**
+  - `src/data/levelDefs/mapSchema.ts` acepta `worldWidth` (1920–8400 px, 2800 por defecto) y rechaza coordenadas fuera de ese ancho.
+  - `src/data/levelDefs/mapWorld.ts` (50 líneas) aplica el ancho al nivel y desplaza arena, disparador, jefe y folios.
+  - El editor expone el control en px, restaura el valor original, deshace/rehace y redimensiona lienzo, minimapa y vista previa.
+  - El despacho de Impuestos mueve estantes, reloj, placas y aterrizaje con la arena. `tests/editor-world.spec.ts` cubre el mapa antiguo y uno de 4200 px con `R` y acceso al jefe.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 15/15 tests de los últimos cambios).
+- **Notas para el siguiente agente:** E2 puede insertar el tramo nuevo antes de la arena ya desplazable. Los mapas antiguos siguen sin `worldWidth` en disco.

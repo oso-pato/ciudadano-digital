@@ -1,4 +1,5 @@
 import { mapSchema } from './levelDefs/mapSchema';
+import { applyMapToLevel } from './levelDefs/mapWorld';
 import impuestosMap from './levelDefs/maps/impuestos.json' with { type: 'json' };
 import derechos_realesMap from './levelDefs/maps/derechos_reales.json' with { type: 'json' };
 import type { LevelDefinition, LevelId } from '../types/game';
@@ -7,7 +8,7 @@ import { MINIBUS_LEVEL } from './levelDefs/minibus';
 import { TRANSITO_LEVEL } from './levelDefs/transito';
 
 export const LEVELS: Record<LevelId, LevelDefinition> = {
-  impuestos: {
+  impuestos: applyMapToLevel({
     id: 'impuestos',
     order: 1,
     title: 'Nivel 1: El Laberinto Fiscal',
@@ -17,7 +18,11 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     worldHeight: 540,
     backgroundColor: '#101520',
     accentColor: 0xd29922,
-    ...mapSchema.parse(impuestosMap),
+    spawnX: 90,
+    spawnY: 420,
+    platforms: [],
+    hazards: [],
+    minions: [],
     targetTimes: {
       goldMs: 28000,
       silverMs: 42000,
@@ -51,8 +56,8 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
         warningLabel: '⚠ FUNCIONARIO GÁRGOLA: ¡RUGE!'
       }
     }
-  },
-  derechos_reales: {
+  }, mapSchema.parse(impuestosMap)),
+  derechos_reales: applyMapToLevel({
     id: 'derechos_reales',
     order: 2,
     title: 'Nivel 2: La Torre del Folio',
@@ -62,7 +67,11 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
     worldHeight: 540,
     backgroundColor: '#151221',
     accentColor: 0xa371f7,
-    ...mapSchema.parse(derechos_realesMap),
+    spawnX: 90,
+    spawnY: 420,
+    platforms: [],
+    hazards: [],
+    minions: [],
     targetTimes: {
       goldMs: 32000,
       silverMs: 48000,
@@ -94,7 +103,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
         ]
       }
     }
-  },
+  }, mapSchema.parse(derechos_realesMap)),
   transito: TRANSITO_LEVEL,
   aduana: ADUANA_LEVEL,
   minibus: MINIBUS_LEVEL

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Eye, Grid3X3, Magnet, Minus, Plus, Scan, Hand, MousePointer2 } from 'lucide-react';
 import { LEVELS } from '../src/data/levels';
+import { restoreBoss, shiftBoss } from '../src/data/levelDefs/mapWorld';
 import { Art, Backdrop, bounds } from './Art';
 import { GameView } from './GameView';
-import { change, clamp, insert, library, move, pieces, replace, title, top, update, useEditor, type Piece } from './model';
+import { change, clamp, insert, library, mapWidth, move, pieces, replace, title, top, update, useEditor, type Piece } from './model';
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
-const W = 2800, H = 540;
+const H = 540;
 export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; spriteVersion:number}) {
   const {map,id,selected} = useEditor();
   const area = useRef<HTMLDivElement>(null);
@@ -21,7 +22,9 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
   const [ghost,setGhost] = useState<Piece>();
   const [view,setView] = useState({x:0,y:0,w:800,h:540});
   const [pos,setPos] = useState('');
-  const boss = LEVELS[id].boss;
+  const W = mapWidth(map);
+  const compiled = LEVELS[id];
+  const boss = shiftBoss(restoreBoss(compiled.boss, compiled.worldWidth), W);
   function viewport() {
     const el = area.current!;
     const svgEl = svg.current;
@@ -118,8 +121,8 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
     </div>
     <div className="area" ref={area} onScroll={viewport}>
       <div className="map-surface" style={{width:W*zoom,height:H*zoom}}>
-      {gameView && <GameView key={spriteVersion} id={id} map={map}/>}
-      <svg ref={svg} data-testid="map" className={gameView ? 'overlay-stage' : ''} width={W*zoom} height={H*zoom} viewBox="0 0 2800 540"
+      {gameView && <GameView key={`${spriteVersion}:${W}`} id={id} map={map}/>}
+      <svg ref={svg} data-testid="map" className={gameView ? 'overlay-stage' : ''} width={W*zoom} height={H*zoom} viewBox={`0 0 ${W} 540`}
         style={{cursor:tool?'crosshair':pan?'grabbing':hand?'grab':'default'}}
         onPointerDown={start} onPointerMove={pointer} onPointerUp={()=>finish(true)} onPointerCancel={()=>finish(false)}
         onDragOver={e=>e.preventDefault()} onDrop={e=>{
@@ -168,8 +171,8 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
       </div>
     </div>
     <div className="overview">
-      <div className="row"><b>VISTA GENERAL</b><span className="grow"/>{pos}　 2800 × 540 px</div>
-      <svg viewBox="0 0 2800 540" preserveAspectRatio="none" onPointerDown={e=>{
+      <div className="row"><b>VISTA GENERAL</b><span className="grow"/>{pos}　 {W} × 540 px</div>
+      <svg viewBox={`0 0 ${W} 540`} preserveAspectRatio="none" onPointerDown={e=>{
         const rect = e.currentTarget.getBoundingClientRect();
         const visibleW = Math.min(view.w/zoom,W);
         area.current!.scrollLeft=((e.clientX-rect.left)*W/rect.width-visibleW/2)*zoom;

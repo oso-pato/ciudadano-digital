@@ -10,7 +10,7 @@ export class TaxArenaDamage {
   private roaring = false;
   private stress = 0;
 
-  constructor(scene: Phaser.Scene, owned: Phaser.GameObjects.GameObject[]) {
+  constructor(scene: Phaser.Scene, owned: Phaser.GameObjects.GameObject[], private readonly shiftX = 0) {
     this.cracks = scene.add.graphics().setDepth(-6);
     this.rubble = scene.add.graphics().setDepth(-3);
     owned.push(this.cracks, this.rubble);
@@ -29,7 +29,7 @@ export class TaxArenaDamage {
       face.lineStyle(3, 0x192439).lineBetween(0, 32, -9, 27).lineBetween(0, 32, 7, 20);
       const hand = scene.add.graphics().setPosition(0, 32);
       hand.lineStyle(1.5, 0xbe3627).lineBetween(0, 3, 0, -16).fillStyle(0xbe3627).fillCircle(0, 0, 2);
-      const mount = scene.add.container(x, 94, [face, hand]).setDepth(-4);
+      const mount = scene.add.container(x + this.shiftX, 94, [face, hand]).setDepth(-4);
       owned.push(mount);
       return { mount, hand, index, velocity: 0 };
     });
@@ -46,7 +46,7 @@ export class TaxArenaDamage {
     if (Math.abs(wind) > 0.5) {
       this.stress += dt;
       if (!this.roaring && this.stress > 0.28 && this.breaks < PLASTER_BREAKS.length) {
-        this.breakWall(PLASTER_BREAKS[this.breaks++], wind);
+        this.breakWall(PLASTER_BREAKS[this.breaks++] + this.shiftX, wind);
         this.roaring = true;
       }
     } else {
