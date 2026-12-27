@@ -577,3 +577,14 @@
   - `tests/nivel2-polish.spec.ts`: flotación en idle, squash tras un golpe real, aura de Fase 2 y reinicio limpio con `R`.
 - **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios: carbon-copy, nivel2-onboarding y nivel2-polish).
 - **Notas para el siguiente agente:** Prioridad 2 es el tentáculo (tangente, telegrafiado de `sweep_floor`, retracción por `deltaMs` e hitboxes justas). El dash de llegada deja al jugador en el aire; los disparos al Sello solo conectan al volver al suelo (`playerY >= 450`).
+
+## Fase 2B — Iteración 2 (Grok / grok-4.7)
+- **Tarea:** *(Prioridad 2 — Tentáculo Dinámico y Física Justa)* Orientar y escalar el tentáculo, telegrafiar el barrido, retraer por `deltaMs` y recortar hitboxes.
+- **Rama / Commit:** `main` (`[GROK/grok-4.7] feat(nivel2): telegrafiar el barrido y afinar el tentáculo del Sello`)
+- **Cambios clave:**
+  - `src/entities/bosses/SealTentacleFX.ts` (121 líneas): segmentos orientados a la tangente y escalados de la base a la punta; hitbox de cabeza 44×20; franja y etiqueta `⚠ BARRIDO`; retracción `retractToward` independiente de FPS.
+  - `src/entities/bosses/SealAttackCycle.ts` (148 líneas): ciclo extraído de `RegistrySealBoss.ts`, con estado nuevo `telegraph_sweep` (`sweepTelegraphMs: 560` en `levels.ts`).
+  - `src/entities/bosses/SealSlamFX.ts`: hitbox del charco 78×12 dentro del sprite 96×18.
+  - `RegistrySealBoss.ts` (188 líneas) avisa `⚠ ¡BARRIDO EN EL SUELO!` en HUD. Test de telegrafiado y reinicio con `R` en `tests/nivel2-polish.spec.ts`.
+- **Verificación:** `npm run verify` en verde (6/6 tests de los últimos cambios). Además pasaron los 3 smoke del Sello (copia, charco de 3 s y Folio Verde).
+- **Notas para el siguiente agente:** Prioridad 3 es `SealSlamFX` (línea de caída, salpicadura, burbujas del charco y sacudida de Fase 2). No acortar `telegraphMs: 700`: el smoke mide el charco contra ese aviso.

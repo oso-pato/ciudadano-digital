@@ -63,7 +63,7 @@ export class SealBossMotion {
 
     const breath = 1 + Math.sin(now * 0.005) * (idle ? 0.03 : 0.012);
     const attack = state === 'slamming' || state === 'sweep_floor' ? 0.045 : 0;
-    const ready = state === 'telegraph_slam' ? 0.03 : 0;
+    const ready = state === 'telegraph_slam' || state === 'telegraph_sweep' ? 0.03 : 0;
     const phase = phaseTwo ? 1.035 : 1;
     const targetSx = breath * (1 + this.impulse * 0.6) * phase;
     const targetSy = breath * (1 - this.impulse) * (1 + attack) * (1 - ready);

@@ -211,6 +211,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       arenaRightX: 2780,
       registrySeal: {
         telegraphMs: 700,
+        sweepTelegraphMs: 560,
         inkPuddleDurationMs: 3000,
         inkPuddleWidth: 104,
         folioMaxHp: 3,

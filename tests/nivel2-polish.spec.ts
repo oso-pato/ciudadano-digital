@@ -144,3 +144,37 @@ test('Nivel 2 — el Sello respira, encaja el golpe y entra en Fase 2', async ({
   );
   expect(errors).toEqual([]);
 });
+
+test('Nivel 2 — el barrido se telegrafía y R limpia el aviso', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console.error: ${message.text()}`);
+  });
+
+  await reachBossTwoArena(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.bossState === 'telegraph_sweep', undefined, {
+    timeout: 12000
+  });
+  const warned = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+  expect(warned.bossWarning).toBe('⚠ ¡BARRIDO EN EL SUELO!');
+  expect(warned.hudNoticeText).toBe('⚠ ¡BARRIDO EN EL SUELO!');
+
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.bossState === 'sweep_floor', undefined, {
+    timeout: 2000
+  });
+
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(
+    () =>
+      window.__GAME_DEBUG__?.scene === 'LevelScene' &&
+      window.__GAME_DEBUG__?.levelId === 'derechos_reales' &&
+      window.__GAME_DEBUG__?.bossActive === false &&
+      window.__GAME_DEBUG__?.bossState === 'idle' &&
+      window.__GAME_DEBUG__?.bossWarning !== '⚠ ¡BARRIDO EN EL SUELO!',
+    undefined,
+    { timeout: 5000 }
+  );
+  expect(errors).toEqual([]);
+});

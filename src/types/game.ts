@@ -159,6 +159,7 @@ export interface CustomsHolderConfig {
 
 export interface RegistrySealConfig {
   telegraphMs: number;
+  sweepTelegraphMs?: number;
   inkPuddleDurationMs: number;
   inkPuddleWidth: number;
   folioMaxHp: number;

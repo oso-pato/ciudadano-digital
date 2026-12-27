@@ -5,31 +5,23 @@ import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
 import { GreenFolioShield } from './GreenFolioShield';
+import { SealAttackCycle, type SealState } from './SealAttackCycle';
 import { SealBossMotion, type SealMotionDebug } from './SealBossMotion';
 import { SealSlamFX } from './SealSlamFX';
 import { SealTentacleFX } from './SealTentacleFX';
 
-type SealState = 'idle' | 'telegraph_slam' | 'slamming' | 'sweep_floor' | 'retracting';
-
 export class RegistrySealBoss extends BaseBoss {
-  private sealState: SealState = 'idle';
-  private stateTimerMs = 1100;
-  private nextAttackIsSweep = false;
-  private slamImpacted = false;
   private phaseTwoTriggered = false;
   private reshieldTimerMs = 0;
   private cleanedUp = false;
 
-  private targetX = 0;
-  private readonly floorY = 474;
-  private readonly floorSurfaceY = 492;
-  private readonly telegraphMs: number;
   private readonly reshieldMs: number;
 
   private readonly tentacleFx: SealTentacleFX;
   private readonly slamFx: SealSlamFX;
   private readonly folioShield: GreenFolioShield;
   private readonly motion: SealBossMotion;
+  private readonly attacks: SealAttackCycle;
   private readonly onSceneShutdown: () => void;
 
   constructor(
@@ -41,7 +33,8 @@ export class RegistrySealBoss extends BaseBoss {
     super(scene, def, 'boss_registry', enemyShots, onDefeated);
     this.setDepth(19);
 
-    this.telegraphMs = def.registrySeal?.telegraphMs ?? 700;
+    const telegraphMs = def.registrySeal?.telegraphMs ?? 700;
+    const sweepTelegraphMs = def.registrySeal?.sweepTelegraphMs ?? 560;
     this.reshieldMs = def.registrySeal?.folioReshieldMs ?? 11000;
     const puddleWidth = def.registrySeal?.inkPuddleWidth ?? 104;
     const puddleDurationMs = def.registrySeal?.inkPuddleDurationMs ?? 3000;
@@ -60,7 +53,8 @@ export class RegistrySealBoss extends BaseBoss {
     this.motion = new SealBossMotion(this);
     this.tentacleFx = new SealTentacleFX(scene, this.x, this.y);
 
-    this.slamFx = new SealSlamFX(scene, this.x, this.floorSurfaceY, puddleWidth, puddleDurationMs);
+    this.slamFx = new SealSlamFX(scene, this.x, 492, puddleWidth, puddleDurationMs);
+    this.attacks = new SealAttackCycle(this.tentacleFx, this.slamFx, telegraphMs, sweepTelegraphMs);
     this.folioShield = new GreenFolioShield(scene, this.x, this.y, folioMaxHp, folioSpawns);
     this.onSceneShutdown = () => this.cleanupExtras();
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
@@ -79,11 +73,15 @@ export class RegistrySealBoss extends BaseBoss {
   }
 
   public getSealState(): SealState {
-    return this.sealState;
+    return this.attacks.state;
   }
 
   public isTelegraphingSlam(): boolean {
-    return this.sealState === 'telegraph_slam';
+    return this.attacks.isTelegraphingSlam();
+  }
+
+  public isTelegraphingSweep(): boolean {
+    return this.attacks.isTelegraphingSweep();
   }
 
   public getActiveInkPuddleCount(): number {
@@ -160,7 +158,7 @@ export class RegistrySealBoss extends BaseBoss {
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
 
-    this.motion.update(deltaMs, this.sealState, this.phaseTwoTriggered);
+    this.motion.update(deltaMs, this.attacks.state, this.phaseTwoTriggered);
     this.slamFx.updatePuddles(deltaMs);
     this.folioShield.update(deltaMs, this.x, this.y);
     if (this.phaseTwoTriggered && !this.folioShield.isShieldActive()) {
@@ -169,111 +167,22 @@ export class RegistrySealBoss extends BaseBoss {
         this.folioShield.activate(this.x, this.y);
       }
     }
-    this.stateTimerMs -= deltaMs;
-    const sealBody = this.tentacleFx.head.body as Phaser.Physics.Arcade.Body;
 
-    this.pose(this.sealState === 'telegraph_slam' ? 'ready' :
-      this.sealState === 'slamming' || this.sealState === 'sweep_floor' ? 'attack' : 'idle');
-    switch (this.sealState) {
-      case 'idle': {
-        this.tentacleFx.hide();
-        if (this.stateTimerMs <= 0) {
-          if (this.nextAttackIsSweep) {
-            this.sealState = 'sweep_floor';
-            this.stateTimerMs = 1500;
-            this.tentacleFx.show(this.x - 40, this.floorY, this.x, this.y);
-          } else {
-            this.beginSlamTelegraph(player.x);
-          }
-          this.nextAttackIsSweep = !this.nextAttackIsSweep;
-        }
-        break;
-      }
-
-      case 'telegraph_slam': {
-        const progress = Phaser.Math.Clamp(1 - this.stateTimerMs / this.telegraphMs, 0, 1);
-        const pulse = this.slamFx.updateTelegraph(progress);
-        const jitterX = (pulse - 0.5) * 6 * progress;
-        this.tentacleFx.head.setPosition(this.targetX + jitterX, 168 - progress * 10);
-        this.tentacleFx.sync(this.x, this.y);
-
-        if (this.stateTimerMs <= 0) {
-          this.slamFx.hideTelegraph();
-          this.sealState = 'slamming';
-          this.slamImpacted = false;
-          this.stateTimerMs = 520;
-          this.tentacleFx.head.setX(this.targetX);
-          sealBody.enable = true;
-          sealBody.setVelocity(0, 980);
-        }
-        break;
-      }
-
-      case 'slamming': {
-        if (this.tentacleFx.head.y >= this.floorY) {
-          this.tentacleFx.head.y = this.floorY;
-          sealBody.setVelocity(0, 0);
-          if (!this.slamImpacted) {
-            this.slamImpacted = true;
-            this.motion.noteImpact();
-            this.slamFx.triggerImpact(this.tentacleFx.head.x, this.floorY - 34);
-          }
-        }
-        this.tentacleFx.sync(this.x, this.y);
-        if (this.stateTimerMs <= 0) {
-          this.sealState = 'retracting';
-          this.stateTimerMs = 450;
-        }
-        break;
-      }
-
-      case 'sweep_floor': {
-        sealBody.enable = true;
-        const progress = 1 - Math.max(0, this.stateTimerMs) / 1500;
-        const sweepStart = this.x - 40;
-        const sweepEnd = this.bossDef.arenaLeftX + 60;
-        const pingPong = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
-        this.tentacleFx.head.setPosition(Phaser.Math.Linear(sweepStart, sweepEnd, pingPong), this.floorY);
-        this.tentacleFx.sync(this.x, this.y);
-
-        if (this.stateTimerMs <= 0) {
-          this.sealState = 'retracting';
-          this.stateTimerMs = 350;
-        }
-        break;
-      }
-
-      case 'retracting': {
-        sealBody.enable = false;
-        this.tentacleFx.head.x = Phaser.Math.Linear(this.tentacleFx.head.x, this.x, 0.2);
-        this.tentacleFx.head.y = Phaser.Math.Linear(this.tentacleFx.head.y, this.y, 0.2);
-        this.tentacleFx.sync(this.x, this.y);
-
-        if (this.stateTimerMs <= 0) {
-          this.sealState = 'idle';
-          this.stateTimerMs = 900;
-        }
-        break;
-      }
-    }
-    if (this.sealState !== 'idle') this.tentacleFx.sync(this.x, this.y);
-  }
-
-  private beginSlamTelegraph(playerX: number): void {
-    this.targetX = Phaser.Math.Clamp(
-      playerX,
-      this.bossDef.arenaLeftX + 70,
-      this.bossDef.arenaRightX - 150
-    );
-    this.sealState = 'telegraph_slam';
-    this.stateTimerMs = this.telegraphMs;
-    this.slamFx.showTelegraph(this.targetX);
-    this.tentacleFx.show(this.targetX, 168, this.x, this.y);
+    const state = this.attacks.state;
+    this.pose(state === 'telegraph_slam' || state === 'telegraph_sweep' ? 'ready' :
+      state === 'slamming' || state === 'sweep_floor' ? 'attack' : 'idle');
+    this.attacks.update(deltaMs, player.x, {
+      x: this.x,
+      y: this.y,
+      bossDef: this.bossDef,
+      noteImpact: () => this.motion.noteImpact()
+    }, this.scene.time.now);
   }
 
   public getWarningText(): string {
     if (this.folioShield.isShieldActive()) return '⚠ DESTRUYE EL FOLIO VERDE';
     if (this.isTelegraphingSlam()) return '⚠ ¡SELLO INMINENTE!';
+    if (this.isTelegraphingSweep()) return '⚠ ¡BARRIDO EN EL SUELO!';
     return '';
   }
 }

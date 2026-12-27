@@ -152,6 +152,9 @@ export class SealSlamFX {
     const body = puddle.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
     body.setImmovable(true);
+    // El sprite mide 96×18; el charco visible no llega al borde transparente.
+    body.setSize(78, 12);
+    body.setOffset(9, 4);
     this.activePuddles.push({ sprite: puddle, remainingMs: this.puddleDurationMs });
   }
 
