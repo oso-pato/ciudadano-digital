@@ -16,11 +16,11 @@ export const MAX_SEED = 999999;
 
 export type GenerateParams = { length: number; difficulty: number; seed: number };
 
-const FLOOR = { y: 516, height: 48 };
-const HAZARD: Record<MapId, LevelMap['hazards'][number]['kind']> = {
+export const FLOOR = { y: 516, height: 48 };
+export const HAZARD: Record<MapId, LevelMap['hazards'][number]['kind']> = {
   impuestos: 'slow_queue', derechos_reales: 'ink_puddle', transito: 'slow_queue', aduana: 'fine_spikes'
 };
-const MINION: Record<MapId, LevelMap['minions'][number]['kind']> = {
+export const MINION: Record<MapId, LevelMap['minions'][number]['kind']> = {
   impuestos: 'inspector_maltratador', derechos_reales: 'archivador_hostil',
   transito: 'inspector_maltratador', aduana: 'archivador_hostil'
 };
@@ -39,7 +39,7 @@ export function parseGenerateParams(params: GenerateParams): GenerateParams | st
   return { length, difficulty, seed };
 }
 
-function rng(seed: number): () => number {
+export function rng(seed: number): () => number {
   let t = seed >>> 0;
   return () => {
     t += 0x6D2B79F5;
@@ -49,11 +49,11 @@ function rng(seed: number): () => number {
   };
 }
 
-function pick(rand: () => number, min: number, max: number): number {
+export function pick(rand: () => number, min: number, max: number): number {
   return min + Math.floor(rand() * (max - min + 1));
 }
 
-function gapFor(difficulty: number, rand: () => number): number {
+export function gapFor(difficulty: number, rand: () => number): number {
   const max = Math.min(200, Math.floor(JUMP_RANGE * 0.7));
   if (difficulty === 1) return pick(rand, 36, 72);
   if (difficulty === 2) return pick(rand, 64, 120);

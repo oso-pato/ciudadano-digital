@@ -8,8 +8,9 @@ import { change, clamp, insert, library, mapWidth, move, pieces, replace, title,
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
-export function Stage({tool,clear,spriteVersion,extendPreview=0}:{tool?: Piece; clear:()=>void; spriteVersion:number; extendPreview?:number}) {
-  const {map,id,selected} = useEditor();
+export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map: mapProp,locked=false}:{tool?: Piece; clear:()=>void; spriteVersion:number; extendPreview?:number; stretchPx?:number; map?: ReturnType<typeof useEditor.getState>['map']; locked?:boolean}) {
+  const {map: storeMap,id,selected} = useEditor();
+  const map = mapProp ?? storeMap;
   const area = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [zoom,setZoom] = useState(1);
@@ -77,6 +78,7 @@ export function Stage({tool,clear,spriteVersion,extendPreview=0}:{tool?: Piece; 
   function start(e: PointerEvent<SVGSVGElement>) {
     const {x,y} = coords(e);
     e.currentTarget.setPointerCapture(e.pointerId);
+    if (locked) return;
     if ((hand && !tool) || e.button===1 || e.altKey) {
       setPan({x:e.clientX+area.current!.scrollLeft,y:e.clientY+area.current!.scrollTop}); return;
     }
@@ -129,7 +131,7 @@ export function Stage({tool,clear,spriteVersion,extendPreview=0}:{tool?: Piece; 
           e.preventDefault();
           const p = library.find(t=>t.name===e.dataTransfer.getData('text/plain'));
           const {x,y} = coords(e);
-          if (p) insert(p,align(x),align(y));
+          if (!locked && p) insert(p,align(x),align(y));
           clear();
         }}>
         {gameView ? (
@@ -143,6 +145,10 @@ export function Stage({tool,clear,spriteVersion,extendPreview=0}:{tool?: Piece; 
             <path d="M16 0H0V16" fill="none" stroke="#c6cbff" strokeOpacity=".22"/>
           </pattern>
         </defs>}
+        {locked && stretchPx > 0 && <g data-testid="stretch-preview">
+          <rect x={boss.arenaLeftX - stretchPx} width={stretchPx} height={H} fill="#5fe2be22" stroke="#59dfbf" strokeDasharray="6 4"/>
+          <text x={boss.arenaLeftX - stretchPx + 12} y={72} fill="#9ff5df">TRAMO · {stretchPx} px</text>
+        </g>}
         {extendPreview > 0 && <g data-testid="extend-preview">
           <rect x={boss.arenaLeftX} width={extendPreview} height={H} fill="#5fe2be22" stroke="#59dfbf" strokeDasharray="6 4"/>
           <text x={boss.arenaLeftX+12} y={72} fill="#9ff5df">INSERCIÓN · {extendPreview} px</text>

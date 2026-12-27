@@ -691,3 +691,13 @@
   - `tests/editor-generate.spec.ts` cubre varias semillas, igualdad con los mismos parámetros, persistencia y un recorrido jugable en Phaser.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 2/2 pruebas de `editor-generate.spec.ts`.
 - **Notas para el siguiente agente:** E4 puede reutilizar este generador para rellenar solo el hueco de «Extender nivel».
+
+## Editor — E4 Generar solo la extensión (Grok / grok-4.7)
+- **Tarea:** **E4 · Generar solo la extensión.** Ofrecer «Generar tramo» en el diálogo de E2. Enlazar ambos extremos sin alterar el recorrido anterior. Permitir regenerar, probar, aceptar o cancelar. Comprobar que cancelar conserva el borrador, aceptar se deshace en un paso y el disco solo cambia al guardar.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): generar solo el tramo de la extensión`)
+- **Cambios clave:**
+  - `editor/generateStretch.ts` (152 líneas) inserta la longitud, rellena el hueco con plataformas, fichas, patrullas y peligros del escenario y enlaza el recorrido previo con la arena.
+  - El diálogo «Extender nivel» ofrece «Generar tramo» con dificultad y semilla, vista previa, regenerar, probar, aceptar o cancelar.
+  - `tests/editor-stretch.spec.ts` cubre varias semillas, conservación del recorrido previo, cancelar, regenerar, probar, un deshacer, guardado y acceso al jefe.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 5/5 pruebas de `editor-stretch.spec.ts`, `editor-extend.spec.ts` y `editor-generate.spec.ts`.
+- **Notas para el siguiente agente:** E5 puede guardar el mapa extendido o generado como un nivel nuevo sin tocar los cuatro originales.

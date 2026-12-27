@@ -12,6 +12,7 @@ import { SpritesModal } from './SpritesModal';
 import { Stage } from './Stage';
 import { DEFAULT_EXTEND_PX, arenaCutX, extendMap, parseExtendPx, restoreSavedExtent } from './extend';
 import { DEFAULT_DIFFICULTY, DEFAULT_SEED, generateMap, parseGenerateParams, type GenerateParams } from './generate';
+import { DEFAULT_STRETCH_DIFFICULTY, DEFAULT_STRETCH_SEED, generateStretch } from './generateStretch';
 import { change, dirty, insert, library, mapWidth, move, openMap, pieces, replace, save, step, title, top, update, useEditor, validate, type Piece } from './model';
 import './style.css';
 
@@ -32,15 +33,33 @@ function App() {
   const [generateParams, setGenerateParams] = useState<GenerateParams>({
     length: DEFAULT_WORLD_WIDTH, difficulty: DEFAULT_DIFFICULTY, seed: DEFAULT_SEED
   });
+  const [stretch, setStretch] = useState<typeof map>();
+  const [stretchDifficulty, setStretchDifficulty] = useState(DEFAULT_STRETCH_DIFFICULTY);
+  const [stretchSeed, setStretchSeed] = useState(DEFAULT_STRETCH_SEED);
   const active = map && pieces(map).find(p => p.key === selected);
   const unsaved = dirty(state);
   const cutX = map ? arenaCutX(id, map) : 0;
-  const previewPx = extendOpen && map && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
-  const play = () => { if (map && validate(map)) setPreview(JSON.stringify({ id, map })); };
+  const shown = stretch ?? map;
+  const previewPx = extendOpen && map && !stretch && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
+  const stretchPx = stretch && map && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
+  const play = (draft = shown) => { if (draft && validate(draft)) setPreview(JSON.stringify({ id, map: draft })); };
+  function closeExtend() { setStretch(undefined); setExtendOpen(false); }
+  function previewStretch(seed = stretchSeed) {
+    if (!map) return;
+    const extra = parseExtendPx(extendPx, map);
+    if (typeof extra !== 'number') { update({ error: extra }); return; }
+    try {
+      setStretch(generateStretch(id, map, { extraPx: extra, difficulty: stretchDifficulty, seed }));
+      setStretchSeed(seed);
+    } catch (err) {
+      update({ error: err instanceof Error ? err.message : 'No se pudo generar el tramo.' });
+    }
+  }
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') {
-        if (extendOpen) { setExtendOpen(false); return; }
+        if (preview) { setPreview(''); return; }
+        if (extendOpen) { closeExtend(); return; }
         if (generateOpen) { setGenerateOpen(false); return; }
         setPreview(''); setTool(undefined); update({ selected: '' }); return;
       }
@@ -98,7 +117,7 @@ function App() {
     const parsed = parseExtendPx(extraPx, map);
     if (typeof parsed !== 'number') { update({ error: parsed }); return; }
     change(extendMap(map, parsed, cutX), '');
-    setExtendOpen(false);
+    closeExtend();
   }
   function applyGenerate(params: GenerateParams) {
     if (!map) return;
@@ -130,7 +149,7 @@ function App() {
       <button title="Exportar JSON"  disabled={!map} onClick={download}><Download/></button>
       <button title="Sprites y Nano Banana" onClick={() => setSpritesOpen(true)}><Sparkles/>Sprites</button>
       <button className="save" disabled={busy || !unsaved} onClick={() => void save()}><Save/>Guardar</button>
-      <button className="play" disabled={busy || !map} onClick={play}><Play fill="currentColor"/>Probar</button>
+      <button className="play" disabled={busy || !map} onClick={() => play()}><Play fill="currentColor"/>Probar</button>
     </header>
     <div className="workspace">
       <aside>
@@ -147,10 +166,15 @@ function App() {
           </div></section>;
         })}
       </aside>
-      {map ? <Stage key={id} tool={tool} clear={() => setTool(undefined)} spriteVersion={spriteVersion} extendPreview={previewPx}/> : <main/>}
+      {map ? <Stage key={id} tool={tool} clear={() => setTool(undefined)} spriteVersion={spriteVersion}
+        extendPreview={previewPx} stretchPx={stretchPx} map={shown} locked={Boolean(stretch)}/> : <main/>}
       <aside className="right"><h3><SlidersHorizontal/>Propiedades</h3>
         <Inspector piece={active} onDuplicate={duplicate}
-          onExtend={() => { setExtendPx(DEFAULT_EXTEND_PX); setExtendOpen(true); }}
+          onExtend={() => {
+            setExtendPx(DEFAULT_EXTEND_PX); setStretch(undefined);
+            setStretchDifficulty(DEFAULT_STRETCH_DIFFICULTY); setStretchSeed(DEFAULT_STRETCH_SEED);
+            setExtendOpen(true);
+          }}
           onGenerate={() => {
             setGenerateParams({ length: mapWidth(map), difficulty: DEFAULT_DIFFICULTY, seed: DEFAULT_SEED });
             setGenerateOpen(true);
@@ -169,7 +193,15 @@ function App() {
     {error && <div role="alert">{error}<button onClick={() => update({ error: '' })}><X/></button></div>}
     {spritesOpen && <SpritesModal onClose={() => setSpritesOpen(false)} onSpritesChanged={() => setSpriteVersion(v => v + 1)}/>}
     {extendOpen && map && <ExtendDialog map={map} length={extendPx} cutX={cutX}
-      onLength={setExtendPx} onCancel={() => setExtendOpen(false)} onApply={applyExtend}/>}
+      difficulty={stretchDifficulty} seed={stretchSeed} generated={Boolean(stretch)}
+      onLength={value => { setStretch(undefined); setExtendPx(value); }}
+      onDifficulty={value => { setStretch(undefined); setStretchDifficulty(value); }}
+      onSeed={value => { setStretch(undefined); setStretchSeed(value); }}
+      onCancel={closeExtend} onApply={applyExtend}
+      onGenerate={() => previewStretch()}
+      onRegenerate={() => previewStretch(Math.min(stretchSeed + 1, 999999))}
+      onTest={() => play(stretch)}
+      onAccept={() => { if (stretch) { change(stretch, ''); closeExtend(); } }}/>}
     {generateOpen && map && <GenerateDialog params={generateParams} onParams={setGenerateParams}
       onCancel={() => setGenerateOpen(false)} onApply={applyGenerate}/>}
     {preview && <div className="preview"><button onClick={() => setPreview('')}><X/>Volver al editor · Esc</button>
