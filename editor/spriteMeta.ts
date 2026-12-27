@@ -77,10 +77,10 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     category: 'minions',
     kind: 'single',
     mime: 'image/png',
-    width: 44,
-    height: 48,
+    width: 42,
+    height: 46,
     description: 'Esbirro burocrático básico.',
-    nanoPrompt: `Grumpy bureaucratic inspector enemy sprite facing left, grey suit, glasses, holding red clipboard and rubber stamp, comedic retro arcade villain. ${STYLE_TAIL}`
+    nanoPrompt: `Grumpy bureaucratic inspector enemy sprite facing left, grey suit, glasses, holding red clipboard and rubber stamp, comedic retro arcade villain. Exact proportions for 42x46 pixels. ${STYLE_TAIL}`
   },
   {
     file: 'minion_cajero.png',
@@ -88,10 +88,10 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     category: 'minions',
     kind: 'single',
     mime: 'image/png',
-    width: 44,
-    height: 48,
+    width: 46,
+    height: 46,
     description: 'Lanza ondas de "Vuelva mañana".',
-    nanoPrompt: `Impatient bank teller bureaucratic enemy sprite facing left, vest and tie, angry eyebrows, slamming a giant stamp pad toward left. ${STYLE_TAIL}`
+    nanoPrompt: `Impatient bank teller bureaucratic enemy sprite facing left, vest and tie, angry eyebrows, slamming a giant stamp pad toward left. Exact proportions for 46x46 pixels. ${STYLE_TAIL}`
   },
   {
     file: 'minion_tramoyista.png',
@@ -99,10 +99,10 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     category: 'minions',
     kind: 'single',
     mime: 'image/png',
-    width: 48,
-    height: 52,
+    width: 52,
+    height: 46,
     description: 'Bloquea ataques frontales.',
-    nanoPrompt: `Armored office clerk enemy sprite facing left holding a heavy metallic bureaucratic folder shield in front, intimidating silhouette. ${STYLE_TAIL}`
+    nanoPrompt: `Armored office clerk enemy sprite facing left holding a heavy metallic bureaucratic folder shield in front, intimidating silhouette. Exact proportions for 52x46 pixels. ${STYLE_TAIL}`
   },
   {
     file: 'boss_taxes.png',
@@ -121,10 +121,10 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     category: 'bosses',
     kind: 'single',
     mime: 'image/png',
-    width: 104,
-    height: 104,
-    description: 'Armadura/sello del Nivel 2.',
-    nanoPrompt: `Giant ornate purple-and-gold bureaucratic rubber stamp boss with glowing eyes, cracked armor hinting at purple ink tentacles inside, dramatic 16-bit pixel art. Fits 104x104 pixels. ${STYLE_TAIL}`
+    width: 96,
+    height: 108,
+    description: 'Armadura/sello del Nivel 2 (respaldo individual).',
+    nanoPrompt: `Giant ornate purple-and-gold bureaucratic rubber stamp boss with glowing eyes, cracked armor hinting at purple ink tentacles inside, dramatic 16-bit pixel art. Fits 96x108 pixels. ${STYLE_TAIL}`
   },
   {
     file: 'player_sheet.png',
@@ -138,6 +138,17 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     nanoPrompt: `Improve pixel shading, contrast, and visor glow of this exact 39-frame 56x52 horizontal sprite sheet while keeping EVERY character position, frame boundary, and alignment strictly identical.`
   },
   {
+    file: 'player_actions.png',
+    label: 'Hoja de acciones · Ciudadano',
+    category: 'sheets',
+    kind: 'sheet',
+    mime: 'image/png',
+    width: 672,
+    height: 52,
+    description: '12 cuadros de 56×52 (salto, ápice, caída, aterrizaje y dash).',
+    nanoPrompt: `Improve pixel shading, contrast, and visor glow of this exact 12-frame 56x52 horizontal action sprite sheet (jump, fall, land, dash) while keeping every frame boundary and foot anchor identical.`
+  },
+  {
     file: 'funcionarios.png',
     label: 'Atlas · Funcionarios',
     category: 'sheets',
@@ -145,7 +156,7 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     mime: 'image/png',
     width: 416,
     height: 432,
-    description: 'Hoja empaquetada de los 4 esbirros.',
+    description: 'Hoja empaquetada de los 4 esbirros (4 cuadros c/u).',
     nanoPrompt: `Enhance pixel art shading and outlines on this packed sprite atlas without moving, scaling, or cropping any frame.`
   },
   {
@@ -154,9 +165,9 @@ export const SPRITE_CATALOG: SpriteEntry[] = [
     category: 'sheets',
     kind: 'atlas',
     mime: 'image/png',
-    width: 1024,
-    height: 1024,
-    description: 'Hoja empaquetada de poses de jefes.',
+    width: 416,
+    height: 432,
+    description: 'Hoja empaquetada de los 4 jefes (4 cuadros c/u).',
     nanoPrompt: `Enhance pixel art contrast and outlines on this packed boss sprite atlas without shifting any frame.`
   },
   {

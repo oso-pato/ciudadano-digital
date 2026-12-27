@@ -77,14 +77,16 @@ function drawPainterlySky(scene: Phaser.Scene, id: LevelId, theme: BackgroundThe
 
 function drawFarHorizon(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
   const texKey = `bg_far_${id}`;
+  const tileW = 1380;
   if (!scene.textures.exists(texKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     g.fillStyle(theme.farSilhouette, 0.72);
     g.fillPoints(
       [
-        { x: 0, y: 540 }, { x: 0, y: 340 }, { x: 110, y: 268 }, { x: 220, y: 298 },
+        { x: 0, y: 540 }, { x: 0, y: 318 }, { x: 110, y: 268 }, { x: 220, y: 298 },
         { x: 360, y: 215 }, { x: 470, y: 256 }, { x: 610, y: 235 }, { x: 760, y: 302 },
-        { x: 920, y: 222 }, { x: 1080, y: 278 }, { x: 1260, y: 245 }, { x: 1380, y: 540 }
+        { x: 920, y: 222 }, { x: 1080, y: 278 }, { x: 1260, y: 262 }, { x: tileW, y: 318 },
+        { x: tileW, y: 540 }
       ],
       true
     );
@@ -120,10 +122,10 @@ function drawFarHorizon(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme
         drawWindowGrid(g, x + 18, 330, 4, 3, 24, 26, theme.windowLit, 0.3);
       }
     }
-    g.generateTexture(texKey, 1380, 540);
+    g.generateTexture(texKey, tileW, 540);
     g.destroy();
   }
-  scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-33).setScrollFactor(0.08, 0);
+  addSeamlessParallax(scene, texKey, -33, 0.08);
 }
 
 function drawMidArchitecture(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
@@ -156,23 +158,34 @@ function drawMidArchitecture(scene: Phaser.Scene, id: LevelId, theme: Background
     g.generateTexture(texKey, 1760, 540);
     g.destroy();
   }
-  scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-26).setScrollFactor(0.22, 0);
+  addSeamlessParallax(scene, texKey, -26, 0.22);
 }
 
 function drawNearColumnsAndMist(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
   const texKey = `bg_near_${id}`;
   if (!scene.textures.exists(texKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
-    for (let x = 90; x < 1800; x += 420) {
+    for (let x = 90; x < 1680; x += 420) {
       g.fillStyle(theme.nearArch, 0.45).fillRect(x, 0, 22, 540);
       g.fillStyle(theme.nearArch, 0.55).fillRect(x - 6, 0, 34, 24);
     }
-    g.generateTexture(texKey, 1800, 540);
+    g.generateTexture(texKey, 1680, 540);
     g.destroy();
   }
-  scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-20).setScrollFactor(0.42, 0);
+  addSeamlessParallax(scene, texKey, -20, 0.42);
   scene.add.rectangle(0, 380, scene.scale.width, 160, theme.glowColor, 0.06).setOrigin(0).setDepth(-19).setScrollFactor(0);
   scene.add.rectangle(0, 0, scene.scale.width, 34, theme.nearArch, 0.24).setOrigin(0).setDepth(-19).setScrollFactor(0);
+}
+
+function addSeamlessParallax(scene: Phaser.Scene, texKey: string, depth: number, factor: number): void {
+  // El panorama usa varias cámaras. Phaser aplica el factor al desplazamiento de cada una.
+  const camera = scene.cameras.main;
+  const worldWidth = camera.useBounds ? camera.getBounds().width : camera.width;
+  const span = camera.width + Math.ceil(Math.max(0, worldWidth - camera.width) * factor);
+  scene.add.tileSprite(0, 0, span, camera.height, texKey)
+    .setOrigin(0)
+    .setDepth(depth)
+    .setScrollFactor(factor, 0);
 }
 
 function drawBureaucraticSigns(scene: Phaser.Scene, theme: BackgroundTheme): void {

@@ -666,3 +666,20 @@
 - **Cambios clave:** `editor/previewScene.ts` (47 líneas) dimensiona la cámara antes de construir el mundo. `EnvironmentFactory.ts` (209 líneas) genera la textura del cielo por tamaño de cámara. `tests/editor.spec.ts` (213 líneas) mide diferencias de color en dos recortes de cada escenario.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde con TypeScript, compilación y 3/3 pruebas. En la comparación inicial la diferencia media por canal del cielo fue de 18,1 a 28,7 sobre 255. Tras el ajuste se midieron de 0,8 a 9,7 puntos.
 - **Notas para el siguiente agente:** Se comprueba la primera pantalla de cada escenario. Las uniones entre cámaras y la continuidad del paralaje siguen en A1.
+
+## Editor y Dirección Visual — Sprites finales individuales, A4 y A1 (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** Separar todos los sprites finales del videojuego (siempre un archivo PNG por sprite) en una carpeta dedicada y avanzar tareas asignadas `[AG]` (**A4 · Biblioteca visual** y **A1 · Fondos**).
+- **Rama / Commit:** `agent/ag/arte-editor` (`[AG/Gemini-Helium-Medium] feat(sprites,editor,fondos): exportar 244 sprites individuales, corregir biblioteca visual y paralaje continuo`)
+- **Cambios clave:**
+  - `scripts/export-final-sprites.mjs` + `package.json` (`npm run sprites:export`): exportador reproducible con Playwright y Vite que genera `sprites_finales/` con **244 PNG individuales** (1 archivo por sprite, sin hojas empaquetadas ni UUID internos de texto), organizados en `ciudadano/` (56), `funcionarios/` (19), `jefe1_gargola/` (32), `jefe2_sello/` (31), `jefes_atlas/` (16), `minibus/` (33) y `procedurales/` (57), además de `manifest.json` y `README.md`. Al vivir en la raíz no engorda `dist/`.
+  - `editor/spriteMeta.ts` (204 líneas): añadido `player_actions.png` (`672×52`) que faltaba respecto a `BootScene.ts` y corregidas dimensiones reales (`jefes.png` `416×432`, `boss_registry.png` `96×108`, `minion_inspector.png` `42×46`, `minion_cajero.png` `46×46`, `minion_tramoyista.png` `52×46`).
+  - `editor/style.css` (115 líneas): `object-fit: contain` en miniaturas `.thumb img` y eliminado `min-width/min-height: 64px` en `.preview-box img` para evitar deformación/recorte en hojas anchas.
+  - `src/assets/EnvironmentFactory.ts` (228 líneas): capas lejano/medio/cercano convertidas a `tileSprite` continuo (`addSeamlessParallax`) con limpieza en `SHUTDOWN` y cierre derecho del horizonte alineado al izquierdo (`y=318`) para soportar cualquier ancho de mundo sin cortes.
+- **Verificación:** `npm run sprites:export` exportó **244 PNG individuales** sin errores. `npm run verify` en verde (`tsc --noEmit`, `vite build`, `2/2` tests E2E de `tests/editor.spec.ts` sin `console.error` ni `pageerror`).
+- **Notas para el siguiente agente:** Continuar con **A2 · Ciudadano y funcionarios** y **A3 · Jefes y escenarios** en `agent/ag/arte-editor`. Al añadir o editar sprites/texturas procedurales, ejecutar `npm run build && npm run sprites:export` para mantener sincronizada `sprites_finales/`.
+
+## Integración de arte del editor (Codex/gpt-6)
+- **Tarea:** Integrar A1 y A4 de Gemini en `main` desde `d1c2ee4`.
+- **Cambios clave:** Se conserva el cielo por cámara. Cada capa repetible usa el factor de desplazamiento de Phaser para respetar las cámaras del panorama.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde, 3/3 pruebas. Se comprobaron los nombres únicos, las cabeceras y las dimensiones de los 244 PNG del manifiesto.
+- **Notas para el siguiente agente:** Se mantiene el worktree de Gemini para continuar el arte.

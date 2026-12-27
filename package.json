@@ -17,7 +17,8 @@
     "opencode:loop": "bash scripts/opencode-cli.sh --loop",
     "opencode:once": "bash scripts/opencode-cli.sh --once",
     "opencode:models": "bash scripts/opencode-cli.sh --models",
-    "editor": "vite --config editor/vite.config.ts --open /editor.html"
+    "editor": "vite --config editor/vite.config.ts --open /editor.html",
+    "sprites:export": "node scripts/export-final-sprites.mjs"
   },
   "dependencies": {
     "phaser": "^3.87.0",
