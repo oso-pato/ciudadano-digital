@@ -6,8 +6,9 @@ import type { LevelDefinition, LevelId } from '../types/game';
 import { ADUANA_LEVEL } from './levelDefs/aduana';
 import { MINIBUS_LEVEL } from './levelDefs/minibus';
 import { TRANSITO_LEVEL } from './levelDefs/transito';
+import { registerBundledCustomMaps } from './customMaps';
 
-export const LEVELS: Record<LevelId, LevelDefinition> = {
+export const LEVELS: Record<string, LevelDefinition> = {
   impuestos: applyMapToLevel({
     id: 'impuestos',
     order: 1,
@@ -110,3 +111,7 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
 };
 
 export const LEVEL_ORDER: LevelId[] = ['impuestos', 'derechos_reales', 'transito', 'aduana'];
+
+registerBundledCustomMaps(LEVELS);
+
+export { CUSTOM_LEVEL_ORDER } from './customMaps';

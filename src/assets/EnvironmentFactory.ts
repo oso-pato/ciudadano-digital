@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { LevelDefinition, LevelId } from '../types/game';
+import type { BuiltinLevelId, LevelDefinition } from '../types/game';
 import {
   addAmbientDrift,
   addBossArenaAtmosphere,
@@ -7,16 +7,18 @@ import {
   addMechanicalProps,
   addPainterlyClouds
 } from './BackgroundAtmosphereFX';
-import { type BackgroundTheme, LEVEL_BG_THEMES } from './BackgroundThemes';
+import { visualLevelId } from '../data/levelVisual';
+import { type BackgroundTheme, LEVEL_BG_THEMES, themeForLevel } from './BackgroundThemes';
 import { RegistryArenaFX } from '../entities/RegistryArenaFX';
 
 export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition): void {
-  const theme = LEVEL_BG_THEMES[level.id];
-  drawLayeredBackdrop(scene, level.id, theme);
+  const visualId = visualLevelId(level);
+  const theme = themeForLevel(level);
+  drawLayeredBackdrop(scene, visualId, theme);
   addAmbientDrift(scene, theme, -17, 1);
   drawBureaucraticSigns(scene, theme);
   addBossArenaAtmosphere(scene, theme, level.boss.arenaLeftX, level.boss.arenaRightX, level.worldHeight);
-  if (level.id === 'derechos_reales' && scene.physics) {
+  if (visualId === 'derechos_reales' && scene.physics) {
     const arenaFx = new RegistryArenaFX(scene, level.worldWidth, 492);
     const tick = (_time: number, delta: number): void => arenaFx.update(delta);
     scene.events.on(Phaser.Scenes.Events.UPDATE, tick);
@@ -37,7 +39,7 @@ export function addPaperDrift(scene: Phaser.Scene, depth: number): void {
   addAmbientDrift(scene, LEVEL_BG_THEMES.impuestos, depth, 1);
 }
 
-function drawLayeredBackdrop(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
+function drawLayeredBackdrop(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   drawPainterlySky(scene, id, theme);
   addPainterlyClouds(scene, id, theme, -36);
   drawFarHorizon(scene, id, theme);
@@ -47,7 +49,7 @@ function drawLayeredBackdrop(scene: Phaser.Scene, id: LevelId, theme: Background
   drawNearColumnsAndMist(scene, id, theme);
 }
 
-function drawPainterlySky(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
+function drawPainterlySky(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const width = scene.scale.width;
   const height = scene.scale.height;
   const texKey = `bg_sky_${id}`;
@@ -75,7 +77,7 @@ function drawPainterlySky(scene: Phaser.Scene, id: LevelId, theme: BackgroundThe
   scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-40).setScrollFactor(0);
 }
 
-function drawFarHorizon(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
+function drawFarHorizon(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const texKey = `bg_far_${id}`;
   if (!scene.textures.exists(texKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -126,7 +128,7 @@ function drawFarHorizon(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme
   scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-33).setScrollFactor(0.08, 0);
 }
 
-function drawMidArchitecture(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
+function drawMidArchitecture(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const texKey = `bg_mid_${id}`;
   if (!scene.textures.exists(texKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
@@ -159,7 +161,7 @@ function drawMidArchitecture(scene: Phaser.Scene, id: LevelId, theme: Background
   scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-26).setScrollFactor(0.22, 0);
 }
 
-function drawNearColumnsAndMist(scene: Phaser.Scene, id: LevelId, theme: BackgroundTheme): void {
+function drawNearColumnsAndMist(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const texKey = `bg_near_${id}`;
   if (!scene.textures.exists(texKey)) {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);

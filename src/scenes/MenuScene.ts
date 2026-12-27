@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { buildMenuBackground } from '../assets/EnvironmentFactory';
-import { LEVEL_ORDER, LEVELS } from '../data/levels';
+import { CUSTOM_LEVEL_ORDER, LEVEL_ORDER, LEVELS } from '../data/levels';
 import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes } from '../utils/fullRun';
@@ -11,7 +11,7 @@ import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
 
 const PAPER = '#ffedca';
 const GOLD = '#ffce78';
-const keys = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
+const keys = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
 
 export class MenuScene extends Phaser.Scene {
   constructor() { super({ key: 'MenuScene' }); }
@@ -41,7 +41,11 @@ export class MenuScene extends Phaser.Scene {
     const mobileLabel = label(842, 57, '', 14).setOrigin(0.5);
     const help = label(461, 443, '', 15).setLineSpacing(6);
     const detail = label(461, 485, '', 14, GOLD);
-    const ids: LevelId[] = [...LEVEL_ORDER, 'minibus'];
+    const extras = CUSTOM_LEVEL_ORDER.filter(id => LEVELS[id]);
+    const ids: LevelId[] = [...LEVEL_ORDER, 'minibus', ...extras];
+    const step = extras.length ? 40 : 50;
+    const cardH = extras.length ? 36 : 46;
+    const startY = extras.length ? 104 : 114;
     const shortcuts: [string, () => void][] = [];
     const keyboard = this.input.keyboard;
     const bind = (key: string, action: () => void) => {
@@ -58,17 +62,20 @@ export class MenuScene extends Phaser.Scene {
       const full = i === ids.length;
       const id = full ? LEVEL_ORDER[0] : ids[i];
       const level = LEVELS[id];
+      if (!level) continue;
       const targets = full ? getFullRunTargetTimes() : level.targetTimes;
       const best = full ? getBestFullRunMs() : getBestTimeMs(id);
       const medal = best === null ? null : formatMedalBadge(getMedalForTime(best, targets));
-      const y = 114 + i * 50 + (full ? 14 : 0);
+      const y = extras.length ? startY + i * step + (full ? 10 : 0) : 114 + i * 50 + (full ? 14 : 0);
       const accent = full ? 0xf4c783 : level.accentColor;
       const base = full ? 0x493928 : 0x1b3343;
-      const card = this.add.rectangle(683, y, 450, 46, base)
+      const card = this.add.rectangle(683, y, 450, cardH, base)
         .setStrokeStyle(1, accent, 0.56).setInteractive({ useHandCursor: true });
-      this.add.rectangle(461, y, 5, 46, accent);
-      label(477, y, full ? 'F' : '0' + level.order, 17, GOLD);
-      const title = full ? 'Carrera completa  ·  1–4' : id === 'minibus' ? 'Minibús  ·  La Paz' : level.institution;
+      this.add.rectangle(461, y, 5, cardH, accent);
+      label(477, y, full ? 'F' : extras.length ? String(i + 1) : '0' + level.order, 17, GOLD);
+      const title = full ? 'Carrera completa  ·  1–4'
+        : id === 'minibus' ? 'Minibús  ·  La Paz'
+        : extras.includes(id) ? level.title : level.institution;
       label(516, y, title, 17);
       label(875, y - 8, medal?.label ?? 'ORO', 11, medal?.color ?? GOLD).setOrigin(1, 0.5);
       label(875, y + 8, formatSpeedrunTime(best ?? targets.goldMs), 13).setOrigin(1, 0.5);
@@ -91,7 +98,9 @@ export class MenuScene extends Phaser.Scene {
       mobileLabel.setText('MÓVIL  ' + getMobileModePreference().toUpperCase()).setColor(mobile ? '#71eddb' : PAPER);
       help.setText(mobile ? 'Mover  ·  Saltar  ·  Dash con copia\nMinibús     Izquierda, derecha y turbo / bocina'
         : 'A/D   Mover      Espacio   Saltar      Shift   Dash\nJ   Disparar       R   Repetir       Esc   Menú');
-      detail.setText(mobile ? 'Toca un trámite para empezar' : '1–5   Elegir nivel       F   Carrera       Enter   Empezar');
+      detail.setText(mobile ? 'Toca un trámite para empezar'
+        : extras.length ? '1–9   Elegir nivel       F   Carrera       Enter   Empezar'
+        : '1–5   Elegir nivel       F   Carrera       Enter   Empezar');
       if (window.__GAME_DEBUG__) {
         window.__GAME_DEBUG__.mobileControlsVisible = mobile;
         window.__GAME_DEBUG__.mobileAutoShoot = mobile && isAutoShootPreferenceEnabled();

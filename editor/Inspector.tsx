@@ -22,7 +22,7 @@ export function Inspector({
   onExtend: () => void;
   onGenerate: () => void;
 }) {
-  const { map, id, saved } = useEditor();
+  const { map, template, title: mapTitle, saved } = useEditor();
   if (!map) return null;
   if (!piece) {
     const width = mapWidth(map);
@@ -35,9 +35,9 @@ export function Inspector({
       change({ ...map, worldWidth: value });
     };
     return <div className="summary">
-      <small>ESCENARIO 0{LEVELS[id].order}</small>
-      <h2>{LEVELS[id].title.split(': ')[1]}</h2>
-      <p>{LEVELS[id].description}</p>
+      <small>ESCENARIO 0{LEVELS[template].order}</small>
+      <h2>{mapTitle === template ? LEVELS[template].title.split(': ')[1] : mapTitle}</h2>
+      <p>{LEVELS[template].description}</p>
       <dl>{[['Plataformas', map.platforms.length], ['Funcionarios', map.minions.length],
         ['Obstáculos', map.hazards.length + (map.stampPresses?.length ?? 0) + (map.trafficLights?.length ?? 0)],
         ['Coleccionables', map.tokens.length]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -53,8 +53,8 @@ export function Inspector({
       <p>Rango {MIN_WORLD_WIDTH}–{MAX_WORLD_WIDTH} px. El valor inicial es {DEFAULT_WORLD_WIDTH} px.</p>
       <div className="actions">
         <button disabled={width === original} onClick={() => {
-          if (saved && wasExtended(map, saved, arenaCutX(id, saved))) {
-            change(restoreSavedExtent(map, saved, arenaCutX(id, saved)));
+          if (saved && wasExtended(map, saved, arenaCutX(template, saved))) {
+            change(restoreSavedExtent(map, saved, arenaCutX(template, saved)));
             return;
           }
           setWidth(original);

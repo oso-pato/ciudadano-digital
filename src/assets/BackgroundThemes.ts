@@ -1,4 +1,5 @@
-import type { LevelId } from '../types/game';
+import { visualLevelId } from '../data/levelVisual';
+import type { BuiltinLevelId, LevelDefinition } from '../types/game';
 
 export type HorizonStyle = 'tax_cathedral' | 'gothic_archive' | 'transit_viaduct' | 'customs_harbor';
 export type AmbientPropStyle = 'gears' | 'pendulums' | 'cable_cars' | 'crane_gears';
@@ -27,7 +28,7 @@ export interface BackgroundTheme {
   signs: string[];
 }
 
-export const LEVEL_BG_THEMES: Record<LevelId, BackgroundTheme> = {
+export const LEVEL_BG_THEMES: Record<BuiltinLevelId, BackgroundTheme> = {
   impuestos: {
     skyStops: [0x12182b, 0x262238, 0x4c3136, 0x804f2d],
     glowColor: 0xf4b65c,
@@ -144,3 +145,7 @@ export const LEVEL_BG_THEMES: Record<LevelId, BackgroundTheme> = {
     signs: []
   }
 };
+
+export function themeForLevel(level: LevelDefinition): BackgroundTheme {
+  return LEVEL_BG_THEMES[visualLevelId(level)];
+}

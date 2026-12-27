@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Blocks, Check, Download, Layers, Play, Redo2, Save, Search, SlidersHorizontal, Sparkles, Undo2, Upload, X } from 'lucide-react';
+import { Blocks, Check, Copy, Download, Layers, Play, Redo2, Save, Search, SlidersHorizontal, Sparkles, Undo2, Upload, X } from 'lucide-react';
 import { LEVELS } from '../src/data/levels';
 import { mapSchema, mapIds, type MapId } from '../src/data/levelDefs/mapSchema';
 import { DEFAULT_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
@@ -8,19 +8,21 @@ import { Icon } from './Art';
 import { ExtendDialog } from './ExtendDialog';
 import { GenerateDialog } from './GenerateDialog';
 import { Inspector } from './Inspector';
+import { LibraryDialog, type LibraryMode } from './LibraryDialog';
+import { createMap, renameMap } from './library';
 import { SpritesModal } from './SpritesModal';
 import { Stage } from './Stage';
 import { DEFAULT_EXTEND_PX, arenaCutX, extendMap, parseExtendPx, restoreSavedExtent } from './extend';
 import { DEFAULT_DIFFICULTY, DEFAULT_SEED, generateMap, parseGenerateParams, type GenerateParams } from './generate';
 import { DEFAULT_STRETCH_DIFFICULTY, DEFAULT_STRETCH_SEED, generateStretch } from './generateStretch';
-import { change, dirty, insert, library, mapWidth, move, openMap, pieces, replace, save, step, title, top, update, useEditor, validate, type Piece } from './model';
+import { change, dirty, insert, library, loadCatalog, mapWidth, move, openMap, pieces, replace, save, step, title, top, update, useEditor, validate, type Piece } from './model';
 import './style.css';
 
 function duplicate(p: Piece) { insert(p, p.item.x + 32, top(p.item) - 16); }
 
 function App() {
   const state = useEditor();
-  const { map, id, busy, selected, undo, redo, error, saved } = state;
+  const { map, id, template, title: mapTitle, catalog, busy, selected, undo, redo, error, saved } = state;
   const picker = useRef<HTMLInputElement>(null);
   const [tool, setTool] = useState<Piece>();
   const [query, setQuery] = useState('');
@@ -36,20 +38,24 @@ function App() {
   const [stretch, setStretch] = useState<typeof map>();
   const [stretchDifficulty, setStretchDifficulty] = useState(DEFAULT_STRETCH_DIFFICULTY);
   const [stretchSeed, setStretchSeed] = useState(DEFAULT_STRETCH_SEED);
+  const [libraryMode, setLibraryMode] = useState<LibraryMode>();
+  const [libraryId, setLibraryId] = useState('copia_folio');
+  const [libraryTitle, setLibraryTitle] = useState('Copia del folio');
+  const [libraryTemplate, setLibraryTemplate] = useState<MapId>('derechos_reales');
   const active = map && pieces(map).find(p => p.key === selected);
   const unsaved = dirty(state);
-  const cutX = map ? arenaCutX(id, map) : 0;
+  const cutX = map ? arenaCutX(template, map) : 0;
   const shown = stretch ?? map;
   const previewPx = extendOpen && map && !stretch && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
   const stretchPx = stretch && map && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
-  const play = (draft = shown) => { if (draft && validate(draft)) setPreview(JSON.stringify({ id, map: draft })); };
+  const play = (draft = shown) => { if (draft && validate(draft)) setPreview(JSON.stringify({ id, template, title: mapTitle, map: draft })); };
   function closeExtend() { setStretch(undefined); setExtendOpen(false); }
   function previewStretch(seed = stretchSeed) {
     if (!map) return;
     const extra = parseExtendPx(extendPx, map);
     if (typeof extra !== 'number') { update({ error: extra }); return; }
     try {
-      setStretch(generateStretch(id, map, { extraPx: extra, difficulty: stretchDifficulty, seed }));
+      setStretch(generateStretch(template, map, { extraPx: extra, difficulty: stretchDifficulty, seed }));
       setStretchSeed(seed);
     } catch (err) {
       update({ error: err instanceof Error ? err.message : 'No se pudo generar el tramo.' });
@@ -61,9 +67,10 @@ function App() {
         if (preview) { setPreview(''); return; }
         if (extendOpen) { closeExtend(); return; }
         if (generateOpen) { setGenerateOpen(false); return; }
+        if (libraryMode) { setLibraryMode(undefined); return; }
         setPreview(''); setTool(undefined); update({ selected: '' }); return;
       }
-      if (preview || busy || !map || extendOpen || generateOpen) return;
+      if (preview || busy || !map || extendOpen || generateOpen || libraryMode) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (mod && k === 's') {
@@ -101,7 +108,7 @@ function App() {
       if (file.size > 1000000) throw Error();
       const data = mapSchema.parse(JSON.parse(await file.text()));
       if (previous === useEditor.getState().map &&
-          confirm('¿Reemplazar el borrador de ' + LEVELS[id].title + '? Puedes deshacer antes de guardar.')) {
+          confirm('¿Reemplazar el borrador de ' + (mapTitle === template ? LEVELS[template].title : mapTitle) + '? Puedes deshacer antes de guardar.')) {
         change(data, '');
       }
     } catch { update({ error: 'Selecciona un mapa JSON válido del editor de hasta 1 MB.' }); }
@@ -119,12 +126,34 @@ function App() {
     change(extendMap(map, parsed, cutX), '');
     closeExtend();
   }
+  async function applyLibrary() {
+    if (!libraryMode) return;
+    try {
+      if (libraryMode === 'rename') {
+        const entry = await renameMap(id, libraryTitle);
+        update({ title: entry.title });
+        await loadCatalog();
+      } else {
+        if (dirty(useEditor.getState()) && !confirm('Hay cambios sin guardar. ¿Crear la copia desde el archivo en disco?')) return;
+        const entry = await createMap({
+          id: libraryId, title: libraryTitle, template: libraryMode === 'create' ? libraryTemplate : template,
+          sourceId: libraryMode === 'duplicate' ? id : libraryTemplate
+        });
+        setLibraryMode(undefined);
+        await openMap(entry.id);
+        return;
+      }
+      setLibraryMode(undefined);
+    } catch (err) {
+      update({ error: err instanceof Error ? err.message : 'No se pudo actualizar el catálogo.' });
+    }
+  }
   function applyGenerate(params: GenerateParams) {
     if (!map) return;
     const parsed = parseGenerateParams(params);
     if (typeof parsed === 'string') { update({ error: parsed }); return; }
     try {
-      change(generateMap(id, map, parsed), '');
+      change(generateMap(template, map, parsed), '');
       setGenerateOpen(false);
     } catch (err) {
       update({ error: err instanceof Error ? err.message : 'No se pudo generar el recorrido.' });
@@ -133,9 +162,20 @@ function App() {
   return <>
     <header>
       <span className="brand"><Layers/>Ciudadano Digital</span>
-      <select aria-label="Nivel" value={id} disabled={busy} onChange={e => { setTool(undefined); void openMap(e.target.value as MapId); }}>
+      <select aria-label="Nivel" value={id} disabled={busy} onChange={e => { setTool(undefined); void openMap(e.target.value); }}>
         {mapIds.map(key => <option key={key} value={key}>{LEVELS[key].title}</option>)}
+        {catalog.filter(item => !item.builtin).map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
       </select>
+      <button title="Nuevo mapa" disabled={busy} onClick={() => {
+        setLibraryMode('create'); setLibraryId('copia_folio'); setLibraryTitle('Copia del folio'); setLibraryTemplate(template);
+      }}>Nuevo</button>
+      <button title="Duplicar mapa" disabled={busy || !map} onClick={() => {
+        setLibraryMode('duplicate'); setLibraryId(id + '_copia'); setLibraryTitle((mapTitle === template ? LEVELS[template].title : mapTitle) + ' (copia)');
+        setLibraryTemplate(template);
+      }}><Copy/>Duplicar</button>
+      <button title="Nombrar mapa" disabled={busy || !map || template === id} onClick={() => {
+        setLibraryMode('rename'); setLibraryTitle(mapTitle);
+      }}>Nombrar</button>
       <span className="grow"/>
       <button title="Deshacer · Ctrl Z" disabled={!undo.length} onClick={() => step(true)}><Undo2/></button>
       <button title="Rehacer · Ctrl Mayús Z" disabled={!redo.length} onClick={() => step(false)}><Redo2/></button>
@@ -180,7 +220,7 @@ function App() {
             setGenerateOpen(true);
           }}/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
-          <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(id, saved)), '')}>
+          <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(template, saved)), '')}>
             Restaurar extensión original
           </button></div>}
       </aside>
@@ -204,10 +244,15 @@ function App() {
       onAccept={() => { if (stretch) { change(stretch, ''); closeExtend(); } }}/>}
     {generateOpen && map && <GenerateDialog params={generateParams} onParams={setGenerateParams}
       onCancel={() => setGenerateOpen(false)} onApply={applyGenerate}/>}
+    {libraryMode && <LibraryDialog mode={libraryMode} catalog={catalog} sourceId={id} sourceTemplate={template}
+      id={libraryId} title={libraryTitle} template={libraryTemplate}
+      onId={setLibraryId} onTitle={setLibraryTitle} onTemplate={setLibraryTemplate}
+      onCancel={() => setLibraryMode(undefined)}
+      onApply={() => { void applyLibrary(); }}/>}
     {preview && <div className="preview"><button onClick={() => setPreview('')}><X/>Volver al editor · Esc</button>
       <iframe title="Vista jugable" name={preview} src="/editor.html?play"/></div>}
   </>;
 }
 
-void openMap('derechos_reales');
+void loadCatalog().then(() => openMap('derechos_reales'));
 createRoot(document.querySelector('#root')!).render(<App/>);

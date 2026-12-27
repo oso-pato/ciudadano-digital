@@ -9,7 +9,7 @@ import { change, clamp, insert, library, mapWidth, move, pieces, replace, title,
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
 export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map: mapProp,locked=false}:{tool?: Piece; clear:()=>void; spriteVersion:number; extendPreview?:number; stretchPx?:number; map?: ReturnType<typeof useEditor.getState>['map']; locked?:boolean}) {
-  const {map: storeMap,id,selected} = useEditor();
+  const {map: storeMap,id,template,title: mapTitle,selected} = useEditor();
   const map = mapProp ?? storeMap;
   const area = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -24,7 +24,7 @@ export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map:
   const [view,setView] = useState({x:0,y:0,w:800,h:540});
   const [pos,setPos] = useState('');
   const W = mapWidth(map);
-  const compiled = LEVELS[id];
+  const compiled = LEVELS[template];
   const boss = shiftBoss(restoreBoss(compiled.boss, compiled.worldWidth), W);
   function viewport() {
     const el = area.current!;
@@ -123,7 +123,7 @@ export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map:
     </div>
     <div className="area" ref={area} onScroll={viewport}>
       <div className="map-surface" style={{width:W*zoom,height:H*zoom}}>
-      {gameView && <GameView key={`${spriteVersion}:${W}`} id={id} map={map}/>}
+      {gameView && map && <GameView key={`${spriteVersion}:${W}`} id={id} template={template} title={mapTitle} map={map}/>}
       <svg ref={svg} data-testid="map" className={gameView ? 'overlay-stage' : ''} width={W*zoom} height={H*zoom} viewBox={`0 0 ${W} 540`}
         style={{cursor:tool?'crosshair':pan?'grabbing':hand?'grab':'default'}}
         onPointerDown={start} onPointerMove={pointer} onPointerUp={()=>finish(true)} onPointerCancel={()=>finish(false)}

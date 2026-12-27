@@ -711,3 +711,14 @@
   - El inspector usa esa restauración cuando el tramo final se desplazó. `tests/editor-stretch.spec.ts` cubre los cuatro mapas, el botón de extensión y el de ancho.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 8/8 pruebas de `editor-world.spec.ts`, `editor-extend.spec.ts`, `editor-generate.spec.ts` y `editor-stretch.spec.ts`.
 - **Notas para el siguiente agente:** E5 puede guardar el mapa restaurado o extendido como un nivel nuevo. Queda pendiente el foco inicial de los diálogos.
+
+## Editor — E5 Guardar como nivel nuevo (Grok / grok-4.7)
+- **Tarea:** **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): guardar copias independientes y jugarlas desde el menú`)
+- **Cambios clave:**
+  - `src/data/levelDefs/mapCatalog.ts` valida identificadores, títulos, plantillas y conflictos. Las copias viven en `maps/custom/` con catálogo `maps/catalog.json`.
+  - El editor crea, nombra, duplica y reabre copias. Conserva la plantilla de jefe y no escribe los cuatro JSON originales.
+  - El juego compilado carga `dist/level-maps/` y lista las copias en el menú. `tests/editor-library.spec.ts` cubre persistencia, conflictos, originales intactos y juego desde el menú.
+  - El flujo queda documentado en `README.md`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 2/2 pruebas de `editor-library.spec.ts`.
+- **Notas para el siguiente agente:** E6 puede exponer propiedades opcionales del inspector sobre originales y copias. Queda pendiente borrar una copia del catálogo.

@@ -119,7 +119,7 @@ export class LevelScene extends Phaser.Scene {
 
   public create(): void {
     this.buildWorld(this.levelDef);
-    const tutorialDef = TUTORIALS[this.levelDef.id];
+    const tutorialDef = TUTORIALS[this.levelDef.templateId ?? this.levelDef.id];
     this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.copy = new CarbonCopy(this, this.levelDef, this.player, this.boss, this.enemyShots);
