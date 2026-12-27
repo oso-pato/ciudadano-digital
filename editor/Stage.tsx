@@ -117,9 +117,8 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
       <button title="Ver mapa completo" onClick={()=>scale(Math.min(area.current!.clientWidth/W,area.current!.clientHeight/H))}><Scan/></button>
     </div>
     <div className="area" ref={area} onScroll={viewport}>
-      {gameView && <GameView id={id} map={ghost ? replace(map,ghost,ghost.item) : map}
-        scrollX={view.x} scrollY={view.y} zoom={zoom}
-        viewportW={view.w} viewportH={view.h} spriteVersion={spriteVersion}/>}
+      <div className="map-surface" style={{width:W*zoom,height:H*zoom}}>
+      {gameView && <GameView key={spriteVersion} id={id} map={map}/>}
       <svg ref={svg} data-testid="map" className={gameView ? 'overlay-stage' : ''} width={W*zoom} height={H*zoom} viewBox="0 0 2800 540"
         style={{cursor:tool?'crosshair':pan?'grabbing':hand?'grab':'default'}}
         onPointerDown={start} onPointerMove={pointer} onPointerUp={()=>finish(true)} onPointerCancel={()=>finish(false)}
@@ -151,7 +150,7 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
           return <g key={key} data-key={key} aria-label={title(p)} transform={`translate(${item.x-w/2} ${y})`}
             style={{cursor:tool || hand?'inherit':'move'}}>
             <rect width={w} height={h} fill="transparent"/>
-            {!gameView && <Art piece={p}/>}
+            {(!gameView || ghost?.key === key) && <Art piece={p}/>}
             {p.group==='spawn' && <text x={w/2} y={-14} fill="#77f9cf" textAnchor="middle" fontSize="12">INICIO</text>}
             {active && <g stroke="#64ffd1" strokeWidth={1.5/zoom} fill="#64ffd1">
               <rect x={-3} y={-3} width={w+6} height={h+6} fill="none"/>
@@ -166,6 +165,7 @@ export function Stage({tool,clear,spriteVersion}:{tool?: Piece; clear:()=>void; 
           </g>;
         })}
       </svg>
+      </div>
     </div>
     <div className="overview">
       <div className="row"><b>VISTA GENERAL</b><span className="grow"/>{pos}　 2800 × 540 px</div>

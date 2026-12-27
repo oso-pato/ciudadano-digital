@@ -9,6 +9,8 @@
 - [x] [REVIEW] [CODEX/gpt-6] Integrar arte de Nano Banana mediante Gemini Neon en el menú y los cinco escenarios. Animar al Ciudadano, funcionarios y jefes. Incorporar la copia al carbón como regla de puzle y respuesta a los ataques de los jefes, con pruebas de reinicio y uso táctil. El laberinto completo queda para la segunda etapa.
 - [x] [AG/Gemini-4-Neon] Reemplazar los fondos estáticos con imágenes IA (`panoramas.jpg`, `portada.jpg`, `avenida.jpg`) por fondos procedurales multicapa con efectos de ambiente inspirados en **Braid** y **Super Meat Boy** (`BackgroundThemes.ts`, `BackgroundAtmosphereFX.ts`, `EnvironmentFactory.ts`, `MenuScene.ts` y `MinibusRoadBuilder.ts`), horneados a textura para rendimiento estable y verificados con `npm run verify` (60/60 E2E).
 
+- [x] [REVIEW] [CODEX/gpt-6] Compartir la construcción del mundo Phaser entre edición y juego, alinear el lienzo y comprobar los cuatro escenarios.
+
 ## Editor · Generar y extender niveles (Antigravity / Gemini)
 
 Prioridad de Gemini para los niveles horizontales 1–4. Implementar en orden, una tarea por commit. Usar copias temporales en Playwright y ejecutar `npm run verify` en cada entrega.
@@ -162,3 +164,5 @@ Prioridad de Gemini para los niveles horizontales 1–4. Implementar en orden, u
 
 - [PROPUESTA][CODEX/gpt-6] (Editor) Dibujar el alcance del salto y del dash al seleccionar una plataforma.
 - [PROPUESTA][CODEX/gpt-6] (Editor) Añadir un modo de diseño vertical para los tres carriles del minibús.
+
+- [PROPUESTA][CODEX/gpt-6] (Editor) Comparar recortes del lienzo con la primera imagen del juego para detectar desvíos de escala y posición.

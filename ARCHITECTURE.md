@@ -11,6 +11,7 @@
 - `npm run editor` usa la configuración de Vite de `editor/vite.config.ts` en 127.0.0.1:5174. La aplicación React con Zustand dibuja el mapa en SVG y prueba el borrador en una instancia aislada de Phaser que comparte `src/gameConfig.ts` y las escenas reales.
 - `src/data/levelDefs/maps/<id>.json` contiene el inicio y los objetos editables de los niveles horizontales. El esquema Zod de `mapSchema.ts` valida el formato al importar, guardar y cargar el juego. Las reglas de jefes y tiempos permanecen en TypeScript. El minibús tiene su propio formato.
 - `editor/server.ts` admite solo los cuatro identificadores de mapa. Compara la revisión de disco antes de sustituir el archivo mediante renombrado local. El servidor de escritura solo se registra al ejecutar el editor. El juego de producción incluye los datos al compilar.
+- `editor/previewScene.ts` reutiliza `BootScene` y `LevelScene.buildWorld`. La vista se pausa al renderizar y reconstruye el mundo tras cada edición confirmada. El lienzo y el SVG comparten posición y dimensiones. `editor/draft.ts` aplica los mismos datos al lienzo y a la prueba jugable.
 - `tests/editor.spec.ts` monta el servicio con copias temporales. Ver [instrucciones de uso y sincronización](README.md).
 
 ## Presentación y acción compartida

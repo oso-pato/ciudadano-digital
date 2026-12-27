@@ -45,9 +45,25 @@ test('Editor local · editar, probar, guardar y recuperar sin perder cambios ext
   await page.goto(url+'editor.html');
   const stage = page.getByTestId('map');
   await expect(stage).toBeVisible({timeout:15000});
-  for (const id of [...mapIds,'derechos_reales']) {
+  for (const id of [...mapIds,'derechos_reales'] as const) {
     await page.getByLabel('Nivel').selectOption(id);
     await expect(page.getByText(id+'.json')).toBeVisible();
+    const canvas = page.getByTestId('game-view-canvas').locator('canvas');
+    await expect(canvas).toHaveAttribute('data-level', id, {timeout:15000});
+    await expect(canvas).toHaveJSProperty('width', 2800);
+    await expect(canvas).toHaveJSProperty('height', 540);
+    if (id === 'impuestos') {
+      await page.getByTitle('Ver mapa completo').click();
+      await expect.poll(async () => (await stage.boundingBox())!.width).toBeLessThan(1024);
+      expect(await canvas.boundingBox()).toEqual(await stage.boundingBox());
+      await page.getByRole('button', {name:/^\d+%$/}).click();
+      await expect.poll(async () => (await stage.boundingBox())!.width).toBe(2800);
+    }
+    if (id === 'transito') {
+      const rect = (await stage.boundingBox())!;
+      await page.mouse.click(rect.x+420,rect.y+327);
+      await expect(page.getByLabel('Y del suelo')).toHaveValue('492');
+    }
   }
   const box = (await stage.boundingBox())!;
   await page.getByRole('button',{name:'Plataforma',exact:true}).dragTo(stage,{targetPosition:{x:350,y:180}});

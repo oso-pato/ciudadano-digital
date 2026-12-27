@@ -11,7 +11,9 @@ const frames = {
 export function bounds({group,item}: Piece) {
   if ('patrolMinX' in item) return frames[item.kind];
   if ('periodMs' in item) return { w:item.plateWidth ?? 96,h:item.travel ?? 130 };
-  if (group === 'trafficLights') return {w:32,h:88};
+  if (group === 'trafficLights') return {w:46,h:212};
+  if ('launchVelocityY' in item) return {w:item.width ?? 72,h:item.height ?? 16};
+  if ('speed' in item) return {w:item.width,h:item.height ?? 14};
   if (group === 'spawn') return {w:44,h:46};
   if (group === 'tokens') return {w:26,h:26};
   return { w:('width' in item && item.width) || 52, h:('height' in item && item.height) || 22 };

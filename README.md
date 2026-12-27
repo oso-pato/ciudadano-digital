@@ -19,7 +19,7 @@ El editor funciona por separado. Puedes abrir el juego al mismo tiempo desde otr
 1. Elige un nivel del 1 al 4. El editor abre La Torre del Folio al inicio. El nivel 5 usa un sistema de carriles propio.
 2. Arrastra un objeto al lienzo o pulsa su ficha y luego el lugar donde quieres colocarlo. Mueve al jugador para cambiar el inicio.
 3. Selecciona un objeto para editar sus propiedades. Confirma los campos con Enter o al salir del campo. Arrastra la esquina de una plataforma o un peligro para ajustar su tamaño. Los dos puntos verdes de un funcionario delimitan su patrulla.
-4. Usa **Probar** para jugar el borrador con Phaser. El lienzo muestra símbolos y un fondo de referencia. La prueba usa las físicas, los efectos y el fondo del juego. Regresa con Esc.
+4. Usa **Probar** para jugar el borrador con Phaser. La vista **Juego** muestra el mundo de Phaser detenido en su estado inicial, con el fondo por pantallas. Desactívala para trabajar con símbolos. La prueba usa las físicas, los efectos y el fondo del juego. Regresa con Esc.
 5. Pulsa **Guardar** para escribir el JSON del nivel en disco. El borrador y el historial de deshacer viven en la pestaña hasta que cambias de mapa o la cierras. Si otro proceso modificó el archivo, exporta tu borrador con la flecha hacia abajo antes de recargar y comparar. La flecha hacia arriba importa un JSON como borrador.
 
 | Control | Acción |

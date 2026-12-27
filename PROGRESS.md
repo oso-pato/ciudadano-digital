@@ -645,3 +645,10 @@
 - **Cambios clave:** TASKS.md recoge E1–E5 con criterios de aceptación para ampliar el mapa, generar recorridos completos o parciales y guardar niveles independientes.
 - **Verificación:** Revisión del diff de Markdown.
 - **Notas para el siguiente agente:** Empezar por E1. Revisar los límites fijos en editor/Stage.tsx, editor/model.ts y src/data/levelDefs/mapSchema.ts. Preservar las ediciones locales de mapas.
+
+## Editor — Vista de juego (Codex/gpt-6)
+- **Tarea:** Compartir la construcción del mundo Phaser entre edición y juego, alinear el lienzo y comprobar los cuatro escenarios.
+- **Rama / Commit:** `main` (`[CODEX/gpt-6] fix(editor): mostrar el mundo de Phaser en el lienzo de edición`)
+- **Cambios clave:** `LevelScene.ts` (298 líneas) comparte la construcción del escenario. `editor/previewScene.ts` (47 líneas) reutiliza la carga de recursos y detiene la simulación. El SVG y el canvas comparten tamaño y desplazamiento.
+- **Verificación:** `npm run verify` en verde, 2/2 pruebas del editor. Además, 6/6 pruebas de smoke y revisión de capturas de los cuatro niveles.
+- **Notas para el siguiente agente:** El panorama reúne cámaras contiguas. El paralaje puede cambiar en las uniones. Probar reproduce el movimiento real.

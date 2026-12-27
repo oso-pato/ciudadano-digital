@@ -39,10 +39,11 @@ main { display:grid; grid-template-rows:50px minmax(0,1fr) 106px; min-height:0 }
 .tools {padding:0 14px;gap:4px;border-bottom:1px solid var(--line)}
 .tools button {padding:7px;font-size:12px}
 .area { position:relative; overflow:auto; display:flex; background:radial-gradient(#252831 1px,transparent 1px) 0 0/16px 16px; scrollbar-color:#515970 #171921; scrollbar-width:thin; user-select:none }
-.game-view-layer { position:sticky; left:0; top:0; flex:none; width:0; height:0; pointer-events:none; z-index:0; overflow:visible }
-.game-view-layer canvas { display:block; image-rendering:pixelated }
-.area>svg { position:relative; z-index:1; flex:none; margin:auto; touch-action:none; box-shadow:0 0 0 1px #414558 }
-.area>svg.overlay-stage { box-shadow:none }
+.map-surface { position:relative; flex:none; margin:auto }
+.game-view-layer { position:absolute; inset:0; pointer-events:none }
+.game-view-layer canvas { display:block; width:100%!important; height:100%!important }
+.map-surface>svg { position:relative; display:block; touch-action:none; box-shadow:0 0 0 1px #414558 }
+.map-surface>svg.overlay-stage { box-shadow:none }
 .overview {padding:13px 18px; border-top:1px solid var(--line)}
 .row { color:var(--dim); font-size:11px; margin-bottom:9px }
 .overview>svg { width:100%; height:54px; background:#10131b;cursor:crosshair }

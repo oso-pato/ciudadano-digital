@@ -58,8 +58,8 @@ export class LevelScene extends Phaser.Scene {
   private enemyShots!: Phaser.Physics.Arcade.Group;
   private collectibles!: Phaser.Physics.Arcade.Group;
 
-  constructor() {
-    super({ key: 'LevelScene' });
+  constructor(key = 'LevelScene') {
+    super({ key });
   }
 
   public init(data?: LevelSceneData): void {
@@ -82,7 +82,8 @@ export class LevelScene extends Phaser.Scene {
     this.hazardFx = undefined;
   }
 
-  public create(): void {
+  protected buildWorld(level: LevelDefinition): void {
+    this.levelDef = level;
     this.cameras.main.setBackgroundColor(this.levelDef.backgroundColor);
     this.physics.world.setBounds(0, 0, this.levelDef.worldWidth, this.levelDef.worldHeight);
     this.cameras.main.setBounds(0, 0, this.levelDef.worldWidth, this.levelDef.worldHeight);
@@ -105,9 +106,6 @@ export class LevelScene extends Phaser.Scene {
     this.minionsGroup = this.physics.add.group();
 
     this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
-    const tutorialDef = TUTORIALS[this.levelDef.id];
-    this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
     this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
@@ -115,6 +113,15 @@ export class LevelScene extends Phaser.Scene {
 
     this.spawnMinions();
     this.boss = this.createBoss();
+    this.hazardFx?.update(0);
+    this.trafficLights?.update(0);
+  }
+
+  public create(): void {
+    this.buildWorld(this.levelDef);
+    const tutorialDef = TUTORIALS[this.levelDef.id];
+    this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.copy = new CarbonCopy(this, this.levelDef, this.player, this.boss, this.enemyShots);
     this.setupCollisions();
     bindLevelHotkeys(this.getFlowContext());
