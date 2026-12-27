@@ -638,3 +638,10 @@
   - `tests/editor.spec.ts` (90 líneas) verifica edición, prueba del borrador, persistencia y conflictos con copias temporales.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde con TypeScript, Vite y 17/17 pruebas. La comparación profunda de LEVELS con 120ceb6 confirmó que se conservan los cinco niveles.
 - **Notas para el siguiente agente:** Ejecutar `npm run editor` y consultar README.md. El minibús requiere un diseño por carriles. El esquema no comprueba si cada salto es alcanzable.
+
+## Editor de escenarios — Plan de generación y ampliación (Codex/gpt-6)
+- **Tarea:** Asignar a Antigravity / Gemini la generación y extensión de niveles.
+- **Rama / Commit:** `main` (`[CODEX/gpt-6] docs(editor): asignar a Gemini la generación y ampliación de niveles`)
+- **Cambios clave:** TASKS.md recoge E1–E5 con criterios de aceptación para ampliar el mapa, generar recorridos completos o parciales y guardar niveles independientes.
+- **Verificación:** Revisión del diff de Markdown.
+- **Notas para el siguiente agente:** Empezar por E1. Revisar los límites fijos en editor/Stage.tsx, editor/model.ts y src/data/levelDefs/mapSchema.ts. Preservar las ediciones locales de mapas.

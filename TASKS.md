@@ -9,6 +9,16 @@
 - [x] [REVIEW] [CODEX/gpt-6] Integrar arte de Nano Banana mediante Gemini Neon en el menú y los cinco escenarios. Animar al Ciudadano, funcionarios y jefes. Incorporar la copia al carbón como regla de puzle y respuesta a los ataques de los jefes, con pruebas de reinicio y uso táctil. El laberinto completo queda para la segunda etapa.
 - [x] [AG/Gemini-4-Neon] Reemplazar los fondos estáticos con imágenes IA (`panoramas.jpg`, `portada.jpg`, `avenida.jpg`) por fondos procedurales multicapa con efectos de ambiente inspirados en **Braid** y **Super Meat Boy** (`BackgroundThemes.ts`, `BackgroundAtmosphereFX.ts`, `EnvironmentFactory.ts`, `MenuScene.ts` y `MinibusRoadBuilder.ts`), horneados a textura para rendimiento estable y verificados con `npm run verify` (60/60 E2E).
 
+## Editor · Generar y extender niveles (Antigravity / Gemini)
+
+Prioridad de Gemini para los niveles horizontales 1–4. Implementar en orden, una tarea por commit. Usar copias temporales en Playwright y ejecutar `npm run verify` en cada entrega.
+
+- [ ] [AG] **E1 · Ancho variable y arena final.** Admitir `worldWidth` en el JSON con 2800 px por defecto para mapas antiguos. Compartir límites entre esquema, arrastre, patrullas, lienzo, minimapa, vista previa y juego. Desplazar juntos la arena, el disparador, el jefe y los elementos ligados al combate. Probar un mapa antiguo y otro de 4200 px con reinicio y acceso al jefe.
+- [ ] [AG] **E2 · Extender a mano.** Añadir «Extender nivel» con longitud en píxeles y vista previa de la inserción antes de la arena. Conservar el inicio y el recorrido previo, trasladar el tramo final con sus objetos y permitir editar el espacio añadido. Probar dos ampliaciones seguidas, deshacer cada una en un paso, guardar y reabrir.
+- [ ] [AG] **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
+- [ ] [AG] **E4 · Generar solo la extensión.** Ofrecer «Generar tramo» en el diálogo de E2. Enlazar ambos extremos sin alterar el recorrido anterior. Permitir regenerar, probar, aceptar o cancelar. Comprobar que cancelar conserva el borrador, aceptar se deshace en un paso y el disco solo cambia al guardar.
+- [ ] [AG] **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
+
 ## Fase 0: Esqueleto Base
 - [x] Inicializar proyecto Vite + TypeScript + Phaser 3
 - [x] Crear `GAME_DESIGN.md`, `ARCHITECTURE.md`, `AGENT_LOOP.md`
