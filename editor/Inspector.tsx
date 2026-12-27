@@ -14,11 +14,12 @@ const fields: Record<string, string> = {
 };
 
 export function Inspector({
-  piece, onDuplicate, onExtend
+  piece, onDuplicate, onExtend, onGenerate
 }: {
   piece?: Piece;
   onDuplicate: (piece: Piece) => void;
   onExtend: () => void;
+  onGenerate: () => void;
 }) {
   const { map, id, saved } = useEditor();
   if (!map) return null;
@@ -54,6 +55,9 @@ export function Inspector({
       </div>
       <div className="actions">
         <button onClick={onExtend}>Extender nivel</button>
+      </div>
+      <div className="actions">
+        <button onClick={onGenerate}>Generar recorrido</button>
       </div>
       <div className="hint"><MousePointer2/><p>Selecciona un objeto del mapa para editar sus propiedades.</p></div>
     </div>;

@@ -30,7 +30,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 - [x] [REVIEW] [GROK/grok-4.7] **E1 · Ancho variable y arena final.** Admitir `worldWidth` en el JSON con 2800 px por defecto para mapas antiguos. Compartir límites entre esquema, arrastre, patrullas, lienzo, minimapa, vista previa y juego. Desplazar juntos la arena, el disparador, el jefe y los elementos ligados al combate. Probar un mapa antiguo y otro de 4200 px con reinicio y acceso al jefe.
 - [x] [REVIEW] [GROK/grok-4.7] **E2 · Extender a mano.** Añadir «Extender nivel» con longitud en píxeles y vista previa de la inserción antes de la arena. Conservar el inicio y el recorrido previo, trasladar el tramo final con sus objetos y permitir editar el espacio añadido. Probar dos ampliaciones seguidas, deshacer cada una en un paso, guardar y reabrir.
-- [ ] [GROK] **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
+- [x] [REVIEW] [GROK/grok-4.7] **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
 - [ ] [GROK] **E4 · Generar solo la extensión.** Ofrecer «Generar tramo» en el diálogo de E2. Enlazar ambos extremos sin alterar el recorrido anterior. Permitir regenerar, probar, aceptar o cancelar. Comprobar que cancelar conserva el borrador, aceptar se deshace en un paso y el disco solo cambia al guardar.
 - [ ] [GROK] **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
 
@@ -138,6 +138,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Editor) Tras generar un recorrido, mostrar en el inspector la semilla, la dificultad y la longitud usadas para poder repetir el mismo borrador.
+- [PROPUESTA][GROK/grok-4.7] (Editor) En «Generar recorrido», previsualizar en el lienzo los huecos y el acceso al jefe antes de aceptar el borrador.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Tras «Extender nivel», ofrecer rellenar el hueco con un suelo a la altura del último tramo para que el acceso a la arena no dependa de colocar plataformas a mano.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Mostrar en el inspector la X de corte de la arena antes de abrir el diálogo de extensión.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Al ampliar el ancho, ofrecer extender el último suelo hasta la arena desplazada para que el hueco no dependa de colocar plataformas a mano.

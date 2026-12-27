@@ -680,3 +680,14 @@
   - `tests/editor-extend.spec.ts` cubre dos ampliaciones de 400 px, un deshacer por paso, edición del hueco, guardado y reapertura.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests de los últimos cambios). Además, 5/5 pruebas de `editor.spec.ts`, `editor-world.spec.ts` y `editor-extend.spec.ts`.
 - **Notas para el siguiente agente:** E3 puede generar el recorrido sobre este mismo corte previo a la arena. El hueco insertado queda vacío hasta que se edita.
+
+## Editor — E3 Generar un recorrido (Grok / grok-4.7)
+- **Tarea:** **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): generar un recorrido reproducible desde la plantilla`)
+- **Cambios clave:**
+  - `editor/generate.ts` (154 líneas) crea el borrador con longitud, dificultad y semilla; conserva inicio y arena de la plantilla y coloca plataformas, fichas, patrullas y peligros del escenario.
+  - `editor/physics.ts` y `editor/routeCheck.ts` comprueban salto/dash y dejan libres la salida y el acceso al jefe.
+  - El diálogo «Generar recorrido» valida rangos, restaura valores iniciales, deshace en un paso y no escribe disco hasta guardar.
+  - `tests/editor-generate.spec.ts` cubre varias semillas, igualdad con los mismos parámetros, persistencia y un recorrido jugable en Phaser.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 2/2 pruebas de `editor-generate.spec.ts`.
+- **Notas para el siguiente agente:** E4 puede reutilizar este generador para rellenar solo el hueco de «Extender nivel».

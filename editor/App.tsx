@@ -3,12 +3,15 @@ import { createRoot } from 'react-dom/client';
 import { Blocks, Check, Download, Layers, Play, Redo2, Save, Search, SlidersHorizontal, Sparkles, Undo2, Upload, X } from 'lucide-react';
 import { LEVELS } from '../src/data/levels';
 import { mapSchema, mapIds, type MapId } from '../src/data/levelDefs/mapSchema';
+import { DEFAULT_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
 import { Icon } from './Art';
 import { ExtendDialog } from './ExtendDialog';
+import { GenerateDialog } from './GenerateDialog';
 import { Inspector } from './Inspector';
 import { SpritesModal } from './SpritesModal';
 import { Stage } from './Stage';
 import { DEFAULT_EXTEND_PX, arenaCutX, extendMap, parseExtendPx, restoreSavedExtent } from './extend';
+import { DEFAULT_DIFFICULTY, DEFAULT_SEED, generateMap, parseGenerateParams, type GenerateParams } from './generate';
 import { change, dirty, insert, library, mapWidth, move, openMap, pieces, replace, save, step, title, top, update, useEditor, validate, type Piece } from './model';
 import './style.css';
 
@@ -25,6 +28,10 @@ function App() {
   const [spriteVersion, setSpriteVersion] = useState(0);
   const [extendOpen, setExtendOpen] = useState(false);
   const [extendPx, setExtendPx] = useState(DEFAULT_EXTEND_PX);
+  const [generateOpen, setGenerateOpen] = useState(false);
+  const [generateParams, setGenerateParams] = useState<GenerateParams>({
+    length: DEFAULT_WORLD_WIDTH, difficulty: DEFAULT_DIFFICULTY, seed: DEFAULT_SEED
+  });
   const active = map && pieces(map).find(p => p.key === selected);
   const unsaved = dirty(state);
   const cutX = map ? arenaCutX(id, map) : 0;
@@ -34,9 +41,10 @@ function App() {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         if (extendOpen) { setExtendOpen(false); return; }
+        if (generateOpen) { setGenerateOpen(false); return; }
         setPreview(''); setTool(undefined); update({ selected: '' }); return;
       }
-      if (preview || busy || !map || extendOpen) return;
+      if (preview || busy || !map || extendOpen || generateOpen) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
       if (mod && k === 's') {
@@ -92,6 +100,17 @@ function App() {
     change(extendMap(map, parsed, cutX), '');
     setExtendOpen(false);
   }
+  function applyGenerate(params: GenerateParams) {
+    if (!map) return;
+    const parsed = parseGenerateParams(params);
+    if (typeof parsed === 'string') { update({ error: parsed }); return; }
+    try {
+      change(generateMap(id, map, parsed), '');
+      setGenerateOpen(false);
+    } catch (err) {
+      update({ error: err instanceof Error ? err.message : 'No se pudo generar el recorrido.' });
+    }
+  }
   return <>
     <header>
       <span className="brand"><Layers/>Ciudadano Digital</span>
@@ -130,7 +149,12 @@ function App() {
       </aside>
       {map ? <Stage key={id} tool={tool} clear={() => setTool(undefined)} spriteVersion={spriteVersion} extendPreview={previewPx}/> : <main/>}
       <aside className="right"><h3><SlidersHorizontal/>Propiedades</h3>
-        <Inspector piece={active} onDuplicate={duplicate} onExtend={() => { setExtendPx(DEFAULT_EXTEND_PX); setExtendOpen(true); }}/>
+        <Inspector piece={active} onDuplicate={duplicate}
+          onExtend={() => { setExtendPx(DEFAULT_EXTEND_PX); setExtendOpen(true); }}
+          onGenerate={() => {
+            setGenerateParams({ length: mapWidth(map), difficulty: DEFAULT_DIFFICULTY, seed: DEFAULT_SEED });
+            setGenerateOpen(true);
+          }}/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
           <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(id, saved)), '')}>
             Restaurar extensión original
@@ -146,6 +170,8 @@ function App() {
     {spritesOpen && <SpritesModal onClose={() => setSpritesOpen(false)} onSpritesChanged={() => setSpriteVersion(v => v + 1)}/>}
     {extendOpen && map && <ExtendDialog map={map} length={extendPx} cutX={cutX}
       onLength={setExtendPx} onCancel={() => setExtendOpen(false)} onApply={applyExtend}/>}
+    {generateOpen && map && <GenerateDialog params={generateParams} onParams={setGenerateParams}
+      onCancel={() => setGenerateOpen(false)} onApply={applyGenerate}/>}
     {preview && <div className="preview"><button onClick={() => setPreview('')}><X/>Volver al editor · Esc</button>
       <iframe title="Vista jugable" name={preview} src="/editor.html?play"/></div>}
   </>;
