@@ -32,6 +32,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [REVIEW] [GROK/grok-4.7] **E2 · Extender a mano.** Añadir «Extender nivel» con longitud en píxeles y vista previa de la inserción antes de la arena. Conservar el inicio y el recorrido previo, trasladar el tramo final con sus objetos y permitir editar el espacio añadido. Probar dos ampliaciones seguidas, deshacer cada una en un paso, guardar y reabrir.
 - [x] [REVIEW] [GROK/grok-4.7] **E3 · Generar un recorrido.** Crear un borrador desde una plantilla de nivel con longitud, dificultad y semilla reproducible. Combinar tramos con plataformas, fichas, patrullas y peligros del escenario. Comprobar una ruta viable según las físicas de salto y dash y dejar libres la salida y el acceso al jefe. Probar varias semillas, igualdad con los mismos parámetros y un recorrido jugable en Phaser.
 - [x] [REVIEW] [GROK/grok-4.7] **E4 · Generar solo la extensión.** Ofrecer «Generar tramo» en el diálogo de E2. Enlazar ambos extremos sin alterar el recorrido anterior. Permitir regenerar, probar, aceptar o cancelar. Comprobar que cancelar conserva el borrador, aceptar se deshace en un paso y el disco solo cambia al guardar.
+- [x] [REVIEW] [GROK/grok-4.7] **Auditoría E2–E4.** Restaurar la extensión y el ancho original retira el tramo insertado, recoloca la arena y deja un mapa válido. Cubierto en los cuatro escenarios y en el editor.
 - [ ] [GROK] **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
 
 - [ ] [GROK] **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
@@ -138,6 +139,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Editor) Al abrir «Extender nivel» o «Generar recorrido», enfocar el primer campo y mantener el tabulador dentro del diálogo.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Tras generar un recorrido más ancho que la plantilla, hacer que restaurar recupere el mapa guardado en lugar de solo recortar el ancho.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Tras aceptar un tramo generado, mostrar en el inspector la semilla y la dificultad usadas para poder regenerar el mismo hueco.
 - [PROPUESTA][GROK/grok-4.7] (Editor) En la vista previa de «Generar tramo», marcar en el lienzo los huecos de salto antes de aceptar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Tras generar un recorrido, mostrar en el inspector la semilla, la dificultad y la longitud usadas para poder repetir el mismo borrador.

@@ -1,10 +1,10 @@
 import { test, expect, type Frame, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { localMaps } from '../editor/server';
-import { arenaCutX } from '../editor/extend';
+import { arenaCutX, restoreSavedExtent } from '../editor/extend';
 import { generateStretch } from '../editor/generateStretch';
 import { checkRoute } from '../editor/routeCheck';
 import { mapIds, mapSchema, type LevelMap } from '../src/data/levelDefs/mapSchema';
@@ -113,6 +113,7 @@ test('Generar tramo · semillas, extremos y recorrido previo', async () => {
       expect(map.worldWidth).toBe(DEFAULT_WORLD_WIDTH + 400);
       expectPreserved(template, map, cutX, 400);
       expect(map.platforms.length).toBeGreaterThan(template.platforms.length);
+      expect(restoreSavedExtent(map, template, cutX)).toEqual(template);
     }
     expect(JSON.stringify(maps[0])).not.toEqual(JSON.stringify(maps[1]));
   }
@@ -200,5 +201,45 @@ test('Editor · generar tramo, cancelar, aceptar, deshacer y guardar', async ({ 
   await expect.poll(() => frame.evaluate(() => window.__GAME_DEBUG__?.levelId), { timeout: 15000 }).toBe('impuestos');
   await reachBoss(page, frame, 2360);
   expect((await frame.evaluate(() => window.__GAME_DEBUG__ as GameDebugState)).playerX).toBeGreaterThan(2200);
+  expect(errors).toEqual([]);
+});
+
+test('Editor · restaurar extensión y ancho tras generar el tramo', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('pageerror', err => errors.push(err.message));
+
+  const path = join(folder, 'impuestos.json');
+  const sourceText = await readFile('src/data/levelDefs/maps/impuestos.json', 'utf8');
+  await writeFile(path, sourceText);
+  const original = mapSchema.parse(JSON.parse(sourceText));
+
+  await openImpuestos(page);
+  await page.getByRole('button', { name: 'Extender nivel' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Extender nivel' });
+  await dialog.getByRole('button', { name: 'Generar tramo' }).click();
+  await dialog.getByRole('button', { name: 'Aceptar' }).click();
+  await expect(page.getByText('3200 × 540 px')).toBeVisible();
+  await expect(page.getByTestId('map').locator('[data-key^="platforms"]')).not.toHaveCount(original.platforms.length);
+
+  await page.getByRole('button', { name: 'Restaurar extensión original' }).click();
+  await expect(page.getByText('2800 × 540 px')).toBeVisible();
+  await expect(page.getByTestId('map').locator('[data-key^="platforms"]')).toHaveCount(original.platforms.length);
+  await expect(page.getByTestId('map').locator('[data-key^="tokens"]')).toHaveCount(original.tokens.length);
+  await expect(page.getByTestId('game-view-canvas').locator('canvas')).toHaveJSProperty('width', 2800, { timeout: 15000 });
+
+  await page.getByRole('button', { name: 'Extender nivel' }).click();
+  await dialog.getByRole('button', { name: 'Extender', exact: true }).click();
+  await expect(page.getByText('3200 × 540 px')).toBeVisible();
+  await page.getByRole('button', { name: 'Restaurar ancho original' }).click();
+  await expect(page.getByText('2800 × 540 px')).toBeVisible();
+  await expect(page.getByTestId('map').locator('[data-key^="platforms"]')).toHaveCount(original.platforms.length);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Probar' }).click();
+  await expect(page.locator('iframe')).toBeVisible();
+  await expect.poll(() => page.frames()[1]?.evaluate(() => window.__GAME_DEBUG__?.levelId), { timeout: 15000 })
+    .toBe('impuestos');
   expect(errors).toEqual([]);
 });

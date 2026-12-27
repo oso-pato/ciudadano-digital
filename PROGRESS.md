@@ -701,3 +701,13 @@
   - `tests/editor-stretch.spec.ts` cubre varias semillas, conservación del recorrido previo, cancelar, regenerar, probar, un deshacer, guardado y acceso al jefe.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests de los últimos cambios). Además, 5/5 pruebas de `editor-stretch.spec.ts`, `editor-extend.spec.ts` y `editor-generate.spec.ts`.
 - **Notas para el siguiente agente:** E5 puede guardar el mapa extendido o generado como un nivel nuevo sin tocar los cuatro originales.
+
+## Editor — Auditoría E2–E4 (Grok / grok-4.7)
+- **Tarea:** Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] fix(editor): restaurar la extensión sin dejar el tramo generado`)
+- **Cambios clave:**
+  - La auditoría de E2–E4 encontró que «Restaurar extensión original» dejaba plataformas y fichas del tramo generado dentro de la arena, y que «Restaurar ancho original» recortaba el ancho sin recolocar los objetos desplazados.
+  - `editor/extend.ts` (103 líneas) retira el hueco insertado antes de devolver el tramo final y distingue una extensión real de un cambio de `worldWidth`.
+  - El inspector usa esa restauración cuando el tramo final se desplazó. `tests/editor-stretch.spec.ts` cubre los cuatro mapas, el botón de extensión y el de ancho.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 8/8 pruebas de `editor-world.spec.ts`, `editor-extend.spec.ts`, `editor-generate.spec.ts` y `editor-stretch.spec.ts`.
+- **Notas para el siguiente agente:** E5 puede guardar el mapa restaurado o extendido como un nivel nuevo. Queda pendiente el foco inicial de los diálogos.

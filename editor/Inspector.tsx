@@ -2,6 +2,7 @@ import { Copy, MousePointer2, Trash2 } from 'lucide-react';
 import { LEVELS } from '../src/data/levels';
 import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
 import { Icon } from './Art';
+import { arenaCutX, restoreSavedExtent, wasExtended } from './extend';
 import { change, mapWidth, move, replace, title, top, update, useEditor, type Piece } from './model';
 
 const fields: Record<string, string> = {
@@ -51,7 +52,13 @@ export function Inspector({
       </label>
       <p>Rango {MIN_WORLD_WIDTH}–{MAX_WORLD_WIDTH} px. El valor inicial es {DEFAULT_WORLD_WIDTH} px.</p>
       <div className="actions">
-        <button disabled={width === original} onClick={() => setWidth(original)}>Restaurar ancho original</button>
+        <button disabled={width === original} onClick={() => {
+          if (saved && wasExtended(map, saved, arenaCutX(id, saved))) {
+            change(restoreSavedExtent(map, saved, arenaCutX(id, saved)));
+            return;
+          }
+          setWidth(original);
+        }}>Restaurar ancho original</button>
       </div>
       <div className="actions">
         <button onClick={onExtend}>Extender nivel</button>

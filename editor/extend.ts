@@ -61,8 +61,43 @@ export function extendMap(map: LevelMap, extraPx: number, cutX: number): LevelMa
   return shiftMap(map, cutX, extraPx, mapWidth(map) + extraPx);
 }
 
+function keepOutsideGap<T extends MapItem>(list: T[] | undefined, gapStart: number, gapEnd: number): T[] | undefined {
+  return list?.filter((item) => item.x < gapStart || item.x >= gapEnd);
+}
+
+function dropInsertedGap(map: LevelMap, gapStart: number, gapEnd: number): LevelMap {
+  return {
+    ...map,
+    platforms: keepOutsideGap(map.platforms, gapStart, gapEnd)!,
+    tokens: keepOutsideGap(map.tokens, gapStart, gapEnd)!,
+    hazards: keepOutsideGap(map.hazards, gapStart, gapEnd)!,
+    minions: keepOutsideGap(map.minions, gapStart, gapEnd)!,
+    stampPresses: keepOutsideGap(map.stampPresses, gapStart, gapEnd),
+    boostPads: keepOutsideGap(map.boostPads, gapStart, gapEnd),
+    trafficLights: keepOutsideGap(map.trafficLights, gapStart, gapEnd),
+    conveyors: keepOutsideGap(map.conveyors, gapStart, gapEnd)
+  };
+}
+
+export function wasExtended(map: LevelMap, saved: LevelMap, savedCutX: number): boolean {
+  const extra = mapWidth(map) - mapWidth(saved);
+  if (extra <= 0) return false;
+  const finals = saved.platforms.filter((platform) => platform.x >= savedCutX);
+  return finals.length > 0 && finals.every((platform) =>
+    map.platforms.some((candidate) =>
+      candidate.x === platform.x + extra
+      && candidate.y === platform.y
+      && candidate.width === platform.width
+      && candidate.height === platform.height
+    )
+  );
+}
+
 export function restoreSavedExtent(map: LevelMap, saved: LevelMap, savedCutX: number): LevelMap {
   const extra = mapWidth(map) - mapWidth(saved);
   if (extra <= 0) return { ...map, worldWidth: mapWidth(saved) };
-  return shiftMap(map, savedCutX + extra, -extra, mapWidth(saved));
+  const source = wasExtended(map, saved, savedCutX)
+    ? dropInsertedGap(map, savedCutX, savedCutX + extra)
+    : map;
+  return shiftMap(source, savedCutX + extra, -extra, mapWidth(saved));
 }
