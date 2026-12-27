@@ -670,3 +670,16 @@
   - `src/assets/EnvironmentFactory.ts` (228 líneas): capas lejano/medio/cercano convertidas a `tileSprite` continuo (`addSeamlessParallax`) con limpieza en `SHUTDOWN` y cierre derecho del horizonte alineado al izquierdo (`y=318`) para soportar cualquier ancho de mundo sin cortes.
 - **Verificación:** `npm run sprites:export` exportó **244 PNG individuales** sin errores. `npm run verify` en verde (`tsc --noEmit`, `vite build`, `2/2` tests E2E de `tests/editor.spec.ts` sin `console.error` ni `pageerror`).
 - **Notas para el siguiente agente:** Continuar con **A2 · Ciudadano y funcionarios** y **A3 · Jefes y escenarios** en `agent/ag/arte-editor`. Al añadir o editar sprites/texturas procedurales, ejecutar `npm run build && npm run sprites:export` para mantener sincronizada `sprites_finales/`.
+
+## Dirección Visual — Auditoría de anclajes A2 y contraste de escenarios A3 (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** Completar **A2 · Ciudadano y funcionarios** y **A3 · Jefes y escenarios** en `agent/ag/arte-editor`.
+- **Rama / Commit:** `agent/ag/arte-editor` (`[AG/Gemini-Helium-Medium] feat(arte): auditar anclajes de atlas A2 y reforzar contraste de trampas/escenarios A3`)
+- **Cambios clave:**
+  - **Auditoría A2 por píxel:** `funcionarios.png` (16/16) y `player_sheet.png` (39/39) presentan `bottomGap=0`. `funcionarios.png` mantiene `cx` exacto por tipo (`inspector` 20.5, `cajero` 22.5, `archivador` 16.5, `tramoyista` 25.5). `player_actions.png` (12/12) se centra en `cx=25.0..25.5`, alineado a `PLAYER_ANCHOR_X=26`. `player_sheet.png` mantiene `idle/walk` en `cx=23.5..25.5` (y `run` `f25..f32` en `19.5..22.5` por inclinación hacia adelante; no se alteró el PNG original para no afectar al Nivel 5).
+  - **Auditoría A3 por píxel:** `jefes.png` (16/16) tiene `bottomGap=0` y `cx` constante por jefe (`boss_taxes` 52.0, `boss_registry` 47.5, `boss_traffic_radar` 46.0, `boss_customs_holder` 52.0).
+  - `src/assets/TrapTextures.ts` (164 líneas): mayor contraste en las franjas azules, borde oscuro en la base amarilla y contorno de riel en `stamp_press_frame`.
+  - `src/assets/TransitTextures.ts` (159 líneas): borde ámbar reforzado y bisel en los tres zócalos de `traffic_light_housing` para distinguir luces apagadas sobre fondos oscuros.
+  - `src/assets/CustomsTextures.ts` (117 líneas): chevrones cian más luminosos (`0x5eead4`) y borde ámbar reforzado en `conveyor_belt`.
+  - Regenerada `sprites_finales/` (244 PNG individuales) con las texturas actualizadas.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, `11/11` tests E2E de `nivel1-onboarding`, `nivel1-polish`, `nivel3-transito` y `nivel4-aduana` sin `console.error` ni `pageerror`). `npm run sprites:export` regeneró los 244 PNG individuales.
+- **Notas para el siguiente agente:** Las cuatro tareas visuales asignadas (`A1`–`A4`) están cerradas en `[x] [REVIEW]` en `agent/ag/arte-editor`. Listo para revisión e integración hacia `main`.
