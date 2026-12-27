@@ -659,3 +659,14 @@
 - **Cambios clave:** A1–A4 para Gemini, E1–E10 para Grok. El script local comprueba la rama, el árbol de trabajo y la entrega de un commit por vuelta. COLLABORATION.md explica inicio, consulta y parada.
 - **Verificación:** `npm run verify` completado sin pruebas seleccionadas por el cambio de scripts y documentación. Bash validó la sintaxis y el script rechazó su ejecución en main.
 - **Notas para el siguiente agente:** Revisar cada rama antes de incorporar entregas. Grok mantiene la cola con un inventario de opciones fijas.
+
+## Editor y Dirección Visual — Sprites finales individuales, A4 y A1 (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** Separar todos los sprites finales del videojuego (siempre un archivo PNG por sprite) en una carpeta dedicada y avanzar tareas asignadas `[AG]` (**A4 · Biblioteca visual** y **A1 · Fondos**).
+- **Rama / Commit:** `agent/ag/arte-editor` (`[AG/Gemini-Helium-Medium] feat(sprites,editor,fondos): exportar 244 sprites individuales, corregir biblioteca visual y paralaje continuo`)
+- **Cambios clave:**
+  - `scripts/export-final-sprites.mjs` + `package.json` (`npm run sprites:export`): exportador reproducible con Playwright y Vite que genera `sprites_finales/` con **244 PNG individuales** (1 archivo por sprite, sin hojas empaquetadas ni UUID internos de texto), organizados en `ciudadano/` (56), `funcionarios/` (19), `jefe1_gargola/` (32), `jefe2_sello/` (31), `jefes_atlas/` (16), `minibus/` (33) y `procedurales/` (57), además de `manifest.json` y `README.md`. Al vivir en la raíz no engorda `dist/`.
+  - `editor/spriteMeta.ts` (204 líneas): añadido `player_actions.png` (`672×52`) que faltaba respecto a `BootScene.ts` y corregidas dimensiones reales (`jefes.png` `416×432`, `boss_registry.png` `96×108`, `minion_inspector.png` `42×46`, `minion_cajero.png` `46×46`, `minion_tramoyista.png` `52×46`).
+  - `editor/style.css` (115 líneas): `object-fit: contain` en miniaturas `.thumb img` y eliminado `min-width/min-height: 64px` en `.preview-box img` para evitar deformación/recorte en hojas anchas.
+  - `src/assets/EnvironmentFactory.ts` (228 líneas): capas lejano/medio/cercano convertidas a `tileSprite` continuo (`addSeamlessParallax`) con limpieza en `SHUTDOWN` y cierre derecho del horizonte alineado al izquierdo (`y=318`) para soportar cualquier ancho de mundo sin cortes.
+- **Verificación:** `npm run sprites:export` exportó **244 PNG individuales** sin errores. `npm run verify` en verde (`tsc --noEmit`, `vite build`, `2/2` tests E2E de `tests/editor.spec.ts` sin `console.error` ni `pageerror`).
+- **Notas para el siguiente agente:** Continuar con **A2 · Ciudadano y funcionarios** y **A3 · Jefes y escenarios** en `agent/ag/arte-editor`. Al añadir o editar sprites/texturas procedurales, ejecutar `npm run build && npm run sprites:export` para mantener sincronizada `sprites_finales/`.

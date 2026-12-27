@@ -19,10 +19,10 @@
 
 Trabajar en `agent/ag/arte-editor`, puerto 4173. Conservar las claves de textura, anclas, hitboxes y contratos del editor. Entregar capturas comparables del editor y del juego a 960×540 y 640×360. Coordinar cualquier cambio de formato con Grok.
 
-- [ ] [AG] **A1 · Fondos.** Revisar los cuatro panoramas, continuidad de capas y paralaje en vistas anchas. Corregir repeticiones y cortes. Diferenciar instituciones y separar la silueta de cada peligro del fondo.
+- [x] [REVIEW] [AG/Gemini-Helium-Medium] **A1 · Fondos.** Revisar los cuatro panoramas, continuidad de capas y paralaje en vistas anchas. Corregir repeticiones y cortes. Diferenciar instituciones y separar la silueta de cada peligro del fondo. *(Convertidas las capas lejano/medio/cercano de `EnvironmentFactory.ts` a `tileSprite` sin cortes para cualquier ancho de mundo y alineado el cierre derecho del horizonte andino.)*
 - [ ] [AG] **A2 · Ciudadano y funcionarios.** Pulir siluetas, transparencias y poses de reposo, carrera, salto y ataque. Verificar cada cuadro en el atlas y en Phaser sin saltos de ancla.
 - [ ] [AG] **A3 · Jefes y escenarios.** Mejorar sprites, anticipación de ataques y contraste de estanterías, prensas, semáforos y cintas. Validar lectura de cada fase sin HUD.
-- [ ] [AG] **A4 · Biblioteca visual.** Revisar miniaturas e imágenes del gestor frente a las texturas que carga BootScene. Verificar importación, restauración y ausencia de recortes. Proponer la siguiente mejora a partir de capturas.
+- [x] [REVIEW] [AG/Gemini-Helium-Medium] **A4 · Biblioteca visual.** Revisar miniaturas e imágenes del gestor frente a las texturas que carga BootScene. Verificar importación, restauración y ausencia de recortes. Proponer la siguiente mejora a partir de capturas. *(Corregidas dimensiones reales en `editor/spriteMeta.ts`, añadido `player_actions.png`, `object-fit: contain` sin recorte en `editor/style.css` y exportador `npm run sprites:export` con 244 PNG individuales en `sprites_finales/`.)*
 
 ### Grok · Editor, generación y parámetros
 
