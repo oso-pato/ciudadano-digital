@@ -1,0 +1,207 @@
+{
+  "spawnX": 90,
+  "spawnY": 420,
+  "platforms": [
+    {
+      "x": 450,
+      "y": 516,
+      "width": 900,
+      "height": 48
+    },
+    {
+      "x": 1400,
+      "y": 516,
+      "width": 820,
+      "height": 48
+    },
+    {
+      "x": 2350,
+      "y": 516,
+      "width": 900,
+      "height": 48
+    },
+    {
+      "x": 340,
+      "y": 410,
+      "width": 160,
+      "height": 22
+    },
+    {
+      "x": 580,
+      "y": 345,
+      "width": 155,
+      "height": 20,
+      "label": "PLAZO POR VENCER",
+      "labelOffsetY": -22,
+      "temporary": true
+    },
+    {
+      "x": 890,
+      "y": 405,
+      "width": 150,
+      "height": 22
+    },
+    {
+      "x": 1180,
+      "y": 355,
+      "width": 165,
+      "height": 20,
+      "label": "PLAZO POR VENCER",
+      "labelOffsetY": -22,
+      "temporary": true
+    },
+    {
+      "x": 1480,
+      "y": 315,
+      "width": 170,
+      "height": 22
+    },
+    {
+      "x": 1745,
+      "y": 390,
+      "width": 155,
+      "height": 20,
+      "label": "PLAZO POR VENCER",
+      "labelOffsetY": -22,
+      "temporary": true
+    },
+    {
+      "x": 2130,
+      "y": 385,
+      "width": 150,
+      "height": 20
+    },
+    {
+      "x": 2430,
+      "y": 345,
+      "width": 150,
+      "height": 20
+    },
+    {
+      "x": 350,
+      "y": 250,
+      "width": 160,
+      "height": 22,
+      "label": "VENTANILLA TURNO EXTRA",
+      "tint": 13801762
+    }
+  ],
+  "tokens": [
+    {
+      "x": 340,
+      "y": 365,
+      "bonusMs": 500
+    },
+    {
+      "x": 580,
+      "y": 300,
+      "bonusMs": 500
+    },
+    {
+      "x": 890,
+      "y": 360,
+      "bonusMs": 500
+    },
+    {
+      "x": 1480,
+      "y": 270,
+      "bonusMs": 500
+    },
+    {
+      "x": 1745,
+      "y": 345,
+      "bonusMs": 500
+    },
+    {
+      "x": 300,
+      "y": 205,
+      "label": "TURNO EXTRA -1.5s",
+      "golden": true,
+      "bonusMs": 1500
+    }
+  ],
+  "hazards": [
+    {
+      "x": 470,
+      "y": 486,
+      "width": 180,
+      "height": 14,
+      "label": "FILA LENTA",
+      "kind": "slow_queue"
+    },
+    {
+      "x": 1706,
+      "y": 484,
+      "width": 64,
+      "height": 18,
+      "label": "MULTAS",
+      "kind": "fine_spikes"
+    },
+    {
+      "x": 1290,
+      "y": 486,
+      "width": 210,
+      "height": 14,
+      "label": "AUDITORÍA",
+      "kind": "slow_queue"
+    },
+    {
+      "x": 1640,
+      "y": 484,
+      "width": 64,
+      "height": 18,
+      "label": "RECARGOS",
+      "kind": "fine_spikes"
+    }
+  ],
+  "minions": [
+    {
+      "x": 640,
+      "y": 450,
+      "kind": "inspector_maltratador",
+      "patrolMinX": 550,
+      "patrolMaxX": 810
+    },
+    {
+      "x": 900,
+      "y": 450,
+      "kind": "cajero_impaciente",
+      "patrolMinX": 820,
+      "patrolMaxX": 980
+    },
+    {
+      "x": 1140,
+      "y": 450,
+      "kind": "inspector_maltratador",
+      "patrolMinX": 1030,
+      "patrolMaxX": 1250
+    },
+    {
+      "x": 1520,
+      "y": 260,
+      "kind": "inspector_maltratador",
+      "patrolMinX": 1420,
+      "patrolMaxX": 1550
+    }
+  ],
+  "boostPads": [
+    {
+      "x": 478,
+      "floorY": 492,
+      "label": "TRÁMITE EXPRESS",
+      "labelOffsetY": -58,
+      "width": 52,
+      "launchVelocityY": -900,
+      "cooldownMs": 700
+    },
+    {
+      "x": 1528,
+      "floorY": 492,
+      "label": "TRÁMITE EXPRESS",
+      "labelOffsetY": -58,
+      "width": 48,
+      "launchVelocityY": -900,
+      "cooldownMs": 700
+    }
+  ]
+}

@@ -6,6 +6,13 @@
 - **Audio procedural:** Web Audio API en `src/audio/SoundFX.ts` (sin archivos MP3 externos).
 - **Verificación E2E:** Playwright con Chromium headless + telemetría en `window.__GAME_DEBUG__`.
 
+## Editor local de escenarios
+
+- `npm run editor` usa la configuración de Vite de `editor/vite.config.ts` en 127.0.0.1:5174. La aplicación React con Zustand dibuja el mapa en SVG y prueba el borrador en una instancia aislada de Phaser que comparte `src/gameConfig.ts` y las escenas reales.
+- `src/data/levelDefs/maps/<id>.json` contiene el inicio y los objetos editables de los niveles horizontales. El esquema Zod de `mapSchema.ts` valida el formato al importar, guardar y cargar el juego. Las reglas de jefes y tiempos permanecen en TypeScript. El minibús tiene su propio formato.
+- `editor/server.ts` admite solo los cuatro identificadores de mapa. Compara la revisión de disco antes de sustituir el archivo mediante renombrado local. El servidor de escritura solo se registra al ejecutar el editor. El juego de producción incluye los datos al compilar.
+- `tests/editor.spec.ts` monta el servicio con copias temporales. Ver [instrucciones de uso y sincronización](README.md).
+
 ## Presentación y acción compartida
 
 - En Impuestos, `TaxMonsterBoss` inicia la secuencia en vivo dentro de la arena al cruzar `triggerX` (sin cinemática ni pausa de físicas/cronómetro). `TaxArenaTiles` + `TaxArenaBuilder` + `TaxArenaStage` construyen el despacho final 100% con `TileSprite`s y elementos modulares (*estantes de archivos*, archiveros, pilares, zócalo, lámparas colgantes y reja de hierro) que tiemblan, oscilan y sueltan carpetas cuando el Funcionario Gárgola baja del estante superior, aterriza en el suelo y ruge (`BossRoarState`). [Recursos y vista previa](docs/nivel1/README.md).
@@ -45,6 +52,8 @@ src/
 │   ├── levels.ts                    # Definición declarativa de Niveles 1-2, registro LEVELS y LEVEL_ORDER
 │   ├── tutorials.ts                 # Configuración de guías breves de onboarding por nivel (TUTORIALS)
 │   └── levelDefs/
+│       ├── maps/                    # Mapas JSON editables de los niveles 1–4
+│       ├── mapSchema.ts             # Validación compartida entre el editor y el juego
 │       ├── transito.ts              # Definición data-driven de Nivel 3 (Tránsito y Licencias)
 │       ├── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
 │       └── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)

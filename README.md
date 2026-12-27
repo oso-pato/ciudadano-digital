@@ -1,0 +1,52 @@
+# Ciudadano Digital
+
+El juego y el editor de escenarios viven en este repositorio. Los archivos de mapa están en [src/data/levelDefs/maps](src/data/levelDefs/maps). Se usan directamente en el juego y se incluyen al compilar. No hace falta una base de datos.
+
+## Empezar
+
+Usa Node.js 22 LTS o una versión compatible con importaciones JSON mediante `with` (probado también con 20.18). Desde la raíz del proyecto ejecuta una vez `npm ci` y vuelve a hacerlo cuando cambie el archivo de dependencias.
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run editor` | Abre el [editor local](http://127.0.0.1:5174/editor.html) |
+| `npm run dev` | Inicia el juego en el [puerto 5173](http://127.0.0.1:5173/) por defecto |
+| `npm run build` | Genera el juego en `dist/` sin la interfaz del editor ni el servicio de escritura |
+
+El editor funciona por separado. Puedes abrir el juego al mismo tiempo desde otra terminal. En un servidor sin entorno gráfico, inicia el editor con `npx vite --config editor/vite.config.ts` y, desde tu PC, usa `ssh -L 5174:127.0.0.1:5174 usuario@servidor`. Abre la misma URL local del editor. Los mapas se guardan en el equipo que ejecuta Vite.
+
+## Editar un mapa
+
+1. Elige un nivel del 1 al 4. El editor abre La Torre del Folio al inicio. El nivel 5 usa un sistema de carriles propio.
+2. Arrastra un objeto al lienzo o pulsa su ficha y luego el lugar donde quieres colocarlo. Mueve al jugador para cambiar el inicio.
+3. Selecciona un objeto para editar sus propiedades. Confirma los campos con Enter o al salir del campo. Arrastra la esquina de una plataforma o un peligro para ajustar su tamaño. Los dos puntos verdes de un funcionario delimitan su patrulla.
+4. Usa **Probar** para jugar el borrador con Phaser. El lienzo muestra símbolos y un fondo de referencia. La prueba usa las físicas, los efectos y el fondo del juego. Regresa con Esc.
+5. Pulsa **Guardar** para escribir el JSON del nivel en disco. El borrador y el historial de deshacer viven en la pestaña hasta que cambias de mapa o la cierras. Si otro proceso modificó el archivo, exporta tu borrador con la flecha hacia abajo antes de recargar y comparar. La flecha hacia arriba importa un JSON como borrador.
+
+| Control | Acción |
+| --- | --- |
+| Alt + arrastrar, botón central o herramienta de mano | Desplazar la vista |
+| Rueda, Mayús + rueda | Ampliar o desplazar horizontalmente |
+| Clic en el minimapa | Ir a esa parte del nivel |
+| Imán | Ajustar a la cuadrícula de 16 px |
+| Flechas, Mayús + flechas | Mover 1 o 16 px |
+| Ctrl/Cmd + D, Supr | Duplicar o eliminar |
+| Ctrl/Cmd + Z, Ctrl/Cmd + Mayús + Z | Deshacer o rehacer |
+| Ctrl/Cmd + S | Guardar |
+| F5, Esc | Probar o salir de la prueba |
+
+Los mapas son de 2800 × 540 px. El área del jefe es una referencia. Su comportamiento, las metas de tiempo, la copia al carbón y los fondos siguen en TypeScript. La validación de datos no comprueba que todos los saltos sean posibles. Prueba el recorrido antes de compartirlo.
+
+## Llevar los mapas a otro equipo
+
+**Guardar** escribe localmente. Git solo transfiere los commits publicados. Revisa los cambios y, en el equipo donde editaste, ejecuta por ejemplo para el nivel 2 en main
+
+```sh
+git diff -- src/data/levelDefs/maps/derechos_reales.json
+git add src/data/levelDefs/maps/derechos_reales.json
+git commit -m "Ajustar recorrido de Derechos Reales"
+git push origin main
+```
+
+En un equipo nuevo clona el repositorio una vez. En una copia existente guarda los cambios pendientes y ejecuta `git pull --ff-only` en la misma rama. Instala las dependencias con `npm ci`. Abre el editor o recompila con `npm run build` si vas a servir el juego estático. Los récords y preferencias de cada navegador se mantienen en ese navegador.
+
+Para verificar cambios de código, instala Chromium con `npx playwright install chromium` y ejecuta `npm run verify`. Las pruebas del editor trabajan con copias temporales de los mapas.

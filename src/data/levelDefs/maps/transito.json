@@ -1,0 +1,161 @@
+{
+  "spawnX": 90,
+  "spawnY": 420,
+  "platforms": [
+    {
+      "x": 450,
+      "y": 516,
+      "width": 900,
+      "height": 48
+    },
+    {
+      "x": 1400,
+      "y": 516,
+      "width": 820,
+      "height": 48
+    },
+    {
+      "x": 2350,
+      "y": 516,
+      "width": 900,
+      "height": 48
+    },
+    {
+      "x": 340,
+      "y": 410,
+      "width": 160,
+      "height": 22
+    },
+    {
+      "x": 700,
+      "y": 350,
+      "width": 160,
+      "height": 22
+    },
+    {
+      "x": 1180,
+      "y": 380,
+      "width": 170,
+      "height": 22
+    },
+    {
+      "x": 1500,
+      "y": 320,
+      "width": 160,
+      "height": 22
+    },
+    {
+      "x": 2080,
+      "y": 385,
+      "width": 150,
+      "height": 20
+    },
+    {
+      "x": 2420,
+      "y": 385,
+      "width": 150,
+      "height": 20
+    }
+  ],
+  "tokens": [
+    {
+      "x": 340,
+      "y": 365,
+      "bonusMs": 500
+    },
+    {
+      "x": 700,
+      "y": 305,
+      "bonusMs": 500
+    },
+    {
+      "x": 1180,
+      "y": 335,
+      "bonusMs": 500
+    },
+    {
+      "x": 1500,
+      "y": 275,
+      "bonusMs": 500
+    }
+  ],
+  "hazards": [
+    {
+      "x": 1060,
+      "y": 486,
+      "width": 180,
+      "height": 14,
+      "label": "CONGESTIÓN",
+      "kind": "slow_queue"
+    },
+    {
+      "x": 1500,
+      "y": 486,
+      "width": 160,
+      "height": 14,
+      "label": "PEAJE LENTO",
+      "kind": "slow_queue"
+    }
+  ],
+  "minions": [
+    {
+      "x": 860,
+      "y": 450,
+      "kind": "inspector_maltratador",
+      "patrolMinX": 800,
+      "patrolMaxX": 940
+    },
+    {
+      "x": 1500,
+      "y": 450,
+      "kind": "inspector_maltratador",
+      "patrolMinX": 1420,
+      "patrolMaxX": 1580
+    },
+    {
+      "x": 1180,
+      "y": 330,
+      "kind": "archivador_hostil",
+      "patrolMinX": 1140,
+      "patrolMaxX": 1220
+    }
+  ],
+  "trafficLights": [
+    {
+      "x": 420,
+      "floorY": 492,
+      "offsetMs": 0,
+      "damage": 1,
+      "label": "PASO PEATONAL",
+      "greenMs": 2400,
+      "yellowMs": 800,
+      "redMs": 1400,
+      "width": 220,
+      "violationCooldownMs": 1900
+    },
+    {
+      "x": 1260,
+      "floorY": 492,
+      "offsetMs": 900,
+      "damage": 1,
+      "label": "ZONA ESCOLAR",
+      "greenMs": 2400,
+      "yellowMs": 800,
+      "redMs": 1400,
+      "width": 220,
+      "violationCooldownMs": 1900
+    },
+    {
+      "x": 1620,
+      "floorY": 492,
+      "offsetMs": 1800,
+      "damage": 1,
+      "label": "PEAJE",
+      "greenMs": 2400,
+      "yellowMs": 800,
+      "redMs": 1400,
+      "width": 220,
+      "violationCooldownMs": 1900
+    }
+  ]
+}

@@ -628,3 +628,13 @@
   - `SealBossMotion.ts` sigue la X del pulpo y añade un salto corto. Telemetría aditiva `bossX`. El test de Fase 2 exige etapa 3, cuadro de pulpo y desplazamiento.
 - **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, 8/8 tests de los últimos cambios).
 - **Notas para el siguiente agente:** El sello que cae en el ataque telegrafiado sigue siendo el proyectil de la Fase 1. El cuerpo ya usa las poses de mazo del pulpo.
+
+## Editor de escenarios — Iteración 1 (Codex/gpt-6)
+- **Tarea:** Editor gráfico local de mapas para los niveles 1–4, con objetos arrastrables, patrullas, historial, borrador jugable y guardado de JSON versionable.
+- **Rama / Commit:** `main` (`[CODEX/gpt-6] feat(editor): editar y probar mapas de los niveles 1 a 4`)
+- **Cambios clave:**
+  - `editor/Stage.tsx` (160 líneas) y `editor/model.ts` (128 líneas) gestionan la edición en SVG y el historial. `editor/play.ts` (24 líneas) ejecuta el borrador en Phaser.
+  - `editor/server.ts` (63 líneas) comprueba la revisión antes de guardar. El editor y el juego validan los cuatro JSON con el mismo esquema.
+  - `tests/editor.spec.ts` (90 líneas) verifica edición, prueba del borrador, persistencia y conflictos con copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde con TypeScript, Vite y 17/17 pruebas. La comparación profunda de LEVELS con 120ceb6 confirmó que se conservan los cinco niveles.
+- **Notas para el siguiente agente:** Ejecutar `npm run editor` y consultar README.md. El minibús requiere un diseño por carriles. El esquema no comprueba si cada salto es alcanzable.

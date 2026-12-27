@@ -1,0 +1,194 @@
+{
+  "spawnX": 90,
+  "spawnY": 420,
+  "platforms": [
+    {
+      "x": 400,
+      "y": 516,
+      "width": 800,
+      "height": 48
+    },
+    {
+      "x": 1320,
+      "y": 516,
+      "width": 760,
+      "height": 48
+    },
+    {
+      "x": 2320,
+      "y": 516,
+      "width": 960,
+      "height": 48
+    },
+    {
+      "x": 300,
+      "y": 415,
+      "width": 150,
+      "height": 22
+    },
+    {
+      "x": 540,
+      "y": 345,
+      "width": 150,
+      "height": 22
+    },
+    {
+      "x": 790,
+      "y": 290,
+      "width": 170,
+      "height": 22
+    },
+    {
+      "x": 1060,
+      "y": 380,
+      "width": 180,
+      "height": 22
+    },
+    {
+      "x": 1370,
+      "y": 320,
+      "width": 180,
+      "height": 22
+    },
+    {
+      "x": 1680,
+      "y": 390,
+      "width": 160,
+      "height": 22
+    },
+    {
+      "x": 2080,
+      "y": 385,
+      "width": 150,
+      "height": 20
+    },
+    {
+      "x": 2420,
+      "y": 385,
+      "width": 150,
+      "height": 20
+    }
+  ],
+  "tokens": [
+    {
+      "x": 300,
+      "y": 372,
+      "bonusMs": 500
+    },
+    {
+      "x": 1060,
+      "y": 337,
+      "bonusMs": 500
+    },
+    {
+      "x": 1680,
+      "y": 347,
+      "bonusMs": 500
+    },
+    {
+      "x": 540,
+      "y": 292,
+      "label": "FOLIO EXPRESS -1.5s",
+      "hudLabel": "FOLIO EXPRESS",
+      "golden": true,
+      "bonusMs": 1500
+    }
+  ],
+  "hazards": [
+    {
+      "x": 520,
+      "y": 486,
+      "width": 180,
+      "height": 14,
+      "label": "TINTA DENSA",
+      "kind": "ink_puddle"
+    },
+    {
+      "x": 860,
+      "y": 484,
+      "width": 64,
+      "height": 18,
+      "label": "FOLIO ROTO",
+      "kind": "fine_spikes"
+    },
+    {
+      "x": 1210,
+      "y": 486,
+      "width": 190,
+      "height": 14,
+      "label": "SELLO RECHAZO",
+      "kind": "ink_puddle"
+    },
+    {
+      "x": 1640,
+      "y": 484,
+      "width": 64,
+      "height": 18,
+      "label": "TIMBRE VENCIDO",
+      "kind": "fine_spikes"
+    }
+  ],
+  "minions": [
+    {
+      "x": 370,
+      "y": 450,
+      "kind": "tramoyista_escudo",
+      "patrolMinX": 250,
+      "patrolMaxX": 420
+    },
+    {
+      "x": 780,
+      "y": 235,
+      "kind": "archivador_hostil",
+      "patrolMinX": 720,
+      "patrolMaxX": 860
+    },
+    {
+      "x": 1090,
+      "y": 450,
+      "kind": "archivador_hostil",
+      "patrolMinX": 980,
+      "patrolMaxX": 1180
+    },
+    {
+      "x": 1380,
+      "y": 450,
+      "kind": "tramoyista_escudo",
+      "patrolMinX": 1310,
+      "patrolMaxX": 1490
+    },
+    {
+      "x": 1420,
+      "y": 265,
+      "kind": "inspector_maltratador",
+      "patrolMinX": 1300,
+      "patrolMaxX": 1440
+    }
+  ],
+  "stampPresses": [
+    {
+      "x": 660,
+      "floorY": 496,
+      "offsetMs": 1200,
+      "damage": 1,
+      "label": "SELLO DENEGADO",
+      "periodMs": 2400,
+      "telegraphMs": 620,
+      "slamMs": 220,
+      "plateWidth": 96,
+      "travel": 130
+    },
+    {
+      "x": 1530,
+      "floorY": 496,
+      "offsetMs": 600,
+      "damage": 1,
+      "label": "SELLO DENEGADO",
+      "periodMs": 2400,
+      "telegraphMs": 620,
+      "slamMs": 220,
+      "plateWidth": 96,
+      "travel": 130
+    }
+  ]
+}

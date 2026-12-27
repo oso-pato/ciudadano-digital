@@ -1,0 +1,160 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { Grid3X3, Magnet, Minus, Plus, Scan, Hand, MousePointer2 } from 'lucide-react';
+import { LEVELS } from '../src/data/levels';
+import { Art, Backdrop, bounds } from './Art';
+import { change, clamp, insert, library, move, pieces, replace, title, top, update, useEditor, type Piece } from './model';
+
+type Drag = {piece:Piece; startX:number; startY:number; handle:string};
+const W = 2800, H = 540;
+export function Stage({tool,clear}: {tool?: Piece; clear:()=>void}) {
+  const {map,id,selected} = useEditor();
+  const area = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const [zoom,setZoom] = useState(1);
+  const [grid,setGrid] = useState(true);
+  const [snap,setSnap] = useState(false);
+  const [hand,setHand] = useState(false);
+  const [pan,setPan] = useState<{x:number;y:number}>();
+  const [drag,setDrag] = useState<Drag>();
+  const [ghost,setGhost] = useState<Piece>();
+  const [view,setView] = useState({x:0,w:800});
+  const [pos,setPos] = useState('');
+  const boss = LEVELS[id].boss;
+  function viewport() {
+    const el = area.current!;
+    setView({x:el.scrollLeft/zoom,w:Math.min(el.clientWidth/zoom,W)});
+  }
+  useEffect(()=>{
+    const observer = new ResizeObserver(viewport);
+    observer.observe(area.current!);
+    viewport();
+    return ()=>observer.disconnect();
+  },[zoom]);
+  useEffect(()=>{
+    const el = area.current!;
+    el.scrollTop=el.scrollHeight;
+  },[]);
+  useEffect(()=>{
+    const el = area.current!;
+    const key = (e:KeyboardEvent)=>{
+      if (e.key === 'Escape') { setHand(false); setDrag(undefined); setGhost(undefined); }
+      if (e.key.toLowerCase() === 'g' && e.target === document.body) setGrid(v=>!v);
+    };
+    function wheel(e:WheelEvent) {
+      e.preventDefault();
+      if (e.shiftKey) el.scrollLeft += e.deltaY;
+      else scale(zoom * (e.deltaY > 0 ? .9 : 1.1),e.clientX-el.getBoundingClientRect().left);
+    }
+    el.addEventListener('wheel',wheel,{passive:false});
+    window.addEventListener('keydown',key);
+    return ()=>{ el.removeEventListener('wheel',wheel); window.removeEventListener('keydown',key); };
+  },[zoom]);
+  function scale(value:number,anchor=area.current!.clientWidth/2) {
+    const el = area.current!;
+    const next = Math.min(3,Math.max(.12,value));
+    const target = (el.scrollLeft+anchor)*next/zoom-anchor;
+    setZoom(next);
+    requestAnimationFrame(()=>{el.scrollLeft=target; el.scrollTop=(el.scrollHeight-el.clientHeight)/2;});
+  }
+  function coords(e:{clientX:number;clientY:number}) {
+    const rect = svg.current!.getBoundingClientRect();
+    return {x:(e.clientX-rect.left)/zoom,y:(e.clientY-rect.top)/zoom};
+  }
+  const align = (n:number) => snap ? Math.round(n/16)*16 : Math.round(n);
+  if (!map) return null;
+  const objects = pieces(map);
+  function start(e: PointerEvent<SVGSVGElement>) {
+    const {x,y} = coords(e);
+    e.currentTarget.setPointerCapture(e.pointerId);
+    if ((hand && !tool) || e.button===1 || e.altKey) {
+      setPan({x:e.clientX+area.current!.scrollLeft,y:e.clientY+area.current!.scrollTop}); return;
+    }
+    if (tool) { insert(tool,align(x),align(y)); clear(); return; }
+    const target = e.target as SVGElement;
+    const piece = objects.find(p=>p.key === target.closest('[data-key]')?.getAttribute('data-key'));
+    update({selected:piece?.key ?? ''});
+    if (piece) setDrag({piece,startX:x,startY:y,handle:target.dataset.handle ?? ''});
+  }
+  function pointer(e: PointerEvent<SVGSVGElement>) {
+    const {x,y} = coords(e);
+    setPos(`X ${Math.round(x)}   Y ${Math.round(y)}`);
+    if (pan) { area.current!.scrollTo(pan.x-e.clientX,pan.y-e.clientY); return; }
+    if (!drag) return;
+    const {piece,startX,startY,handle} = drag;
+    const {item} = piece;
+    let next = move(item,align(item.x+x-startX),align(top(item)+y-startY));
+    if (handle==='size' && 'width' in item && 'height' in item) {
+      next = {...item,width:Math.max(8,clamp(align(2*(x-item.x)),W)),height:Math.max(8,clamp(align(2*(y-top(item))),H))};
+    } else if (handle && 'patrolMinX' in item) {
+      next = {...item,[handle]:handle==='patrolMinX' ? Math.min(item.x,clamp(x,W)) : Math.max(item.x,clamp(x,W))};
+    }
+    setGhost({...piece,item:next});
+  }
+  function finish(commit:boolean) {
+    if (commit && ghost && map) change(replace(map,ghost,ghost.item));
+    setPan(undefined); setDrag(undefined); setGhost(undefined);
+  }
+  return <main>
+    <div className="tools">
+      <button className={!hand && !tool?'on':''} title="Seleccionar" onClick={()=>{clear();setHand(false);}}><MousePointer2/></button>
+      <button className={hand && !tool?'on':''} title="Desplazar · Alt + arrastrar" onClick={()=>{clear();setHand(true);}}><Hand/></button>
+      <i/>
+      <button className={grid?'on':''} title="Cuadrícula · G" onClick={()=>setGrid(!grid)}><Grid3X3/></button>
+      <button className={snap?'on':''} title="Ajustar a 16 px" onClick={()=>setSnap(!snap)}><Magnet/></button>
+      <span className="grow"/>
+      <button title="Alejar" onClick={()=>scale(zoom/1.2)}><Minus/></button>
+      <button onClick={()=>scale(1)}>{Math.round(zoom*100)}%</button>
+      <button title="Acercar" onClick={()=>scale(zoom*1.2)}><Plus/></button>
+      <button title="Ver mapa completo" onClick={()=>scale(Math.min(area.current!.clientWidth/W,area.current!.clientHeight/H))}><Scan/></button>
+    </div>
+    <div className="area" ref={area} onScroll={viewport}>
+      <svg ref={svg} data-testid="map" width={W*zoom} height={H*zoom} viewBox="0 0 2800 540"
+        style={{cursor:tool?'crosshair':pan?'grabbing':hand?'grab':'default'}}
+        onPointerDown={start} onPointerMove={pointer} onPointerUp={()=>finish(true)} onPointerCancel={()=>finish(false)}
+        onDragOver={e=>e.preventDefault()} onDrop={e=>{
+          e.preventDefault();
+          const p = library.find(t=>t.name===e.dataTransfer.getData('text/plain'));
+          const {x,y} = coords(e);
+          if (p) insert(p,align(x),align(y));
+          clear();
+        }}>
+        <Backdrop grid={grid}/>
+        <rect x={boss.arenaLeftX} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill="#f5807110" stroke="#f58071" strokeDasharray="8 6"/>
+        <text x={boss.arenaLeftX+20} y={42} fill="#ffb8a9">ARENA · {boss.name}</text>
+        {objects.map(obj=>{
+          const p = ghost?.key === obj.key ? ghost : obj;
+          const {item,key} = p, {w,h} = bounds(p);
+          const active = key===selected;
+          const y = top(item)-('floorY' in item?h:h/2);
+          return <g key={key} data-key={key} aria-label={title(p)} transform={`translate(${item.x-w/2} ${y})`}
+            style={{cursor:tool || hand?'inherit':'move'}}>
+            <rect width={w} height={h} fill="transparent"/>
+            <Art piece={p}/>
+            {p.group==='spawn' && <text x={w/2} y={-14} fill="#77f9cf" textAnchor="middle" fontSize="12">INICIO</text>}
+            {active && <g stroke="#64ffd1" strokeWidth={1.5/zoom} fill="#64ffd1">
+              <rect x={-3} y={-3} width={w+6} height={h+6} fill="none"/>
+              {'width' in item && 'height' in item && 'y' in item &&
+                <rect data-handle="size" x={w-4} y={h-4} width="10" height="10" cursor="nwse-resize"/>}
+              {'patrolMinX' in item && <g transform={`translate(${w/2-item.x} ${h+7})`}>
+                <line x1={item.patrolMinX} x2={item.patrolMaxX} strokeDasharray="5 2"/>
+                {(['patrolMinX','patrolMaxX'] as const).map(k=>
+                  <circle key={k} data-handle={k} cx={item[k]} r="6" cursor="ew-resize"/>)}
+              </g>}
+            </g>}
+          </g>;
+        })}
+      </svg>
+    </div>
+    <div className="overview">
+      <div className="row"><b>VISTA GENERAL</b><span className="grow"/>{pos}　 2800 × 540 px</div>
+      <svg viewBox="0 0 2800 540" preserveAspectRatio="none" onPointerDown={e=>{
+        const rect = e.currentTarget.getBoundingClientRect();
+        area.current!.scrollLeft=((e.clientX-rect.left)*W/rect.width-view.w/2)*zoom;
+      }}>
+        {objects.map(p=><rect key={p.key} x={p.item.x-bounds(p).w/2} y={top(p.item)-16}
+          width={Math.max(bounds(p).w,20)} height={36} fill={p.group==='platforms'?'#8883c6':p.group==='minions'?'#ff9679':'#59e1bf'}/>)}
+        <rect x={view.x} width={view.w} height={540} fill="#5fe2be16" stroke="#59dfbf" vectorEffect="non-scaling-stroke"/>
+      </svg>
+    </div>
+  </main>;
+}

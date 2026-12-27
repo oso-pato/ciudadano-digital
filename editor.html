@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor de niveles · Ciudadano Digital</title>
+  <style>body { margin:0; background:#101317 } #game-container { height:100dvh }</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module">
+    if (location.search === '?play') import('/editor/play.ts');
+    else import('/editor/App.tsx');
+  </script>
+</body>
+</html>

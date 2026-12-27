@@ -10,10 +10,13 @@ const explicitFiles = args.filter(
   (arg, i) => arg !== '--dry-run' && arg !== '--all' && arg !== '--base' && i !== baseIndex + 1
 );
 
-const CODE_OR_ASSET_RE = /^(src\/|tests\/|public\/|index\.html$|vite\.config\.|tsconfig\.|playwright\.config\.)/;
+const CODE_OR_ASSET_RE = /^(editor\/|editor\.html$|src\/|tests\/|public\/|index\.html$|vite\.config\.|tsconfig\.|playwright\.config\.)/;
 
 /** @type {Array<[RegExp, string[]]>} */
 const DOMAIN_SPECS = [
+  [/^(editor[/.]|src\/data\/levelDefs\/(maps\/|mapSchema))/, ['tests/editor.spec.ts']],
+  [/maps\/impuestos/, ['tests/nivel1-polish.spec.ts']],
+  [/maps\/derechos_reales/, ['tests/nivel2-polish.spec.ts', 'tests/stamp-press.spec.ts']],
   [/(nivel1|gargoyle|bossroar|taxboss|taxmonster|taxarena|traptextures)/i, [
     'tests/nivel1-onboarding.spec.ts',
     'tests/nivel1-polish.spec.ts'

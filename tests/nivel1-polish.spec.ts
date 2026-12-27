@@ -134,7 +134,7 @@ test.describe('Nivel 1 — Escenario Tiled y Funcionario Gárgola sin Cinemátic
     expect(onEnter.bossIntroActive).toBe(false);
 
     // Observa en vivo la secuencia: bajada del estante -> aterrizaje -> inhalación -> rugido que mueve el escenario -> ajuste de lentes
-    const trace = await page.evaluate(async () => {
+    const recording = page.evaluate(async () => {
       const phases: string[] = [];
       const frames: number[] = [];
       let maxShake = 0;
@@ -155,6 +155,18 @@ test.describe('Nivel 1 — Escenario Tiled y Funcionario Gárgola sin Cinemátic
       const endState = window.__GAME_DEBUG__!;
       return { beforeWind, phases, frames, maxShake, roarVolume, landed, elapsedDelta: endState.elapsedMs - startElapsed, endState };
     });
+
+    // Según el dash de entrada, el jugador puede quedar sobre la repisa,
+    // por encima de la ráfaga. Avanza hasta el hueco antes de medir el empuje.
+    const { boss, platforms } = LEVELS.impuestos;
+    const ledge = platforms.find(p => p.x > boss.triggerX && p.y < 400);
+    const floorX = ledge ? ledge.x + ledge.width / 2 + 35 : boss.triggerX;
+    if (onEnter.playerX < floorX) {
+      await page.keyboard.down('ArrowRight');
+      await page.waitForFunction(x => window.__GAME_DEBUG__!.playerX >= x, floorX, { timeout: 4000 });
+      await page.keyboard.up('ArrowRight');
+    }
+    const trace = await recording;
 
     // El cronómetro y el mundo siguen vivos (sin cinemática que congele la partida)
     expect(trace.elapsedDelta).toBeGreaterThan(2500);
