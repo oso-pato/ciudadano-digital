@@ -86,6 +86,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
   const sealMotion = sealBoss?.getMotionDebug();
+  const sealArena = sealBoss?.getArenaDestructionTelemetry();
+  const sealOctopus = sealBoss?.getOctopusTelemetry();
   const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
   const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
   const taxBoss = boss instanceof TaxMonsterBoss ? boss : null;
@@ -211,6 +213,11 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossShownFrame: sealBoss?.getShownFrame(),
     bossX: sealBoss ? Math.round(sealBoss.x) : undefined,
     registryPropCount: Number(game.scene.getScene('LevelScene')?.data.get('registryPropCount') ?? 0),
+    sealArenaTotalProps: sealArena?.total,
+    sealArenaDestroyedProps: sealArena?.destroyed,
+    sealRampageBursts: sealArena?.bursts,
+    sealOctopusSurface: sealOctopus?.surface,
+    sealOctopusWallTransitions: sealOctopus?.transitions,
     bossFloatPx: sealMotion?.floatPx,
     bossSquashMilli: sealMotion?.squashMilli,
     bossSquashPeakMilli: sealMotion?.squashPeakMilli,

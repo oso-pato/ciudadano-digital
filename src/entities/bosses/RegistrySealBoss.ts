@@ -6,16 +6,18 @@ import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
 import { GreenFolioShield } from './GreenFolioShield';
 import { REGISTRY_DISPLAY_SCALE, REGISTRY_FRAME_H, REGISTRY_FRAME_W } from '../../assets/RegistrySealSheet';
+import { SealArenaDestruction } from './SealArenaDestruction';
 import { SealAttackCycle, type SealState } from './SealAttackCycle';
 import { SealBossMotion, type SealMotionDebug } from './SealBossMotion';
 import { SealBossReveal } from './SealBossReveal';
-import { SealOctopusMove } from './SealOctopusMove';
+import { SealOctopusMove, type OctopusSurface } from './SealOctopusMove';
 import { SealSlamFX } from './SealSlamFX';
 import { SealTentacleFX } from './SealTentacleFX';
 
 export class RegistrySealBoss extends BaseBoss {
   private phaseTwoTriggered = false;
   private reshieldTimerMs = 0;
+  private rampageTimerMs = 2600;
   private cleanedUp = false;
 
   private readonly reshieldMs: number;
@@ -23,10 +25,13 @@ export class RegistrySealBoss extends BaseBoss {
   private readonly tentacleFx: SealTentacleFX;
   private readonly slamFx: SealSlamFX;
   private readonly folioShield: GreenFolioShield;
+  private readonly arenaDestruction: SealArenaDestruction;
   private readonly motion: SealBossMotion;
   private readonly reveal: SealBossReveal;
   private readonly octopus: SealOctopusMove;
   private readonly attacks: SealAttackCycle;
+  private readonly onRevealEvent: (stage: number) => void;
+  private readonly onSlamEvent: (x: number) => void;
   private readonly onSceneShutdown: () => void;
 
   constructor(
@@ -78,6 +83,14 @@ export class RegistrySealBoss extends BaseBoss {
     this.slamFx = new SealSlamFX(scene, this.x, 492, puddleWidth, puddleDurationMs);
     this.attacks = new SealAttackCycle(this.tentacleFx, this.slamFx, telegraphMs, sweepTelegraphMs);
     this.folioShield = new GreenFolioShield(scene, this.x, this.y, folioMaxHp, folioSpawns);
+    this.arenaDestruction = new SealArenaDestruction(scene, def.arenaLeftX, def.arenaRightX, enemyShots);
+    this.onRevealEvent = (stage: number) => {
+      this.arenaDestruction.triggerArmorBreak(stage, this.x, this.y);
+      this.motion.noteImpact();
+    };
+    this.onSlamEvent = (x: number) => this.arenaDestruction.onSlamNear(x);
+    scene.events.on('registry:reveal', this.onRevealEvent);
+    scene.events.on('registry:slam', this.onSlamEvent);
     this.onSceneShutdown = () => this.cleanupExtras();
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
   }
@@ -159,6 +172,18 @@ export class RegistrySealBoss extends BaseBoss {
     return String(this.frame.name);
   }
 
+  public getArenaDestructionTelemetry(): { total: number; destroyed: number; bursts: number } {
+    return {
+      total: this.arenaDestruction.getTotalProps(),
+      destroyed: this.arenaDestruction.getDestroyedProps(),
+      bursts: this.arenaDestruction.getRampageBursts()
+    };
+  }
+
+  public getOctopusTelemetry(): { surface: OctopusSurface; transitions: number } {
+    return { surface: this.octopus.getSurface(), transitions: this.octopus.getTransitions() };
+  }
+
   public damageFolio(amount = 1): boolean {
     const broken = this.folioShield.damageFolio(amount, this.x, this.y);
     if (broken) {
@@ -187,6 +212,7 @@ export class RegistrySealBoss extends BaseBoss {
     if (!defeated && !this.phaseTwoTriggered && this.hp < this.maxHp / 2) {
       this.phaseTwoTriggered = true;
       this.folioShield.activate(x, y);
+      this.arenaDestruction.triggerArmorBreak(3, x, y);
     }
 
     if (defeated) {
@@ -202,7 +228,10 @@ export class RegistrySealBoss extends BaseBoss {
     if (this.cleanedUp) return;
     this.cleanedUp = true;
     this.scene?.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
+    this.scene?.events.off('registry:reveal', this.onRevealEvent);
+    this.scene?.events.off('registry:slam', this.onSlamEvent);
 
+    this.arenaDestruction.destroy();
     this.slamFx.destroy();
     this.folioShield.destroy();
     this.tentacleFx.destroy();
@@ -213,15 +242,17 @@ export class RegistrySealBoss extends BaseBoss {
     if (!this.isBossActive || this.isDefeated) return;
 
     const busy = this.attacks.state !== 'idle' && this.attacks.state !== 'retracting';
-    if (this.octopus.update(
-      deltaMs,
-      player.x,
-      this.bossDef.arenaLeftX,
-      this.bossDef.arenaRightX,
-      this.phaseTwoTriggered,
-      busy
-    )) {
-      this.motion.noteHop();
+    const crawl = this.octopus.update(
+      deltaMs, player.x, this.bossDef.arenaLeftX, this.bossDef.arenaRightX, this.phaseTwoTriggered, busy
+    );
+    if (crawl.hopped) this.motion.noteHop();
+    this.arenaDestruction.update(deltaMs);
+    if (this.reveal.getStage() >= 1 || this.phaseTwoTriggered) {
+      this.rampageTimerMs -= deltaMs;
+      if (this.rampageTimerMs <= 0) {
+        this.rampageTimerMs = this.phaseTwoTriggered ? 2800 : 3800;
+        this.arenaDestruction.triggerRampageBurst(this.x, this.y, this.phaseTwoTriggered ? 2 : 1);
+      }
     }
     this.motion.update(deltaMs, this.attacks.state, this.phaseTwoTriggered);
     this.reveal.update(deltaMs, this.hp, this.maxHp, this.attacks.state);

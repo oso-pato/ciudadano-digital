@@ -86,6 +86,11 @@ export interface GameDebugState extends MinibusDebugFields {
   bossShownFrame?: string;
   bossX?: number;
   registryPropCount?: number;
+  sealArenaTotalProps?: number;
+  sealArenaDestroyedProps?: number;
+  sealRampageBursts?: number;
+  sealOctopusSurface?: 'floor' | 'left_wall' | 'ceiling' | 'right_wall';
+  sealOctopusWallTransitions?: number;
   frontShieldBlocks?: number;
   tramoyistaCount?: number;
   stampPressCount?: number;

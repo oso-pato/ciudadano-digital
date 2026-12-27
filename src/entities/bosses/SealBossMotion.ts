@@ -61,13 +61,17 @@ export class SealBossMotion {
 
   public update(deltaMs: number, state: string, phaseTwo: boolean): void {
     if (this.destroyed) return;
-    if (phaseTwo) this.anchorX = this.sprite.x;
+    if (phaseTwo) {
+      this.anchorX = this.sprite.x;
+    }
     const now = this.sprite.scene.time.now;
     const idle = state === 'idle' || state === 'retracting';
     const amp = phaseTwo ? 7 : 4.5;
     const targetFloat = idle ? Math.sin(now * (phaseTwo ? 0.0074 : 0.0042)) * amp : 0;
     const floatBlend = 1 - Math.exp(-deltaMs / 90);
+    const prevFloat = this.floatPx;
     this.floatPx += (targetFloat - this.floatPx) * floatBlend;
+    const prevKick = this.kick;
     this.kick += (0 - this.kick) * (1 - Math.exp(-deltaMs / 80));
     this.impulse += (0 - this.impulse) * (1 - Math.exp(-deltaMs / 70));
 
@@ -81,7 +85,12 @@ export class SealBossMotion {
     this.scaleX += (targetSx - this.scaleX) * scaleBlend;
     this.scaleY += (targetSy - this.scaleY) * scaleBlend;
     this.sprite.setScale(this.scaleX * this.baseScale, this.scaleY * this.baseScale);
-    this.sprite.setPosition(this.anchorX, this.anchorY + this.floatPx + this.kick);
+    if (phaseTwo) {
+      const baseY = this.sprite.y - prevFloat - prevKick;
+      this.sprite.setPosition(this.anchorX, baseY + this.floatPx + this.kick);
+    } else {
+      this.sprite.setPosition(this.anchorX, this.anchorY + this.floatPx + this.kick);
+    }
 
     if (this.impulse > 0.04) {
       const milli = Math.round(this.scaleY * 1000);

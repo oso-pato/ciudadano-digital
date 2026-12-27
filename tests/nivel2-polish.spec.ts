@@ -279,6 +279,9 @@ test('Nivel 2 — el Folio Verde enlaza el escudo y el bloqueo rebota', async ({
   expect(shielded.bossShielded).toBe(true);
   expect(shielded.bossFolioLink).toBe(true);
   expect(shielded.bossReshieldMs).toBe(0);
+  expect(shielded.sealArenaTotalProps ?? 0).toBeGreaterThanOrEqual(10);
+  expect(shielded.sealArenaDestroyedProps ?? 0).toBeGreaterThan(0);
+  expect(shielded.sealRampageBursts ?? 0).toBeGreaterThan(0);
   const hpBefore = shielded.bossHp;
   const bouncesBefore = shielded.bossShieldBounces ?? 0;
 
@@ -288,6 +291,13 @@ test('Nivel 2 — el Folio Verde enlaza el escudo y el bloqueo rebota', async ({
   expect(blocked.bossHp).toBe(hpBefore);
   expect(blocked.bossShieldBounces ?? 0).toBeGreaterThan(bouncesBefore);
 
+  // Espera a que el pulpo revelado escale hacia una pared o el techo de la arena
+  await page.waitForFunction(
+    () => (window.__GAME_DEBUG__?.sealOctopusWallTransitions ?? 0) > 0,
+    undefined,
+    { timeout: 6000 }
+  );
+
   await page.keyboard.press('KeyR');
   await page.waitForFunction(
     () =>
@@ -296,7 +306,11 @@ test('Nivel 2 — el Folio Verde enlaza el escudo y el bloqueo rebota', async ({
       window.__GAME_DEBUG__?.bossActive === false &&
       window.__GAME_DEBUG__?.bossFolioLink === false &&
       (window.__GAME_DEBUG__?.bossShieldBounces ?? 0) === 0 &&
-      (window.__GAME_DEBUG__?.bossReshieldMs ?? 0) === 0,
+      (window.__GAME_DEBUG__?.bossReshieldMs ?? 0) === 0 &&
+      (window.__GAME_DEBUG__?.sealArenaDestroyedProps ?? 0) === 0 &&
+      (window.__GAME_DEBUG__?.sealRampageBursts ?? 0) === 0 &&
+      (window.__GAME_DEBUG__?.sealOctopusWallTransitions ?? 0) === 0 &&
+      window.__GAME_DEBUG__?.sealOctopusSurface === 'floor',
     undefined,
     { timeout: 5000 }
   );
