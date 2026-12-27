@@ -566,3 +566,14 @@
 - **Cambios** · El frente de viento empuja al Ciudadano, con inclinación, estela y polvo. Los estantes pivotan, las lámparas y relojes oscilan, las carpetas rebotan y dos desprendimientos dejan grietas en la pared. [Vídeo sin audio](docs/nivel1/rugido-fiscal.webm).
 - **Verificación** · TypeScript, build y las cinco pruebas de nivel 1 pasaron con `npm run verify -- src/entities/bosses/TaxBossWind.ts src/entities/bosses/TaxArenaStage.ts tests/nivel1-polish.spec.ts`. Se verificó el retroceso sin input, la fase 2 y el reinicio móvil. La ejecución general se interrumpió tras seis pruebas. Para el commit se verificó una copia aislada del índice con `PLAYWRIGHT_PORT=4176 npm run verify -- tests/nivel1-polish.spec.ts`. Pasaron TypeScript, la compilación y las tres pruebas seleccionadas en Playwright.
 - **Revisión** · Probar el salto y el dash contra la ráfaga en móvil. El empuje y los escombros no descuentan vida.
+
+## Fase 2B — Iteración 1 (Grok / grok-4.7)
+- **Tarea:** *(Prioridad 1 — Sprites y Animaciones del Boss `RegistrySealBoss`)* Mejorar el spritesheet/texturas del **Sello de Derechos Reales** y añadir animaciones vivas: respiración/flotación en `idle`, retroceso y squash en golpe/impacto, aura de Fase 2 y transición suave.
+- **Rama / Commit:** `main` (`[GROK/grok-4.7] feat(nivel2): animar el Sello con respiración, squash y aura de Fase 2`)
+- **Cambios clave:**
+  - `src/assets/RegistrySealTextures.ts` (58 líneas): fallback procedural 96×108 del sello (corona, ojo, paneles y lacre) y textura `seal_wax_drip`. El PNG `boss_registry.png` sigue siendo la textura principal si carga.
+  - `src/entities/bosses/SealBossMotion.ts` (131 líneas): flotación y respiración suavizadas por `deltaMs`, squash/retroceso al recibir daño o al impactar el sello, y aura orbital de Fase 2. Limpieza en `destroy()`.
+  - `src/entities/bosses/RegistrySealBoss.ts` (279 líneas): integra el movimiento sin cambiar los tiempos de ataque; telemetría aditiva `bossFloatPx`, `bossSquashMilli`, `bossSquashPeakMilli`, `bossHitPulses`, `bossPhaseTwo` y `bossPhaseAura`.
+  - `tests/nivel2-polish.spec.ts`: flotación en idle, squash tras un golpe real, aura de Fase 2 y reinicio limpio con `R`.
+- **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios: carbon-copy, nivel2-onboarding y nivel2-polish).
+- **Notas para el siguiente agente:** Prioridad 2 es el tentáculo (tangente, telegrafiado de `sweep_floor`, retracción por `deltaMs` e hitboxes justas). El dash de llegada deja al jugador en el aire; los disparos al Sello solo conectan al volver al suelo (`playerY >= 450`).

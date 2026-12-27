@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { generateCustomsTextures } from './CustomsTextures';
 import { generateMinibusTextures } from './MinibusTextures';
+import { drawRegistrySeal, drawSealWax } from './RegistrySealTextures';
 import { generateTaxArenaTileTextures } from './TaxArenaTiles';
 import { generateTrapTextures } from './TrapTextures';
 import { generateTransitTextures } from './TransitTextures';
@@ -20,19 +21,9 @@ export function createTexture(
 }
 
 export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
-  // Boss 2 y sus piezas
-  createTexture(scene, 'boss_registry', 76, 86, (g) => {
-    g.fillStyle(0x3b2f63, 1);
-    g.fillRoundedRect(8, 10, 60, 68, 10);
-    g.fillStyle(0xa371f7, 1);
-    g.fillRect(14, 2, 48, 10);
-    g.fillStyle(0xf0f6fc, 1);
-    g.fillCircle(38, 34, 12);
-    g.fillStyle(0xf85149, 1);
-    g.fillCircle(38, 34, 6);
-    g.fillStyle(0x161b22, 1);
-    g.fillRect(18, 56, 40, 10);
-  });
+  // Boss 2 y sus piezas. `boss_registry` solo se pinta si el PNG no cargó.
+  createTexture(scene, 'boss_registry', 96, 108, drawRegistrySeal);
+  createTexture(scene, 'seal_wax_drip', 16, 24, drawSealWax);
 
   createTexture(scene, 'tentacle_segment', 20, 20, (g) => {
     g.fillStyle(0x3b1f6e, 1);

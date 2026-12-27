@@ -40,3 +40,107 @@ test('Nivel 2 — ruta alta QR, Folio Express y prensa sin solape', async ({ pag
   expect(state.hudGoldenText).toBe('FOLIO EXPRESS 0/1  -1.5s');
   expect(errors).toEqual([]);
 });
+
+async function reachBossTwoArena(page: import('@playwright/test').Page): Promise<void> {
+  await page.goto('/');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+  await page.keyboard.press('Digit2');
+  await page.waitForFunction(
+    () =>
+      window.__GAME_DEBUG__?.scene === 'LevelScene' &&
+      window.__GAME_DEBUG__?.levelId === 'derechos_reales'
+  );
+  const jumps = [144, 370, 594, 825, 1142, 1410, 1720];
+  await page.keyboard.down('ArrowRight');
+  await page.keyboard.down('KeyJ');
+  try {
+    for (const x of jumps) {
+      await page.waitForFunction(target => (window.__GAME_DEBUG__?.playerX ?? 0) >= target,
+        x, { timeout: 5000 });
+      await page.keyboard.press('Space');
+    }
+    await page.keyboard.up('KeyJ');
+    await page.waitForTimeout(260);
+    await page.keyboard.press('ShiftLeft');
+    await page.waitForFunction(() => window.__GAME_DEBUG__?.bossActive, undefined, { timeout: 5000 });
+  } finally {
+    await page.keyboard.up('KeyJ');
+    await page.keyboard.up('ArrowRight');
+  }
+}
+
+test('Nivel 2 — el Sello respira, encaja el golpe y entra en Fase 2', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console.error: ${message.text()}`);
+  });
+
+  await reachBossTwoArena(page);
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.bossState === 'idle', undefined, { timeout: 5000 });
+
+  const floats: number[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    floats.push(await page.evaluate(() => window.__GAME_DEBUG__?.bossFloatPx ?? 0));
+    await page.waitForTimeout(70);
+  }
+  const floatSpan = Math.max(...floats) - Math.min(...floats);
+  expect(floatSpan).toBeGreaterThanOrEqual(2);
+
+  // El dash de llegada deja al Ciudadano en el aire: los disparos solo alcanzan
+  // al Sello cuando vuelve al suelo de la arena.
+  const floorDeadline = Date.now() + 4000;
+  while (Date.now() < floorDeadline) {
+    const falling = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    if (falling.playerY >= 450) break;
+    await page.waitForTimeout(80);
+  }
+
+  let dodgedSlam = false;
+  await page.keyboard.down('KeyJ');
+  const phaseDeadline = Date.now() + 22000;
+  while (Date.now() < phaseDeadline) {
+    const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(st.status).not.toBe('defeat');
+    if (st.bossPhaseTwo) break;
+    if (st.bossState === 'telegraph_slam' && !dodgedSlam) {
+      dodgedSlam = true;
+      const moveKey = st.playerX > 1955 ? 'ArrowLeft' : 'ArrowRight';
+      await page.keyboard.down(moveKey);
+      await page.waitForTimeout(280);
+      await page.keyboard.up(moveKey);
+    } else if (st.bossState !== 'telegraph_slam' && st.bossState !== 'slamming') {
+      dodgedSlam = false;
+    }
+    if (st.bossState === 'sweep_floor' && st.playerY >= 460) {
+      await page.keyboard.press('Space');
+    }
+    await page.waitForTimeout(90);
+  }
+  await page.keyboard.up('KeyJ');
+
+  const hit = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+  expect(hit.bossHitPulses).toBeGreaterThanOrEqual(1);
+  expect(hit.bossSquashPeakMilli).toBeLessThan(960);
+
+  const phase = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+  expect(phase.bossPhaseTwo).toBe(true);
+  expect(phase.bossPhaseAura).toBe(true);
+  expect(phase.bossHp).toBeGreaterThan(0);
+  expect(phase.bossHp).toBeLessThan(13);
+
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(
+    () =>
+      window.__GAME_DEBUG__?.scene === 'LevelScene' &&
+      window.__GAME_DEBUG__?.levelId === 'derechos_reales' &&
+      window.__GAME_DEBUG__?.bossActive === false &&
+      window.__GAME_DEBUG__?.bossPhaseTwo === false &&
+      (window.__GAME_DEBUG__?.bossHitPulses ?? 0) === 0 &&
+      window.__GAME_DEBUG__?.bossPhaseAura === false,
+    undefined,
+    { timeout: 5000 }
+  );
+  expect(errors).toEqual([]);
+});

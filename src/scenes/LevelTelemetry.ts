@@ -85,6 +85,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
       : '';
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
+  const sealMotion = sealBoss?.getMotionDebug();
   const radarBoss = boss instanceof TrafficRadarBoss ? boss : null;
   const customsBoss = boss instanceof CustomsHolderBoss ? boss : null;
   const taxBoss = boss instanceof TaxMonsterBoss ? boss : null;
@@ -196,6 +197,12 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossShielded: sealBoss?.isShieldActive(),
     bossFolioActive: sealBoss?.isFolioActive(),
     bossFolioHp: sealBoss?.getFolioHp(),
+    bossFloatPx: sealMotion?.floatPx,
+    bossSquashMilli: sealMotion?.squashMilli,
+    bossSquashPeakMilli: sealMotion?.squashPeakMilli,
+    bossHitPulses: sealMotion?.hitPulses,
+    bossPhaseTwo: sealBoss?.isPhaseTwo() ?? false,
+    bossPhaseAura: sealMotion?.auraVisible ?? false,
     frontShieldBlocks,
     tramoyistaCount: minions.filter((m) => m.active && m.kind === 'tramoyista_escudo').length,
     stampPressCount: pressTelemetry?.count,

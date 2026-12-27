@@ -5,6 +5,7 @@ import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
 import { GreenFolioShield } from './GreenFolioShield';
+import { SealBossMotion, type SealMotionDebug } from './SealBossMotion';
 import { SealSlamFX } from './SealSlamFX';
 import { SealTentacleFX } from './SealTentacleFX';
 
@@ -28,6 +29,7 @@ export class RegistrySealBoss extends BaseBoss {
   private readonly tentacleFx: SealTentacleFX;
   private readonly slamFx: SealSlamFX;
   private readonly folioShield: GreenFolioShield;
+  private readonly motion: SealBossMotion;
   private readonly onSceneShutdown: () => void;
 
   constructor(
@@ -55,6 +57,7 @@ export class RegistrySealBoss extends BaseBoss {
     body.setSize(60, 76);
     body.setOffset(Math.round((this.width - 60) / 2), Math.round((this.height - 76) / 2));
 
+    this.motion = new SealBossMotion(this);
     this.tentacleFx = new SealTentacleFX(scene, this.x, this.y);
 
     this.slamFx = new SealSlamFX(scene, this.x, this.floorSurfaceY, puddleWidth, puddleDurationMs);
@@ -99,6 +102,14 @@ export class RegistrySealBoss extends BaseBoss {
     return this.folioShield.getFolioHp();
   }
 
+  public isPhaseTwo(): boolean {
+    return this.phaseTwoTriggered;
+  }
+
+  public getMotionDebug(): SealMotionDebug {
+    return this.motion.debug();
+  }
+
   public damageFolio(amount = 1): boolean {
     const broken = this.folioShield.damageFolio(amount, this.x, this.y);
     if (broken) {
@@ -117,6 +128,7 @@ export class RegistrySealBoss extends BaseBoss {
     const { scene, x, y } = this;
     const defeated = super.takeDamage(amount);
     if (!scene) return defeated;
+    if (!defeated) this.motion.noteHit();
     spawnBurst(scene, x, y, 0xa371f7, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
@@ -142,11 +154,13 @@ export class RegistrySealBoss extends BaseBoss {
     this.slamFx.destroy();
     this.folioShield.destroy();
     this.tentacleFx.destroy();
+    this.motion.destroy();
   }
 
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
 
+    this.motion.update(deltaMs, this.sealState, this.phaseTwoTriggered);
     this.slamFx.updatePuddles(deltaMs);
     this.folioShield.update(deltaMs, this.x, this.y);
     if (this.phaseTwoTriggered && !this.folioShield.isShieldActive()) {
@@ -201,6 +215,7 @@ export class RegistrySealBoss extends BaseBoss {
           sealBody.setVelocity(0, 0);
           if (!this.slamImpacted) {
             this.slamImpacted = true;
+            this.motion.noteImpact();
             this.slamFx.triggerImpact(this.tentacleFx.head.x, this.floorY - 34);
           }
         }
@@ -241,6 +256,7 @@ export class RegistrySealBoss extends BaseBoss {
         break;
       }
     }
+    if (this.sealState !== 'idle') this.tentacleFx.sync(this.x, this.y);
   }
 
   private beginSlamTelegraph(playerX: number): void {
