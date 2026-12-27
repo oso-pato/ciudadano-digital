@@ -652,3 +652,10 @@
 - **Cambios clave:** `LevelScene.ts` (298 líneas) comparte la construcción del escenario. `editor/previewScene.ts` (47 líneas) reutiliza la carga de recursos y detiene la simulación. El SVG y el canvas comparten tamaño y desplazamiento.
 - **Verificación:** `npm run verify` en verde, 2/2 pruebas del editor. Además, 6/6 pruebas de smoke y revisión de capturas de los cuatro niveles.
 - **Notas para el siguiente agente:** El panorama reúne cámaras contiguas. El paralaje puede cambiar en las uniones. Probar reproduce el movimiento real.
+
+## Editor — Coordinación (Codex/gpt-6)
+- **Tarea:** Separar arte y parametrización y preparar el ciclo local de Grok.
+- **Rama / Commit:** `main` (`[CODEX/gpt-6] chore(editor): organizar el ciclo de Grok y el trabajo visual de Gemini`)
+- **Cambios clave:** A1–A4 para Gemini, E1–E10 para Grok. El script local comprueba la rama, el árbol de trabajo y la entrega de un commit por vuelta. COLLABORATION.md explica inicio, consulta y parada.
+- **Verificación:** `npm run verify` completado sin pruebas seleccionadas por el cambio de scripts y documentación. Bash validó la sintaxis y el script rechazó su ejecución en main.
+- **Notas para el siguiente agente:** Revisar cada rama antes de incorporar entregas. Grok mantiene la cola con un inventario de opciones fijas.

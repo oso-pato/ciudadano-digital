@@ -1,6 +1,6 @@
 # AGENTS.md — Ciudadano Digital
 
-Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigravity, Hermes Agent y Codex**) trabajando en este repositorio.
+Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigravity, Hermes Agent, Grok y Codex**) trabajando en este repositorio.
 
 ## Documentación obligatoria antes de tocar código
 1. [COLLABORATION.md](./COLLABORATION.md) — Protocolo multi-agente (roles `[OC]` / `[AG]` / `[HERMES]` / `[CODEX]`, git worktrees, puertos Playwright, ciclo 3+1, handoff y prompts listos).
@@ -24,7 +24,7 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigra
 - **Texturas 100% procedurales:** Toda textura nueva debe generarse en `src/assets/TextureFactory.ts` o `src/assets/WorldTextures.ts` (o existir como binario verificado en Playwright).
 - **Telemetría E2E:** Nunca elimines ni renombres campos existentes de `window.__GAME_DEBUG__` (`GameDebugState`); solo agrega campos opcionales cuando añadas tests.
 - **Limpieza en Phaser:** Desuscribe eventos (`scene.events`, `game.events`) y destruye objetos auxiliares en `SHUTDOWN` para evitar fugas al reiniciar con `R`.
-- **Prefijo obligatorio en commits:** Todo commit debe iniciar con `[AG/<modelo>]` (Antigravity), `[OC/<modelo>]` (OpenCode), `[HERMES/<modelo>]` (Hermes Agent) o `[CODEX/<modelo>]` (Codex), indicando el modelo activo, seguido del tipo convencional (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`). Ejemplos:
+- **Prefijo obligatorio en commits:** Todo commit debe iniciar con `[AG/<modelo>]` (Antigravity), `[OC/<modelo>]` (OpenCode), `[HERMES/<modelo>]` (Hermes Agent), `[GROK/<modelo>]` (Grok) o `[CODEX/<modelo>]` (Codex), indicando el modelo activo, seguido del tipo convencional (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`). Ejemplos:
   - `[AG/Gemini-4-Neon] feat(speedrun): ...`
   - `[OC/deepseek-v4.1-flash-free] feat(nivel3): ...`
   - `[HERMES/Nous-Welcome] feat(nivel1): ...`

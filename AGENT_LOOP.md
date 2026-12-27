@@ -3,7 +3,7 @@
 Si un agente autónomo ejecuta iteraciones en bucle sobre este proyecto, **debe cumplir estrictamente estas reglas** para evitar romper el juego o degradar la arquitectura:
 
 ## 1. Flujo por Iteración (1 Tarea = 1 Commit)
-1. Ejecuta `git status` y `git log -n 5 --oneline` para confirmar el árbol limpio. Lee `PROGRESS.md` y `TASKS.md` y toma **exactamente una** tarea pendiente `[ ]` de mayor prioridad que coincida con tu etiqueta (`[OC]`, `[HERMES]`, `[CODEX]` o `[AG]`, o la siguiente `[ ]` sin etiqueta).
+1. Ejecuta `git status` y `git log -n 5 --oneline` para confirmar el árbol limpio. Lee `PROGRESS.md` y `TASKS.md` y toma **exactamente una** tarea pendiente `[ ]` de mayor prioridad que coincida con tu etiqueta (`[OC]`, `[HERMES]`, `[CODEX]` `[GROK]` o `[AG]`, o la siguiente `[ ]` sin etiqueta).
 2. Lee solo los archivos involucrados en esa tarea (consulta `ARCHITECTURE.md` para ubicarlos).
 3. Implementa el cambio de forma limpia y modular, verificando el límite de 300 líneas (`wc -l $(find src -name '*.ts')`).
 4. Si el cambio solo afecta archivos `.md`, revisa el diff y pasa al punto 5 sin ejecutar typecheck, build, pruebas ni `npm run verify`. Si incluye cualquier otro archivo, ejecuta la verificación obligatoria:
@@ -19,9 +19,11 @@ Si un agente autónomo ejecuta iteraciones en bucle sobre este proyecto, **debe 
      - Antigravity: `[AG/<modelo>] <tipo>(<scope>): <resumen>`
      - OpenCode: `[OC/<modelo>] <tipo>(<scope>): <resumen>`
      - Hermes Agent: `[HERMES/<modelo>] <tipo>(<scope>): <resumen>` (ej.: `[HERMES/Nous-Welcome] feat(nivel1): ...`)
+     - Grok: `[GROK/<modelo>] <tipo>(<scope>): <resumen>`
      - Codex: `[CODEX/<modelo>] <tipo>(<scope>): <resumen>` (ej.: `[CODEX/gpt-5.4-codex] feat(nivel5): ...`)
    - Finaliza la iteración para reiniciar con contexto fresco.
 6. **Si falla:**
+   - En el ciclo de Grok del editor, tras cuatro intentos conservar el trabajo y detener el proceso para revisión. Omitir las instrucciones de descarte y salto de tarea que siguen.
    - Lee el error exacto de TypeScript, Vite o Playwright y corrígelo.
    - Máximo **4 intentos** por tarea. Si al intento 4 sigue fallando:
      - Ejecuta `git reset --hard HEAD` y `git clean -fd`.

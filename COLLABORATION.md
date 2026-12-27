@@ -164,3 +164,17 @@ Cada agente debe cerrar su iteración agregando un bloque breve en `PROGRESS.md`
 ### Prompt para Antigravity (Auditoría e Integración)
 > Lee `AGENTS.md`, `COLLABORATION.md`, `PROGRESS.md`, `TASKS.md` y revisa los últimos commits en `git log -n 5 --stat`.
 > Audita el código reciente de `[OC]`, `[HERMES]` y `[CODEX]` (calidad, ≤300 líneas, limpieza en `SHUTDOWN`, *game feel*, estabilidad de E2E), corrige cualquier fricción o deuda técnica, valida `npm run verify` en verde, promueve buenas propuestas y etiqueta las próximas tareas `[OC]`, `[HERMES]`, `[CODEX]` y `[AG]` en `TASKS.md`. Commitea con prefijo `[AG/<modelo>] <tipo>(<scope>): <resumen>`.
+
+## Editor · Ciclo local de Grok y arte de Gemini
+
+Grok atiende `[ ] [GROK]` en `agent/grok/editor` con Playwright en 4177. Gemini atiende A1–A4 en `agent/ag/arte-editor` con 4173. Cada uno trabaja en su propia copia. Revisar e integrar los commits por separado. Ningún agente del ciclo publica cambios.
+
+Para iniciar el ciclo desde el worktree de Grok con las dependencias instaladas y la CLI autenticada, ejecutar lo siguiente en una sesión de usuario con systemd.
+
+```sh
+systemd-run --user --collect --unit=ciudadano-grok-editor --working-directory="$PWD" --setenv="PATH=$PATH" /bin/bash scripts/grok-editor-loop.sh
+journalctl --user -u ciudadano-grok-editor -f
+systemctl --user stop ciudadano-grok-editor
+```
+
+El primer comando inicia el servicio, el segundo muestra el registro y el tercero lo detiene. Es un servicio transitorio de usuario. Cada vuelta consume cuota de Grok. Espera diez minutos entre entregas y se detiene ante errores, cambios pendientes o una entrega sin un único commit de Grok. Revisar el registro y el estado del árbol antes de reiniciarlo.
