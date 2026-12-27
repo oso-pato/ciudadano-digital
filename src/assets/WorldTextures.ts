@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { generateCustomsTextures } from './CustomsTextures';
 import { generateMinibusTextures } from './MinibusTextures';
+import { generateTaxArenaTileTextures } from './TaxArenaTiles';
 import { generateTransitTextures } from './TransitTextures';
 
 export function createTexture(
@@ -263,6 +264,7 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
     g.lineBetween(24, 42, 33, 32);
   });
 
+  generateTaxArenaTileTextures(scene);
   generateTransitTextures(scene);
   generateCustomsTextures(scene);
   generateMinibusTextures(scene);

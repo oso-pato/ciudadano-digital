@@ -134,11 +134,8 @@ export class LevelScene extends Phaser.Scene {
   }
 
   public override update(_time: number, delta: number): void {
-    if (this.boss instanceof TaxMonsterBoss && this.boss.inIntro) {
-      this.boss.updateBoss(delta, this.player);
-      if (!this.boss.inIntro) this.physics.resume();
-      this.emitHudAndDebug();
-      return;
+    if (this.boss instanceof TaxMonsterBoss) {
+      this.boss.tickArena(delta);
     }
     if (this.status === 'playing' || this.status === 'boss') {
       this.elapsedMs += delta;
@@ -213,16 +210,11 @@ export class LevelScene extends Phaser.Scene {
     this.boss.activate();
 
     const gate = this.platforms.create(this.levelDef.boss.arenaLeftX - 16, 270, 'tile_floor') as Phaser.Physics.Arcade.Image;
-    gate.setDisplaySize(32, 540).setTint(0xf85149).setAlpha(0.65).refreshBody();
+    const customGate = this.boss instanceof TaxMonsterBoss;
+    gate.setDisplaySize(32, 540).setTint(0xf85149).setAlpha(customGate ? 0 : 0.65).refreshBody();
 
     this.cameras.main.stopFollow();
     this.cameras.main.pan(this.levelDef.boss.arenaLeftX + 440, 270, 400, 'Power2');
-    if (this.boss instanceof TaxMonsterBoss && this.boss.inIntro) {
-      this.physics.pause();
-      setAutoShootActive(false);
-      gate.setVisible(false);
-      return;
-    }
     spawnFloatingText(this, this.player.x + 120, 140, `¡${this.levelDef.boss.name}!`, '#ff7b72', '18px');
   }
 

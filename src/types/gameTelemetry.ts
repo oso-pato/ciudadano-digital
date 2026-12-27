@@ -88,9 +88,12 @@ export interface GameDebugState extends MinibusDebugFields {
   bossFlashAlpha?: number;
   bossRoarCount?: number;
   bossRoarActive?: boolean;
-  bossRoarPhase?: 'none' | 'gate' | 'stare' | 'inhale' | 'roar' | 'recover';
+  bossRoarPhase?: 'none' | 'perch' | 'descent' | 'land' | 'gate' | 'stare' | 'inhale' | 'roar' | 'recover';
   bossIntroActive?: boolean;
   bossIntroFrame?: number;
+  bossFrame?: number;
+  bossLanded?: boolean;
+  bossArenaShake?: number;
   bossGateClosed?: boolean;
   bossWarning?: string;
   hudGoldenText?: string;

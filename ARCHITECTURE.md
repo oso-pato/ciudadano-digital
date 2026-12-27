@@ -8,7 +8,7 @@
 
 ## Presentación y acción compartida
 
-- En Impuestos, `TaxMonsterBoss` inicia la presentación al entrar en la arena. `BossRoarState` avanza por delta según `boss.roar.intro`. `LevelScene` pausa Arcade y el cronómetro, y `HudScene` oculta los controles durante esa secuencia. `GargoyleArena` conserva la prisión tras el cierre de las bandas. El segundo rugido solo interrumpe los ataques del jefe. [Recursos y vista previa](docs/nivel1/README.md).
+- En Impuestos, `TaxMonsterBoss` inicia la secuencia en vivo dentro de la arena al cruzar `triggerX` (sin cinemática ni pausa de físicas/cronómetro). `TaxArenaTiles` + `TaxArenaBuilder` + `TaxArenaStage` construyen el despacho final 100% con `TileSprite`s y elementos modulares (*estantes de archivos*, archiveros, pilares, zócalo, lámparas colgantes y reja de hierro) que tiemblan, oscilan y sueltan carpetas cuando el Funcionario Gárgola baja del estante superior, aterriza en el suelo y ruge (`BossRoarState`). [Recursos y vista previa](docs/nivel1/README.md).
 - `BootScene` carga las hojas de acciones, funcionarios y jefes (`player_actions`, `funcionarios`, `jefes`). Consulte [SPRITE_SPEC.md](./SPRITE_SPEC.md) para el empaquetado y los índices de pose.
 - `EnvironmentFactory` + `BackgroundThemes` + `BackgroundAtmosphereFX` generan fondos 100% procedurales por capas inspirados en **Braid** y **Super Meat Boy** (cielos pictóricos horneados a textura, siluetas andinas/institucionales en paralaje, rayos de luz volumétricos, nubes en movimiento, engranajes/péndulos/teleférico, partículas ambientales y atmósfera de arena de jefe). El menú y la calzada del minibús también usan fondos procedurales con ambiente vivo.
 - `CarbonCopy` se crea antes de registrar los contactos del jugador. Recibe el estado del dash, conserva una sola copia de duración limitada y comprueba los sellos opcionales de `LevelDefinition.copyPuzzle`. Cada jefe de plataformas define su daño de devolución con `counterDamage`. El estado se reinicia por escena y se publica en `LevelTelemetry`.
@@ -24,7 +24,8 @@ src/
 │   └── minibus.ts                   # Contratos y telemetría aditiva del Nivel 5 (MinibusLevelConfig)
 ├── assets/
 │   ├── TextureFactory.ts            # Sprites procedurales (jugador, esbirros, bosses 1-2, proyectiles)
-│   ├── GargoyleTextures.ts          # Poses de combate de 128 × 128 y respaldo procedural
+│   ├── GargoyleTextures.ts          # Respaldo procedural de 128 × 128 para el Funcionario Gárgola
+│   ├── TaxArenaTiles.ts             # Tiles procedurales repetibles de muros, estantes, archiveros y reja (Nivel 1)
 │   ├── WorldTextures.ts             # Tiles, trampas, tokens QR/dorado, boost pads, prensas, orquestador
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
@@ -76,10 +77,14 @@ src/
 │   ├── MinibusDrinks.ts             # Recogida, patinaje y controles invertidos
 │   └── bosses/
 │       ├── BaseBoss.ts              # Clase base de jefes (HP, flash de daño, derrota)
-│       ├── TaxMonsterBoss.ts        # Boss 1: Monstruo de Impuestos (+ TaxBossFX.ts)
-│       ├── BossRoarState.ts         # Secuencia de entrada y rugido de segunda fase
-│       ├── GargoyleArena.ts         # Plano de presentación, personajes y transición a las plataformas
-│       ├── PrisonFX.ts              # Reja, chispas y ráfaga de papeles
+│       ├── TaxMonsterBoss.ts        # Boss 1: Funcionario Gárgola (30 frames en gargola.webp)
+│       ├── TaxBossCombat.ts         # Resolución de poses de vuelo/ataque/daño y proyectiles fiscales
+│       ├── TaxBossFX.ts             # Avisos de láser y hielo, aura de fase 2
+│       ├── TaxBossWind.ts           # Frente de viento, empuje y estela del Ciudadano
+│       ├── TaxArenaDamage.ts        # Relojes, grietas y desprendimientos
+│       ├── BossRoarState.ts         # Bajada del estante, aterrizaje, inhalación y superrugido por delta
+│       ├── TaxArenaBuilder.ts       # Ensamblado tiled del corredor y Despacho Final con estante superior
+│       ├── TaxArenaStage.ts         # Reja tiled, impacto en suelo y sacudida sísmica de todo el escenario final
 │       ├── RegistrySealBoss.ts      # Boss 2: Sello-Tentáculo (+ SealSlamFX.ts, SealTentacleFX.ts, GreenFolioShield.ts)
 │       ├── SealTentacleFX.ts        # Cadena visual del tentáculo y limpieza de sus sprites
 │       ├── TrafficRadarBoss.ts      # Boss 3: Radar Blindado (fotomulta, conos, barrido Fase 2)

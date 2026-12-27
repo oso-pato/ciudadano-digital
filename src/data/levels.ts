@@ -90,16 +90,23 @@ export const LEVELS: Record<LevelId, LevelDefinition> = {
       name: 'FUNCIONARIO GÁRGOLA',
       subtitle: 'Monstruo de Impuestos • Rugido • Citaciones • Congelamiento',
       maxHp: 22,
-      spawnX: 2660,
-      spawnY: 430,
+      spawnX: 2666,
+      spawnY: 428,
       triggerX: 1960,
       arenaLeftX: 1900,
       arenaRightX: 2780,
       roar: {
         enabled: true,
         useGargoyleVisual: true,
-        intro: { gateMs: 720, stareMs: 900, inhaleMs: 780, roarMs: 1440, recoverMs: 580 },
-        inhaleMs: 280,
+        entrance: {
+          perchMs: 420,
+          descentMs: 480,
+          landMs: 480,
+          inhaleMs: 520,
+          roarMs: 1280,
+          recoverMs: 520
+        },
+        inhaleMs: 360,
         roarMs: 1120,
         phaseTwoRoar: true,
         warningLabel: '⚠ FUNCIONARIO GÁRGOLA: ¡RUGE!'

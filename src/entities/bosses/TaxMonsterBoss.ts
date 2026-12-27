@@ -1,33 +1,43 @@
 import Phaser from 'phaser';
 import { SoundFX } from '../../audio/SoundFX';
-import {
-  spawnBurst,
-  spawnFloatingText,
-  spawnShockwaveRing
-} from '../../effects/GameJuice';
+import { GARGOYLE_FRAMES, GARGOYLE_SCALE } from '../../data/levelDefs/gargoyle';
+import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../../effects/GameJuice';
 import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
 import { BossRoarState, type BossRoarTelemetry } from './BossRoarState';
+import { BOSS_SHELF_SPRITE_Y, BOSS_SHELF_X, TaxArenaStage } from './TaxArenaStage';
+import {
+  resolveGargoyleSheetFrame,
+  spawnAccountFreezeOrb,
+  spawnCitationShots,
+  spawnInfiniteDebts,
+  type TaxAttackPattern
+} from './TaxBossCombat';
 import { TaxBossFX } from './TaxBossFX';
 
-type TaxAttackPattern = 'deudas_infinitas' | 'citacion' | 'congelamiento';
-
 export class TaxMonsterBoss extends BaseBoss {
-  private attackCooldownMs = 1150;
+  private attackCooldownMs = 920;
   private patternIndex = 0;
   private floatPhase = 0;
   private phaseTwoTriggered = false;
+  private pendingPhaseTwoRoar = false;
   private strikingMs = 0;
+  private windupMs = 0;
+  private hurtMs = 0;
+  private lastAttack: TaxAttackPattern = 'deudas_infinitas';
   private pendingAttack: Exclude<TaxAttackPattern, 'deudas_infinitas'> | null = null;
   private telegraphRemainingMs = 0;
   private aimedX = 0;
   private aimedY = 0;
+  private activeFrame: number = GARGOYLE_FRAMES.PERCH_IDLE;
   private cleanedUp = false;
 
+  private readonly arenaStage: TaxArenaStage;
   private readonly bossFx: TaxBossFX;
   private readonly roarState: BossRoarState | null;
-  private readonly useGargoyleVisual: boolean;
+  private readonly hasGargoyleSheet: boolean;
+  private readonly useFallbackGargoyle: boolean;
   private readonly onSceneShutdown: () => void;
   private readonly patterns: TaxAttackPattern[] = [
     'deudas_infinitas',
@@ -42,34 +52,54 @@ export class TaxMonsterBoss extends BaseBoss {
     onDefeated: () => void
   ) {
     super(scene, def, 'boss_taxes', enemyShots, onDefeated);
-    this.useGargoyleVisual = Boolean(
+    this.arenaStage = new TaxArenaStage(scene, def.arenaLeftX, def.arenaRightX);
+
+    this.hasGargoyleSheet = Boolean(
       def.roar?.useGargoyleVisual &&
-        scene.textures.exists('boss_gargoyle_stone') &&
-        scene.textures.exists('boss_gargoyle_roar')
+        scene.textures.exists('gargola') &&
+        scene.textures.get('gargola').has('29')
     );
-    if (this.useGargoyleVisual) {
-      this.setTexture('boss_gargoyle_stone');
-      this.setFlipX(true);
-    }
-    this.setDepth(19);
+    this.useFallbackGargoyle = Boolean(
+      !this.hasGargoyleSheet &&
+        def.roar?.useGargoyleVisual &&
+        scene.textures.exists('boss_gargoyle_stone')
+    );
+
     const body = this.arcadeBody;
     body.setAllowGravity(false);
     body.setImmovable(true);
-    body.setSize(66, 76);
-    body.setOffset(Math.round((this.width - 66) / 2), Math.round((this.height - 76) / 2));
 
+    if (this.hasGargoyleSheet) {
+      this.setTexture('gargola', GARGOYLE_FRAMES.PERCH_IDLE);
+      this.setScale(GARGOYLE_SCALE);
+      this.setFlipX(false);
+      this.setPosition(BOSS_SHELF_X, BOSS_SHELF_SPRITE_Y);
+      const uw = Math.round(70 / GARGOYLE_SCALE);
+      const uh = Math.round(86 / GARGOYLE_SCALE);
+      body.setSize(uw, uh);
+      body.setOffset(Math.round((240 - uw) / 2), Math.round((208 - uh) / 2) + 12);
+    } else {
+      if (this.useFallbackGargoyle) {
+        this.setTexture('boss_gargoyle_stone').setFlipX(true);
+      }
+      body.setSize(66, 76);
+      body.setOffset(Math.round((this.width - 66) / 2), Math.round((this.height - 76) / 2));
+    }
+
+    this.setDepth(19);
     this.bossFx = new TaxBossFX(scene, def.spawnX, def.spawnY);
-    this.roarState = def.roar?.enabled ? new BossRoarState(scene, def.roar, def.name) : null;
+    this.roarState = def.roar?.enabled ? new BossRoarState(scene, def.roar, this.arenaStage) : null;
     this.onSceneShutdown = (): void => this.cleanupExtras();
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
   }
 
-  public get inIntro(): boolean {
-    return this.roarState?.inIntro ?? false;
-  }
+  public get inIntro(): boolean { return false; }
+  public get currentFrameIndex(): number { return this.activeFrame; }
+  public tickArena(deltaMs: number): void { this.arenaStage.update(deltaMs); }
 
   public stopAudio(): void {
     this.roarState?.stopAudio();
+    this.arenaStage.setRoarTremor(0, -1);
   }
 
   public override activate(): void {
@@ -77,6 +107,8 @@ export class TaxMonsterBoss extends BaseBoss {
     if (this.roarState) {
       this.roarState.trigger('intro', this.x, this.y);
       this.applyVisualPose();
+    } else {
+      this.arenaStage.closeArenaGate();
     }
   }
 
@@ -86,6 +118,7 @@ export class TaxMonsterBoss extends BaseBoss {
     const defeated = super.takeDamage(amount);
     if (!scene) return defeated;
 
+    this.hurtMs = 190;
     spawnBurst(scene, x, y, 0xffd33d, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
@@ -93,10 +126,8 @@ export class TaxMonsterBoss extends BaseBoss {
       this.phaseTwoTriggered = true;
       this.bossFx.triggerPhaseTwoTransition(x, y);
       if (this.roarState && this.bossDef.roar?.phaseTwoRoar) {
-        this.pendingAttack = null;
-        this.telegraphRemainingMs = 0;
-        this.bossFx.clearTelegraph();
-        this.roarState.trigger('enraged', x, y);
+        if (this.roarState.isActive()) this.pendingPhaseTwoRoar = true;
+        else this.startPhaseTwoRoar();
       } else {
         SoundFX.getInstance().playBossAttack();
       }
@@ -108,56 +139,93 @@ export class TaxMonsterBoss extends BaseBoss {
       spawnFloatingText(scene, x, y - 40, '¡IMPUESTOS DIGITALIZADOS!', '#00f5d4', '16px');
       scene.cameras.main.shake(220, 0.014);
     }
-
     return defeated;
+  }
+
+  private startPhaseTwoRoar(): void {
+    this.pendingPhaseTwoRoar = false;
+    this.pendingAttack = null;
+    this.windupMs = 0;
+    this.telegraphRemainingMs = 0;
+    this.bossFx.clearTelegraph();
+    this.roarState?.trigger('enraged', this.x, this.y);
   }
 
   protected override cleanupExtras(): void {
     if (this.cleanedUp) return;
     this.cleanedUp = true;
     this.scene?.events.off(Phaser.Scenes.Events.SHUTDOWN, this.onSceneShutdown);
+    this.arenaStage.setRoarTremor(0, -1);
     this.roarState?.destroy();
     this.bossFx.destroy();
   }
 
   public updateBoss(deltaMs: number, player: Player): void {
     if (!this.isBossActive || this.isDefeated) return;
-    if (this.roarState?.inIntro) {
-      this.roarState.update(deltaMs, this.x, this.y, this.flipX);
+
+    const facingLeft = player.x <= this.x;
+    this.strikingMs = Math.max(0, this.strikingMs - deltaMs);
+    this.windupMs = Math.max(0, this.windupMs - deltaMs);
+    this.hurtMs = Math.max(0, this.hurtMs - deltaMs);
+
+    if (this.roarState?.isActive()) {
+      const faceRoarLeft = this.roarState.getPhase() === 'perch' ? true : facingLeft;
+      this.setFlipX(this.hasGargoyleSheet ? !faceRoarLeft : faceRoarLeft);
+      this.roarState.update(deltaMs, this.x, this.y, faceRoarLeft, player);
+      const pos = this.roarState.position;
+      this.setPosition(pos.x, pos.y);
+      const scale = this.roarState.getScaleOffset();
+      const base = this.hasGargoyleSheet ? GARGOYLE_SCALE : 1;
+      this.setScale(base * scale.sx, base * scale.sy);
       this.applyVisualPose();
+      this.bossFx.update(deltaMs, this.x, this.y, this.hp <= this.maxHp / 2);
+      return;
+    }
+
+    if (this.pendingPhaseTwoRoar) {
+      this.startPhaseTwoRoar();
       return;
     }
 
     const enraged = this.hp <= this.maxHp / 2;
-    const roaring = this.roarState?.isActive() ?? false;
-    this.floatPhase += deltaMs * (enraged ? 0.0045 : 0.003);
-    this.y = this.bossDef.spawnY - (roaring ? 24 : 40) + Math.sin(this.floatPhase) * (roaring ? 10 : 42);
-    this.setFlipX(player.x < this.x);
-    this.strikingMs = Math.max(0, this.strikingMs - deltaMs);
-    this.roarState?.update(deltaMs, this.x, this.y, this.flipX);
-    const scale = this.roarState?.getScaleOffset() ?? { sx: 1, sy: 1 };
-    this.setScale(scale.sx, scale.sy);
+    this.floatPhase += deltaMs * (enraged ? 0.0046 : 0.0032);
+    const targetY = this.bossDef.spawnY - 40 + Math.sin(this.floatPhase) * 42;
+    this.x = Phaser.Math.Linear(this.x, this.bossDef.spawnX - 36, Math.min(1, deltaMs * 0.005));
+    this.y = Phaser.Math.Linear(this.y, targetY, Math.min(1, deltaMs * 0.01));
+    this.setFlipX(this.hasGargoyleSheet ? !facingLeft : facingLeft);
+
+    const base = this.hasGargoyleSheet ? GARGOYLE_SCALE : 1;
+    this.setScale(base, base);
+    this.roarState?.update(deltaMs, this.x, this.y, facingLeft, player);
     this.applyVisualPose();
     this.bossFx.update(deltaMs, this.x, this.y, enraged);
 
-    if (this.roarState?.isActive()) return;
-
     const pace = enraged ? 0.78 : 1;
+    if (this.windupMs > 0) {
+      if (this.windupMs <= deltaMs) {
+        this.windupMs = 0;
+        this.strikingMs = 280;
+        spawnInfiniteDebts(this.scene, this.enemyShots, this.x, this.y, enraged);
+        this.attackCooldownMs = Math.round(1380 * pace);
+      }
+      return;
+    }
 
     if (this.pendingAttack) {
       this.telegraphRemainingMs -= deltaMs;
       if (this.telegraphRemainingMs > 0) return;
 
-      this.strikingMs = 260;
+      this.strikingMs = 280;
       const attack = this.pendingAttack;
+      this.lastAttack = attack;
       this.pendingAttack = null;
       this.bossFx.clearTelegraph();
       if (attack === 'citacion') {
-        this.castCitation(enraged);
+        spawnCitationShots(this.scene, this.enemyShots, this.x, this.y, this.aimedX, this.aimedY, enraged);
         this.attackCooldownMs = Math.round(1120 * pace);
       } else {
-        this.castAccountFreeze();
-        this.attackCooldownMs = Math.round(1550 * pace);
+        spawnAccountFreezeOrb(this.scene, this.enemyShots, this.x, this.y, this.aimedX, this.aimedY);
+        this.attackCooldownMs = Math.round(1520 * pace);
       }
       return;
     }
@@ -167,20 +235,16 @@ export class TaxMonsterBoss extends BaseBoss {
 
     const pattern = this.patterns[this.patternIndex % this.patterns.length];
     this.patternIndex += 1;
-
+    this.lastAttack = pattern;
     if (pattern === 'deudas_infinitas') {
-      this.strikingMs = 260;
-      this.castInfiniteDebts(enraged);
-      this.attackCooldownMs = Math.round(1500 * pace);
+      this.windupMs = Math.round(210 * pace);
       return;
     }
-
     this.pendingAttack = pattern;
     this.aimedX = player.x;
     this.aimedY = player.y;
-    const telegraphMs = Math.round((pattern === 'citacion' ? 320 : 340) * pace);
-    this.telegraphRemainingMs = telegraphMs;
-    this.bossFx.startTelegraph(pattern, telegraphMs, this.aimedX, this.aimedY);
+    this.telegraphRemainingMs = Math.round((pattern === 'citacion' ? 320 : 340) * pace);
+    this.bossFx.startTelegraph(pattern, this.telegraphRemainingMs, this.aimedX, this.aimedY);
   }
 
   public getWarningText(): string {
@@ -192,101 +256,33 @@ export class TaxMonsterBoss extends BaseBoss {
   }
 
   private applyVisualPose(): void {
-    if (!this.useGargoyleVisual) {
-      this.pose(this.pendingAttack ? 'ready' : this.strikingMs ? 'attack' : 'idle');
+    if (this.hasGargoyleSheet) {
+      const frame = resolveGargoyleSheetFrame({
+        isBossActive: this.isBossActive,
+        roarActive: Boolean(this.roarState?.isActive()),
+        roarFrame: this.roarState?.frame ?? GARGOYLE_FRAMES.PERCH_IDLE,
+        hurtMs: this.hurtMs,
+        pendingAttack: this.pendingAttack,
+        lastAttack: this.lastAttack,
+        windupMs: this.windupMs,
+        strikingMs: this.strikingMs,
+        floatPhase: this.floatPhase,
+        y: this.y
+      });
+      this.activeFrame = frame;
+      if (Number(this.frame.name) !== frame) this.setFrame(frame);
+      return;
+    }
+    if (!this.useFallbackGargoyle) {
+      this.pose(this.pendingAttack || this.windupMs > 0 ? 'ready' : this.strikingMs ? 'attack' : 'idle');
       return;
     }
     const roarPhase = this.roarState?.getPhase() ?? 'none';
     let key = 'boss_gargoyle_idle';
-    if (!this.isBossActive || this.inIntro) key = 'boss_gargoyle_stone';
-    else if (roarPhase === 'inhale') key = 'boss_gargoyle_inhale';
-    else if (roarPhase === 'roar' || this.strikingMs > 0 || this.pendingAttack) {
-      key = 'boss_gargoyle_roar';
-    }
+    if (!this.isBossActive || roarPhase === 'perch') key = 'boss_gargoyle_stone';
+    else if (roarPhase === 'inhale' || this.pendingAttack) key = 'boss_gargoyle_inhale';
+    else if (roarPhase === 'roar') key = 'boss_gargoyle_roar';
+    else if (this.strikingMs > 0) key = 'boss_gargoyle_strike';
     if (this.texture.key !== key) this.setTexture(key);
-  }
-
-  private castInfiniteDebts(enraged: boolean): void {
-    const velocities = enraged
-      ? [
-          { vx: -200, vy: -280 },
-          { vx: -290, vy: -330 },
-          { vx: -380, vy: -260 },
-          { vx: -460, vy: -290 }
-        ]
-      : [
-          { vx: -220, vy: -265 },
-          { vx: -315, vy: -315 },
-          { vx: -410, vy: -235 }
-        ];
-
-    spawnFloatingText(this.scene, this.x - 10, this.y - 48, 'DEUDAS INFINITAS', '#ffd33d', '11px');
-    SoundFX.getInstance().playBossAttack();
-
-    for (const v of velocities) {
-      const debt = this.enemyShots.create(
-        this.x - 30,
-        this.y - 10,
-        'proj_debt'
-      ) as Phaser.Physics.Arcade.Sprite | undefined;
-      if (!debt) continue;
-
-      const body = debt.body as Phaser.Physics.Arcade.Body;
-      body.setAllowGravity(true);
-      body.setBounce(0.84, 0.84);
-      body.setVelocity(v.vx, v.vy);
-      body.setAngularVelocity(-240);
-      debt.setDepth(22);
-      debt.setData('kind', 'debt');
-      debt.setData('bornAt', this.scene.time.now);
-    }
-  }
-
-  private castCitation(enraged: boolean): void {
-    const offsets = enraged ? [-0.14, 0, 0.14] : [0];
-    const baseAngle = Phaser.Math.Angle.Between(this.x, this.y, this.aimedX, this.aimedY);
-    const speed = enraged ? 420 : 390;
-
-    spawnFloatingText(this.scene, this.x - 10, this.y - 48, '¡CITACIÓN!', '#ffa657', '11px');
-
-    for (const offset of offsets) {
-      const citation = this.enemyShots.create(
-        this.x - 24,
-        this.y,
-        'proj_citation'
-      ) as Phaser.Physics.Arcade.Sprite | undefined;
-      if (!citation) continue;
-
-      const body = citation.body as Phaser.Physics.Arcade.Body;
-      body.setAllowGravity(false);
-      const angle = baseAngle + offset;
-      body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-      citation.setRotation(angle);
-      citation.setDepth(22);
-      citation.setData('kind', 'citation');
-      citation.setData('bornAt', this.scene.time.now);
-    }
-  }
-
-  private castAccountFreeze(): void {
-    spawnShockwaveRing(this.scene, this.x - 26, this.y + 8, 0x38bdf8, 34);
-    spawnFloatingText(this.scene, this.x - 10, this.y - 48, 'CONGELAR CUENTA', '#7dd3fc', '11px');
-    SoundFX.getInstance().playFreezeAttack();
-
-    const orb = this.enemyShots.create(
-      this.x - 26,
-      this.y + 8,
-      'proj_freeze'
-    ) as Phaser.Physics.Arcade.Sprite | undefined;
-    if (!orb) return;
-
-    const body = orb.body as Phaser.Physics.Arcade.Body;
-    body.setAllowGravity(false);
-    const angle = Phaser.Math.Angle.Between(this.x, this.y, this.aimedX, this.aimedY);
-    const speed = 310;
-    body.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
-    orb.setDepth(22);
-    orb.setData('kind', 'freeze');
-    orb.setData('bornAt', this.scene.time.now);
   }
 }

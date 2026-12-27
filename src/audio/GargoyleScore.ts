@@ -41,11 +41,6 @@ export class GargoyleScore {
     this.note(now + 0.24, 147, 146.5, 1.12, 0.16, 'triangle');
   }
 
-  public impact(): void {
-    this.note(this.ctx.currentTime, 130, 29, 0.66, 0.55);
-    this.note(this.ctx.currentTime, 80, 35, 1, 0.22, 'triangle');
-  }
-
   public updateCombat(): void {
     const now = this.ctx.currentTime;
     if (this.nextBeat < now) this.nextBeat = now;

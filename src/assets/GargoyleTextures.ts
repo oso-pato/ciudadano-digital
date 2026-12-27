@@ -271,23 +271,13 @@ const wingPoints: Record<GargoylePose, Array<[number, number]>> = {
   stone: [[52, 68], [34, 30], [26, 52], [30, 76], [46, 84]]
 };
 
-// El cuerpo Arcade usa celdas de 128 px orientadas a la derecha durante el combate.
+// Respaldo procedural de 128 px orientado a la derecha si la hoja `gargola` no está cargada.
 export function generateGargoyleTextures(scene: Phaser.Scene): void {
-  const poses: Record<GargoylePose, number> = { stone: 0, inhale: 4, roar: 6, idle: 8 };
-  for (const pose of Object.keys(poses) as GargoylePose[]) {
+  const poses = { stone: 0, inhale: 10, strike: 27, roar: 14, bellow: 16, idle: 22 };
+  for (const pose of Object.keys(poses) as (keyof typeof poses)[]) {
     const key = 'boss_gargoyle_' + pose;
     if (scene.textures.exists(key)) continue;
-    if (!scene.textures.exists('gargola') || !scene.textures.get('gargola').has('8')) {
-      createTexture(scene, key, 128, 128, (g) => drawGargoyle(g, pose));
-      continue;
-    }
-    const frame = scene.textures.getFrame('gargola', poses[pose]);
-    const texture = scene.textures.createCanvas(key, 128, 128)!;
-    const ctx = texture.context;
-    ctx.translate(128, 0);
-    ctx.scale(-1, 1);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(frame.source.image as HTMLImageElement, frame.cutX, frame.cutY, 384, 384, 0, 0, 128, 128);
-    texture.refresh();
+    const fallback = pose === 'strike' || pose === 'bellow' ? 'roar' : pose;
+    createTexture(scene, key, 128, 128, (g) => drawGargoyle(g, fallback));
   }
 }

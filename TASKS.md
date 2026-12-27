@@ -24,7 +24,9 @@
 - [x] Agregar plataformas temporales ("Plazo por Vencer") que parpadean antes de desaparecer y reaparecen a los 2s
 
 ## Fase 1B: Mejora Continua Nivel 1 (Ciclo de Retroalimentación)
-- [x] [REVIEW] [CODEX/gpt-6] Animar con sprites la entrada del Funcionario Gárgola en la prisión, con cierre de reja, música, mirada, inhalación y rugido antes del ataque. [Ver la secuencia](docs/nivel1/funcionario-gargola.webm).
+- [x] [REVIEW] [CODEX/gpt-6] Afinar el rugido fiscal con empuje del Ciudadano, relojes y estantes oscilantes, carpetas con rebote y derrumbe parcial del despacho.
+- [x] [AG/Gemini-Carbon] Integrar los 24 sprites del **Funcionario Gárgola** (`sprites_boss_nivel_1.webp`) + 6 poses adicionales de combate (vuelo con aleteo, carga con carpeta roja, lanzamiento/citación, congelamiento de cuenta y daño) en `gargola.webp` (`30` cuadros de `240×208`); eliminar la cinemática y fondos IA (`prision.webp`, `ciudadano-prision.webp`, `GargoyleArena.ts`) y construir el Despacho Final 100% con *assets tiled* (`TaxArenaTiles.ts`, `TaxArenaBuilder.ts`, `TaxArenaStage.ts`) donde el jefe baja del estante superior, aterriza agrietando el suelo y da un rugido que sacude físicamente todo el escenario final.
+- [x] [REVIEW] [CODEX/gpt-6] Animar con sprites la entrada del Funcionario Gárgola en la prisión, con cierre de reja, música, mirada, inhalación y rugido antes del ataque. *(Reemplazada la cinemática/prisión IA por entrada en vivo desde el estante en escenario tiled).*
 - [x] Añadir impulsores speedrun **"Trámite Express"** (`BoostPad`) en Nivel 1 que lancen al jugador hacia la ruta alta de tokens QR con VFX y SFX
 - [x] Corregir solapamientos visuales del Menú/HUD, dar vida al fondo de oficina (relojes y luces) y añadir telegrafiado + aura de Fase 2 al **Monstruo de Impuestos**
 - [x] Añadir segundo tramo de riesgo/recompensa en Nivel 1: **Ventanilla de Turno Extra** (botón/palanca o token dorado de `-1.5s` protegido en plataforma elevada) y recolocar espinas `MULTAS` sobre suelo firme
@@ -93,6 +95,8 @@
 - [ ] [OC] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
+
+- [PROPUESTA][CODEX/gpt-6] (Impuestos) Añadir una prueba de esquiva que compare el desplazamiento al saltar y al quedarse quieto ante el mismo rugido.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 1) Tras la primera visita, permitir saltar la presentación con una pulsación nueva de SALTAR y comprobar que el jugador conserva el impulso de entrada.
 > Al cerrar cada iteración del loop (en especial al revisar Nivel 1 y Nivel 2), los agentes deben proponer aquí **1–2 mejoras concretas** que el Arquitecto (`[AG]`) o el usuario podrán promover a tareas oficiales `[ ] [OC]`, `[ ] [HERMES]`, `[ ] [CODEX]` o `[ ] [AG]`.
 > Formato: `- [PROPUESTA][<PREFIJO>/<modelo>] (<área>): <descripción breve y verificable>` (ej.: `[HERMES/Nous-Welcome]`, `[OC/deepseek-v4.1-flash-free]`, `[CODEX/gpt-5.4-codex]`, `[AG/Gemini-4-Neon]`).

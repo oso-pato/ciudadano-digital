@@ -170,16 +170,18 @@ export interface BossRoarConfig {
   enabled: boolean;
   /** Usa la hoja de la gárgola con respaldo procedural. */
   useGargoyleVisual?: boolean;
-  intro?: {
-    gateMs: number;
-    stareMs: number;
+  /** Tiempos en vivo de bajada del estante, aterrizaje y rugido en la arena (sin cinemática). */
+  entrance?: {
+    perchMs: number;
+    descentMs: number;
+    landMs: number;
     inhaleMs: number;
     roarMs: number;
     recoverMs: number;
   };
   /** Duración de la inhalación/aviso previo antes de abrir las fauces. */
   inhaleMs: number;
-  /** Duración del rugido activo con ondas sónicas y sacudida de cámara. */
+  /** Duración del rugido activo con ondas sónicas y sacudida del escenario. */
   roarMs: number;
   /** Si el boss vuelve a rugir (variante furiosa) al entrar en Fase 2. */
   phaseTwoRoar?: boolean;

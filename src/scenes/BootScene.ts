@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { generateProceduralTextures } from '../assets/TextureFactory';
+import { GARGOYLE_CELL_H, GARGOYLE_CELL_W } from '../data/levelDefs/gargoyle';
 import {
   ACTIONS_KEY,
   PLAYER_FRAME_H,
@@ -28,11 +29,11 @@ export class BootScene extends Phaser.Scene {
   }
 
   public preload(): void {
-    this.load.spritesheet('gargola', 'assets/sprites/gargola.webp', { frameWidth: 384, frameHeight: 384 });
-    this.load.image('prision', 'assets/sprites/prision.webp');
-    this.load.spritesheet('ciudadano-prision', 'assets/sprites/ciudadano-prision.webp', {
-      frameWidth: 176, frameHeight: 176
+    this.load.spritesheet('gargola', 'assets/sprites/gargola.webp', {
+      frameWidth: GARGOYLE_CELL_W,
+      frameHeight: GARGOYLE_CELL_H
     });
+    this.load.image('boss_shelf', 'assets/sprites/boss_shelf.webp');
     for (const name of ['funcionarios', 'jefes']) {
       this.load.atlas(name, 'assets/sprites/' + name + '.png', 'assets/sprites/' + name + '.json');
     }

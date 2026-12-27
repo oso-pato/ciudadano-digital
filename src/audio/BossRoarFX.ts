@@ -1,288 +1,166 @@
-/**
- * Procedural Web Audio synthesizer for an organic, animal-like boss roar
- * (lion / bear / gorilla chest rumble + dual-formant snout + stone echo).
- * Safe in headless browsers and zero external audio files required.
- */
-export type BossRoarVariant = 'intro' | 'enraged';
+import { ROAR_ACCENT } from '../data/levelDefs/gargoyle';
 
-interface RoarPreset {
-  tailSec: number;
-  fStart: number;
-  fPeak: number;
-  fHold: number;
-  fEnd: number;
-  flutterHz: number;
-  fmDepth: number;
-  drive: number;
-  gain: number;
-  echoWet: number;
-  formant1Peak: number;
-  formant2Peak: number;
-  breathPeak: number;
+export type BossRoarVariant = 'intro' | 'enraged';
+export type VocalPhase = 'inhale' | 'roar';
+
+const reflections = new WeakMap<AudioContext, AudioBuffer>();
+
+// Respuesta estéreo de la prisión. Los primeros rebotes dan paso a una cola difusa.
+function stoneHall(ctx: AudioContext): AudioBuffer {
+  const cached = reflections.get(ctx);
+  if (cached) return cached;
+  const impulse = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * 0.65), ctx.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const samples = impulse.getChannelData(channel);
+    let air = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / ctx.sampleRate;
+      if (t < 0.045) continue;
+      air = 0.78 * air + 0.22 * (2 * Math.random() - 1);
+      samples[i] = air * Math.exp(-9 * t);
+    }
+    for (const delay of [0.067, 0.118, 0.185]) {
+      samples[Math.round((delay + channel * 0.009) * ctx.sampleRate)] += 2 * Math.exp(-7 * delay);
+    }
+  }
+  reflections.set(ctx, impulse);
+  return impulse;
 }
 
-const ROAR_PRESETS: Record<BossRoarVariant, RoarPreset> = {
-  intro: {
-    tailSec: 0.42,
-    fStart: 96, fPeak: 148, fHold: 122, fEnd: 46,
-    flutterHz: 31, fmDepth: 15, drive: 2.6, gain: 0.34, echoWet: 0.24,
-    formant1Peak: 460, formant2Peak: 1280, breathPeak: 1120
-  },
-  enraged: {
-    tailSec: 0.48,
-    fStart: 80, fPeak: 132, fHold: 104, fEnd: 38,
-    flutterHz: 37, fmDepth: 19, drive: 3.4, gain: 0.38, echoWet: 0.28,
-    formant1Peak: 420, formant2Peak: 1380, breathPeak: 1220
-  }
-};
-
-type RoarEnvelope = RoarPreset & { inhaleSec: number; roarSec: number };
-const cachedNoise = new WeakMap<AudioContext, AudioBuffer>();
-const cachedCurves = new Map<number, Float32Array<ArrayBuffer>>();
-
-function getBreathNoiseBuffer(ctx: AudioContext): AudioBuffer {
-  const existing = cachedNoise.get(ctx);
-  if (existing) return existing;
-
-  const durationSec = 2.2;
-  const sampleRate = ctx.sampleRate;
-  const length = Math.max(1, Math.floor(sampleRate * durationSec));
-  const buffer = ctx.createBuffer(1, length, sampleRate);
+// Pulsos irregulares de las cuerdas vocales y vibración más lenta de los pliegues falsos.
+// El ruido de la espiración también se entrecorta al cerrarse la garganta.
+function throat(ctx: AudioContext, duration: number, enraged: boolean): AudioBuffer {
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
   const data = buffer.getChannelData(0);
-
-  // Deterministic pseudo-random pink/brown hybrid for warm mammalian breath.
-  let seed = 0x51a7c3;
-  let b0 = 0;
-  let b1 = 0;
-  let b2 = 0;
-  let brown = 0;
-  for (let i = 0; i < length; i++) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    const white = (seed / 0xffffffff) * 2 - 1;
-    b0 = 0.997 * b0 + white * 0.029;
-    b1 = 0.985 * b1 + white * 0.032;
-    b2 = 0.95 * b2 + white * 0.048;
-    brown = (brown + white * 0.02) / 1.02;
-    const pink = (b0 + b1 + b2 + white * 0.04) * 2.1;
-    data[i] = Math.max(-1, Math.min(1, pink * 0.55 + brown * 1.9));
+  const pitch = enraged ? 0.82 : 1;
+  let cycle = 0;
+  let growl = 0;
+  let jitter = 1;
+  let air = 0;
+  for (let i = 0; i < data.length; i++) {
+    const t = i / data.length;
+    const accent = Math.max(0, 1 - Math.abs(t - ROAR_ACCENT - 0.06) * 6);
+    const hz = 68 + 49 * Math.min(1, t * 10) - 61 * t + 35 * accent;
+    cycle += hz * pitch * jitter / ctx.sampleRate;
+    if (cycle >= 1) {
+      cycle -= 1;
+      jitter = 0.84 + Math.random() * 0.32;
+    }
+    growl += (hz * 0.34 + 5 * Math.sin(43 * t)) * jitter / ctx.sampleRate;
+    const vibration = 0.68 + 0.32 * Math.sin(2 * Math.PI * growl);
+    const pulse = cycle < 0.7 ? Math.sin(2 * Math.PI * Math.pow(cycle / 0.7, 2)) : 0;
+    const noise = Math.random() * 2 - 1;
+    air = 0.82 * air + 0.18 * noise;
+    data[i] = vibration * (pulse + air * 2.8 + noise * 0.26);
   }
-  cachedNoise.set(ctx, buffer);
   return buffer;
 }
 
-function getSaturationCurve(drive: number): Float32Array<ArrayBuffer> {
-  const existing = cachedCurves.get(drive);
-  if (existing) return existing;
-
-  const samples = 256;
-  const curve = new Float32Array(new ArrayBuffer(samples * Float32Array.BYTES_PER_ELEMENT));
-  for (let i = 0; i < samples; i++) {
-    const x = (i * 2) / (samples - 1) - 1;
-    // Slight asymmetry gives warmer, throatier even harmonics.
-    const biased = x + 0.14 * x * x;
-    curve[i] = Math.tanh(biased * drive);
-  }
-  cachedCurves.set(drive, curve);
-  return curve;
+function inhale(ctx: AudioContext, duration: number, out: AudioNode): AudioBufferSourceNode {
+  const breath = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = breath.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = ctx.createBufferSource();
+  source.buffer = breath;
+  const now = ctx.currentTime;
+  const wind = ctx.createBiquadFilter();
+  wind.type = 'bandpass';
+  wind.frequency.setValueAtTime(220, now);
+  wind.frequency.exponentialRampToValueAtTime(1150, now + duration * 0.85);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, now);
+  env.gain.linearRampToValueAtTime(0.55, now + duration * 0.78);
+  env.gain.linearRampToValueAtTime(0, now + duration * 0.96);
+  source.connect(wind).connect(env).connect(out);
+  source.start(now);
+  return source;
 }
 
-function buildMasterBus(
-  ctx: AudioContext,
-  now: number,
-  preset: RoarPreset,
-  totalSec: number
-): { master: AudioNode; stop: () => void } {
-  const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.setValueAtTime(-12, now);
-  compressor.knee.setValueAtTime(16, now);
-  compressor.ratio.setValueAtTime(6, now);
-  compressor.attack.setValueAtTime(0.008, now);
-  compressor.release.setValueAtTime(0.18, now);
-  compressor.connect(ctx.destination);
-
-  const master = ctx.createGain();
-  master.gain.setValueAtTime(preset.gain, now);
-  master.gain.setValueAtTime(preset.gain, now + totalSec);
-  master.gain.exponentialRampToValueAtTime(0.001, now + totalSec + 0.45);
-  master.connect(compressor);
-
-  // Short stone-hall echo tail.
-  const delay = ctx.createDelay(0.5);
-  delay.delayTime.setValueAtTime(0.115, now);
-  const echoFilter = ctx.createBiquadFilter();
-  echoFilter.type = 'lowpass';
-  echoFilter.frequency.setValueAtTime(920, now);
+function bellow(ctx: AudioContext, duration: number, enraged: boolean, out: AudioNode): AudioBufferSourceNode {
+  const source = ctx.createBufferSource();
+  source.buffer = throat(ctx, duration, enraged);
+  const room = ctx.createConvolver();
+  room.buffer = stoneHall(ctx);
   const wet = ctx.createGain();
-  wet.gain.setValueAtTime(preset.echoWet, now);
+  wet.gain.value = 0.36;
+  const voice = ctx.createGain();
+  const now = ctx.currentTime;
+  const at = (fraction: number): number => now + duration * fraction;
+  const hit = ROAR_ACCENT;
+  voice.gain.setValueAtTime(0, now);
+  voice.gain.linearRampToValueAtTime(1, at(0.055));
+  voice.gain.linearRampToValueAtTime(0.78, at(0.45));
+  voice.gain.linearRampToValueAtTime(0.42, at(hit - 0.025));
+  voice.gain.linearRampToValueAtTime(1.2, at(hit + 0.035));
+  voice.gain.linearRampToValueAtTime(0.74, at(0.85));
+  voice.gain.linearRampToValueAtTime(0, at(1));
+  voice.connect(out);
+  voice.connect(room).connect(wet).connect(out);
 
-  master.connect(delay);
-  delay.connect(echoFilter);
-  echoFilter.connect(wet);
-  wet.connect(compressor);
-
-  return { master, stop: () => compressor.disconnect() };
-}
-
-function scheduleInhaleAndBreath(
-  ctx: AudioContext,
-  dest: AudioNode,
-  noiseBuffer: AudioBuffer,
-  now: number,
-  p: RoarEnvelope
-): void {
-  const totalSec = p.inhaleSec + p.roarSec + p.tailSec;
-  const noiseSrc = ctx.createBufferSource();
-  noiseSrc.buffer = noiseBuffer;
-  noiseSrc.loop = true;
-
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.Q.setValueAtTime(1.4, now);
-  filter.frequency.setValueAtTime(130, now);
-  filter.frequency.exponentialRampToValueAtTime(380, now + p.inhaleSec * 0.92);
-  filter.frequency.exponentialRampToValueAtTime(p.breathPeak, now + p.inhaleSec + 0.14);
-  filter.frequency.exponentialRampToValueAtTime(760, now + p.inhaleSec + p.roarSec * 0.72);
-  filter.frequency.exponentialRampToValueAtTime(290, now + totalSec);
-
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0.001, now);
-  env.gain.exponentialRampToValueAtTime(0.24, now + p.inhaleSec * 0.78);
-  env.gain.exponentialRampToValueAtTime(0.06, now + p.inhaleSec);
-  env.gain.exponentialRampToValueAtTime(0.72, now + p.inhaleSec + 0.12);
-  env.gain.exponentialRampToValueAtTime(0.46, now + p.inhaleSec + p.roarSec * 0.72);
-  env.gain.exponentialRampToValueAtTime(0.001, now + totalSec);
-
-  noiseSrc.connect(filter);
-  filter.connect(env);
-  env.connect(dest);
-  noiseSrc.start(now);
-  noiseSrc.stop(now + totalSec + 0.05);
-}
-
-function scheduleVocalGrowl(
-  ctx: AudioContext,
-  dest: AudioNode,
-  now: number,
-  p: RoarEnvelope
-): void {
-  const start = now + Math.max(0.04, p.inhaleSec - 0.04);
-  const peakAt = start + 0.14;
-  const holdEnd = start + p.roarSec * 0.68;
-  const end = now + p.inhaleSec + p.roarSec + p.tailSec;
-
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = getSaturationCurve(p.drive);
-  shaper.oversample = '2x';
-
-  // Tremolo carrier for throat flutter (lion/bear guttural rasp).
-  const flutterAmp = ctx.createGain();
-  flutterAmp.gain.setValueAtTime(0.72, start);
-
-  const oscA = ctx.createOscillator();
-  const oscB = ctx.createOscillator();
-  const sub = ctx.createOscillator();
-  oscA.type = 'sawtooth';
-  oscB.type = 'sawtooth';
-  sub.type = 'triangle';
-
-  const applyContour = (param: AudioParam, ratio: number): void => {
-    param.setValueAtTime(Math.max(22, p.fStart * ratio), start);
-    param.exponentialRampToValueAtTime(Math.max(24, p.fPeak * ratio), peakAt);
-    param.exponentialRampToValueAtTime(Math.max(24, p.fHold * ratio), holdEnd);
-    param.exponentialRampToValueAtTime(Math.max(20, p.fEnd * ratio), end);
-  };
-  applyContour(oscA.frequency, 1.0);
-  applyContour(oscB.frequency, 1.045);
-  applyContour(sub.frequency, 0.5);
-
-  // Primary vocal-cord flutter LFO + slow organic intensity wobble.
-  const lfo = ctx.createOscillator();
-  lfo.type = 'triangle';
-  lfo.frequency.setValueAtTime(p.flutterHz * 0.85, start);
-  lfo.frequency.linearRampToValueAtTime(p.flutterHz * 1.12, peakAt);
-  lfo.frequency.linearRampToValueAtTime(p.flutterHz * 0.72, end);
-
-  const wobble = ctx.createOscillator();
-  wobble.type = 'sine';
-  wobble.frequency.setValueAtTime(5.6, start);
-  const wobbleDepth = ctx.createGain();
-  wobbleDepth.gain.setValueAtTime(p.fmDepth * 0.3, start);
-
-  const fmGain = ctx.createGain();
-  fmGain.gain.setValueAtTime(p.fmDepth, start);
-  wobble.connect(wobbleDepth);
-  wobbleDepth.connect(fmGain.gain);
-
-  const amGain = ctx.createGain();
-  amGain.gain.setValueAtTime(0.28, start);
-  lfo.connect(fmGain);
-  fmGain.connect(oscA.frequency);
-  fmGain.connect(oscB.frequency);
-  lfo.connect(amGain);
-  amGain.connect(flutterAmp.gain);
-
-  const mixA = ctx.createGain();
-  const mixB = ctx.createGain();
-  const mixSub = ctx.createGain();
-  mixA.gain.setValueAtTime(0.5, start);
-  mixB.gain.setValueAtTime(0.42, start);
-  mixSub.gain.setValueAtTime(0.68, start);
-  oscA.connect(mixA).connect(shaper);
-  oscB.connect(mixB).connect(shaper);
-  sub.connect(mixSub).connect(shaper);
-  shaper.connect(flutterAmp);
-
-  // Parallel chest + throat formants + warm lowpass body.
-  const formants: Array<{ type: BiquadFilterType; q: number; f0: number; f1: number; f2: number; gain: number }> = [
-    { type: 'lowpass', q: 1.1, f0: 320, f1: 720, f2: 200, gain: 0.75 },
-    { type: 'bandpass', q: 2.0, f0: 270, f1: p.formant1Peak, f2: 240, gain: 0.95 },
-    { type: 'bandpass', q: 2.8, f0: 760, f1: p.formant2Peak, f2: 520, gain: 0.65 }
+  // Resonancias de pecho, garganta y boca. Los medios conservan la voz en altavoces pequeños.
+  const bands = [
+    { low: 95, open: 170, q: 1.2, level: 0.95 },
+    { low: 260, open: 615, q: 3.2, level: 1.15 },
+    { low: 610, open: 1100, q: 4.5, level: 0.85 },
+    { low: 1500, open: 2370, q: 3, level: 0.48 }
   ];
-
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0.001, start);
-  env.gain.exponentialRampToValueAtTime(0.95, peakAt);
-  env.gain.setValueAtTime(0.84, holdEnd);
-  env.gain.exponentialRampToValueAtTime(0.001, end);
-
-  for (const spec of formants) {
-    const flt = ctx.createBiquadFilter();
-    flt.type = spec.type;
-    flt.Q.setValueAtTime(spec.q, start);
-    flt.frequency.setValueAtTime(spec.f0, start);
-    flt.frequency.exponentialRampToValueAtTime(spec.f1, peakAt);
-    flt.frequency.exponentialRampToValueAtTime(spec.f1 * 0.86, holdEnd);
-    flt.frequency.exponentialRampToValueAtTime(spec.f2, end);
-
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(spec.gain, start);
-    flutterAmp.connect(flt).connect(g).connect(env);
+  for (const { low, open, q, level } of bands) {
+    const formant = ctx.createBiquadFilter();
+    formant.type = 'bandpass';
+    formant.Q.value = q;
+    formant.frequency.setValueAtTime(low, now);
+    formant.frequency.exponentialRampToValueAtTime(open, at(0.09));
+    formant.frequency.exponentialRampToValueAtTime(open * 0.7, at(hit - 0.04));
+    formant.frequency.exponentialRampToValueAtTime(open * 0.93, at(hit + 0.05));
+    formant.frequency.exponentialRampToValueAtTime(low, at(1));
+    const mix = ctx.createGain();
+    mix.gain.value = level;
+    source.connect(formant).connect(mix).connect(voice);
   }
 
-  env.connect(dest);
-  for (const osc of [oscA, oscB, sub, lfo, wobble]) {
-    osc.start(start);
-    osc.stop(end + 0.05);
+  // Dos golpes de pecho, uno al abrir las alas y otro al bajar los brazos.
+  for (const beat of [0, hit]) {
+    const bass = ctx.createOscillator();
+    const amp = ctx.createGain();
+    bass.frequency.setValueAtTime(102, at(beat));
+    bass.frequency.exponentialRampToValueAtTime(35, at(beat + 0.29));
+    amp.gain.setValueAtTime(0, at(beat));
+    amp.gain.linearRampToValueAtTime(0.76, at(beat) + 0.018);
+    amp.gain.exponentialRampToValueAtTime(0.001, at(beat + 0.34));
+    bass.connect(amp).connect(voice);
+    bass.start(at(beat));
+    bass.stop(at(beat + 0.34));
   }
+  source.start(now);
+  return source;
 }
 
 export function playBossRoarFX(
   ctx: AudioContext | null,
   variant: BossRoarVariant,
-  inhaleMs: number,
-  roarMs: number
+  phase: VocalPhase,
+  durationMs: number
 ): (() => void) | undefined {
-  if (!ctx) return;
+  if (!ctx || durationMs <= 0) return;
+  const duration = durationMs / 1000;
   try {
-    const preset = { ...ROAR_PRESETS[variant], inhaleSec: inhaleMs / 1000, roarSec: roarMs / 1000 };
-    const now = ctx.currentTime;
-    const totalSec = preset.inhaleSec + preset.roarSec + preset.tailSec;
-    const { master, stop } = buildMasterBus(ctx, now, preset, totalSec);
-    const noiseBuffer = getBreathNoiseBuffer(ctx);
-    scheduleInhaleAndBreath(ctx, master, noiseBuffer, now, preset);
-    scheduleVocalGrowl(ctx, master, now, preset);
-    return stop;
+    const master = ctx.createGain();
+    master.gain.value = variant === 'intro' ? 0.66 : 0.71;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -12;
+    limiter.knee.value = 10;
+    limiter.ratio.value = 8;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.13;
+    const source = phase === 'inhale'
+      ? inhale(ctx, duration, master)
+      : bellow(ctx, duration, variant === 'enraged', master);
+    master.connect(limiter).connect(ctx.destination);
+    return () => {
+      limiter.disconnect();
+      source.stop();
+    };
   } catch {
-    // Ignore audio errors in restricted/headless contexts
+    // El juego también funciona sin Web Audio.
   }
 }

@@ -1,26 +1,43 @@
 import Phaser from 'phaser';
-import { SoundFX } from '../../audio/SoundFX';
-import type { BossRoarVariant } from '../../audio/BossRoarFX';
+import type { BossRoarVariant, VocalPhase } from '../../audio/BossRoarFX';
 import type { GargoyleScore } from '../../audio/GargoyleScore';
-import { GargoyleArena } from './GargoyleArena';
+import { SoundFX } from '../../audio/SoundFX';
+import { GARGOYLE_FRAMES, ROAR_ACCENT } from '../../data/levelDefs/gargoyle';
 import { spawnBurst, spawnFloatingText, spawnShockwaveRing } from '../../effects/GameJuice';
 import type { BossRoarConfig } from '../../types/game';
+import {
+  BOSS_GROUNDED_Y,
+  BOSS_SHELF_SPRITE_Y,
+  BOSS_SHELF_X,
+  type TaxArenaStage
+} from './TaxArenaStage';
+import { blowTaxWind } from './TaxBossWind';
+import type { Player } from '../Player';
 
-const INTRO = ['gate', 'stare', 'inhale', 'roar', 'recover'] as const;
-export type BossRoarPhase = 'none' | typeof INTRO[number];
+
+const ENTRANCE_ORDER = ['perch', 'descent', 'land', 'inhale', 'roar', 'recover'] as const;
+const ENRAGED_ORDER = ['inhale', 'roar', 'recover'] as const;
+
+export type BossRoarPhase =
+  | 'none' | 'perch' | 'descent' | 'land'
+  | 'gate' | 'stare' | 'inhale' | 'roar' | 'recover';
 
 export interface BossRoarTelemetry {
   roarCount: number;
   roarActive: boolean;
   roarPhase: BossRoarPhase;
   introFrame?: number;
+  landed: boolean;
+  arenaShake: number;
   gateClosed: boolean;
 }
 
-/**
- * Deterministic inhale -> roar visual/audio choreographer for bosses.
- * Runs purely on deltaMs and cleans up all graphics/text on SHUTDOWN or defeat.
- */
+const DEFAULT_ENTRANCE = {
+  perchMs: 420, descentMs: 480, landMs: 480,
+  inhaleMs: 520, roarMs: 1280, recoverMs: 520
+};
+const LAND_X = 2596;
+
 export class BossRoarState {
   private readonly gfx: Phaser.GameObjects.Graphics;
   private phase: BossRoarPhase = 'none';
@@ -29,219 +46,241 @@ export class BossRoarState {
   private roarCount = 0;
   private shakeTimerMs = 0;
   private waveTimerMs = 0;
-  private papers: Array<{ x: number; y: number; vx: number; vy: number; rot: number; life: number }> = [];
-  private destroyed = false;
-  private arena?: GargoyleArena;
+  private currentFrame: number = GARGOYLE_FRAMES.PERCH_IDLE;
+  private hasLanded = false;
+  private posX = BOSS_SHELF_X;
+  private posY = BOSS_SHELF_SPRITE_Y;
+  private startY = BOSS_SHELF_SPRITE_Y;
   private score?: GargoyleScore;
   private silenceRoar?: () => void;
+  private destroyed = false;
+  private leaning?: Player;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly config: BossRoarConfig,
-    private readonly name: string
+    private readonly stage: TaxArenaStage
   ) {
     this.gfx = scene.add.graphics().setDepth(23);
   }
 
-  public getPhase(): BossRoarPhase {
-    return this.phase;
-  }
-
-  public isActive(): boolean {
-    return this.phase !== 'none';
-  }
-
-  public get inIntro(): boolean {
-    return !!this.arena && this.variant === 'intro' && this.isActive();
-  }
+  public getPhase(): BossRoarPhase { return this.phase; }
+  public isActive(): boolean { return this.phase !== 'none'; }
+  public get frame(): number { return this.currentFrame; }
+  public get position(): { x: number; y: number } { return { x: this.posX, y: this.posY }; }
 
   public getTelemetry(): BossRoarTelemetry {
     return {
       roarCount: this.roarCount,
       roarActive: this.phase !== 'none',
       roarPhase: this.phase,
-      introFrame: this.arena?.frame,
-      gateClosed: this.arena?.closed ?? false
+      introFrame: this.variant === 'intro' && this.phase !== 'none' ? this.currentFrame : undefined,
+      landed: this.hasLanded,
+      arenaShake: this.stage.shakeAmplitude,
+      gateClosed: this.stage.isGateClosed
     };
   }
 
   public getWarningText(): string {
     if (this.phase === 'none') return '';
     if (this.variant === 'enraged') return '⚠ ¡RUGIDO DE MORA! FASE 2';
+    if (this.phase === 'perch' || this.phase === 'descent') return '⚠ FUNCIONARIO GÁRGOLA BAJA DEL ESTANTE';
+    if (this.phase === 'land') return '⚠ ¡IMPACTO COACTIVO!';
     return this.config.warningLabel ?? '⚠ FUNCIONARIO GÁRGOLA: ¡RUGE!';
   }
 
   public trigger(variant: BossRoarVariant, bossX: number, bossY: number): void {
     if (this.destroyed || !this.config.enabled) return;
     this.variant = variant;
-    this.phase = 'inhale';
     this.elapsedInPhaseMs = 0;
     this.waveTimerMs = 0;
     this.shakeTimerMs = 0;
-    this.roarCount += 1;
+    this.startY = bossY;
 
-    if (variant === 'intro' && this.config.intro) {
-      this.phase = 'gate';
-      this.arena = new GargoyleArena(this.scene, this.name);
+    if (variant === 'intro') {
+      this.phase = 'perch';
+      this.hasLanded = false;
+      this.posX = BOSS_SHELF_X;
+      this.posY = BOSS_SHELF_SPRITE_Y;
+      this.currentFrame = GARGOYLE_FRAMES.PERCH_IDLE;
+      this.stage.closeArenaGate();
       this.score = SoundFX.getInstance().startGargoyleScore();
+      this.score?.slam();
       return;
     }
-    this.playRoar(this.config);
-    spawnBurst(this.scene, bossX, bossY + 12, 0x9aa5b6, 10, 90, 4);
+
+    this.phase = 'inhale';
+    this.roarCount += 1;
+    this.currentFrame = GARGOYLE_FRAMES.INHALE_OPEN;
+    this.playRoar('inhale', this.config.inhaleMs);
+    spawnBurst(this.scene, bossX, bossY + 18, 0xff9b42, 12, 110, 4);
   }
 
-  private playRoar(duration: Pick<BossRoarConfig, 'inhaleMs' | 'roarMs'>): void {
+  private playRoar(phase: VocalPhase, durationMs: number): void {
     this.silenceRoar?.();
-    this.silenceRoar = SoundFX.getInstance().playBossRoar(this.variant, duration.inhaleMs, duration.roarMs);
+    this.silenceRoar = SoundFX.getInstance().playBossRoar(this.variant, phase, durationMs);
   }
 
-  private updateIntro(delta: number): void {
-    const timing = this.config.intro;
-    if (!timing || !this.arena) return;
-    this.elapsedInPhaseMs += delta;
-    while (this.phase !== 'none') {
-      const duration = timing[`${this.phase}Ms`];
-      if (this.elapsedInPhaseMs < duration) {
-        this.arena.show(this.phase, this.elapsedInPhaseMs / duration, delta);
-        return;
-      }
-      this.elapsedInPhaseMs -= duration;
-      this.arena.show(this.phase, 1, 0);
-      this.phase = INTRO[INTRO.indexOf(this.phase) + 1] ?? 'none';
-      if (this.phase === 'stare') this.score?.slam();
-      if (this.phase === 'inhale') this.playRoar(timing);
-      if (this.phase === 'roar') this.score?.impact();
+  private getPhaseDuration(phase: BossRoarPhase): number {
+    const ent = this.config.entrance ?? DEFAULT_ENTRANCE;
+    if (this.variant === 'intro') {
+      if (phase === 'perch') return ent.perchMs;
+      if (phase === 'descent') return ent.descentMs;
+      if (phase === 'land') return ent.landMs;
+      if (phase === 'inhale') return ent.inhaleMs;
+      if (phase === 'roar') return ent.roarMs;
+      if (phase === 'recover') return ent.recoverMs;
+      return 1;
     }
-    this.arena.finish();
+    return phase === 'inhale' ? this.config.inhaleMs : phase === 'roar' ? this.config.roarMs : 320;
   }
 
   public getScaleOffset(): { sx: number; sy: number } {
+    if (this.phase === 'land' && this.elapsedInPhaseMs < 130) return { sx: 1.07, sy: 0.92 };
     if (this.phase === 'inhale') {
-      const t = Math.min(1, this.elapsedInPhaseMs / Math.max(1, this.config.inhaleMs));
-      return { sx: 1 - 0.08 * t, sy: 1 + 0.1 * t };
+      const t = Math.min(1, this.elapsedInPhaseMs / Math.max(1, this.getPhaseDuration('inhale')));
+      return { sx: 1 - 0.04 * t, sy: 1 + 0.05 * t };
     }
     if (this.phase === 'roar') {
-      const t = Math.min(1, this.elapsedInPhaseMs / Math.max(1, this.config.roarMs));
-      const pulse = Math.sin(this.elapsedInPhaseMs * 0.055) * 0.03 * (1 - t);
-      return { sx: 1.1 - 0.1 * t + pulse, sy: 0.94 + 0.06 * t - pulse };
+      const t = Math.min(1, this.elapsedInPhaseMs / Math.max(1, this.getPhaseDuration('roar')));
+      const pulse = Math.sin(this.elapsedInPhaseMs * 0.06) * 0.03 * (1 - t * 0.5);
+      return { sx: 1.05 + pulse, sy: 0.97 - pulse };
     }
     return { sx: 1, sy: 1 };
   }
 
-  public update(deltaMs: number, bossX: number, bossY: number, facingLeft: boolean): void {
+  public update(deltaMs: number, bossX: number, bossY: number, facingLeft: boolean, player: Player): void {
     if (this.destroyed) return;
-    if (this.inIntro) return this.updateIntro(deltaMs);
     this.score?.updateCombat();
     this.gfx.clear();
-    this.updatePapers(deltaMs);
-
-    if (this.phase === 'none') return;
-
-    this.elapsedInPhaseMs += deltaMs;
+    this.resetLean();
     const dir = facingLeft ? -1 : 1;
-    const mouthX = bossX + dir * 32;
-    const mouthY = bossY - 12;
 
-    if (this.phase === 'inhale') {
-      const t = Math.min(1, this.elapsedInPhaseMs / Math.max(1, this.config.inhaleMs));
-      const r = Math.max(8, 52 * (1 - t));
-      this.gfx.lineStyle(2, 0xffa62b, 0.35 + 0.45 * t);
-      this.gfx.strokeCircle(mouthX, mouthY, r);
-      this.gfx.fillStyle(0xff6b35, 0.14 * t);
-      this.gfx.fillCircle(bossX, bossY, 44 + 8 * t);
-
-      if (this.elapsedInPhaseMs >= this.config.inhaleMs) {
-        this.phase = 'roar';
-        this.elapsedInPhaseMs = 0;
-        this.spawnRoarBurst(mouthX, mouthY, dir);
-      }
+    if (this.phase === 'none') {
+      this.stage.setRoarTremor(0, dir);
       return;
     }
 
-    // Active roar: sweeping sonic arcs + periodic camera rumble.
-    const ratio = Math.min(1, this.elapsedInPhaseMs / Math.max(1, this.config.roarMs));
-    this.drawSonicArcs(mouthX, mouthY, dir, ratio);
+    this.elapsedInPhaseMs += deltaMs;
+    let dur = this.getPhaseDuration(this.phase);
+    while (this.isActive() && this.elapsedInPhaseMs >= dur) {
+      this.elapsedInPhaseMs -= dur;
+      this.advancePhase(dir);
+      dur = this.getPhaseDuration(this.phase);
+    }
+
+    if (!this.isActive()) {
+      this.stage.setRoarTremor(0, dir);
+      return;
+    }
+
+    const t = Phaser.Math.Clamp(this.elapsedInPhaseMs / Math.max(1, dur), 0, 1);
+    this.updatePoseAndMovement(t, bossX, bossY);
+    this.renderPhaseFX(t, deltaMs, dir, player);
+  }
+
+  private advancePhase(dir: number): void {
+    const order: readonly BossRoarPhase[] = this.variant === 'intro' ? ENTRANCE_ORDER : ENRAGED_ORDER;
+    const next = order[order.indexOf(this.phase) + 1] ?? 'none';
+    this.phase = next;
+
+    if (next === 'land') {
+      this.hasLanded = true;
+      this.posX = LAND_X;
+      this.posY = BOSS_GROUNDED_Y;
+      this.stage.triggerLandingImpact(LAND_X, 492);
+    } else if (next === 'inhale') {
+      this.playRoar('inhale', this.getPhaseDuration('inhale'));
+    } else if (next === 'roar') {
+      if (this.variant === 'intro') this.roarCount += 1;
+      this.playRoar('roar', this.getPhaseDuration('roar'));
+      const mouthX = this.posX + dir * 12, mouthY = this.posY - 14;
+      const color = this.variant === 'enraged' ? 0xff453a : 0xffa62b;
+      spawnShockwaveRing(this.scene, mouthX, mouthY, color, 134);
+      spawnBurst(this.scene, mouthX, mouthY, color, 16, 210, 5);
+      spawnFloatingText(
+        this.scene, this.posX - 18, this.posY - 68,
+        this.variant === 'enraged' ? '¡COBROS COACTIVOS!' : '¡ROOOAAAR FISCAL!', '#ffd33d', '15px'
+      );
+      this.scene.cameras.main.shake(280, this.variant === 'enraged' ? 0.015 : 0.013);
+      this.waveTimerMs = 180;
+      this.shakeTimerMs = 130;
+    } else if (next === 'recover' || next === 'none') {
+      this.stage.setRoarTremor(0, dir);
+    }
+  }
+
+  private updatePoseAndMovement(t: number, bossX: number, bossY: number): void {
+    const F = GARGOYLE_FRAMES;
+    if (this.phase === 'perch') {
+      this.posX = BOSS_SHELF_X;
+      this.posY = BOSS_SHELF_SPRITE_Y;
+      this.currentFrame = t < 0.34 ? F.PERCH_IDLE : t < 0.72 ? F.PERCH_WINGS : F.PERCH_LEAP;
+      return;
+    }
+    if (this.phase === 'descent') {
+      const arcY = t * t * 1.12 - 0.12 * Math.sin(t * Math.PI);
+      this.posX = Phaser.Math.Linear(BOSS_SHELF_X - 8, LAND_X, Phaser.Math.Easing.Sine.Out(t));
+      this.posY = Phaser.Math.Linear(BOSS_SHELF_SPRITE_Y - 14, BOSS_GROUNDED_Y, Phaser.Math.Clamp(arcY, 0, 1));
+      this.currentFrame = t < 0.34 ? F.DESCENT_GLIDE_1 : t < 0.68 ? F.DESCENT_GLIDE_2 : F.DESCENT_DIVE;
+      return;
+    }
+    this.posX = this.variant === 'intro' ? LAND_X : bossX;
+    this.posY = this.phase === 'inhale' && this.variant === 'enraged'
+      ? Phaser.Math.Linear(this.startY, BOSS_GROUNDED_Y, Math.min(1, t * 1.8))
+      : BOSS_GROUNDED_Y;
+
+    if (this.phase === 'land') {
+      this.currentFrame = t < 0.28 ? F.LAND_IMPACT : t < 0.54 ? F.LAND_SETTLE : t < 0.78 ? F.LAND_CROUCH : F.STAND_UP;
+    } else if (this.phase === 'inhale') {
+      this.currentFrame = t < 0.36 ? F.INHALE_OPEN : t < 0.7 ? F.INHALE_HOLD : F.INHALE_STEAM;
+    } else if (this.phase === 'roar') {
+      const cycle = [F.ROAR_BLAST_1, F.ROAR_BLAST_2, F.ROAR_BLAST_3, F.ROAR_BLAST_4];
+      this.currentFrame = t < 0.11 ? F.ROAR_LUNGE : cycle[Math.floor(this.elapsedInPhaseMs / 115) % cycle.length];
+    } else if (this.phase === 'recover') {
+      this.currentFrame = t < 0.26 ? F.RECOVER_STEAM : t < 0.5 ? F.RECOVER_GLARE : t < 0.82 ? F.RECOVER_GLASSES : F.GROUND_READY_1;
+    } else {
+      this.posY = bossY;
+    }
+  }
+
+  private renderPhaseFX(t: number, deltaMs: number, dir: number, player: Player): void {
+    const mouthX = this.posX + dir * 12, mouthY = this.posY - 14;
+    if (this.phase === 'inhale') {
+      this.stage.setRoarTremor(0.15 * t, dir);
+      this.gfx.lineStyle(2, 0x7dd3fc, 0.35 + 0.45 * t).strokeCircle(mouthX, mouthY, Math.max(10, 56 * (1 - t)));
+      return;
+    }
+    if (this.phase !== 'roar') {
+      this.stage.setRoarTremor(0, dir);
+      return;
+    }
+    const envelope = t < 0.86 ? 1 : (1 - t) / 0.14;
+    const accentBoost = Math.abs(t - ROAR_ACCENT) < 0.12 ? 0.22 : 0;
+    const enraged = this.variant === 'enraged';
+    this.stage.setRoarTremor((enraged ? 1.25 : 1.08) * envelope + accentBoost, dir);
+    blowTaxWind(this.gfx, mouthX, mouthY, dir, t, this.elapsedInPhaseMs, enraged, player);
+    this.leaning = player;
 
     this.shakeTimerMs -= deltaMs;
-    if (this.shakeTimerMs <= 0 && ratio < 0.85) {
-      this.shakeTimerMs = 150;
-      this.scene.cameras.main.shake(140, this.variant === 'enraged' ? 0.011 : 0.0085);
+    if (this.shakeTimerMs <= 0 && t < 0.88) {
+      this.shakeTimerMs = 135;
+      this.scene.cameras.main.shake(130, enraged ? 0.006 : 0.004);
     }
-
     this.waveTimerMs -= deltaMs;
-    if (this.waveTimerMs <= 0 && ratio < 0.72) {
-      this.waveTimerMs = 260;
-      spawnShockwaveRing(
-        this.scene,
-        mouthX,
-        mouthY,
-        this.variant === 'enraged' ? 0xff453a : 0xffa62b,
-        this.variant === 'enraged' ? 110 : 88
-      );
-    }
-
-    if (this.elapsedInPhaseMs >= this.config.roarMs) {
-      this.phase = 'none';
-      this.elapsedInPhaseMs = 0;
+    if (this.waveTimerMs <= 0 && t < 0.78) {
+      this.waveTimerMs = 240;
+      spawnShockwaveRing(this.scene, mouthX, mouthY, enraged ? 0xff453a : 0xff7b39, enraged ? 126 : 104);
     }
   }
 
-  private spawnRoarBurst(mouthX: number, mouthY: number, dir: number): void {
-    const color = this.variant === 'enraged' ? 0xff453a : 0xffa62b;
-    const text = this.variant === 'enraged' ? '¡GRRRAAAHHH!' : '¡ROOOAAAR!';
-    spawnShockwaveRing(this.scene, mouthX, mouthY, color, 118);
-    spawnBurst(this.scene, mouthX, mouthY, color, 14, 190, 5);
-    spawnFloatingText(this.scene, mouthX, mouthY - 46, text, '#ffd33d', '15px');
-    this.scene.cameras.main.shake(260, this.variant === 'enraged' ? 0.013 : 0.011);
-
-    for (let i = 0; i < 10; i++) {
-      this.papers.push({
-        x: mouthX,
-        y: mouthY + Phaser.Math.Between(-26, 26),
-        vx: dir * Phaser.Math.Between(180, 390),
-        vy: Phaser.Math.Between(-110, 95),
-        rot: Phaser.Math.FloatBetween(0, Math.PI),
-        life: Phaser.Math.Between(650, 1100)
-      });
-    }
-  }
-
-  private drawSonicArcs(mouthX: number, mouthY: number, dir: number, ratio: number): void {
-    const baseAngle = dir < 0 ? Math.PI : 0;
-    const color = this.variant === 'enraged' ? 0xff453a : 0xffa62b;
-    for (let i = 0; i < 4; i++) {
-      const wave = (ratio * 2.8 + i * 0.25) % 1;
-      const radius = 26 + wave * 205;
-      const alpha = (1 - wave) * (1 - ratio * 0.35) * 0.95;
-      this.gfx.lineStyle(8 - wave * 4.5, i % 2 === 0 ? color : 0xfff3b0, alpha);
-      this.gfx.beginPath();
-      this.gfx.arc(mouthX, mouthY, radius, baseAngle - 0.62, baseAngle + 0.62);
-      this.gfx.strokePath();
-    }
-  }
-
-  private updatePapers(deltaMs: number): void {
-    const dt = deltaMs / 1000;
-    for (let i = this.papers.length - 1; i >= 0; i--) {
-      const p = this.papers[i];
-      p.life -= deltaMs;
-      if (p.life <= 0) {
-        this.papers.splice(i, 1);
-        continue;
-      }
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += 65 * dt;
-      p.rot += 7 * dt;
-      const alpha = Math.min(1, p.life / 300);
-      this.gfx.fillStyle(0xf0f6fc, alpha * 0.9);
-      this.gfx.fillRect(p.x - 5, p.y - 3, 10, 6);
-      this.gfx.fillStyle(0xf85149, alpha * 0.85);
-      this.gfx.fillRect(p.x - 4, p.y - 2, 8, 2);
-    }
+  private resetLean(): void {
+    if (this.leaning?.active) this.leaning.setAngle(0);
+    this.leaning = undefined;
   }
 
   public stopAudio(): void {
+    this.resetLean();
     this.silenceRoar?.();
     this.silenceRoar = undefined;
     this.score?.stop();
@@ -252,9 +291,7 @@ export class BossRoarState {
     if (this.destroyed) return;
     this.destroyed = true;
     this.stopAudio();
-    this.arena?.destroy();
-    this.arena = undefined;
-    this.papers = [];
+    this.stage.setRoarTremor(0, -1);
     if (this.gfx.active) this.gfx.destroy();
   }
 }

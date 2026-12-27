@@ -183,8 +183,11 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossRoarCount: taxRoar?.roarCount,
     bossRoarActive: taxRoar?.roarActive,
     bossRoarPhase: taxRoar?.roarPhase,
-    bossIntroActive: taxBoss?.inIntro,
+    bossIntroActive: false,
     bossIntroFrame: taxRoar?.introFrame,
+    bossFrame: taxBoss?.currentFrameIndex,
+    bossLanded: taxRoar?.landed,
+    bossArenaShake: taxRoar?.arenaShake,
     bossGateClosed: taxRoar?.gateClosed,
     bossState:
       sealBoss?.getSealState() ?? radarBoss?.getRadarState() ?? customsBoss?.getCustomsState(),

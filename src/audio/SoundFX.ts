@@ -1,4 +1,4 @@
-import { playBossRoarFX, type BossRoarVariant } from './BossRoarFX';
+import { playBossRoarFX, type BossRoarVariant, type VocalPhase } from './BossRoarFX';
 import { GargoyleScore } from './GargoyleScore';
 
 /**
@@ -111,8 +111,8 @@ export class SoundFX {
     this.tone('sawtooth', 140, 55, 0.22, 0.16);
   }
 
-  public playBossRoar(variant: BossRoarVariant, inhaleMs: number, roarMs: number): (() => void) | undefined {
-    return playBossRoarFX(this.getContext(), variant, inhaleMs, roarMs);
+  public playBossRoar(variant: BossRoarVariant, phase: VocalPhase, durationMs: number): (() => void) | undefined {
+    return playBossRoarFX(this.getContext(), variant, phase, durationMs);
   }
 
   public startGargoyleScore(): GargoyleScore | undefined {
