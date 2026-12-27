@@ -15,6 +15,7 @@ export class HudScene extends Phaser.Scene {
   private levelText!: Phaser.GameObjects.Text;
   private runBadgeText!: Phaser.GameObjects.Text;
   private statusNotice!: Phaser.GameObjects.Text;
+  private reshieldText!: Phaser.GameObjects.Text;
   private goldenTokenText!: Phaser.GameObjects.Text;
   private tutorialGroup!: Phaser.GameObjects.Container;
   private tutorialPanel!: Phaser.GameObjects.Rectangle;
@@ -92,6 +93,15 @@ export class HudScene extends Phaser.Scene {
         fontSize: '15px',
         fontStyle: 'bold',
         color: '#7dd3fc',
+        stroke: '#0d1117',
+        strokeThickness: 3
+      })
+      .setOrigin(0.5, 0);
+    this.reshieldText = this.add
+      .text(width / 2, 92, '', {
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: '#7ee787',
         stroke: '#0d1117',
         strokeThickness: 3
       })
@@ -202,6 +212,9 @@ export class HudScene extends Phaser.Scene {
 
     this.statusNotice.setText(s.hudNoticeText ?? s.statusNotice);
     this.statusNotice.setColor(s.bossWarning ? '#ff927c' : '#affbf3');
+    const reshieldMs = s.bossReshieldMs ?? 0;
+    const showReshield = reshieldMs > 0 && !s.bossWarning;
+    this.reshieldText.setText(showReshield ? `FOLIO EN ${Math.ceil(reshieldMs / 1000)}s` : '');
 
     this.renderTutorial(s);
 

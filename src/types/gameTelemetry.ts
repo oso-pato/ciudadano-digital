@@ -27,6 +27,7 @@ export interface HudSnapshot extends MinibusHudFields {
   hudGoldenText: string;
   bossWarning?: string;
   hudNoticeText?: string;
+  bossReshieldMs?: number;
   tutorialJumpUsed: boolean;
   tutorialDashUsed: boolean;
   tutorialGuideVisible: boolean;
@@ -73,6 +74,9 @@ export interface GameDebugState extends MinibusDebugFields {
   bossPhaseTwo?: boolean;
   bossPhaseAura?: boolean;
   bossInkFx?: number;
+  bossFolioLink?: boolean;
+  bossShieldBounces?: number;
+  bossReshieldMs?: number;
   frontShieldBlocks?: number;
   tramoyistaCount?: number;
   stampPressCount?: number;

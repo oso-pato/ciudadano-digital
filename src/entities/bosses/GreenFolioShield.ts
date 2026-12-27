@@ -18,7 +18,11 @@ export class GreenFolioShield {
   private readonly spawns: FolioSpawnPoint[];
 
   private readonly shieldAura: Phaser.GameObjects.Arc;
+  private readonly shieldRing: Phaser.GameObjects.Arc;
+  private readonly shieldLeaves: Phaser.GameObjects.Arc[];
   private readonly shieldBadge: Phaser.GameObjects.Text;
+  private readonly link: Phaser.GameObjects.Rectangle;
+  private readonly linkPulse: Phaser.GameObjects.Arc;
   private readonly folioGroup: Phaser.Physics.Arcade.Group;
   private readonly folioHalo: Phaser.GameObjects.Arc;
   private readonly folioLabel: Phaser.GameObjects.Text;
@@ -29,6 +33,9 @@ export class GreenFolioShield {
   private spawnIndex = 0;
   private shielded = false;
   private blockFeedbackCooldownMs = 0;
+  private bounceMs = 0;
+  private bounceCount = 0;
+  private tintTimer: Phaser.Time.TimerEvent | null = null;
   private destroyed = false;
 
   constructor(
@@ -47,6 +54,19 @@ export class GreenFolioShield {
       .setStrokeStyle(3, 0x7ee787, 0.92)
       .setDepth(22)
       .setVisible(false);
+    this.shieldRing = scene.add
+      .circle(bossX, bossY, 66, 0x3fb950, 0)
+      .setStrokeStyle(2, 0xbbf7d0, 0.85)
+      .setDepth(22)
+      .setVisible(false);
+    this.shieldLeaves = [0, 1, 2].map(() =>
+      scene.add.circle(bossX, bossY, 5, 0x86efac, 0.95).setDepth(23).setVisible(false)
+    );
+    this.link = scene.add
+      .rectangle(bossX, bossY, 8, 3, 0x7ee787, 0.75)
+      .setDepth(18)
+      .setVisible(false);
+    this.linkPulse = scene.add.circle(bossX, bossY, 4, 0xecfdf5, 0.95).setDepth(19).setVisible(false);
 
     this.shieldBadge = scene.add
       .text(bossX, bossY - 64, '🛡 ESCUDO ACTIVO', {
@@ -89,6 +109,14 @@ export class GreenFolioShield {
     return this.shielded;
   }
 
+  public isLinkVisible(): boolean {
+    return this.shielded && this.link.visible;
+  }
+
+  public getBounceCount(): number {
+    return this.bounceCount;
+  }
+
   public isFolioActive(): boolean {
     return this.folioSprite !== null && this.folioSprite.active;
   }
@@ -107,6 +135,10 @@ export class GreenFolioShield {
     this.folioBaseY = spot.y;
 
     this.shieldAura.setPosition(bossX, bossY).setVisible(true);
+    this.shieldRing.setPosition(bossX, bossY).setVisible(true);
+    this.shieldLeaves.forEach((leaf) => leaf.setVisible(true));
+    this.link.setVisible(true);
+    this.linkPulse.setVisible(true);
     this.shieldBadge.setPosition(bossX, bossY - 64).setVisible(true);
 
     const sprite = this.folioGroup.create(
@@ -139,12 +171,19 @@ export class GreenFolioShield {
   public update(deltaMs: number, bossX: number, bossY: number): void {
     if (this.destroyed) return;
     this.blockFeedbackCooldownMs = Math.max(0, this.blockFeedbackCooldownMs - deltaMs);
+    this.bounceMs = Math.max(0, this.bounceMs - deltaMs);
     if (!this.shielded) return;
 
     const t = this.scene.time.now;
     const pulse = 0.5 + 0.5 * Math.sin(t * 0.012);
-    this.shieldAura.setPosition(bossX, bossY).setScale(0.96 + pulse * 0.07);
+    const bounce = this.bounceMs > 0 ? 1 + 0.12 * (this.bounceMs / 180) : 1;
+    this.shieldAura.setPosition(bossX, bossY).setScale((0.96 + pulse * 0.07) * bounce);
     this.shieldAura.setFillStyle(0x3fb950, 0.12 + pulse * 0.14);
+    this.shieldRing.setPosition(bossX, bossY).setScale(0.94 + pulse * 0.1).setRotation(t * 0.0015);
+    this.shieldLeaves.forEach((leaf, index) => {
+      const angle = t * 0.0032 + (index * Math.PI * 2) / 3;
+      leaf.setPosition(bossX + Math.cos(angle) * 62, bossY + Math.sin(angle) * 36);
+    });
     this.shieldBadge.setPosition(bossX, bossY - 64);
 
     if (this.folioSprite?.active) {
@@ -152,13 +191,29 @@ export class GreenFolioShield {
       this.folioSprite.setY(bobY);
       this.folioHalo.setPosition(this.folioSprite.x, bobY).setScale(0.92 + pulse * 0.16);
       this.folioLabel.setPosition(this.folioSprite.x, bobY - 30);
+      this.placeLink(bossX, bossY, this.folioSprite.x, bobY, t);
     }
+  }
+
+  private placeLink(bossX: number, bossY: number, folioX: number, folioY: number, now: number): void {
+    const dx = folioX - bossX;
+    const dy = folioY - bossY;
+    const length = Math.max(8, Math.hypot(dx, dy));
+    this.link.setPosition((bossX + folioX) / 2, (bossY + folioY) / 2);
+    this.link.setDisplaySize(length, 3);
+    this.link.setRotation(Math.atan2(dy, dx));
+    this.link.setAlpha(0.45 + 0.4 * (0.5 + 0.5 * Math.sin(now * 0.01)));
+    const travel = (now * 0.00045) % 1;
+    this.linkPulse.setPosition(bossX + dx * travel, bossY + dy * travel);
   }
 
   public onShieldBlocked(bossX: number, bossY: number): void {
     SoundFX.getInstance().playShieldBlock();
     spawnBurst(this.scene, bossX - 36, bossY, 0x7ee787, 5, 95, 4);
+    this.bounceMs = 180;
+    this.bounceCount += 1;
     this.shieldAura.setFillStyle(0x7ee787, 0.45);
+    spawnShockwaveRing(this.scene, bossX, bossY, 0xbbf7d0, 58);
     if (this.blockFeedbackCooldownMs <= 0) {
       this.blockFeedbackCooldownMs = 650;
       spawnFloatingText(this.scene, bossX, bossY - 46, '¡ESCUDO! FALTA FOLIO VERDE', '#7ee787', '11px');
@@ -174,7 +229,9 @@ export class GreenFolioShield {
     spawnBurst(this.scene, x, y, 0x7ee787, 7, 115, 4);
     this.folioSprite.setTint(0xffffff);
     const ref = this.folioSprite;
-    this.scene.time.delayedCall(75, () => {
+    this.clearTintTimer();
+    this.tintTimer = this.scene.time.delayedCall(75, () => {
+      this.tintTimer = null;
       if (ref.active) ref.clearTint();
     });
 
@@ -190,7 +247,12 @@ export class GreenFolioShield {
   public destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.clearTintTimer();
     this.shieldAura.destroy();
+    this.shieldRing.destroy();
+    this.shieldLeaves.forEach((leaf) => leaf.destroy());
+    this.link.destroy();
+    this.linkPulse.destroy();
     this.shieldBadge.destroy();
     this.folioHalo.destroy();
     this.folioLabel.destroy();
@@ -198,9 +260,20 @@ export class GreenFolioShield {
     this.folioSprite = null;
   }
 
+  private clearTintTimer(): void {
+    if (!this.tintTimer) return;
+    this.tintTimer.remove(false);
+    this.tintTimer = null;
+  }
+
   private breakShield(folioX: number, folioY: number, bossX: number, bossY: number): void {
     this.shielded = false;
+    this.clearTintTimer();
     this.shieldAura.setVisible(false);
+    this.shieldRing.setVisible(false);
+    this.shieldLeaves.forEach((leaf) => leaf.setVisible(false));
+    this.link.setVisible(false);
+    this.linkPulse.setVisible(false);
     this.shieldBadge.setVisible(false);
     this.folioHalo.setVisible(false);
     this.folioLabel.setVisible(false);

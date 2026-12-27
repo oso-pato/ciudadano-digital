@@ -100,6 +100,19 @@ export class RegistrySealBoss extends BaseBoss {
     return this.folioShield.isFolioActive();
   }
 
+  public isFolioLinkVisible(): boolean {
+    return this.folioShield.isLinkVisible();
+  }
+
+  public getShieldBounces(): number {
+    return this.folioShield.getBounceCount();
+  }
+
+  public getReshieldMs(): number {
+    if (!this.phaseTwoTriggered || this.folioShield.isShieldActive()) return 0;
+    return Math.max(0, Math.round(this.reshieldTimerMs));
+  }
+
   public getFolioHp(): number {
     return this.folioShield.getFolioHp();
   }

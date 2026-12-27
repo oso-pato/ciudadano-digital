@@ -211,3 +211,69 @@ test('Nivel 2 — el impacto deja salpicadura y R limpia los efectos de tinta', 
   );
   expect(errors).toEqual([]);
 });
+
+test('Nivel 2 — el Folio Verde enlaza el escudo y el bloqueo rebota', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console.error: ${message.text()}`);
+  });
+
+  await reachBossTwoArena(page);
+  const floorDeadline = Date.now() + 4000;
+  while (Date.now() < floorDeadline) {
+    const falling = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    if (falling.playerY >= 450) break;
+    await page.waitForTimeout(80);
+  }
+
+  let dodgedSlam = false;
+  await page.keyboard.down('KeyJ');
+  const phaseDeadline = Date.now() + 22000;
+  while (Date.now() < phaseDeadline) {
+    const st = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+    expect(st.status).not.toBe('defeat');
+    if (st.bossShielded) break;
+    if (st.bossState === 'telegraph_slam' && !dodgedSlam) {
+      dodgedSlam = true;
+      const moveKey = st.playerX > 1955 ? 'ArrowLeft' : 'ArrowRight';
+      await page.keyboard.down(moveKey);
+      await page.waitForTimeout(280);
+      await page.keyboard.up(moveKey);
+    } else if (st.bossState !== 'telegraph_slam' && st.bossState !== 'slamming') {
+      dodgedSlam = false;
+    }
+    if (st.bossState === 'sweep_floor' && st.playerY >= 460) {
+      await page.keyboard.press('Space');
+    }
+    await page.waitForTimeout(90);
+  }
+
+  const shielded = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+  expect(shielded.bossShielded).toBe(true);
+  expect(shielded.bossFolioLink).toBe(true);
+  expect(shielded.bossReshieldMs).toBe(0);
+  const hpBefore = shielded.bossHp;
+  const bouncesBefore = shielded.bossShieldBounces ?? 0;
+
+  await page.waitForTimeout(500);
+  await page.keyboard.up('KeyJ');
+  const blocked = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+  expect(blocked.bossHp).toBe(hpBefore);
+  expect(blocked.bossShieldBounces ?? 0).toBeGreaterThan(bouncesBefore);
+
+  await page.keyboard.press('KeyR');
+  await page.waitForFunction(
+    () =>
+      window.__GAME_DEBUG__?.scene === 'LevelScene' &&
+      window.__GAME_DEBUG__?.levelId === 'derechos_reales' &&
+      window.__GAME_DEBUG__?.bossActive === false &&
+      window.__GAME_DEBUG__?.bossFolioLink === false &&
+      (window.__GAME_DEBUG__?.bossShieldBounces ?? 0) === 0 &&
+      (window.__GAME_DEBUG__?.bossReshieldMs ?? 0) === 0,
+    undefined,
+    { timeout: 5000 }
+  );
+  expect(errors).toEqual([]);
+});

@@ -597,3 +597,13 @@
   - Telemetría aditiva `bossInkFx`. Test en `tests/nivel2-polish.spec.ts` espera salpicadura/burbujas y comprueba que `R` deja charcos y efectos en 0.
 - **Verificación:** `npm run verify` en verde (7/7 tests de los últimos cambios).
 - **Notas para el siguiente agente:** Prioridad 4 es el vínculo visual boss–Folio Verde, anillos orbitales del escudo, rebote al bloquear y cancelar el `delayedCall` del folio.
+
+## Fase 2B — Iteración 4 (Grok / grok-4.7)
+- **Tarea:** *(Prioridad 4 — Escudo y Folio Verde con Vínculo Visual)* Vínculo animado, anillos orbitales, rebote al bloquear, cancelación del timer del folio y `bossReshieldMs` en telemetría y HUD.
+- **Rama / Commit:** `main` (`[GROK/grok-4.7] feat(nivel2): enlazar el Folio Verde con el escudo del Sello`)
+- **Cambios clave:**
+  - `src/entities/bosses/GreenFolioShield.ts` (291 líneas): línea y pulso entre el Sello y el Folio, anillo y hojas orbitales, rebote al bloquear un disparo, y `delayedCall` cancelado en ruptura, `destroy()` y `SHUTDOWN`.
+  - `bossReshieldMs`, `bossFolioLink` y `bossShieldBounces` en telemetría. El HUD muestra `FOLIO EN Ns` cuando el escudo está caído y no hay otro aviso de boss.
+  - Test E2E en `tests/nivel2-polish.spec.ts`: enlace visible, HP intacto al bloquear, rebote y limpieza con `R`.
+- **Verificación:** `npm run verify` en verde (8/8 tests de los últimos cambios).
+- **Notas para el siguiente agente:** Las cuatro prioridades de Fase 2B quedan en `[REVIEW]`. El smoke del Folio Verde sigue siendo la prueba de ruptura del escudo.
