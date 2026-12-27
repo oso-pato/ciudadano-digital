@@ -83,6 +83,23 @@ iframe {width:100%;flex:1;border:none}
 .sprite-meta {display:flex;flex-direction:column;min-width:0}
 .sprite-meta strong {font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sprite-meta small {letter-spacing:.3px;text-transform:none;font-size:10px;font-weight:500}
+.sprite-row-sub {display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px}
+.role-badge {display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;flex:none}
+.role-badge.is-active {background:#183d37;color:var(--mint);border:1px solid #2f6c61}
+.role-badge.is-fallback {background:#3d2f18;color:#ffd080;border:1px solid #6b5224}
+.role-badge.is-prop {background:#23293a;color:#a9b8db;border:1px solid #3c4661}
+.runtime-info {background:#131722;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.runtime-info.is-active {border-color:#2f6c61}
+.runtime-info.is-fallback {border-color:#6b5224;background:#1a1610}
+.runtime-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shortcut-btn {border:1px solid #37615a;background:#1c3533;color:var(--mint);padding:4px 9px;font-size:11px}
+.shortcut-btn:hover:not(:disabled) {background:#244845;color:#fff}
+.runtime-dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}
+.runtime-dl div {display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0}
+.runtime-dl .wide-row {grid-column:1/-1}
+.runtime-dl dt {font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim)}
+.runtime-dl dd {font-size:12px;color:#edf3ff;word-break:break-word}
+.runtime-note {margin:0;font-size:11px;line-height:1.45;color:#b8c2da}
 .checker {background-image:linear-gradient(45deg,#252936 25%,transparent 25%),linear-gradient(-45deg,#252936 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#252936 75%),linear-gradient(-45deg,transparent 75%,#252936 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0;background-color:#171a24}
 .thumb {width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:6px;border:1px solid #353b4e;overflow:hidden}
 .thumb img {max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}

@@ -777,3 +777,21 @@
 - **Cambios clave:** El tema de la plantilla respeta el tamaño de cámara. La carga de archivos de Vite se limita al arranque del navegador. Las copias y los borradores aplican una sola vez el desplazamiento de la arena. El encabezado queda dentro de la ventana al editar extensiones.
 - **Verificación:** `npm run verify` en verde con 12/12 pruebas, incluidas las de generación, extensión, persistencia y acceso desde el menú. La prueba de extensión manual pasó también dos veces por separado.
 - **Notas para el siguiente agente:** Los módulos de datos compartidos con Playwright deben poder importarse en Node sin transformaciones de Vite.
+
+## Editor — S1 Identificar el recurso activo (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S1 · Identificar el recurso activo.** Mostrar qué archivo, atlas y cuadro usa cada personaje en el juego. Distinguir los PNG de respaldo y ofrecer un acceso directo a la hoja activa. Verificar Ciudadano, funcionario y jefe frente a las claves de Phaser, incluidas las excepciones de Gárgola y Sello.
+- **Rama / Commit:** `agent/ag/arte-editor` (`[AG/Gemini-Helium-Medium] feat(editor): identificar recurso activo, respaldos y excepciones de sprites (S1)`)
+- **Cambios clave:**
+  - `editor/spriteMeta.ts`: añadido `SpriteRuntimeInfo` (`role`, `textureKey`, `activeFile`, `activeAtlas`, `activeFrames`, `note`) para cada entrada alineado con `BootScene.ts`, `PlayerAnims.ts`, `Minion.ts`, `BaseBoss.ts`, `TaxMonsterBoss.ts`, `RegistrySealBoss.ts` y `RegistrySealSheet.ts`. Añadida entrada de solo lectura `incoming/boss_nivel_2.png` (`boss_nivel_2_src → boss_nivel_2`, 30 cuadros `184×164`).
+  - `editor/SpritesModal.tsx`: badges `ACTIVO` / `RESPALDO` / `ESCENARIO`, renombrado de la etiqueta interna de copia `.backups/` a `copia previa` para no confundirla con PNG de respaldo, panel `sprite-runtime-info` con archivo activo, clave Phaser, atlas y cuadros, acceso directo `Ir a la hoja activa: <archivo>`, encabezado `PNG DE RESPALDO (NO ACTIVO EN EL JUEGO)` en la comparativa y protección de solo lectura para `incoming/boss_nivel_2.png`.
+  - `editor/style.css`: estilos compactos para badges de rol, bloque de información runtime y botón de atajo.
+  - `tests/editor.spec.ts`: nuevo caso Playwright verificando Ciudadano (`player.png` → `player_sheet.png`, `player_dash.png` → `player_actions.png`), funcionario (`minion_inspector.png` → `funcionarios.png`), excepciones de Gárgola (`boss_taxes.png` → `gargola.webp`) y Sello (`boss_registry.png` → `incoming/boss_nivel_2.png` con imagen cargada y guardado deshabilitado) y atlas `jefes.png`, sin `console.error` ni `pageerror`.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `4/4` tests en `tests/editor.spec.ts` usando copias temporales).
+- **Notas para el siguiente agente:** Continuar con **S2 · Guardar en el formato correcto** en `agent/ag/arte-editor`. No se modificó arte original ni tareas de Grok.
+
+## Integración de sprites S1 (Codex/gpt-6)
+- **Tarea:** Recuperar e integrar la entrega de Gemini sobre los recursos activos del juego.
+- **Rama / Commit:** `main`, integración de `5080c90` sobre `8fc0f32`.
+- **Cambios clave:** Se conservan los atajos a las hojas activas y las marcas de respaldo del gestor junto con la biblioteca de mapas y los ajustes del lienzo.
+- **Verificación:** `npm run verify` en verde en la rama de Gemini y tras la fusión, con 4/4 pruebas en cada ejecución.
+- **Notas para el siguiente agente:** Continuar con S2, formato real y dimensiones antes de guardar.
