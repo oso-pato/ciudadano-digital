@@ -40,16 +40,19 @@ export function generateMinibusTextures(scene: Phaser.Scene): void {
   });
 
   createTexture(scene, 'minibus_cone', 32, 36, (g) => {
-    g.fillStyle(0x0d1117, 0.5);
-    g.fillEllipse(16, 30, 28, 8);
+    g.fillStyle(0x0d1117, 0.55);
+    g.fillEllipse(16, 31, 28, 8);
     g.fillStyle(0xf0883e, 1);
-    g.fillTriangle(4, 30, 16, 3, 28, 30);
-    g.fillStyle(0xffd7b0, 1);
-    g.fillRect(10, 15, 12, 5);
+    g.fillTriangle(3, 30, 16, 1, 29, 30);
+    g.fillStyle(0xfff5cc, 1);
+    g.fillRect(10, 10, 12, 4);
+    g.fillRect(9, 18, 14, 4);
+    g.fillStyle(0xffffff, 0.55);
+    g.fillTriangle(13, 12, 16, 3, 17, 12);
     g.fillStyle(0x0d1117, 1);
-    g.fillRoundedRect(2, 28, 28, 6, 2);
-    g.lineStyle(1.5, 0xffd33d, 0.8);
-    g.strokeRect(2, 28, 28, 6);
+    g.fillRoundedRect(2, 28, 28, 7, 2);
+    g.lineStyle(2, 0xffd33d, 0.95);
+    g.strokeRect(2, 28, 28, 7);
   });
 
   createTexture(scene, 'minibus_police', 58, 58, (g) => {
@@ -84,36 +87,42 @@ export function generateMinibusTextures(scene: Phaser.Scene): void {
   });
 
   createTexture(scene, 'minibus_light_red', 38, 38, (g) => {
-    g.fillStyle(0x0d1117, 0.85);
+    g.fillStyle(0x0d1117, 0.9);
     g.fillCircle(19, 19, 18);
-    g.fillStyle(0xf85149, 0.25);
+    g.fillStyle(0xf85149, 0.3);
     g.fillCircle(19, 19, 17);
-    g.fillStyle(0xf85149, 0.65);
+    g.fillStyle(0xf85149, 0.75);
     g.fillCircle(19, 19, 12);
     g.fillStyle(0xffb3ad, 1);
     g.fillCircle(19, 19, 6);
+    g.fillStyle(0xffffff, 0.85);
+    g.fillCircle(15, 15, 2.5);
   });
 
   createTexture(scene, 'minibus_light_yellow', 38, 38, (g) => {
-    g.fillStyle(0x0d1117, 0.85);
+    g.fillStyle(0x0d1117, 0.9);
     g.fillCircle(19, 19, 18);
-    g.fillStyle(0xffd33d, 0.25);
+    g.fillStyle(0xffd33d, 0.3);
     g.fillCircle(19, 19, 17);
-    g.fillStyle(0xffd33d, 0.65);
+    g.fillStyle(0xffd33d, 0.75);
     g.fillCircle(19, 19, 12);
     g.fillStyle(0xfff5cc, 1);
     g.fillCircle(19, 19, 6);
+    g.fillStyle(0xffffff, 0.85);
+    g.fillCircle(15, 15, 2.5);
   });
 
   createTexture(scene, 'minibus_light_green', 38, 38, (g) => {
-    g.fillStyle(0x0d1117, 0.85);
+    g.fillStyle(0x0d1117, 0.9);
     g.fillCircle(19, 19, 18);
-    g.fillStyle(0x3fb950, 0.25);
+    g.fillStyle(0x3fb950, 0.3);
     g.fillCircle(19, 19, 17);
-    g.fillStyle(0x3fb950, 0.65);
+    g.fillStyle(0x3fb950, 0.75);
     g.fillCircle(19, 19, 12);
     g.fillStyle(0xb7f7c2, 1);
     g.fillCircle(19, 19, 6);
+    g.fillStyle(0xffffff, 0.85);
+    g.fillCircle(15, 15, 2.5);
   });
 }
 

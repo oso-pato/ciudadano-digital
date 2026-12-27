@@ -79,9 +79,11 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
     }
 
     if (h.label) {
+      const color =
+        h.kind === 'fine_spikes' ? '#ff7b72' : h.kind === 'ink_puddle' ? '#d2a8ff' : '#ffd33d';
       scene.add
         .text(h.x + (h.labelOffsetX ?? 0), h.y + (h.labelOffsetY ?? -18), h.label, {
-          fontSize: '10px', fontStyle: 'bold', color: '#f0f6fc',
+          fontSize: '10px', fontStyle: 'bold', color,
           stroke: '#0d1117', strokeThickness: 3
         })
         .setOrigin(0.5)

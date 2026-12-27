@@ -7,6 +7,7 @@ export class LevelHazardFX {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private elapsedMs = 0;
   private sparkMs = 0;
+  private bubbleMs = 0;
   private destroyed = false;
   private readonly onShutdown: () => void;
 
@@ -24,48 +25,106 @@ export class LevelHazardFX {
     if (this.destroyed) return;
     this.elapsedMs += deltaMs;
     this.sparkMs -= deltaMs;
-    const pulse = 0.5 + 0.5 * Math.sin(this.elapsedMs * 0.006);
+    this.bubbleMs -= deltaMs;
+    const pulse = 0.5 + 0.5 * Math.sin(this.elapsedMs * 0.007);
+    const scroll = (this.elapsedMs * 0.045) % 18;
     this.graphics.clear();
 
     for (const hazard of this.hazards) {
-      const spikes = hazard.kind === 'fine_spikes';
-      const color = spikes ? 0xff5b55 : hazard.kind === 'ink_puddle' ? 0xc084fc : 0xf2cc60;
-      this.graphics.lineStyle(spikes ? 2 : 1, color, 0.32 + pulse * 0.48);
-      this.graphics.strokeRoundedRect(
-        hazard.x - hazard.width / 2 - 3,
-        hazard.y - hazard.height / 2 - 3,
-        hazard.width + 6,
-        hazard.height + 6,
-        5
-      );
-      const fillColor = spikes ? 0xff5b55 : hazard.kind === 'ink_puddle' ? 0x9333ea : 0xd29922;
-      this.graphics
-        .fillStyle(fillColor, 0.06 + pulse * 0.07)
-        .fillRect(
-          hazard.x - hazard.width / 2,
-          hazard.y - hazard.height / 2,
-          hazard.width,
-          hazard.height
-        );
+      const left = hazard.x - hazard.width / 2;
+      const top = hazard.y - hazard.height / 2;
+      if (hazard.kind === 'fine_spikes') {
+        this.drawSpikes(hazard, left, top, pulse);
+      } else if (hazard.kind === 'ink_puddle') {
+        this.drawInk(hazard, left, top, pulse);
+      } else {
+        this.drawSlow(hazard, left, top, pulse, scroll);
+      }
     }
 
     for (const platform of this.platforms) {
       if (!platform.temporary) continue;
-      this.graphics.lineStyle(1, 0xffd33d, 0.28 + pulse * 0.42);
-      this.graphics.strokeRect(
+      const alpha = 0.35 + pulse * 0.45;
+      this.graphics.lineStyle(2, 0xffd33d, alpha);
+      this.graphics.strokeRoundedRect(
+        platform.x - platform.width / 2 - 2,
+        platform.y - platform.height / 2 - 3,
+        platform.width + 4,
+        platform.height + 6,
+        4
+      );
+      this.graphics.fillStyle(0xf85149, 0.08 + pulse * 0.08);
+      this.graphics.fillRect(
         platform.x - platform.width / 2,
-        platform.y - platform.height / 2 - 2,
+        platform.y - platform.height / 2,
         platform.width,
-        platform.height + 4
+        3
       );
     }
 
     if (this.sparkMs <= 0) {
-      this.sparkMs = 900;
+      this.sparkMs = 720;
       for (const hazard of this.hazards) {
         if (hazard.kind !== 'fine_spikes') continue;
-        spawnBurst(this.scene, hazard.x, hazard.y - hazard.height / 2, 0xff7b72, 2, 75, 2);
+        spawnBurst(this.scene, hazard.x, hazard.y - hazard.height / 2 - 2, 0xff7b72, 3, 90, 2.4);
       }
+    }
+
+    if (this.bubbleMs <= 0) {
+      this.bubbleMs = 1100;
+      for (const hazard of this.hazards) {
+        if (hazard.kind !== 'ink_puddle') continue;
+        const ox = (Math.sin(hazard.x * 0.03 + this.elapsedMs * 0.002) * 0.35 + 0.5) * hazard.width;
+        spawnBurst(
+          this.scene,
+          hazard.x - hazard.width / 2 + ox,
+          hazard.y - 4,
+          0xd2a8ff,
+          2,
+          40,
+          1.6
+        );
+      }
+    }
+  }
+
+  private drawSpikes(hazard: HazardDef, left: number, top: number, pulse: number): void {
+    this.graphics.lineStyle(2.5, 0xff5b55, 0.45 + pulse * 0.5);
+    this.graphics.strokeRoundedRect(left - 4, top - 5, hazard.width + 8, hazard.height + 8, 4);
+    this.graphics.fillStyle(0xff5b55, 0.08 + pulse * 0.1);
+    this.graphics.fillRect(left, top, hazard.width, hazard.height);
+    const tipY = top - 2 - pulse * 3;
+    for (let x = left + 6; x < left + hazard.width - 4; x += 12) {
+      this.graphics.fillStyle(0xffd33d, 0.55 + pulse * 0.35);
+      this.graphics.fillTriangle(x - 3, tipY + 6, x, tipY, x + 3, tipY + 6);
+    }
+  }
+
+  private drawInk(hazard: HazardDef, left: number, top: number, pulse: number): void {
+    this.graphics.lineStyle(2, 0xc084fc, 0.4 + pulse * 0.45);
+    this.graphics.strokeRoundedRect(left - 3, top - 3, hazard.width + 6, hazard.height + 6, 6);
+    this.graphics.fillStyle(0x9333ea, 0.08 + pulse * 0.1);
+    this.graphics.fillRoundedRect(left, top, hazard.width, hazard.height, 4);
+    const bob = Math.sin(this.elapsedMs * 0.01) * 2;
+    this.graphics.fillStyle(0xe9d5ff, 0.35 + pulse * 0.35);
+    this.graphics.fillCircle(hazard.x - hazard.width * 0.22, hazard.y + bob - 1, 2.2);
+    this.graphics.fillCircle(hazard.x + hazard.width * 0.28, hazard.y - bob, 1.6);
+  }
+
+  private drawSlow(
+    hazard: HazardDef,
+    left: number,
+    top: number,
+    pulse: number,
+    scroll: number
+  ): void {
+    this.graphics.lineStyle(2, 0xf2cc60, 0.4 + pulse * 0.45);
+    this.graphics.strokeRoundedRect(left - 3, top - 3, hazard.width + 6, hazard.height + 6, 4);
+    this.graphics.fillStyle(0xd29922, 0.07 + pulse * 0.08);
+    this.graphics.fillRect(left, top, hazard.width, hazard.height);
+    for (let x = left - 18 + scroll; x < left + hazard.width + 4; x += 18) {
+      this.graphics.fillStyle(0x0d1117, 0.35);
+      this.graphics.fillTriangle(x, top + hazard.height, x + 9, top, x + 18, top + hazard.height);
     }
   }
 

@@ -25,8 +25,9 @@ src/
 ├── assets/
 │   ├── TextureFactory.ts            # Sprites procedurales (jugador, esbirros, bosses 1-2, proyectiles)
 │   ├── GargoyleTextures.ts          # Respaldo procedural de 128 × 128 para el Funcionario Gárgola
+│   ├── TrapTextures.ts              # Suelos, plataformas temporales, púas, tinta y prensas de alto contraste
 │   ├── TaxArenaTiles.ts             # Tiles procedurales repetibles de muros, estantes, archiveros y reja (Nivel 1)
-│   ├── WorldTextures.ts             # Tiles, trampas, tokens QR/dorado, boost pads, prensas, orquestador
+│   ├── WorldTextures.ts             # Tokens QR/dorado, boost pads, piezas de Boss 2 y orquestador
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
 │   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
