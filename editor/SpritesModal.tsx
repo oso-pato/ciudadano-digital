@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   Check,
   Copy,
   Download,
@@ -12,7 +13,7 @@ import {
   Upload,
   X
 } from 'lucide-react';
-import { CATEGORY_LABELS, type SpriteEntry } from './spriteMeta';
+import { CATEGORY_LABELS, ROLE_LABELS, type SpriteEntry } from './spriteMeta';
 import {
   detectCornerColor,
   fileToDataUrl,
@@ -260,9 +261,14 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                 </span>
                 <span className="sprite-meta">
                   <strong>{item.label}</strong>
-                  <small>
-                    {CATEGORY_LABELS[item.category]} · {item.width}×{item.height}
-                    {item.hasBackup ? ' · respaldo' : ''}
+                  <small className="sprite-row-sub">
+                    <span className={`role-badge is-${item.runtime.role}`}>
+                      {ROLE_LABELS[item.runtime.role]}
+                    </span>
+                    <span>
+                      {CATEGORY_LABELS[item.category]} · {item.width}×{item.height}
+                      {item.hasBackup ? ' · copia previa' : ''}
+                    </span>
                   </small>
                 </span>
               </button>
@@ -274,6 +280,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
+              if (active?.readOnly) return;
               const file = e.dataTransfer.files?.[0];
               if (file && file.type.startsWith('image/')) void handleIncomingFile(file, file.name);
             }}
@@ -287,7 +294,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                     <p>{active.description} Tamaño objetivo: {active.width}×{active.height} px · {Math.max(1, Math.round(active.bytes / 1024))} KB.</p>
                   </div>
                   <div className="detail-btns">
-                    <a className="btn-link" href={`/assets/sprites/${active.file}`} download={active.file}>
+                    <a className="btn-link" href={`/assets/sprites/${active.file}`} download={active.file.split('/').pop() ?? active.file}>
                       <Download />
                       Descargar
                     </a>
@@ -296,6 +303,50 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                       Nano Banana
                     </button>
                   </div>
+                </div>
+
+                <div className={`runtime-info is-${active.runtime.role}`} data-testid="sprite-runtime-info">
+                  <div className="runtime-head">
+                    <span className={`role-badge is-${active.runtime.role}`}>
+                      {active.runtime.role === 'active'
+                        ? 'ACTIVO EN EL JUEGO'
+                        : active.runtime.role === 'fallback'
+                          ? 'PNG DE RESPALDO'
+                          : 'PROP DE ESCENARIO'}
+                    </span>
+                    <span className="grow" />
+                    {active.runtime.role === 'fallback' && (
+                      <button
+                        type="button"
+                        className="shortcut-btn"
+                        onClick={() => setSelectedFile(active.runtime.activeFile)}
+                      >
+                        Ir a la hoja activa: {active.runtime.activeFile}
+                        <ArrowRight />
+                      </button>
+                    )}
+                  </div>
+                  <dl className="runtime-dl">
+                    <div>
+                      <dt>Archivo activo</dt>
+                      <dd>{active.runtime.activeFile}</dd>
+                    </div>
+                    <div>
+                      <dt>Clave Phaser</dt>
+                      <dd>{active.runtime.textureKey}</dd>
+                    </div>
+                    {active.runtime.activeAtlas && (
+                      <div>
+                        <dt>Atlas / hoja</dt>
+                        <dd>{active.runtime.activeAtlas}</dd>
+                      </div>
+                    )}
+                    <div className="wide-row">
+                      <dt>Cuadros / poses</dt>
+                      <dd>{active.runtime.activeFrames}</dd>
+                    </div>
+                  </dl>
+                  {active.runtime.note && <p className="runtime-note">{active.runtime.note}</p>}
                 </div>
 
                 {nanoOpen && (
@@ -345,7 +396,11 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
 
                 <div className="compare-grid">
                   <div className="compare-card">
-                    <small>ACTUAL EN EL JUEGO</small>
+                    <small>
+                      {active.runtime.role === 'fallback'
+                        ? 'PNG DE RESPALDO (NO ACTIVO EN EL JUEGO)'
+                        : 'ACTUAL EN EL JUEGO'}
+                    </small>
                     <div className="checker preview-box">
                       <img src={`/assets/sprites/${active.file}?v=${cacheBust}`} alt="Actual" />
                     </div>
@@ -353,15 +408,19 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                   <div className="compare-card">
                     <small>{processed ? `NUEVO (${processed.width}×${processed.height} px)` : 'IMPORTA O PEGA UNA IMAGEN (CTRL+V)'}</small>
                     <div
-                      className="checker preview-box drop-target"
-                      onClick={() => fileRef.current?.click()}
+                      className={`checker preview-box${active.readOnly ? '' : ' drop-target'}`}
+                      onClick={() => { if (!active.readOnly) fileRef.current?.click(); }}
                     >
                       {processed ? (
                         <img src={processed.dataUrl} alt="Nuevo" />
                       ) : (
                         <div className="drop-empty">
                           <ImagePlus />
-                          <span>Arrastra PNG/WebP, haz clic o pega (Ctrl+V)</span>
+                          <span>
+                            {active.readOnly
+                              ? 'Recurso fuente de solo lectura en S1 (solo descarga).'
+                              : 'Arrastra PNG/WebP, haz clic o pega (Ctrl+V)'}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -433,13 +492,16 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                 )}
 
                 <div className="modal-actions">
-                  <button onClick={() => fileRef.current?.click()}>
+                  <button disabled={Boolean(active.readOnly)} onClick={() => fileRef.current?.click()}>
                     <Upload />
                     Importar desde local
                   </button>
+                  {active.readOnly && (
+                    <span className="runtime-note">Vista de referencia del recurso fuente (solo descarga en S1).</span>
+                  )}
                   <span className="grow" />
                   <button
-                    disabled={!active.hasBackup || busy}
+                    disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
                     onClick={() => void restoreSprite()}
                   >
                     <RotateCcw />
@@ -447,7 +509,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                   </button>
                   <button
                     className="play"
-                    disabled={!processed || busy}
+                    disabled={Boolean(active.readOnly) || !processed || busy}
                     onClick={() => void saveSprite()}
                   >
                     <Save />

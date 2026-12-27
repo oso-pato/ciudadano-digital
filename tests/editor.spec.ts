@@ -161,6 +161,67 @@ test('Editor local · gestor de sprites, importación local, Nano Banana y resta
   expect(errors).toEqual([]);
 });
 
+test('Editor local · S1 identifica recurso activo, respaldos y excepciones de Gárgola y Sello', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('pageerror', err => errors.push(err.message));
+
+  await page.goto(url + 'editor.html');
+  await expect(page.getByTestId('map')).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: /Sprites/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'Gestor de Sprites' });
+  const info = dialog.getByTestId('sprite-runtime-info');
+
+  // Ciudadano (fallback PNG -> hoja activa player_sheet.png)
+  await expect(info).toContainText('PNG DE RESPALDO');
+  await expect(info).toContainText('player_sheet.png');
+  await dialog.getByRole('button', { name: 'Ir a la hoja activa: player_sheet.png' }).click();
+  await expect(info).toContainText('ACTIVO EN EL JUEGO');
+  await expect(info).toContainText('idle [0,1,3,4]');
+
+  // Ciudadano dash (fallback PNG -> player_actions.png)
+  await dialog.locator('.sprite-row', { hasText: 'Ciudadano (Dash)' }).click();
+  await expect(info).toContainText('PNG DE RESPALDO');
+  await dialog.getByRole('button', { name: 'Ir a la hoja activa: player_actions.png' }).click();
+  await expect(info).toContainText('ACTIVO EN EL JUEGO');
+  await expect(info).toContainText('dash [8..11]');
+
+  // Funcionario (fallback PNG -> atlas funcionarios.png)
+  await dialog.locator('.sprite-row', { hasText: 'Inspector Maltratador' }).click();
+  await expect(info).toContainText('PNG DE RESPALDO');
+  await dialog.getByRole('button', { name: 'Ir a la hoja activa: funcionarios.png' }).click();
+  await expect(info).toContainText('ACTIVO EN EL JUEGO');
+  await expect(info).toContainText('minion_inspector0..3');
+
+  // Jefe 1 · excepción Gárgola (boss_taxes.png -> gargola.webp)
+  await dialog.locator('.sprite-row', { hasText: 'Jefe 1 · Impuestos (Respaldo)' }).click();
+  await expect(info).toContainText('PNG DE RESPALDO');
+  await expect(info).toContainText('Excepción Gárgola');
+  await dialog.getByRole('button', { name: 'Ir a la hoja activa: gargola.webp' }).click();
+  await expect(info).toContainText('ACTIVO EN EL JUEGO');
+  await expect(info).toContainText('gargola');
+
+  // Jefe 2 · excepción Sello (boss_registry.png -> incoming/boss_nivel_2.png)
+  await dialog.locator('.sprite-row', { hasText: 'Jefe 2 · Sello (Respaldo)' }).click();
+  await expect(info).toContainText('PNG DE RESPALDO');
+  await expect(info).toContainText('Excepción Sello');
+  await dialog.getByRole('button', { name: 'Ir a la hoja activa: incoming/boss_nivel_2.png' }).click();
+  await expect(info).toContainText('ACTIVO EN EL JUEGO');
+  await expect(info).toContainText('boss_nivel_2_src → boss_nivel_2');
+  await expect(dialog.getByRole('button', { name: 'Guardar en disco' })).toBeDisabled();
+  const sealPreview = dialog.locator('.preview-box img[alt="Actual"]');
+  await expect.poll(() => sealPreview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  // Atlas jefes aclara cuáles usa y cuáles se omiten
+  await dialog.locator('.sprite-row', { hasText: 'Atlas · Jefes' }).click();
+  await expect(info).toContainText('boss_traffic_radar0..3');
+  await expect(info).toContainText('boss_customs_holder0..3');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Editor · la primera pantalla conserva la iluminación y la geometría de Probar', async ({ page }) => {
   test.setTimeout(90000);
   const errors: string[] = [];

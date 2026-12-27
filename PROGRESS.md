@@ -719,3 +719,14 @@
 - **Cambios clave:** Se conservan ambas bitácoras, las texturas y los PNG de la prensa, el semáforo y la cinta. El nuevo bloque en TASKS.md cubre recurso activo, formatos, cuadros individuales, vista previa y recuperación.
 - **Verificación:** `PLAYWRIGHT_PORT=4176 npm run verify` en verde con 11/11 pruebas. Se añadieron 5/5 pruebas ejecutadas de editor y prensa. Comprobados los nombres únicos, cabeceras y dimensiones de 244 PNG contra el manifiesto.
 - **Notas para el siguiente agente:** S1–S5 se trabajan en `agent/ag/arte-editor`. Las diez tareas de Grok se mantienen en su sección.
+
+## Editor — S1 Identificar el recurso activo (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S1 · Identificar el recurso activo.** Mostrar qué archivo, atlas y cuadro usa cada personaje en el juego. Distinguir los PNG de respaldo y ofrecer un acceso directo a la hoja activa. Verificar Ciudadano, funcionario y jefe frente a las claves de Phaser, incluidas las excepciones de Gárgola y Sello.
+- **Rama / Commit:** `agent/ag/arte-editor` (`[AG/Gemini-Helium-Medium] feat(editor): identificar recurso activo, respaldos y excepciones de sprites (S1)`)
+- **Cambios clave:**
+  - `editor/spriteMeta.ts`: añadido `SpriteRuntimeInfo` (`role`, `textureKey`, `activeFile`, `activeAtlas`, `activeFrames`, `note`) para cada entrada alineado con `BootScene.ts`, `PlayerAnims.ts`, `Minion.ts`, `BaseBoss.ts`, `TaxMonsterBoss.ts`, `RegistrySealBoss.ts` y `RegistrySealSheet.ts`. Añadida entrada de solo lectura `incoming/boss_nivel_2.png` (`boss_nivel_2_src → boss_nivel_2`, 30 cuadros `184×164`).
+  - `editor/SpritesModal.tsx`: badges `ACTIVO` / `RESPALDO` / `ESCENARIO`, renombrado de la etiqueta interna de copia `.backups/` a `copia previa` para no confundirla con PNG de respaldo, panel `sprite-runtime-info` con archivo activo, clave Phaser, atlas y cuadros, acceso directo `Ir a la hoja activa: <archivo>`, encabezado `PNG DE RESPALDO (NO ACTIVO EN EL JUEGO)` en la comparativa y protección de solo lectura para `incoming/boss_nivel_2.png`.
+  - `editor/style.css`: estilos compactos para badges de rol, bloque de información runtime y botón de atajo.
+  - `tests/editor.spec.ts`: nuevo caso Playwright verificando Ciudadano (`player.png` → `player_sheet.png`, `player_dash.png` → `player_actions.png`), funcionario (`minion_inspector.png` → `funcionarios.png`), excepciones de Gárgola (`boss_taxes.png` → `gargola.webp`) y Sello (`boss_registry.png` → `incoming/boss_nivel_2.png` con imagen cargada y guardado deshabilitado) y atlas `jefes.png`, sin `console.error` ni `pageerror`.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `4/4` tests en `tests/editor.spec.ts` usando copias temporales).
+- **Notas para el siguiente agente:** Continuar con **S2 · Guardar en el formato correcto** en `agent/ag/arte-editor`. No se modificó arte original ni tareas de Grok.
