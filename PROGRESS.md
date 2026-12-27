@@ -607,3 +607,14 @@
   - Test E2E en `tests/nivel2-polish.spec.ts`: enlace visible, HP intacto al bloquear, rebote y limpieza con `R`.
 - **Verificación:** `npm run verify` en verde (8/8 tests de los últimos cambios).
 - **Notas para el siguiente agente:** Las cuatro prioridades de Fase 2B quedan en `[REVIEW]`. El smoke del Folio Verde sigue siendo la prueba de ruptura del escudo.
+
+## Fase 2B — Hoja del Sello (Grok / grok-4.7)
+- **Tarea:** Integrar `public/assets/sprites/incoming/boss_nivel_2.png`, revelar la apariencia real al perder vida y animar hojas y sellos con física de Phaser.
+- **Rama / Commit:** `main` (`[GROK/grok-4.7] feat(nivel2): revelar al pulpo del Sello según la vida restante`)
+- **Cambios clave:**
+  - `src/assets/RegistrySealSheet.ts` empaqueta los 30 recortes irregulares en cuadros de 184×164. `BootScene` carga la hoja y conserva el sello anterior si falta.
+  - `SealBossReveal.ts` cambia de pose según la vida: sello, grietas, caparazón roto y pulpo. `RegistrySealBoss` deja de aplicar los cuadros `boss_registry*` del atlas `jefes`, que devolvían el sprite al primer recorte.
+  - `RegistryArenaFX.ts` mueve 14 hojas y sellos con gravedad, rebote y viento; el golpe y el cambio de fase los levantan y sueltan partículas.
+  - Telemetría aditiva `bossRevealStage`, `bossRevealFrame`, `bossShownFrame` y `registryPropCount`. `tests/nivel2-polish.spec.ts` exige pose inicial, props y que en Fase 2 el cuadro visible coincida con la revelación.
+- **Verificación:** `npm run verify` en verde (`tsc`, `vite build`, 8/8 tests de los últimos cambios).
+- **Notas para el siguiente agente:** A mitad de vida el Sello todavía conserva parte del caparazón y no se desplaza. El siguiente paso es romper la armadura del todo y hacerlo pelear como pulpo.

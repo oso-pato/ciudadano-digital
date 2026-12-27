@@ -137,6 +137,7 @@ export class SealSlamFX {
     this.impactFlash.setPosition(impactX, this.floorSurfaceY - 10).setVisible(true).setAlpha(0.85);
     this.spawnSplashes(impactX, impactY, phaseTwo ? 8 : 5);
     this.spawnInkPuddle(impactX);
+    this.scene.events.emit('registry:slam', impactX);
   }
 
   public updatePuddles(deltaMs: number): void {

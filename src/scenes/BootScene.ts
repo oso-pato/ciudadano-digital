@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { packRegistrySealSheet } from '../assets/RegistrySealSheet';
 import { generateProceduralTextures } from '../assets/TextureFactory';
 import { GARGOYLE_CELL_H, GARGOYLE_CELL_W } from '../data/levelDefs/gargoyle';
 import {
@@ -47,6 +48,7 @@ export class BootScene extends Phaser.Scene {
     for (const sprite of GENERATED_SPRITES) {
       this.load.image(sprite.key, sprite.path);
     }
+    this.load.image('boss_nivel_2_src', 'assets/sprites/incoming/boss_nivel_2.png');
   }
 
   public create(): void {
@@ -64,6 +66,7 @@ export class BootScene extends Phaser.Scene {
         this.textures.get(sprite.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
       }
     }
+    packRegistrySealSheet(this);
     // Genera proceduralmente solo las texturas no cargadas desde public/assets/sprites (fallback seguro)
     generateProceduralTextures(this);
     registerPlayerAnimations(this);

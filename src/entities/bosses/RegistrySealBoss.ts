@@ -5,8 +5,10 @@ import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
 import { BaseBoss } from './BaseBoss';
 import { GreenFolioShield } from './GreenFolioShield';
+import { REGISTRY_DISPLAY_SCALE, REGISTRY_FRAME_H, REGISTRY_FRAME_W } from '../../assets/RegistrySealSheet';
 import { SealAttackCycle, type SealState } from './SealAttackCycle';
 import { SealBossMotion, type SealMotionDebug } from './SealBossMotion';
+import { SealBossReveal } from './SealBossReveal';
 import { SealSlamFX } from './SealSlamFX';
 import { SealTentacleFX } from './SealTentacleFX';
 
@@ -21,6 +23,7 @@ export class RegistrySealBoss extends BaseBoss {
   private readonly slamFx: SealSlamFX;
   private readonly folioShield: GreenFolioShield;
   private readonly motion: SealBossMotion;
+  private readonly reveal: SealBossReveal;
   private readonly attacks: SealAttackCycle;
   private readonly onSceneShutdown: () => void;
 
@@ -44,13 +47,24 @@ export class RegistrySealBoss extends BaseBoss {
       { x: 2420, y: 352 }
     ];
 
+    this.reveal = new SealBossReveal(this);
+    const sheet = this.reveal.isEnabled();
+    if (sheet) this.setScale(REGISTRY_DISPLAY_SCALE);
+
     const body = this.arcadeBody;
     body.setAllowGravity(false);
     body.setImmovable(true);
-    body.setSize(60, 76);
-    body.setOffset(Math.round((this.width - 60) / 2), Math.round((this.height - 76) / 2));
+    if (sheet) {
+      const bodyW = 60 / REGISTRY_DISPLAY_SCALE;
+      const bodyH = 76 / REGISTRY_DISPLAY_SCALE;
+      body.setSize(bodyW, bodyH);
+      body.setOffset((REGISTRY_FRAME_W - bodyW) / 2, REGISTRY_FRAME_H - bodyH - 10);
+    } else {
+      body.setSize(60, 76);
+      body.setOffset(Math.round((this.width - 60) / 2), Math.round((this.height - 76) / 2));
+    }
 
-    this.motion = new SealBossMotion(this);
+    this.motion = new SealBossMotion(this, sheet ? REGISTRY_DISPLAY_SCALE : 1, !sheet);
     this.tentacleFx = new SealTentacleFX(scene, this.x, this.y);
 
     this.slamFx = new SealSlamFX(scene, this.x, 492, puddleWidth, puddleDurationMs);
@@ -125,6 +139,18 @@ export class RegistrySealBoss extends BaseBoss {
     return this.motion.debug();
   }
 
+  public getRevealStage(): number {
+    return this.reveal.getStage();
+  }
+
+  public getRevealFrame(): number {
+    return this.reveal.getFrame();
+  }
+
+  public getShownFrame(): string {
+    return String(this.frame.name);
+  }
+
   public damageFolio(amount = 1): boolean {
     const broken = this.folioShield.damageFolio(amount, this.x, this.y);
     if (broken) {
@@ -143,7 +169,10 @@ export class RegistrySealBoss extends BaseBoss {
     const { scene, x, y } = this;
     const defeated = super.takeDamage(amount);
     if (!scene) return defeated;
-    if (!defeated) this.motion.noteHit();
+    if (!defeated) {
+      this.motion.noteHit();
+      this.reveal.noteHit();
+    }
     spawnBurst(scene, x, y, 0xa371f7, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
@@ -176,6 +205,7 @@ export class RegistrySealBoss extends BaseBoss {
     if (!this.isBossActive || this.isDefeated) return;
 
     this.motion.update(deltaMs, this.attacks.state, this.phaseTwoTriggered);
+    this.reveal.update(deltaMs, this.hp, this.maxHp, this.attacks.state);
     this.slamFx.updatePuddles(deltaMs);
     this.folioShield.update(deltaMs, this.x, this.y);
     if (this.phaseTwoTriggered && !this.folioShield.isShieldActive()) {
@@ -186,8 +216,12 @@ export class RegistrySealBoss extends BaseBoss {
     }
 
     const state = this.attacks.state;
-    this.pose(state === 'telegraph_slam' || state === 'telegraph_sweep' ? 'ready' :
-      state === 'slamming' || state === 'sweep_floor' ? 'attack' : 'idle');
+    // El atlas `jefes` pide cuadros `boss_registry*`. Si la hoja nueva ya está
+    // puesta, ese `setFrame` no existe y Phaser vuelve al primer recorte.
+    if (!this.reveal.isEnabled()) {
+      this.pose(state === 'telegraph_slam' || state === 'telegraph_sweep' ? 'ready' :
+        state === 'slamming' || state === 'sweep_floor' ? 'attack' : 'idle');
+    }
     this.attacks.update(deltaMs, player.x, {
       x: this.x,
       y: this.y,

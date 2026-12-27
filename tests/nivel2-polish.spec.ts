@@ -38,6 +38,9 @@ test('Nivel 2 — ruta alta QR, Folio Express y prensa sin solape', async ({ pag
   const state = await page.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
   expect(state.goldenTokensTotal).toBe(1);
   expect(state.hudGoldenText).toBe('FOLIO EXPRESS 0/1  -1.5s');
+  expect(state.bossRevealStage).toBe(0);
+  expect(state.bossShownFrame).toBe('0');
+  expect(state.registryPropCount).toBeGreaterThanOrEqual(10);
   expect(errors).toEqual([]);
 });
 
@@ -129,6 +132,9 @@ test('Nivel 2 — el Sello respira, encaja el golpe y entra en Fase 2', async ({
   expect(phase.bossPhaseAura).toBe(true);
   expect(phase.bossHp).toBeGreaterThan(0);
   expect(phase.bossHp).toBeLessThan(13);
+  expect(phase.bossRevealStage).toBeGreaterThanOrEqual(2);
+  expect(phase.bossShownFrame).toBe(String(phase.bossRevealFrame));
+  expect(Number(phase.bossShownFrame)).toBeGreaterThanOrEqual(9);
 
   await page.keyboard.press('KeyR');
   await page.waitForFunction(

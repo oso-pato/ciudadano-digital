@@ -28,7 +28,11 @@ export class SealBossMotion {
   private auraVisible = false;
   private destroyed = false;
 
-  constructor(private readonly sprite: Phaser.Physics.Arcade.Sprite) {
+  constructor(
+    private readonly sprite: Phaser.Physics.Arcade.Sprite,
+    private readonly baseScale = 1,
+    private readonly showWax = true
+  ) {
     this.anchorX = sprite.x;
     this.anchorY = sprite.y;
     const scene = sprite.scene;
@@ -70,7 +74,7 @@ export class SealBossMotion {
     const scaleBlend = 1 - Math.exp(-deltaMs / 55);
     this.scaleX += (targetSx - this.scaleX) * scaleBlend;
     this.scaleY += (targetSy - this.scaleY) * scaleBlend;
-    this.sprite.setScale(this.scaleX, this.scaleY);
+    this.sprite.setScale(this.scaleX * this.baseScale, this.scaleY * this.baseScale);
     this.sprite.setPosition(this.anchorX, this.anchorY + this.floatPx + this.kick);
 
     if (this.impulse > 0.04) {
@@ -104,7 +108,7 @@ export class SealBossMotion {
 
   private placeWax(now: number): void {
     if (!this.wax.active) return;
-    const visible = this.sprite.visible && this.sprite.alpha > 0;
+    const visible = this.showWax && this.sprite.visible && this.sprite.alpha > 0;
     this.wax.setVisible(visible);
     this.wax.setPosition(this.sprite.x, this.sprite.y + this.sprite.displayHeight * 0.34);
     this.wax.setScale(1, 0.8 + this.impulse * 1.4);

@@ -48,6 +48,7 @@
 - [x] [REVIEW] [GROK/grok-4.7] *(Prioridad 2 — Tentáculo Dinámico y Física Justa)* Mejorar `SealTentacleFX.ts` y la física de `RegistrySealBoss.ts`: orientar y escalar progresivamente los segmentos a lo largo de la tangente de la curva (efecto látigo/orgánico), añadir **telegrafiado claro antes de `sweep_floor`**, convertir la retracción (`retracting`) a interpolación independiente de FPS basada en `deltaMs` (en lugar de `Linear(..., 0.2)`), y ajustar *hitboxes* justas para cabeza y charcos (recortando bordes transparentes); validar reinicio con `R` en `tests/nivel2-polish.spec.ts`.
 - [x] [REVIEW] [GROK/grok-4.7] *(Prioridad 3 — Efectos de Impacto y Charcos de Tinta)* Mejorar `SealSlamFX.ts` reemplazando el telegrafiado plano por señalización de mayor impacto (línea de caída animada, onda previa y destello de impacto), gotas/salpicaduras de tinta al chocar con el suelo, burbujas/ondas vivas en los charcos `boss_ink_puddle` durante su duración y polvo/sacudida escalada en Fase 2; verificar ausencia de fugas al reiniciar con `R`.
 - [x] [REVIEW] [GROK/grok-4.7] *(Prioridad 4 — Escudo y Folio Verde con Vínculo Visual)* Mejorar `GreenFolioShield.ts` con un vínculo visual animado (línea/pulsos de energía) entre el boss y el **Folio Verde**, escudo con anillos/hojas orbitales en vez de un círculo simple, feedback de rebote al bloquear disparos y cancelación segura de timers (`delayedCall`) en `destroy()`/`SHUTDOWN`; exponer opcionalmente `bossReshieldMs` en telemetría y HUD sin romper campos existentes, con test E2E en `tests/nivel2-polish.spec.ts`.
+- [x] [REVIEW] [GROK/grok-4.7] *(Hoja `boss_nivel_2.png`)* Integrar las 30 poses del Sello, revelar grietas y tentáculos al perder vida, y mover hojas y sellos de la arena con Arcade. El cuadro visible tiene que coincidir con la pose pedida: el atlas `jefes` no puede devolver el sprite al primer recorte.
 
 ## Fase 3: Sistema Speedrun Completo y Feedback
 - [x] Implementar sistema de medallas (Oro / Plata / Bronce) según `targetTimes` de cada nivel y mostrarlas en `MenuScene` y pantalla de victoria
@@ -103,6 +104,7 @@
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Nivel 2) A mitad de vida, romper del todo la armadura del Sello y hacer que el pulpo se desplace por la arena mientras ataca.
 - [PROPUESTA][CODEX/gpt-6] (Impuestos) Añadir una prueba de esquiva que compare el desplazamiento al saltar y al quedarse quieto ante el mismo rugido.
 - [PROPUESTA][CODEX/gpt-6] (Nivel 1) Tras la primera visita, permitir saltar la presentación con una pulsación nueva de SALTAR y comprobar que el jugador conserva el impulso de entrada.
 > Al cerrar cada iteración del loop (en especial al revisar Nivel 1 y Nivel 2), los agentes deben proponer aquí **1–2 mejoras concretas** que el Arquitecto (`[AG]`) o el usuario podrán promover a tareas oficiales `[ ] [OC]`, `[ ] [HERMES]`, `[ ] [CODEX]` o `[ ] [AG]`.
