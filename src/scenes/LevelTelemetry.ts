@@ -17,6 +17,8 @@ import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getTouchInputState, isMobileControlsEnabled } from '../utils/mobile';
 import { getBestTimeMs } from '../utils/storage';
+import { resolveActors } from '../data/levelDefs/actors';
+import { readPresentationDebug } from './LevelPresentation';
 
 export interface TelemetryParams {
   game: Phaser.Game;
@@ -38,6 +40,7 @@ export interface TelemetryParams {
   boostPads?: BoostPadManager;
   trafficLights?: TrafficLightManager;
   conveyors?: ConveyorBeltManager;
+  enemyShots?: Phaser.Physics.Arcade.Group;
   fullRun: boolean;
   accumulatedMs: number;
   fullRunCompleted: boolean;
@@ -63,6 +66,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     boostPads,
     trafficLights,
     conveyors,
+    enemyShots,
     fullRun,
     accumulatedMs,
     fullRunCompleted
@@ -81,7 +85,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const goldenTokensTotal = levelDef.tokens?.filter((t) => t.golden).length ?? 0;
   const hudGoldenText =
     goldenTokensTotal > 0
-      ? `${levelDef.tokens?.find((token) => token.golden)?.hudLabel ?? 'TURNO EXTRA'} ${goldenTokensCollected}/${goldenTokensTotal}  -1.5s`
+      ? `${levelDef.tokens?.find((token) => token.golden)?.hudLabel ?? 'TURNO EXTRA'} ${goldenTokensCollected}/${goldenTokensTotal}  -${((levelDef.goldenBonusMs ?? 1500) / 1000).toFixed(1)}s`
       : '';
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;
@@ -156,13 +160,33 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const conveyorTelemetry = conveyors?.getTelemetry();
   const touchState = getTouchInputState();
   const mobileVisible = isMobileControlsEnabled() && !taxBoss?.inIntro;
+  const actors = resolveActors(levelDef.actors);
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
     status,
     playerHp: player.hp,
+    playerMaxHp: player.maxHp,
+    playerGravity: actors.gravity,
+    playerMoveSpeed: actors.moveSpeed,
+    playerJumpSpeed: actors.jumpSpeed,
+    playerDashSpeed: actors.dashSpeed,
+    playerDashMs: actors.dashMs,
+    playerPatrolSpeed: actors.patrolSpeed,
+    playerAttackMs: actors.attackMs,
+    minionLeadX: minions.find((minion) => minion.active)?.x,
+    enemyShotCount: Number(game.scene.getScene('LevelScene')?.data.get('enemyShotsFired') ?? enemyShots?.countActive(true) ?? 0),
     playerAnimation: player.anims.currentAnim?.key,
     playerSheet: player.texture.key,
+    playerScale: Math.round(player.scaleX * 100),
+    playerOpacity: Math.round(player.alpha * 100),
+    playerTint: player.tintTopLeft,
+    playerFrame: String(player.frame.name),
+    bgFarParallax: readPresentationDebug(player.scene)?.bgFarParallax,
+    bgMidParallax: readPresentationDebug(player.scene)?.bgMidParallax,
+    bgNearParallax: readPresentationDebug(player.scene)?.bgNearParallax,
+    bgFarOpacity: readPresentationDebug(player.scene)?.bgFarOpacity,
+    presentationFallback: readPresentationDebug(player.scene)?.presentationFallback,
     copyActive: params.copy.active,
     copyStamped: params.copy.stamped,
     copySolved: params.copy.solved,
@@ -174,6 +198,15 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     hudStatusNotice: statusNotice,
     bossActive: boss.isBossActive,
     bossHp: boss.hp,
+    bossMaxHp: boss.maxHp,
+    bossTriggerX: levelDef.boss.triggerX,
+    bossArenaLeftX: levelDef.boss.arenaLeftX,
+    bossPhaseTwoHp: levelDef.boss.phaseTwoHp,
+    medalGoldMs: levelDef.targetTimes.goldMs,
+    medalSilverMs: levelDef.targetTimes.silverMs,
+    medalBronzeMs: levelDef.targetTimes.bronzeMs,
+    copyBonusMs: levelDef.copyPuzzle?.bonusMs,
+    qrBonusMs: levelDef.qrBonusMs,
     elapsedMs: Math.round(elapsedMs),
     minionCount: minions.filter((m) => m.active).length,
     tokensCollected,

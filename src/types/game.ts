@@ -198,6 +198,7 @@ export interface BossDef {
   name: string;
   subtitle: string;
   maxHp: number;
+  phaseTwoHp?: number;
   spawnX: number;
   spawnY: number;
   triggerX: number;
@@ -216,9 +217,39 @@ export interface TargetTimes {
   bronzeMs: number;
 }
 
+export interface ActorParams {
+  gravity?: number;
+  moveSpeed?: number;
+  jumpSpeed?: number;
+  dashSpeed?: number;
+  dashMs?: number;
+  maxHp?: number;
+  patrolSpeed?: number;
+  attackMs?: number;
+}
+
+export interface PresentationParams {
+  farKey?: string; midKey?: string; nearKey?: string;
+  farParallax?: number; midParallax?: number; nearParallax?: number;
+  farOpacity?: number; midOpacity?: number; nearOpacity?: number;
+  farTint?: number; midTint?: number; nearTint?: number;
+  farDepth?: number; midDepth?: number; nearDepth?: number;
+  playerKey?: string; playerFrame?: number; playerScale?: number;
+  playerAnchorX?: number; playerAnchorY?: number; playerTint?: number;
+  playerOpacity?: number; playerDepth?: number;
+  minionKey?: string; minionFrame?: number; minionScale?: number;
+  minionAnchorX?: number; minionAnchorY?: number; minionTint?: number;
+  minionOpacity?: number; minionDepth?: number;
+  bossKey?: string; bossFrame?: number; bossScale?: number;
+  bossAnchorX?: number; bossAnchorY?: number; bossTint?: number;
+  bossOpacity?: number; bossDepth?: number;
+}
+
 export interface LevelDefinition {
   id: LevelId;
   templateId?: 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
+  actors?: ActorParams;
+  presentation?: PresentationParams;
   order: number;
   title: string;
   institution: string;
@@ -230,6 +261,8 @@ export interface LevelDefinition {
   spawnX: number;
   spawnY: number;
   targetTimes: TargetTimes;
+  qrBonusMs?: number;
+  goldenBonusMs?: number;
   platforms: PlatformDef[];
   copyPuzzle?: {
     source: { x: number; y: number };

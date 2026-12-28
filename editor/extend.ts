@@ -1,6 +1,6 @@
-import { LEVELS } from '../src/data/levels';
-import { MAX_WORLD_WIDTH, restoreBoss, shiftBoss } from '../src/data/levelDefs/mapWorld';
+import { MAX_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
 import type { LevelMap, MapId } from '../src/data/levelDefs/mapSchema';
+import { resolveRules, shiftRuleCoords } from '../src/data/levelDefs/rules';
 import { mapWidth } from './model';
 
 export const DEFAULT_EXTEND_PX = 400;
@@ -12,9 +12,7 @@ type MapItem = LevelMap['platforms'][number] | LevelMap['tokens'][number] | Leve
   | NonNullable<LevelMap['conveyors']>[number];
 
 export function arenaCutX(id: MapId, map: LevelMap): number {
-  const compiled = LEVELS[id];
-  const width = mapWidth(map);
-  return shiftBoss(restoreBoss(compiled.boss, compiled.worldWidth), width).arenaLeftX;
+  return resolveRules(id, map).arenaLeftX;
 }
 
 export function maxExtendPx(map: LevelMap): number {
@@ -53,7 +51,8 @@ function shiftMap(map: LevelMap, cutX: number, dx: number, worldWidth: number): 
     stampPresses: shiftFinal(map.stampPresses, cutX, dx),
     boostPads: shiftFinal(map.boostPads, cutX, dx),
     trafficLights: shiftFinal(map.trafficLights, cutX, dx),
-    conveyors: shiftFinal(map.conveyors, cutX, dx)
+    conveyors: shiftFinal(map.conveyors, cutX, dx),
+    rules: shiftRuleCoords(map.rules, cutX, dx)
   };
 }
 

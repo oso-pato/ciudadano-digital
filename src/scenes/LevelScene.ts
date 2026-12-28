@@ -4,9 +4,9 @@ import { TUTORIALS } from '../data/tutorials';
 import { LEVELS } from '../data/levels';
 import { spawnFloatingText } from '../effects/GameJuice';
 import { CarbonCopy } from '../entities/CarbonCopy';
-import { Minion } from '../entities/Minion';
+import type { Minion } from '../entities/Minion';
 import { shouldAutoShoot } from '../entities/AutoAim';
-import { Player } from '../entities/Player';
+import type { Player } from '../entities/Player';
 import { resetTouchInput, setAutoShootActive } from '../utils/mobile';
 import { TutorialGuide } from '../entities/TutorialGuide';
 import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
@@ -25,6 +25,7 @@ import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
 import { LevelHazardFX } from './LevelHazardFX';
+import { createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
@@ -105,14 +106,14 @@ export class LevelScene extends Phaser.Scene {
     this.enemyShots = this.physics.add.group();
     this.minionsGroup = this.physics.add.group();
 
-    this.player = new Player(this, this.levelDef.spawnX, this.levelDef.spawnY, this.playerShots);
+    this.player = createLevelPlayer(this, this.levelDef, this.playerShots);
     this.stampPresses = createStampPresses(this, this.levelDef.stampPresses, this.player);
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
     this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
     this.conveyors = createConveyors(this, this.levelDef.conveyors, this.player);
 
     this.spawnMinions();
-    this.boss = this.createBoss();
+    this.boss = presentLevelBoss(this, this.levelDef, this.createBoss());
     this.hazardFx?.update(0);
     this.trafficLights?.update(0);
   }
@@ -135,6 +136,7 @@ export class LevelScene extends Phaser.Scene {
       this.advanceTimer?.remove(false);
       this.tutorialGuide?.destroy();
       resetTouchInput();
+      restoreLevelGravity(this);
     });
 
     this.emitHudAndDebug();
@@ -186,11 +188,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private spawnMinions(): void {
-    for (const m of this.levelDef.minions) {
-      const minion = new Minion(this, m.x, m.y, m.kind, m.patrolMinX, m.patrolMaxX, this.enemyShots);
-      this.minions.push(minion);
-      this.minionsGroup.add(minion);
-    }
+    this.minions = spawnLevelMinions(this, this.levelDef, this.enemyShots, this.minionsGroup);
   }
 
   private createBoss(): BaseBoss {
@@ -290,6 +288,7 @@ export class LevelScene extends Phaser.Scene {
       boostPads: this.boostPads,
       trafficLights: this.trafficLights,
       conveyors: this.conveyors,
+      enemyShots: this.enemyShots,
       fullRun: this.fullRun,
       accumulatedMs: this.accumulatedMs,
       fullRunCompleted: this.fullRunCompleted

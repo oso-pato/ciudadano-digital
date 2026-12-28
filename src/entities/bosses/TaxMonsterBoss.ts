@@ -122,7 +122,7 @@ export class TaxMonsterBoss extends BaseBoss {
     spawnBurst(scene, x, y, 0xffd33d, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
-    if (!defeated && !this.phaseTwoTriggered && this.hp <= this.maxHp / 2) {
+    if (!defeated && !this.phaseTwoTriggered && this.hp <= (this.bossDef.phaseTwoHp ?? this.maxHp / 2)) {
       this.phaseTwoTriggered = true;
       this.bossFx.triggerPhaseTwoTransition(x, y);
       if (this.roarState && this.bossDef.roar?.phaseTwoRoar) {
@@ -178,7 +178,7 @@ export class TaxMonsterBoss extends BaseBoss {
       const base = this.hasGargoyleSheet ? GARGOYLE_SCALE : 1;
       this.setScale(base * scale.sx, base * scale.sy);
       this.applyVisualPose();
-      this.bossFx.update(deltaMs, this.x, this.y, this.hp <= this.maxHp / 2);
+      this.bossFx.update(deltaMs, this.x, this.y, this.hp <= (this.bossDef.phaseTwoHp ?? this.maxHp / 2));
       return;
     }
 
@@ -187,7 +187,7 @@ export class TaxMonsterBoss extends BaseBoss {
       return;
     }
 
-    const enraged = this.hp <= this.maxHp / 2;
+    const enraged = this.hp <= (this.bossDef.phaseTwoHp ?? this.maxHp / 2);
     this.floatPhase += deltaMs * (enraged ? 0.0046 : 0.0032);
     const targetY = this.bossDef.spawnY - 40 + Math.sin(this.floatPhase) * 42;
     this.x = Phaser.Math.Linear(this.x, this.bossDef.spawnX - 36, Math.min(1, deltaMs * 0.005));

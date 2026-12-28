@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { mapSchema, type LevelMap, type MapId } from '../src/data/levelDefs/mapSchema';
 import { resolveWorldWidth } from '../src/data/levelDefs/mapWorld';
+import { isRuleTemplate, rulesIssue } from '../src/data/levelDefs/rules';
 import { fetchCatalog, templateOf, type ListedMap } from './library';
 
 export const groups = ['platforms','hazards','boostPads','conveyors','trafficLights','stampPresses','tokens','minions'] as const;
@@ -30,8 +31,8 @@ export const library = [
   template('Archivador','minions',{ ...patrol, kind: 'archivador_hostil' }),
   template('Cajero','minions',{ ...patrol, kind: 'cajero_impaciente' }),
   template('Tramoyista','minions',{ ...patrol, kind: 'tramoyista_escudo' }),
-  template('Token QR','tokens',{ ...point, bonusMs: 500 }),
-  template('Dorado','tokens',{ ...point, bonusMs: 1500, golden: true })
+  template('Token QR','tokens',{ ...point }),
+  template('Dorado','tokens',{ ...point, golden: true })
 ];
 export function title({group,item}: Piece) {
   if ('kind' in item) return library.find(l => 'kind' in l.item && l.item.kind === item.kind)!.name;
@@ -114,6 +115,8 @@ export async function openMap(id: string) {
     if (!response.ok) throw Error(data.error);
     const map = mapSchema.parse(data.map);
     const template = (data.template as MapId | undefined) ?? templateOf(id, catalog);
+    const issue = isRuleTemplate(template) ? rulesIssue(template, map) : null;
+    if (issue) throw Error(issue);
     update({
       id, template, title: data.title ?? id, catalog, map, saved:map,
       revision:data.revision, selected:'', undo:[], redo:[]
@@ -123,10 +126,20 @@ export async function openMap(id: string) {
 }
 export function validate(map: LevelMap) {
   const check = mapSchema.safeParse(map);
-  if (check.success) return true;
-  const issue = check.error.issues[0];
-  update({error:issue.path.join('.') + ' · ' + (issue.code==='custom' ? issue.message : 'Revisa el tipo y los límites del valor.')});
-  return false;
+  if (!check.success) {
+    const issue = check.error.issues[0];
+    update({error:issue.path.join('.') + ' · ' + (issue.code==='custom' ? issue.message : 'Revisa el tipo y los límites del valor.')});
+    return false;
+  }
+  const template = read().template;
+  if (isRuleTemplate(template)) {
+    const issue = rulesIssue(template, check.data);
+    if (issue) {
+      update({ error: issue });
+      return false;
+    }
+  }
+  return true;
 }
 export async function save() {
   const {id,map,revision,busy} = read();

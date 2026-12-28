@@ -99,6 +99,15 @@ export function syncPlayerAnimation(
   player: Phaser.Physics.Arcade.Sprite,
   state: PlayerAnimState
 ): void {
+  const customKey = player.getData('presentationKey');
+  if (typeof customKey === 'string' && customKey && player.scene.textures.exists(customKey)) {
+    if (player.anims.isPlaying) player.anims.stop();
+    if (player.texture.key !== customKey) player.setTexture(customKey);
+    const frame = player.getData('presentationFrame');
+    if (typeof frame === 'number' && player.texture.has(String(frame))) player.setFrame(frame);
+    return;
+  }
+
   if (hasPlayerSpritesheet(player.scene)) {
     let targetKey = 'player_idle';
     if (state.dashing) targetKey = 'player_dash';

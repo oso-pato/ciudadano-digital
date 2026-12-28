@@ -3,7 +3,7 @@ import { applyMapToLevel } from './mapWorld';
 import aduanaMap from './maps/aduana.json' with { type: 'json' };
 import type { LevelDefinition } from '../../types/game';
 
-export const ADUANA_LEVEL: LevelDefinition = applyMapToLevel({
+export const ADUANA_TEMPLATE: LevelDefinition = {
   id: 'aduana',
   order: 4,
   title: 'Nivel 4: Aduana e Importaciones',
@@ -41,4 +41,6 @@ export const ADUANA_LEVEL: LevelDefinition = applyMapToLevel({
       phaseTwoBurstCount: 5
     }
   }
-}, mapSchema.parse(aduanaMap));
+};
+
+export const ADUANA_LEVEL: LevelDefinition = applyMapToLevel(ADUANA_TEMPLATE, mapSchema.parse(aduanaMap));

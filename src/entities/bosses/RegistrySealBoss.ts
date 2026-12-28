@@ -209,7 +209,7 @@ export class RegistrySealBoss extends BaseBoss {
     spawnBurst(scene, x, y, 0xa371f7, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
-    if (!defeated && !this.phaseTwoTriggered && this.hp < this.maxHp / 2) {
+    if (!defeated && !this.phaseTwoTriggered && this.hp <= (this.bossDef.phaseTwoHp ?? Math.ceil(this.maxHp / 2) - 1)) {
       this.phaseTwoTriggered = true;
       this.folioShield.activate(x, y);
       this.arenaDestruction.triggerArmorBreak(3, x, y);

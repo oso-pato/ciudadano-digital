@@ -913,3 +913,50 @@ Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typech
 ## Integración de Gemini S5–S8
 
 Se integran versiones, animaciones, reemplazo por lote y la prueba de restauración. El ciclo admite que S8 se complete con pruebas y bitácora.
+
+## Editor — E7 Actores y física (Grok / grok-4.7)
+- **Tarea:** **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): parametrizar actores y físicas por nivel`)
+- **Cambios clave:**
+  - `src/data/levelDefs/actors.ts` define valores iniciales, unidades y rangos. El JSON admite `actors` opcional; los mapas antiguos heredan 1150 px/s², 275 px/s, salto 535, dash 590/170 ms, 5 vidas, patrulla 65 px/s y cadencia 1600 ms.
+  - El editor muestra cada opción con unidad, rango, herencia, deshacer y restauración. `Player`, `Minion` y la gravedad del mundo aplican esos valores en Probar y en el juego.
+  - `editor/physics.ts`, `routeCheck.ts` y el generador usan las mismas físicas para huecos, saltos y rutas viables.
+  - `tests/editor-actors.spec.ts` cubre validación, persistencia, deshacer, Probar y el efecto del generador sobre copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 6/6 tests de los últimos cambios). Además, 2/2 pruebas de `editor-actors.spec.ts`.
+- **Notas para el siguiente agente:** E8 puede editar arena, jefe, tiempos y medallas. El panel de actores vive en la columna derecha aunque haya un objeto seleccionado.
+
+## Editor — E8 Jefes y reglas (Grok / grok-4.7)
+- **Tarea:** **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): editar jefes, arena, medallas y copia al carbón`)
+- **Cambios clave:**
+  - `src/data/levelDefs/rules.ts` define valores iniciales, unidades, rangos y relaciones. El JSON admite `rules` opcional; los mapas antiguos heredan la arena, la vida, la fase 2, el daño, los avisos, las bonificaciones, la copia y las medallas de cada plantilla.
+  - El editor muestra cada opción con herencia, deshacer y restauración. El lienzo, el generador y `routeCheck.ts` usan la arena y la activación resueltas. El juego aplica vida, fase 2, daño, tiempos, bonus QR y copia en Probar.
+  - `tests/editor-rules.spec.ts` cubre validación de oro < plata < bronce, persistencia, deshacer y el efecto de vida y activación en Probar sobre copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 25/25 tests de los últimos cambios). Además, 2/2 pruebas de `editor-rules.spec.ts`.
+- **Notas para el siguiente agente:** E9 puede elegir recursos, cuadros, escala, ancla, capas, tintes, opacidad y paralaje. El panel de reglas vive debajo de actores aunque haya un objeto seleccionado.
+
+## Editor — E9 Presentación (Grok / grok-4.7)
+- **Tarea:** **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): presentar recursos, capas y paralaje por escenario`)
+- **Cambios clave:**
+  - `src/data/levelDefs/presentation.ts` define claves, unidades, rangos y valores heredados. El JSON admite `presentation` opcional; los mapas antiguos conservan el aspecto actual del juego.
+  - El panel **Presentación** expone cada opción con herencia, deshacer y restauración. La vista Juego y Probar aplican capas, paralaje, tintes, escala y recursos de Gemini, con respaldo procedural si falta la textura.
+  - `tests/editor-presentation.spec.ts` cubre validación, persistencia, deshacer, cambio visible de opacidad lejana y el efecto de recurso, escala y paralaje en Probar sobre copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 6/6 tests de los últimos cambios). Además, 2/2 pruebas de `editor-presentation.spec.ts`.
+- **Notas para el siguiente agente:** E10 puede parametrizar cuadrícula, zoom, ajuste y atajos. El panel de presentación vive debajo de reglas aunque haya un objeto seleccionado.
+
+## Editor — Auditoría E7–E9 (Grok / grok-4.7)
+- **Tarea:** Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] fix(editor): heredar premios QR y dorados desde las reglas`)
+- **Cambios clave:**
+  - La auditoría de E7–E9 encontró que Bonus QR y Bonus dorado solo cambiaban la telemetría: los mapas, el generador y la biblioteca fijaban 500/1500 ms en cada ficha, así que Probar seguía descontando el valor antiguo.
+  - Las fichas sin premio propio heredan `qrBonusMs` y `goldenBonusMs`. El inspector muestra ese valor heredado y el HUD dorado usa la bonificación resuelta.
+  - `tests/editor-rules.spec.ts` recoge la primera ficha en Probar y exige el descuento de 2000 ms, además del reinicio con `R`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 22/22 tests de los últimos cambios). Además, 2/2 pruebas de `editor-rules.spec.ts`.
+- **Notas para el siguiente agente:** E10 puede parametrizar cuadrícula, zoom, ajuste y atajos. La Gárgola todavía pisa el cuadro de presentación en cada fotograma de Probar.
+
+## Integración de Grok E7–E9 y auditoría
+
+Se integran actores, física, reglas, presentación y herencia de premios junto con los cambios de sprites de Gemini.
+
+Verificación de la versión combinada completada con typecheck, build, 31 pruebas de verify y 5 pruebas adicionales de sprites.

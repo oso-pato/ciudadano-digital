@@ -7,6 +7,9 @@ import { DEFAULT_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
 import { Icon } from './Art';
 import { ExtendDialog } from './ExtendDialog';
 import { GenerateDialog } from './GenerateDialog';
+import { ActorsPanel } from './ActorsPanel';
+import { RulesPanel } from './RulesPanel';
+import { PresentationPanel } from './PresentationPanel';
 import { Inspector } from './Inspector';
 import { LibraryDialog, type LibraryMode } from './LibraryDialog';
 import { createMap, renameMap } from './library';
@@ -133,6 +136,7 @@ function App() {
     try {
       if (file.size > 1000000) throw Error();
       const data = mapSchema.parse(JSON.parse(await file.text()));
+      if (!validate(data)) return;
       if (previous === useEditor.getState().map &&
           confirm('¿Reemplazar el borrador de ' + (mapTitle === template ? LEVELS[template].title : mapTitle) + '? Puedes deshacer antes de guardar.')) {
         change(data, '');
@@ -246,6 +250,9 @@ function App() {
             setGenerateParams({ length: mapWidth(map), difficulty: DEFAULT_DIFFICULTY, seed: DEFAULT_SEED });
             setGenerateOpen(true);
           }}/>
+        <ActorsPanel/>
+        <RulesPanel/>
+        <PresentationPanel/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
           <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(template, saved)), '')}>
             Restaurar extensión original

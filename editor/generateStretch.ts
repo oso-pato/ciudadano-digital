@@ -6,6 +6,8 @@ import {
 } from './generate';
 import { mapWidth } from './model';
 import { canReach, coversX, surfaceLeft, surfaceRight, type Surface } from './physics';
+import type { ActorMap } from '../src/data/levelDefs/actors';
+import { riseFor } from './generate';
 import { checkRoute } from './routeCheck';
 
 export const DEFAULT_STRETCH_DIFFICULTY = DEFAULT_DIFFICULTY;
@@ -38,15 +40,15 @@ function arenaFloor(map: LevelMap, cutX: number): Surface | undefined {
 }
 
 function fillGap(
-  left: Surface, right: Surface, difficulty: number, rand: () => number, cutX: number
+  left: Surface, right: Surface, difficulty: number, rand: () => number, cutX: number, actors?: ActorMap
 ): LevelMap['platforms'] {
   const added: LevelMap['platforms'] = [];
   for (let guard = 0; guard < 24; guard++) {
     const last = added.at(-1) ?? left;
-    if (canReach(last, right, true)) return added;
+    if (canReach(last, right, true, actors)) return added;
     const lastRight = added.length ? surfaceRight(last) : Math.max(surfaceRight(left), cutX);
     const target = surfaceLeft(right);
-    let gap = Math.min(gapFor(difficulty, rand), Math.max(20, target - lastRight - 96));
+    let gap = Math.min(gapFor(difficulty, rand, actors), Math.max(20, target - lastRight - 96));
     let leftEdge = lastRight + gap;
     let room = target - 28 - leftEdge;
     if (room < 72) {
@@ -62,7 +64,7 @@ function fillGap(
 }
 
 function decorateStretch(
-  id: MapId, floors: LevelMap['platforms'], cutX: number, newCut: number, difficulty: number, rand: () => number
+  id: MapId, floors: LevelMap['platforms'], cutX: number, newCut: number, difficulty: number, rand: () => number, actors?: ActorMap
 ): Pick<LevelMap, 'platforms' | 'tokens' | 'hazards' | 'minions' | 'stampPresses' | 'boostPads' | 'trafficLights' | 'conveyors'> {
   const run = floors.filter((floor) => floor.x >= cutX && floor.width >= 160 && surfaceRight(floor) < newCut - 64);
   const platforms: LevelMap['platforms'] = [];
@@ -70,10 +72,12 @@ function decorateStretch(
   const hazards: LevelMap['hazards'] = [];
   const minions: LevelMap['minions'] = [];
   run.forEach((floor) => {
-    const rise = pick(rand, 88, 112);
-    const y = Math.round(FLOOR.y - FLOOR.height / 2 - rise);
-    platforms.push({ x: floor.x, y, width: 150, height: 22 });
-    tokens.push({ x: floor.x, y: y - 42, bonusMs: 500 });
+    const rise = riseFor(rand, actors);
+    if (rise !== undefined) {
+      const y = Math.round(FLOOR.y - FLOOR.height / 2 - rise);
+      platforms.push({ x: floor.x, y, width: 150, height: 22 });
+      tokens.push({ x: floor.x, y: y - 42 });
+    }
     if (rand() < 0.35 + difficulty * 0.15) {
       hazards.push({
         x: floor.x, y: HAZARD[id] === 'fine_spikes' ? 484 : 486,
@@ -107,13 +111,13 @@ function decorateStretch(
   };
 }
 
-function linked(left: Surface, added: LevelMap['platforms'], right: Surface): boolean {
+function linked(left: Surface, added: LevelMap['platforms'], right: Surface, actors?: ActorMap): boolean {
   let current: Surface = left;
   for (const floor of added) {
-    if (!canReach(current, floor, true)) return false;
+    if (!canReach(current, floor, true, actors)) return false;
     current = floor;
   }
-  return canReach(current, right, true);
+  return canReach(current, right, true, actors);
 }
 
 export function generateStretch(id: MapId, map: LevelMap, raw: StretchParams): LevelMap {
@@ -126,9 +130,9 @@ export function generateStretch(id: MapId, map: LevelMap, raw: StretchParams): L
   const right = arenaFloor(extended, newCut);
   if (!left || !right) throw new Error('No se pudieron enlazar los extremos del tramo.');
   const rand = rng(parsed.seed + parsed.difficulty * 10007 + parsed.extraPx);
-  const added = fillGap(left, right, parsed.difficulty, rand, cutX);
-  if (!linked(left, added, right)) throw new Error('El tramo generado no enlaza ambos extremos.');
-  const dressed = decorateStretch(id, added, cutX, newCut, parsed.difficulty, rand);
+  const added = fillGap(left, right, parsed.difficulty, rand, cutX, map.actors);
+  if (!linked(left, added, right, map.actors)) throw new Error('El tramo generado no enlaza ambos extremos.');
+  const dressed = decorateStretch(id, added, cutX, newCut, parsed.difficulty, rand, map.actors);
   const next = mapSchema.parse({
     ...extended,
     platforms: [...extended.platforms, ...added, ...dressed.platforms],

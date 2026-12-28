@@ -3,7 +3,7 @@ import { applyMapToLevel } from './mapWorld';
 import transitoMap from './maps/transito.json' with { type: 'json' };
 import type { LevelDefinition } from '../../types/game';
 
-export const TRANSITO_LEVEL: LevelDefinition = applyMapToLevel({
+export const TRANSITO_TEMPLATE: LevelDefinition = {
   id: 'transito',
   order: 3,
   title: 'Nivel 3: Vía de Tránsito',
@@ -43,4 +43,6 @@ export const TRANSITO_LEVEL: LevelDefinition = applyMapToLevel({
       sweepDamage: 1
     }
   }
-}, mapSchema.parse(transitoMap));
+};
+
+export const TRANSITO_LEVEL: LevelDefinition = applyMapToLevel(TRANSITO_TEMPLATE, mapSchema.parse(transitoMap));

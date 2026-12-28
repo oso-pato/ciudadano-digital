@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Eye, Grid3X3, Magnet, Minus, Plus, Scan, Hand, MousePointer2 } from 'lucide-react';
 import { LEVELS } from '../src/data/levels';
-import { restoreBoss, shiftBoss } from '../src/data/levelDefs/mapWorld';
+import { resolveRules, type RuleTemplate } from '../src/data/levelDefs/rules';
 import { Art, Backdrop, bounds } from './Art';
 import { GameView } from './GameView';
 import type { SpriteOverrides } from './spriteOverrides';
@@ -26,7 +26,8 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
   const [pos,setPos] = useState('');
   const W = mapWidth(map);
   const compiled = LEVELS[template];
-  const boss = shiftBoss(restoreBoss(compiled.boss, compiled.worldWidth), W);
+  const rules = map ? resolveRules(template as RuleTemplate, map) : resolveRules(template as RuleTemplate, { worldWidth: W });
+  const boss = { ...compiled.boss, arenaLeftX: rules.arenaLeftX, arenaRightX: rules.arenaRightX, name: compiled.boss.name };
   function viewport() {
     const el = area.current!;
     const svgEl = svg.current;

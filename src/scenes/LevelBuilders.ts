@@ -99,7 +99,7 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
   }
 
   for (const t of level.tokens ?? []) {
-    buildToken(scene, collectibles, t);
+    buildToken(scene, collectibles, t, level.qrBonusMs ?? QR_BONUS_MS, level.goldenBonusMs ?? 1500);
   }
 
   return { platforms, tempPlatforms, slowZones, spikeZones, collectibles };
@@ -108,13 +108,15 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
 function buildToken(
   scene: Phaser.Scene,
   collectibles: Phaser.Physics.Arcade.Group,
-  def: TokenDef
+  def: TokenDef,
+  qrBonusMs: number,
+  goldenBonusMs: number
 ): void {
   const golden = def.golden === true;
   const texture = golden ? 'token_qr_gold' : 'qr_token';
   const token = collectibles.create(def.x, def.y, texture) as Phaser.Physics.Arcade.Sprite;
   token.setDepth(golden ? 18 : 16);
-  token.setData('bonusMs', def.bonusMs ?? QR_BONUS_MS);
+  token.setData('bonusMs', def.bonusMs ?? (golden ? goldenBonusMs : qrBonusMs));
   token.setData('dashCutMs', golden ? GOLDEN_DASH_CUT_MS : QR_DASH_CUT_MS);
   token.setData('golden', golden);
   if (def.label) token.setData('pickupLabel', def.label);

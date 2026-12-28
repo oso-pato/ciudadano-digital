@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { isMapId } from '../src/data/levelDefs/mapCatalog';
 import { mapSchema } from '../src/data/levelDefs/mapSchema';
+import { isRuleTemplate, rulesIssue } from '../src/data/levelDefs/rules';
 import {
   createCustomMap, customPath, listMaps, readCatalog, readCustom, readOriginal, renameCustomMap, revision, writeAtomic
 } from './mapFiles';
@@ -92,6 +93,11 @@ export async function handleMapsRequest(
         send(400, { error: 'Revisa las propiedades del mapa' });
         return;
       }
+      const issue = rulesIssue(id, result.data);
+      if (issue) {
+        send(400, { error: issue });
+        return;
+      }
       const current = readFileSync(path, 'utf8');
       if (req.headers['if-match'] !== revision(current)) {
         send(409, { error: 'El archivo cambió en disco. Exporta tu copia y recarga.' });
@@ -124,6 +130,12 @@ export async function handleMapsRequest(
     const result = mapSchema.safeParse(JSON.parse(raw));
     if (!result.success) {
       send(400, { error: 'Revisa las propiedades del mapa' });
+      return;
+    }
+    const custom = readCustom(folder, id);
+    const issue = isRuleTemplate(custom.entry.template) ? rulesIssue(custom.entry.template, result.data) : null;
+    if (issue) {
+      send(400, { error: issue });
       return;
     }
     const path = customPath(folder, id);

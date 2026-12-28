@@ -2,6 +2,7 @@ import { applyMapToLevel } from './levelDefs/mapWorld';
 import { catalogSchema, type CustomMapEntry, type MapCatalog } from './levelDefs/mapCatalog';
 import { mapSchema, type LevelMap } from './levelDefs/mapSchema';
 import catalogJson from './levelDefs/maps/catalog.json' with { type: 'json' };
+import { LEVEL_TEMPLATES } from './levelTemplates';
 import type { LevelDefinition } from '../types/game';
 
 export const CUSTOM_LEVEL_ORDER: string[] = [];
@@ -12,16 +13,16 @@ export function buildCustomLevel(
   template: LevelDefinition,
   order: number
 ): LevelDefinition {
-  return applyMapToLevel({
-    ...template,
+  const applied = applyMapToLevel(LEVEL_TEMPLATES[entry.template], map);
+  return {
+    ...applied,
     id: entry.id,
     templateId: entry.template,
     order,
     title: entry.title,
     institution: entry.title,
-    description: `Copia de ${template.title}. Conserva el jefe y las reglas de ${template.institution}.`,
-    boss: { ...template.boss }
-  }, map);
+    description: `Copia de ${template.title}. Conserva el jefe y las reglas de ${template.institution}.`
+  };
 }
 
 export function installCustomMap(
@@ -29,7 +30,7 @@ export function installCustomMap(
   entry: CustomMapEntry,
   map: LevelMap
 ): void {
-  const template = levels[entry.template];
+  const template = levels[entry.template] ?? LEVEL_TEMPLATES[entry.template];
   if (!template) return;
   levels[entry.id] = buildCustomLevel(entry, map, template, 10 + CUSTOM_LEVEL_ORDER.length);
   if (!CUSTOM_LEVEL_ORDER.includes(entry.id)) CUSTOM_LEVEL_ORDER.push(entry.id);

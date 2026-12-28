@@ -72,26 +72,22 @@
   "tokens": [
     {
       "x": 300,
-      "y": 372,
-      "bonusMs": 500
+      "y": 372
     },
     {
       "x": 1060,
-      "y": 337,
-      "bonusMs": 500
+      "y": 337
     },
     {
       "x": 1680,
-      "y": 347,
-      "bonusMs": 500
+      "y": 347
     },
     {
       "x": 540,
       "y": 292,
       "label": "FOLIO EXPRESS -1.5s",
       "hudLabel": "FOLIO EXPRESS",
-      "golden": true,
-      "bonusMs": 1500
+      "golden": true
     }
   ],
   "hazards": [
