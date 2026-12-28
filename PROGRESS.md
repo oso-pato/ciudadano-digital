@@ -814,3 +814,16 @@
   - `tests/editor-sprites-format.spec.ts` (nuevo): prueba en copias temporales el guardado real PNG y WebP conservando alfa, restauración byte por byte, y rechazo HTTP `400` ante cruce PNG/WebP (honesto y falsificado en cabecera o `dataUrl`), dimensiones erróneas, hojas truncadas (`player_sheet.png`, `gargola.webp`) y basura sin modificar originales ni crear backups espurios.
 - **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, 6/6 tests E2E en `tests/editor-sprites-format.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
 - **Notas para el siguiente agente:** Continuar con **S3 · Sustituir un solo cuadro** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
+
+## Editor — S3 Sustituir un solo cuadro (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S3 · Sustituir un solo cuadro.** Elegir una pose por nombre o miniatura en hojas y atlas PNG, importar una imagen, ajustar su escala y posición con guía de pies y confirmar el cambio. Comparar los píxeles fuera de la celda y comprobar que los cuadros vecinos y los metadatos siguen intactos.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/spriteFrames.ts`: catálogo de cuadros y etiquetas de pose para `player_sheet.png` (39 cuadros 56×52, ancla X 26), `player_actions.png` (12 cuadros 56×52, ancla X 26) y parser para atlas JSON (`funcionarios.json`, `jefes.json`).
+  - `editor/spriteFramePatch.ts`: extracción de miniaturas, vista previa de celda y composición estricta con `clip()` al rectángulo `(x, y, w, h)` para garantizar cero cambios fuera de la celda; soporta escala, desplazamiento X/Y, alineación inferior, chroma-key y recorte automático.
+  - `editor/spriteServer.ts`: añadido endpoint de solo lectura `GET /api/sprites/:file/frames` para servir los rectángulos de hojas y atlas sin tocar los archivos `.json`.
+  - `editor/FrameEditor.tsx`: interfaz dedicada con filtro por pose o id, tira de miniaturas, comparativa original/propuesta con guía de pies y línea de ancla X, controles de escala/X/Y y botón de confirmación que reutiliza el `PUT /api/sprites/:file` validado en S2.
+  - `editor/SpritesModal.tsx` y `editor/style.css`: selector `Hoja completa` / `Un solo cuadro` para hojas y atlas PNG editables y estilos compactos.
+  - `tests/editor-sprites-frame.spec.ts`: prueba con copias temporales en `player_actions.png` (`Dash #8`) y `funcionarios.png` (`minion_inspector1`), verificando `insideDiff > 0`, `outsideDiff === 0`, `funcionarios.json` idéntico byte por byte, restauración exacta y cero `console.error`/`pageerror`.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `5/5` tests E2E en `tests/editor-sprites-frame.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
+- **Notas para el siguiente agente:** Continuar con **S4 · Probar el cambio antes de guardar** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.

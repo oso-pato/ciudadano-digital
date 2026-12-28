@@ -13,6 +13,8 @@ import {
   Upload,
   X
 } from 'lucide-react';
+import { FrameEditor } from './FrameEditor';
+import { supportsSingleFrameEdit } from './spriteFrames';
 import { CATEGORY_LABELS, ROLE_LABELS, type SpriteEntry } from './spriteMeta';
 import {
   detectCornerColor,
@@ -44,6 +46,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [nanoOpen, setNanoOpen] = useState(false);
+  const [editMode, setEditMode] = useState<'full' | 'frame'>('full');
   const [prompt, setPrompt] = useState('');
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
   const [processed, setProcessed] = useState<{
@@ -89,6 +92,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     setPrompt(active.nanoPrompt);
     setSourceImg(null);
     setProcessed(null);
+    setEditMode('full');
     setStatus('');
     setError('');
     setOptions((prev) => ({
@@ -150,6 +154,35 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
       window.removeEventListener('keydown', onKey);
     };
   }, [onClose]);
+
+  async function saveFramePatch(payload: {
+    dataUrl: string;
+    width: number;
+    height: number;
+    frameLabel: string;
+    frameRect: string;
+  }) {
+    if (!active || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/sprites/' + active.file, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl: payload.dataUrl })
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Error al guardar el cuadro');
+      setCacheBust(Date.now());
+      await refreshCatalog();
+      onSpritesChanged();
+      setStatus(`Cuadro ${payload.frameLabel} (${payload.frameRect}) guardado en ${active.file}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el cuadro.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function saveSprite() {
     if (!active || !processed || busy) return;
@@ -402,6 +435,57 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                   </div>
                 )}
 
+                {supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) && (
+                  <div className="edit-mode-bar" role="tablist" aria-label="Modo de edición">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={editMode === 'full'}
+                      className={editMode === 'full' ? 'on' : ''}
+                      onClick={() => setEditMode('full')}
+                    >
+                      Hoja completa
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={editMode === 'frame'}
+                      className={editMode === 'frame' ? 'on' : ''}
+                      onClick={() => setEditMode('frame')}
+                    >
+                      Un solo cuadro
+                    </button>
+                  </div>
+                )}
+
+                {editMode === 'frame' &&
+                supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) ? (
+                  <>
+                    <FrameEditor
+                      file={active.file}
+                      cacheBust={cacheBust}
+                      busy={busy}
+                      onConfirmSave={saveFramePatch}
+                      onError={(msg) => setError(msg)}
+                    />
+                    {(status || error) && (
+                      <div className={`sprite-feedback ${error ? 'is-error' : 'is-ok'}`}>
+                        {error || status}
+                      </div>
+                    )}
+                    <div className="modal-actions">
+                      <span className="grow" />
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
+                        onClick={() => void restoreSprite()}
+                      >
+                        <RotateCcw />
+                        Restaurar original
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
                 <div className="compare-grid">
                   <div className="compare-card">
                     <small>
@@ -528,6 +612,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                     Guardar en disco
                   </button>
                 </div>
+                  </>
+                )}
               </>
             )}
           </div>

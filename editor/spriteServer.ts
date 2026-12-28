@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
+import { buildSheetFrames, getAtlasJsonFile, parseAtlasFrames } from './spriteFrames';
 import { inspectImageBuffer, parseDataUrlImage } from './spriteImageInfo';
 import { SPRITE_BY_FILE, SPRITE_CATALOG } from './spriteMeta';
 
@@ -120,7 +121,7 @@ export function createSpriteMiddleware(spritesDir = resolve('public/assets/sprit
       }
 
       // Parse /:file or /:file/:action
-      const match = /^\/([a-z0-9_.-]+)(?:\/(restore|enhance))?$/.exec(urlPath);
+      const match = /^\/([a-z0-9_.-]+)(?:\/(restore|enhance|frames))?$/.exec(urlPath);
       if (!match) return sendJson(res, 404, { error: 'Sprite desconocido' });
       const [, file, action] = match;
       const entry = SPRITE_BY_FILE.get(file);
@@ -128,6 +129,22 @@ export function createSpriteMiddleware(spritesDir = resolve('public/assets/sprit
 
       const targetPath = resolve(spritesDir, entry.file);
       const backupPath = resolve(backupDir, entry.file);
+
+      // GET /api/sprites/:file/frames -> frame rects for PNG sheets and atlases
+      if (action === 'frames' && req.method === 'GET') {
+        const atlasJsonFile = getAtlasJsonFile(entry.file);
+        if (atlasJsonFile) {
+          const atlasPath = resolve(spritesDir, atlasJsonFile);
+          if (!existsSync(atlasPath)) {
+            return sendJson(res, 404, { error: `Falta el atlas ${atlasJsonFile}` });
+          }
+          const json = JSON.parse(readFileSync(atlasPath, 'utf8')) as {
+            frames?: Record<string, { frame: { x: number; y: number; w: number; h: number } }>;
+          };
+          return sendJson(res, 200, { atlasJson: atlasJsonFile, frames: parseAtlasFrames(json) });
+        }
+        return sendJson(res, 200, { atlasJson: null, frames: buildSheetFrames(entry.file) });
+      }
 
       // PUT /api/sprites/:file -> save PNG/WebP atomically with backup
       if (!action && req.method === 'PUT') {
