@@ -960,3 +960,13 @@ Se integran versiones, animaciones, reemplazo por lote y la prueba de restauraci
 Se integran actores, física, reglas, presentación y herencia de premios junto con los cambios de sprites de Gemini.
 
 Verificación de la versión combinada completada con typecheck, build, 31 pruebas de verify y 5 pruebas adicionales de sprites.
+
+## Editor — E10 Preferencias y cobertura (Grok / grok-4.7)
+- **Tarea:** **E10 · Preferencias y cobertura.** Parametrizar cuadrícula, zoom, ajuste y atajos. Inventariar los valores de diseño aún fijos y convertir los pendientes en tareas pequeñas con una prueba por opción. Repetir el inventario al agotar la cola.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): parametrizar cuadrícula, zoom, ajuste y atajos`)
+- **Cambios clave:**
+  - `editor/prefs.ts` define valores iniciales compatibles (cuadrícula y ajuste 16 px, zoom 100 %, atajos actuales), unidades, rangos y persistencia JSON en el navegador. El panel **Preferencias** permite editar, restaurar, deshacer y rehacer sin tocar el JSON del nivel.
+  - El lienzo usa el tamaño de cuadrícula, el imán, los límites y pasos de zoom, y los atajos configurados. `tests/editor-prefs.spec.ts` cubre validación, persistencia, deshacer, ajuste a 32 px, zoom 150 %, remapeo de atajo y Probar.
+  - Inventario de diseño aún fijo convertido en E14–E22: coyote, buffer de salto, recarga de dash, cadencia de disparo, invulnerabilidad, cámara, vida de la copia, flash del radar y ráfaga de aduana.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 1/1 prueba de `editor-prefs.spec.ts`.
+- **Notas para el siguiente agente:** E11 puede marcar en el lienzo los saltos inalcanzables. Las preferencias viven en `localStorage` y no viajan con el mapa.

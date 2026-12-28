@@ -67,6 +67,7 @@ dd {margin:0;font-variant-numeric:tabular-nums; color:#fff}
 .right .actors h3 {margin:0 0 10px;padding:0;border:0;height:auto}
 .actors p {margin:0 0 12px}
 .fields input[type=color] {height:32px;padding:2px;cursor:pointer}
+.fields input[type=checkbox] {width:auto;margin-top:8px}
 .fields select {width:100%;margin-top:5px}
 .wide {grid-column:1/-1}
 .actions {margin-top:24px}
