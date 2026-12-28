@@ -55,6 +55,27 @@ async function snapshot(page: import('@playwright/test').Page) {
   return (await page.getByTestId('game-view-canvas').locator('canvas').screenshot()).toString('base64');
 }
 
+async function pixel(page: import('@playwright/test').Page, x: number, y: number) {
+  return page.getByTestId('game-view-canvas').locator('canvas').evaluate(async (canvas, point) => {
+    const source = canvas as HTMLCanvasElement;
+    const image = new Image();
+    image.src = source.toDataURL();
+    await image.decode();
+    const copy = document.createElement('canvas');
+    copy.width = source.width;
+    copy.height = source.height;
+    const ctx = copy.getContext('2d');
+    if (!ctx) return [0, 0, 0];
+    ctx.drawImage(image, 0, 0);
+    const data = ctx.getImageData(point.x, point.y, 1, 1).data;
+    return [data[0], data[1], data[2]];
+  }, { x, y });
+}
+
+function isReddish(rgb: number[]) {
+  return rgb[0] > rgb[1] + 40 && rgb[0] > rgb[2] + 40;
+}
+
 test('Editor · el inspector expone opcionales heredados, los persiste y permite volver a heredar', async ({ page }) => {
   test.setTimeout(90000);
   const errors: string[] = [];
@@ -80,17 +101,32 @@ test('Editor · el inspector expone opcionales heredados, los persiste y permite
   await expect.poll(() => snapshot(page)).not.toBe(unlabeled);
   await page.locator('[data-key="platforms4"]').click();
   await expect(page.getByRole('checkbox', { name: 'Temporal' })).toBeChecked();
-  const untinted = await snapshot(page);
+  const tempBefore = await pixel(page, 580, 345);
+  // El ámbar original ya tiene predominio rojo. El tinte reduce el canal verde.
+  expect(tempBefore[1]).toBeGreaterThan(0);
   await page.locator('[data-field="tint"] input').fill('#d23c22');
   await expect(page.locator('[data-field="tint"]')).toHaveAttribute('data-origin', 'explicit');
-  await expect.poll(() => snapshot(page)).not.toBe(untinted);
+  await expect.poll(async () => (await pixel(page, 580, 345))[1]).toBeLessThan(tempBefore[1] / 2);
+  const tempTinted = await pixel(page, 580, 345);
+  expect(isReddish(tempTinted)).toBe(true);
   await page.keyboard.press('Control+z');
   await page.locator('[data-key="platforms4"]').click();
   await expect(page.locator('[data-field="tint"]')).toHaveAttribute('data-origin', 'inherited');
+  await expect.poll(() => pixel(page, 580, 345)).toEqual(tempBefore);
   await page.keyboard.press('Control+Shift+z');
   await page.locator('[data-key="platforms4"]').click();
   await expect(page.locator('[data-field="tint"] input')).toHaveValue('#d23c22');
+  await expect.poll(() => pixel(page, 580, 345)).toEqual(tempTinted);
   await page.locator('[data-key="platforms0"]').click();
+  await expect(page.locator('[data-field="tint"]')).toHaveAttribute('data-origin', 'inherited');
+  const floorBefore = await pixel(page, 450, 516);
+  expect(isReddish(floorBefore)).toBe(false);
+  await page.locator('[data-field="tint"] input').fill('#d23c22');
+  await expect(page.locator('[data-field="tint"]')).toHaveAttribute('data-origin', 'explicit');
+  await expect.poll(async () => isReddish(await pixel(page, 450, 516))).toBe(true);
+  await page.getByRole('button', { name: 'Heredar Tinte' }).click();
+  await expect(page.locator('[data-field="tint"]')).toHaveAttribute('data-origin', 'inherited');
+  await expect.poll(() => pixel(page, 450, 516)).toEqual(floorBefore);
   await page.locator('[data-field="width"] input').fill('0');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toContainText('Ancho');

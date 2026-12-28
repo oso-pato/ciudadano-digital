@@ -38,6 +38,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [REVIEW] [GROK/grok-4.7] **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
 
 - [x] [REVIEW] [GROK/grok-4.7] **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
+- [x] [REVIEW] [CODEX/gpt-6.3-astra] **Auditoría E6.** Mostrar el tinte sobre los paneles fijos y verificar los colores de plataformas temporales al deshacer y rehacer.
 - [ ] [GROK] **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
 - [ ] [GROK] **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
 - [ ] [GROK] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.

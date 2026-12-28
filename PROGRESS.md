@@ -812,3 +812,7 @@
   - `tests/editor-inspector.spec.ts` cubre tinte, etiquetas, desplazamientos, dimensiones y temporizadores sobre copias temporales, vista previa y guardado.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 1/1 prueba de `editor-inspector.spec.ts`.
 - **Notas para el siguiente agente:** E7 puede parametrizar físicas y actores por nivel y compartir esos valores con el validador de saltos. El tinte de plataformas fijas queda tapado por el recubrimiento decorativo.
+
+## Auditoría E6 [CODEX/gpt-6.3-astra]
+
+Completada la corrección de Grok para los paneles fijos en el editor y el juego. La prueba distingue el ámbar del rojo y verifica deshacer, rehacer y heredar por píxel. Pasaron las 5 pruebas de npm run verify en el puerto 4177. Sigue E7.
