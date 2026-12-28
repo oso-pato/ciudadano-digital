@@ -795,3 +795,10 @@
 - **Cambios clave:** Se conservan los atajos a las hojas activas y las marcas de respaldo del gestor junto con la biblioteca de mapas y los ajustes del lienzo.
 - **Verificación:** `npm run verify` en verde en la rama de Gemini y tras la fusión, con 4/4 pruebas en cada ejecución.
 - **Notas para el siguiente agente:** Continuar con S2, formato real y dimensiones antes de guardar.
+
+## Coordinación del editor — Ciclos de trabajo (Codex/gpt-6)
+- **Tarea:** Sincronizar los ciclos de Gemini y Grok con la fusión verificada y preservar el turno de auditoría de Grok después de integrar.
+- **Rama / Commit:** `main` (`[CODEX/gpt-6] chore(editor): continuar las colas de sprites y mapas tras la integración`).
+- **Cambios clave:** S6–S8 y E11–E13 amplían el backlog. El script de Gemini valida el alcance, verifica y confirma los cambios locales. Grok cuenta sus entregas de editor en el historial integrado.
+- **Verificación:** `npm run verify` completado sin pruebas seleccionadas para scripts. Ambos scripts pasan `bash -n`. En un repositorio temporal con comandos simulados se comprobó que Gemini no genera commit si falla la verificación y que crea uno cuando pasa.
+- **Notas para el siguiente agente:** Los servicios de usuario y los comandos de seguimiento se documentan en COLLABORATION.md. La próxima entrega de Gemini es S2 y la de Grok es E6.

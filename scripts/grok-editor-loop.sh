@@ -13,12 +13,13 @@ check_workspace() {
 while true; do
   check_workspace
   before=$(git rev-parse HEAD)
-  count=$(git rev-list --count --first-parent --grep='[GROK/' --fixed-strings main..HEAD)
+  # Las entregas integradas siguen contando tras sincronizar con main.
+  count=$(git rev-list --count --no-merges --grep='[GROK/' --fixed-strings HEAD -- editor tests/editor*.spec.ts)
   round=$((count + 1))
   echo "Grok · vuelta $round en $before"
   grok --no-subagents --disable-web-search --permission-mode auto -p "Vuelta $round. $(cat <<'PROMPT'
 Trabaja solo en el worktree actual agent/grok/editor. Lee AGENTS.md y la documentación obligatoria.
-Resuelve exactamente una tarea pendiente [GROK] de Editor · Mejora continua en TASKS.md, respetando el orden.
+Resuelve exactamente una tarea pendiente [GROK] del editor en TASKS.md, respetando el orden de E6 a E13 y las siguientes que se añadan.
 Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
 Al agotar la lista, identifica una opción de diseño aún fija o una mejora observable del editor, anótala y resuélvela.
 No cambies arte ni archivos de otros agentes. No publiques, no integres ramas, no uses reset ni clean, no modifiques este script.

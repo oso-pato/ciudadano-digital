@@ -211,3 +211,15 @@ Continuar en `agent/ag/arte-editor` con S1–S5 en orden. Una entrega por commit
 - [ ] [AG] **S3 · Sustituir un solo cuadro.** Elegir una pose por nombre o miniatura en hojas y atlas PNG, importar una imagen, ajustar su escala y posición con guía de pies y confirmar el cambio. Comparar los píxeles fuera de la celda y comprobar que los cuadros vecinos y los metadatos siguen intactos.
 - [ ] [AG] **S4 · Probar el cambio antes de guardar.** Comparar original y propuesta a escala real, reproducir la animación y previsualizar la sustitución en el escenario. Cancelar sin escribir archivos. Al guardar o restaurar, actualizar el lienzo y Probar sin recargar la pestaña ni perder el mapa. Verificar con una imagen de prueba visualmente distinta.
 - [ ] [AG] **S5 · Recuperar versiones y evitar sobrescrituras.** Separar deshacer el último reemplazo de restaurar el original. Comprobar la revisión del archivo al guardar y restaurar, avisar de conflictos entre pestañas y conservar la propuesta para exportarla. Probar dos reemplazos consecutivos y un cambio externo. Documentar el flujo y proponer el siguiente pulido según lo observado.
+
+- [PROPUESTA][CODEX/gpt-6] (Editor) Mostrar la plantilla del mapa en la vista de sprites para localizar el atlas y el jefe correspondientes.
+
+## Continuidad de edición y sprites
+
+- [x] [REVIEW] [CODEX/gpt-6] Sincronizar los ciclos de Gemini y Grok con la fusión verificada y preservar el turno de auditoría de Grok después de integrar.
+- [ ] [AG] **S6 · Prueba de animación.** Mostrar el ciclo de poses real de la hoja o atlas en el gestor, con pausa, avance cuadro a cuadro y velocidad ajustable. Señalar anclas y bordes para detectar recortes antes de aceptar.
+- [ ] [AG] **S7 · Reemplazo por lote.** Importar cuadros por nombre, listar faltantes y duplicados y mostrar una comparación previa. Permitir cancelar sin escribir archivos. Verificar que un fallo de validación no produzca un lote parcial.
+- [ ] [AG] **S8 · Comprobar la restauración en el juego.** Probar desde el editor dos personajes y un jefe con imágenes temporales distintas. Confirmar que el cambio aparece en el lienzo y en Probar, y que restaurar recupera la animación y el borrador.
+- [ ] [GROK] **E11 · Diagnóstico de ruta.** Marcar en el lienzo los saltos y huecos que el generador considera inalcanzables para las físicas configuradas. Mostrar el motivo y permitir ir al tramo desde el inspector.
+- [ ] [GROK] **E12 · Recuperación del borrador.** Guardar una copia local por nivel y revisión. Ofrecer recuperar, descartar o exportar después de cerrar la pestaña. Probar conflicto con una modificación posterior en disco.
+- [ ] [GROK] **E13 · Edición por grupos.** Permitir seleccionar, duplicar y desplazar conjuntos con una sola operación de deshacer. Mantener distancias, trayectorias de patrulla y límites de mapa.

@@ -178,3 +178,15 @@ systemctl --user stop ciudadano-grok-editor
 ```
 
 El primer comando inicia el servicio, el segundo muestra el registro y el tercero lo detiene. Es un servicio transitorio de usuario. Cada vuelta consume cuota de Grok. Espera diez minutos entre entregas y se detiene ante errores, cambios pendientes o una entrega sin un único commit de Grok. Revisar el registro y el estado del árbol antes de reiniciarlo.
+
+### Ciclo de Gemini para el gestor de sprites
+
+En el worktree de `agent/ag/arte-editor`, con `agy` autenticado, iniciar el servicio con el primer comando. El segundo consulta la actividad y el tercero lo detiene.
+
+```sh
+systemd-run --user --collect --unit=ciudadano-gemini-sprites --working-directory="$PWD" --setenv="PATH=$PATH" /bin/bash scripts/gemini-sprites-loop.sh
+journalctl --user -u ciudadano-gemini-sprites -f
+systemctl --user stop ciudadano-gemini-sprites
+```
+
+Cada vuelta consume cuota de Gemini Helium Medium. El agente edita el gestor y las pruebas. El script comprueba el alcance, repite `npm run verify` en el puerto 4173 y crea un commit local si todo pasa. Espera diez minutos antes de la siguiente tarea S. Si la cola se agota, Gemini propone una mejora observable y la implementa. Ante un fallo, el trabajo se conserva para revisión. Ambos servicios son transitorios y las ramas se integran por separado.
