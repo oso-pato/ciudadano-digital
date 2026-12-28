@@ -103,41 +103,34 @@
   "tokens": [
     {
       "x": 340,
-      "y": 365,
-      "bonusMs": 500
+      "y": 365
     },
     {
       "x": 580,
-      "y": 300,
-      "bonusMs": 500
+      "y": 300
     },
     {
       "x": 890,
-      "y": 360,
-      "bonusMs": 500
+      "y": 360
     },
     {
       "x": 1480,
-      "y": 270,
-      "bonusMs": 500
+      "y": 270
     },
     {
       "x": 1745,
-      "y": 345,
-      "bonusMs": 500
+      "y": 345
     },
     {
       "x": 300,
       "y": 205,
       "label": "TURNO EXTRA -1.5s",
-      "golden": true,
-      "bonusMs": 1500
+      "golden": true
     },
     {
       "x": 368,
       "y": 212,
-      "golden": true,
-      "bonusMs": 1500
+      "golden": true
     }
   ],
   "hazards": [

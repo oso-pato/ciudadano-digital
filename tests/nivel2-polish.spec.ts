@@ -25,7 +25,7 @@ test('Nivel 2 — ruta alta QR, Folio Express y prensa sin solape', async ({ pag
   expect(Math.abs(press!.x - shelf!.x)).toBeGreaterThan(48 + shelf!.width / 2);
 
   const golden = level.tokens?.find((token) => token.golden);
-  expect(golden?.bonusMs).toBe(1500);
+  expect(golden?.bonusMs ?? level.goldenBonusMs ?? 1500).toBe(1500);
   expect(golden?.hudLabel).toBe('FOLIO EXPRESS');
 
   await page.goto('/');

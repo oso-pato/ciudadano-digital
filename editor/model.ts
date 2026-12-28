@@ -31,8 +31,8 @@ export const library = [
   template('Archivador','minions',{ ...patrol, kind: 'archivador_hostil' }),
   template('Cajero','minions',{ ...patrol, kind: 'cajero_impaciente' }),
   template('Tramoyista','minions',{ ...patrol, kind: 'tramoyista_escudo' }),
-  template('Token QR','tokens',{ ...point, bonusMs: 500 }),
-  template('Dorado','tokens',{ ...point, bonusMs: 1500, golden: true })
+  template('Token QR','tokens',{ ...point }),
+  template('Dorado','tokens',{ ...point, golden: true })
 ];
 export function title({group,item}: Piece) {
   if ('kind' in item) return library.find(l => 'kind' in l.item && l.item.kind === item.kind)!.name;

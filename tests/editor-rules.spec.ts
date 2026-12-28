@@ -52,10 +52,6 @@ async function openPlay(page: Page) {
   return frame;
 }
 
-async function debug(frame: Frame) {
-  return frame.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
-}
-
 test('Reglas · valida límites, tiempos y aplica el JSON al nivel', async () => {
   const raw = mapSchema.parse(JSON.parse(await readFile(join(folder, 'impuestos.json'), 'utf8')));
   expect(raw.rules).toBeUndefined();
@@ -74,7 +70,42 @@ test('Reglas · valida límites, tiempos y aplica el JSON al nivel', async () =>
   expect(applied.targetTimes.goldMs).toBe(12000);
   expect(applied.copyPuzzle?.bonusMs).toBe(2500);
   expect(applied.qrBonusMs).toBe(800);
+  expect(applied.tokens?.[0]?.bonusMs).toBeUndefined();
 });
+
+async function debug(frame: Frame) {
+  return frame.evaluate(() => window.__GAME_DEBUG__ as GameDebugState);
+}
+
+async function collectFirstQr(page: Page, frame: Frame) {
+  const samples: { elapsedMs: number; tokens: number }[] = [];
+  const sample = async () => {
+    const state = await debug(frame);
+    samples.push({ elapsedMs: state.elapsedMs, tokens: state.tokensCollected ?? 0 });
+    return state;
+  };
+  await sample();
+  await page.keyboard.down('ArrowRight');
+  let jumped = false;
+  try {
+    const deadline = Date.now() + 12000;
+    while (Date.now() < deadline) {
+      const state = await sample();
+      if ((state.tokensCollected ?? 0) >= 1) break;
+      if (!jumped && state.playerX >= 300) {
+        await page.keyboard.press('Space');
+        jumped = true;
+      }
+      await page.waitForTimeout(20);
+    }
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
+  expect((await debug(frame)).tokensCollected ?? 0).toBeGreaterThanOrEqual(1);
+  const index = samples.findIndex((entry) => entry.tokens >= 1);
+  expect(index).toBeGreaterThan(0);
+  return samples[index]!.elapsedMs - samples[index - 1]!.elapsedMs;
+}
 
 test('Editor · jefes y reglas, persistencia, deshacer y efecto en Probar', async ({ page }) => {
   test.setTimeout(120000);
@@ -105,9 +136,12 @@ test('Editor · jefes y reglas, persistencia, deshacer y efecto en Probar', asyn
   await setRule(page, 'Activación (px)', '420');
   await setRule(page, 'Oro (ms)', '12000');
   await setRule(page, 'Bonus de copia (ms)', '2500');
-  await setRule(page, 'Bonus QR (ms)', '800');
+  await setRule(page, 'Bonus QR (ms)', '2000');
   await setRule(page, 'Daño de copia (HP)', '3');
   await expect(page.locator('[data-rule="maxHp"]')).toHaveAttribute('data-origin', 'explicit');
+  await page.locator('[data-key="tokens0"]').click();
+  await expect(page.locator('[data-field="bonusMs"]')).toHaveAttribute('data-origin', 'inherited');
+  await expect(page.getByLabel('Premio (ms)')).toHaveValue('2000');
 
   await page.keyboard.press('Control+z');
   await expect(ruleInput(page, 'Daño de copia (HP)')).toHaveValue(String(inherited.counterDamage));
@@ -121,8 +155,13 @@ test('Editor · jefes y reglas, persistencia, deshacer y efecto en Probar', asyn
   expect(start.bossTriggerX).toBe(420);
   expect(start.medalGoldMs).toBe(12000);
   expect(start.copyBonusMs).toBe(2500);
-  expect(start.qrBonusMs).toBe(800);
+  expect(start.qrBonusMs).toBe(2000);
   expect(start.bossActive).toBe(false);
+  const qrDelta = await collectFirstQr(page, frame);
+  expect(qrDelta).toBeLessThanOrEqual(-1700);
+  expect(qrDelta).toBeGreaterThanOrEqual(-2300);
+  await page.keyboard.press('KeyR');
+  await expect.poll(async () => (await debug(frame)).playerX, { timeout: 5000 }).toBeLessThan(150);
   await page.keyboard.down('ArrowRight');
   await expect.poll(async () => (await debug(frame)).bossActive, { timeout: 15000 }).toBe(true);
   await page.keyboard.up('ArrowRight');
@@ -137,7 +176,7 @@ test('Editor · jefes y reglas, persistencia, deshacer y efecto en Probar', asyn
   await expect(page.getByText('Guardado en disco')).toBeVisible();
   const saved = mapSchema.parse(JSON.parse(await readFile(path, 'utf8')));
   expect(saved.rules).toMatchObject({
-    maxHp: 8, arenaLeftX: 380, triggerX: 420, goldMs: 12000, copyBonusMs: 2500, qrBonusMs: 800, counterDamage: 3
+    maxHp: 8, arenaLeftX: 380, triggerX: 420, goldMs: 12000, copyBonusMs: 2500, qrBonusMs: 2000, counterDamage: 3
   });
 
   await page.reload();

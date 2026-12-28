@@ -109,7 +109,7 @@ function decorate(
     if (rise !== undefined) {
       const y = Math.round(FLOOR.y - FLOOR.height / 2 - rise);
       extras.push({ x: floor.x, y, width: 150, height: 22 });
-      tokens.push({ x: floor.x, y: y - 42, bonusMs: 500 });
+      tokens.push({ x: floor.x, y: y - 42 });
     }
     if (rand() < 0.35 + difficulty * 0.15) {
       hazards.push({

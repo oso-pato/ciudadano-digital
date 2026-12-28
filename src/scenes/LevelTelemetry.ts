@@ -85,7 +85,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const goldenTokensTotal = levelDef.tokens?.filter((t) => t.golden).length ?? 0;
   const hudGoldenText =
     goldenTokensTotal > 0
-      ? `${levelDef.tokens?.find((token) => token.golden)?.hudLabel ?? 'TURNO EXTRA'} ${goldenTokensCollected}/${goldenTokensTotal}  -1.5s`
+      ? `${levelDef.tokens?.find((token) => token.golden)?.hudLabel ?? 'TURNO EXTRA'} ${goldenTokensCollected}/${goldenTokensTotal}  -${((levelDef.goldenBonusMs ?? 1500) / 1000).toFixed(1)}s`
       : '';
 
   const sealBoss = boss instanceof RegistrySealBoss ? boss : null;

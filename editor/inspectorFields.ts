@@ -32,7 +32,7 @@ const time = (key: string, labelText: string, optional: boolean, inherited?: num
   ({ key, label: labelText, kind: 'int', optional, inherited, min: optional && inherited === 0 ? 0 : 1, max: 600000 });
 const damage: FieldSpec = { key: 'damage', label: 'Daño', kind: 'int', optional: true, inherited: 1, min: 1, max: 100 };
 
-export function fieldsFor(piece: Piece, worldWidth = MAX_WORLD_WIDTH): FieldSpec[] {
+export function fieldsFor(piece: Piece, worldWidth = MAX_WORLD_WIDTH, map?: LevelMap): FieldSpec[] {
   if (piece.group === 'spawn') return [x(worldWidth), y];
   if (piece.group === 'platforms') {
     return [x(worldWidth), y, width(worldWidth, false), height(false), label(), labelOffsetY(18),
@@ -45,10 +45,12 @@ export function fieldsFor(piece: Piece, worldWidth = MAX_WORLD_WIDTH): FieldSpec
       labelOffsetY(-18)];
   }
   if (piece.group === 'tokens') {
+    const golden = 'golden' in piece.item && piece.item.golden === true;
+    const inheritedBonus = golden ? (map?.rules?.goldenBonusMs ?? 1500) : (map?.rules?.qrBonusMs ?? 500);
     return [x(worldWidth), y, label(),
       { key: 'hudLabel', label: 'Título HUD', kind: 'text', optional: true, inherited: '' },
       { key: 'golden', label: 'Dorado', kind: 'bool', optional: true, inherited: false },
-      time('bonusMs', 'Premio (ms)', true, 500)];
+      time('bonusMs', 'Premio (ms)', true, inheritedBonus)];
   }
   if (piece.group === 'minions') {
     return [x(worldWidth), y,
@@ -136,5 +138,5 @@ export function fieldOrigin(item: Item, spec: FieldSpec): 'required' | 'explicit
 }
 
 export function specsFor(piece: Piece, map: LevelMap): FieldSpec[] {
-  return fieldsFor(piece, mapWidth(map));
+  return fieldsFor(piece, mapWidth(map), map);
 }

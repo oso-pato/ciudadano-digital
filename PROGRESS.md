@@ -892,3 +892,13 @@ Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typech
   - `tests/editor-presentation.spec.ts` cubre validación, persistencia, deshacer, cambio visible de opacidad lejana y el efecto de recurso, escala y paralaje en Probar sobre copias temporales.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 6/6 tests de los últimos cambios). Además, 2/2 pruebas de `editor-presentation.spec.ts`.
 - **Notas para el siguiente agente:** E10 puede parametrizar cuadrícula, zoom, ajuste y atajos. El panel de presentación vive debajo de reglas aunque haya un objeto seleccionado.
+
+## Editor — Auditoría E7–E9 (Grok / grok-4.7)
+- **Tarea:** Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] fix(editor): heredar premios QR y dorados desde las reglas`)
+- **Cambios clave:**
+  - La auditoría de E7–E9 encontró que Bonus QR y Bonus dorado solo cambiaban la telemetría: los mapas, el generador y la biblioteca fijaban 500/1500 ms en cada ficha, así que Probar seguía descontando el valor antiguo.
+  - Las fichas sin premio propio heredan `qrBonusMs` y `goldenBonusMs`. El inspector muestra ese valor heredado y el HUD dorado usa la bonificación resuelta.
+  - `tests/editor-rules.spec.ts` recoge la primera ficha en Probar y exige el descuento de 2000 ms, además del reinicio con `R`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 22/22 tests de los últimos cambios). Además, 2/2 pruebas de `editor-rules.spec.ts`.
+- **Notas para el siguiente agente:** E10 puede parametrizar cuadrícula, zoom, ajuste y atajos. La Gárgola todavía pisa el cuadro de presentación en cada fotograma de Probar.

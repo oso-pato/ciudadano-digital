@@ -42,6 +42,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [REVIEW] [GROK/grok-4.7] **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
 - [x] [REVIEW] [GROK/grok-4.7] **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
 - [x] [REVIEW] [GROK/grok-4.7] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
+- [x] [REVIEW] [GROK/grok-4.7] **Auditoría E7–E9.** Las fichas QR y doradas sin premio propio heredan las bonificaciones del nivel; el inspector y el HUD muestran el valor resuelto. Cubierto al recoger una ficha en Probar.
 - [ ] [GROK] **E10 · Preferencias y cobertura.** Parametrizar cuadrícula, zoom, ajuste y atajos. Inventariar los valores de diseño aún fijos y convertir los pendientes en tareas pequeñas con una prueba por opción. Repetir el inventario al agotar la cola.
 
 ## Fase 0: Esqueleto Base
@@ -142,6 +143,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Editor) Evitar que la Gárgola reemplace el cuadro de presentación en cada fotograma de Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Previsualizar en el panel de presentación el cuadro elegido del Ciudadano, el funcionario y el jefe antes de Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Avisar en el inspector cuando una clave de presentación usa el respaldo procedural porque falta el recurso de Gemini.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Dibujar en el lienzo la X de activación del jefe junto a la arena cuando deja de coincidir con el valor heredado.
