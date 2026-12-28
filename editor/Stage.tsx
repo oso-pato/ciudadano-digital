@@ -4,11 +4,12 @@ import { LEVELS } from '../src/data/levels';
 import { restoreBoss, shiftBoss } from '../src/data/levelDefs/mapWorld';
 import { Art, Backdrop, bounds } from './Art';
 import { GameView } from './GameView';
+import type { SpriteOverrides } from './spriteOverrides';
 import { change, clamp, insert, library, mapWidth, move, pieces, replace, title, top, update, useEditor, type Piece } from './model';
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
-export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map: mapProp,locked=false}:{tool?: Piece; clear:()=>void; spriteVersion:number; extendPreview?:number; stretchPx?:number; map?: ReturnType<typeof useEditor.getState>['map']; locked?:boolean}) {
+export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision=0,extendPreview=0,stretchPx=0,map: mapProp,locked=false}:{tool?: Piece; clear:()=>void; spriteVersion:number; spriteOverrides?:SpriteOverrides; overrideRevision?:number; extendPreview?:number; stretchPx?:number; map?: ReturnType<typeof useEditor.getState>['map']; locked?:boolean}) {
   const {map: storeMap,id,template,title: mapTitle,selected} = useEditor();
   const map = mapProp ?? storeMap;
   const area = useRef<HTMLDivElement>(null);
@@ -123,7 +124,7 @@ export function Stage({tool,clear,spriteVersion,extendPreview=0,stretchPx=0,map:
     </div>
     <div className="area" ref={area} onScroll={viewport}>
       <div className="map-surface" style={{width:W*zoom,height:H*zoom}}>
-      {gameView && map && <GameView key={`${spriteVersion}:${W}`} id={id} template={template} title={mapTitle} map={map}/>}
+      {gameView && map && <GameView key={`${spriteVersion}:${overrideRevision}:${W}`} id={id} template={template} title={mapTitle} map={map} spriteVersion={spriteVersion} spriteOverrides={spriteOverrides}/>}
       <svg ref={svg} data-testid="map" className={gameView ? 'overlay-stage' : ''} width={W*zoom} height={H*zoom} viewBox={`0 0 ${W} 540`}
         style={{cursor:tool?'crosshair':pan?'grabbing':hand?'grab':'default'}}
         onPointerDown={start} onPointerMove={pointer} onPointerUp={()=>finish(true)} onPointerCancel={()=>finish(false)}

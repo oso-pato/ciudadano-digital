@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { draftLevel, type Draft } from './draft';
-import { BootScene } from '../src/scenes/BootScene';
+import { createEditorBootScene, type SpriteOverrides } from './spriteOverrides';
 import { LevelScene } from '../src/scenes/LevelScene';
 
 // BootScene abre MenuScene. En el editor ese destino construye el mundo sin HUD ni controles.
@@ -33,14 +33,20 @@ class EditorWorld extends LevelScene {
   }
 }
 
-export function createEditorPreviewGame(parent: HTMLElement, readDraft: () => Draft) {
+export function createEditorPreviewGame(
+  parent: HTMLElement,
+  readDraft: () => Draft,
+  spriteVersion = 0,
+  spriteOverrides?: SpriteOverrides
+) {
   const { worldWidth, worldHeight } = draftLevel(readDraft());
+  const EditorBootScene = createEditorBootScene(spriteVersion, spriteOverrides);
   return new Phaser.Game({
     preserveDrawingBuffer: true,
     type: Phaser.AUTO, parent, width: worldWidth, height: worldHeight,
     audio: { noAudio: true }, input: { keyboard: false, mouse: false, touch: false },
     physics: { default: 'arcade' },
-    scene: [BootScene, new EditorWorld(readDraft)],
+    scene: [EditorBootScene, new EditorWorld(readDraft)],
     scale: { mode: Phaser.Scale.NONE }
   });
 }

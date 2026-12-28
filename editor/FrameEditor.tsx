@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ImagePlus, Pipette, RotateCcw, Upload } from 'lucide-react';
+import { Check, Eye, ImagePlus, Pipette, RotateCcw, Upload } from 'lucide-react';
+import { SpriteAnimPreview } from './SpriteAnimPreview';
 import {
   DEFAULT_FRAME_PLACEMENT,
   patchSheetSingleFrame,
@@ -14,6 +15,7 @@ interface FrameEditorProps {
   file: string;
   cacheBust: number;
   busy: boolean;
+  onPreviewInStage: (payload: { file: string; label: string; dataUrl: string }) => void;
   onConfirmSave: (payload: {
     dataUrl: string;
     width: number;
@@ -28,6 +30,7 @@ export function FrameEditor({
   file,
   cacheBust,
   busy,
+  onPreviewInStage,
   onConfirmSave,
   onError
 }: FrameEditorProps) {
@@ -41,6 +44,7 @@ export function FrameEditor({
   const [sourceName, setSourceName] = useState('');
   const [placement, setPlacement] = useState<FramePlacement>(DEFAULT_FRAME_PLACEMENT);
   const [showFootGuide, setShowFootGuide] = useState(true);
+  const [realScale, setRealScale] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -121,6 +125,20 @@ export function FrameEditor({
     }
   }
 
+  function handlePreviewStage() {
+    if (!sheetImg || !sourceImg || !activeFrame || busy) return;
+    try {
+      const patched = patchSheetSingleFrame(sheetImg, sourceImg, activeFrame, placement);
+      onPreviewInStage({
+        file,
+        label: `${file} · ${activeFrame.label}`,
+        dataUrl: patched.dataUrl
+      });
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'No se pudo generar la vista previa del cuadro.');
+    }
+  }
+
   async function handleConfirm() {
     if (!sheetImg || !sourceImg || !activeFrame || busy) return;
     try {
@@ -194,7 +212,11 @@ export function FrameEditor({
             <div className="checker frame-stage">
               <div
                 className="frame-cell-overlay"
-                style={{ aspectRatio: `${activeFrame.w} / ${activeFrame.h}` }}
+                style={
+                  realScale
+                    ? { width: activeFrame.w, height: activeFrame.h, flex: 'none' }
+                    : { aspectRatio: `${activeFrame.w} / ${activeFrame.h}` }
+                }
               >
                 {thumbs[activeFrame.id] && (
                   <img src={thumbs[activeFrame.id]} alt={`Original ${activeFrame.label}`} />
@@ -238,7 +260,11 @@ export function FrameEditor({
               {cellPreviewUrl ? (
                 <div
                   className="frame-cell-overlay"
-                  style={{ aspectRatio: `${activeFrame.w} / ${activeFrame.h}` }}
+                  style={
+                    realScale
+                      ? { width: activeFrame.w, height: activeFrame.h, flex: 'none' }
+                      : { aspectRatio: `${activeFrame.w} / ${activeFrame.h}` }
+                  }
                 >
                   <img src={cellPreviewUrl} alt={`Propuesta ${activeFrame.label}`} />
                   {showFootGuide && (
@@ -266,6 +292,16 @@ export function FrameEditor({
             </div>
           </div>
         </div>
+
+        <SpriteAnimPreview
+          file={file}
+          frames={frames}
+          activeFrame={activeFrame}
+          originalThumbs={thumbs}
+          proposalUrl={cellPreviewUrl}
+          realScale={realScale}
+          onToggleRealScale={setRealScale}
+        />
 
         <input
           ref={fileRef}
@@ -379,6 +415,14 @@ export function FrameEditor({
             Los demás cuadros y metadatos no se modifican.
           </span>
           <span className="grow" />
+          <button
+            type="button"
+            disabled={!sourceImg || !cellPreviewUrl || busy}
+            onClick={handlePreviewStage}
+          >
+            <Eye />
+            Probar en escenario
+          </button>
           <button
             type="button"
             className="play"
