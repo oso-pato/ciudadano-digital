@@ -129,6 +129,12 @@ iframe {width:100%;flex:1;border:none}
 .sprite-feedback {padding:8px 12px;border-radius:8px;font-size:12px}
 .sprite-feedback.is-ok {background:#183a34;color:#8ef9dc}
 .sprite-feedback.is-error {background:#522732;color:#ffb4b4}
+.sprite-conflict {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:9px;background:#3a2420;border:1px solid #a15445;color:#ffd5cc;font-size:12px}
+.sprite-conflict.is-warning {background:#332a18;border-color:#9e7b32;color:#ffe6ad}
+.sprite-conflict span {flex:1;min-width:200px}
+.conflict-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sprite-conflict button {border-color:#c98a7a;padding:5px 10px;font-size:12px;background:#4c2c26;color:#fff}
+.sprite-conflict.is-warning button {border-color:#c9a653;background:#46391e}
 .modal-actions {margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
 .modal-actions button {border-color:#454a59}
 .extend-dialog {width:min(460px,100%);background:var(--panel);border:1px solid #3c4254;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 64px #000a}

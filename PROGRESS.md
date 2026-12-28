@@ -839,3 +839,20 @@
   - `tests/editor-sprites-preview.spec.ts`: prueba con copias temporales de mapas y sprites usando una imagen visualmente distinta en `player_sheet.png` (`Reposo #0`); verifica animación, pausa/reproducción, escala real 1:1 (`56×52`), `Probar en escenario` y `Probar jugable` sin escribir en disco, cancelación que revierte el lienzo, preservación del borrador sin recarga (`__S4_NO_RELOAD__`), refresco con `?v=1` al guardar, restauración byte por byte y cero `console.error`/`pageerror`.
 - **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `5/5` tests E2E en `tests/editor-sprites-preview.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
 - **Notas para el siguiente agente:** Continuar con **S5 · Recuperar versiones y evitar sobrescrituras** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
+
+## Editor — S5 Recuperar versiones y evitar sobrescrituras (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S5 · Recuperar versiones y evitar sobrescrituras.** Separar deshacer el último reemplazo de restaurar el original. Comprobar la revisión del archivo al guardar y restaurar, avisar de conflictos entre pestañas y conservar la propuesta para exportarla. Probar dos reemplazos consecutivos y un cambio externo. Documentar el flujo y proponer el siguiente pulido según lo observado.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Flujo de versiones y conflictos:**
+  1. Al guardar (`PUT /api/sprites/:file`), el servidor conserva el original inmutable en `.backups/<archivo>` (solo se crea si no existe) y guarda la versión inmediatamente anterior en `.backups/<archivo>.prev`.
+  2. `Deshacer último reemplazo` (`POST /api/sprites/:file/undo`) revierte únicamente el último guardado usando `.prev` y deshabilita el botón hasta un nuevo reemplazo, mientras `Restaurar original` (`POST /api/sprites/:file/restore`) siempre vuelve al archivo original.
+  3. Cada entrada expone su revisión SHA-256 (`revision`). El editor envía `expectedRevision` al guardar, deshacer y restaurar; si el archivo cambió externamente o en otra pestaña, el servidor responde `409 REVISION_CONFLICT` sin tocar el disco.
+  4. Ante un `409`, el gestor conserva la propuesta cargada (tanto en hoja completa como en un solo cuadro), muestra `sprite-conflict-banner` con `Exportar propuesta` y `Recargar versión del disco` (recarga manteniendo la propuesta). Además, `BroadcastChannel('cd-sprites-sync')` avisa a otras pestañas abiertas cuando se modifica el mismo archivo.
+- **Cambios clave:**
+  - `editor/spriteServer.ts`: cálculo de revisión SHA-256, ranura `.prev`, endpoint `POST /:file/undo`, validación `expectedRevision` con HTTP `409` en `PUT`/`undo`/`restore`, y campos `revision`/`hasPrevious` en el catálogo y respuestas.
+  - `editor/SpritesModal.tsx`: envía `expectedRevision`, separa `Deshacer último reemplazo` de `Restaurar original`, muestra revisión en disco, banner de conflicto con exportación y recarga segura, y aviso entre pestañas vía `BroadcastChannel`.
+  - `editor/FrameEditor.tsx`: `onConfirmSave` devuelve `Promise<boolean>` para no limpiar la propuesta ante un conflicto/error y no resetea la imagen cargada al recargar `cacheBust`.
+  - `editor/style.css`: estilos compactos para `.sprite-conflict` y `.sprite-conflict.is-warning`.
+  - `tests/editor-sprites-versions.spec.ts`: prueba con copias temporales de dos reemplazos consecutivos (`v0 -> v1 -> v2`, deshacer a `v1` y restaurar a `v0`), conflicto externo `409` con conservación y descarga de la propuesta, protección `409` en API para `undo`/`restore`, y aviso entre pestañas sin errores inesperados.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `6/6` tests E2E en `tests/editor-sprites-versions.spec.ts` y `tests/editor.spec.ts`, cero errores inesperados).
+- **Notas para el siguiente agente:** Continuar con **S6 · Prueba de animación** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
