@@ -10,11 +10,19 @@ import {
 import { visualLevelId } from '../data/levelVisual';
 import { type BackgroundTheme, LEVEL_BG_THEMES, themeForLevel } from './BackgroundThemes';
 import { RegistryArenaFX } from '../entities/RegistryArenaFX';
+import {
+  paintLayer,
+  resolveLayerLook,
+  resolveLevelPresentation,
+  type LayerLook
+} from './BackgroundPresentation';
+import type { ResolvedPresentation } from '../data/levelDefs/presentation';
 
 export function buildLevelBackground(scene: Phaser.Scene, level: LevelDefinition): void {
   const visualId = visualLevelId(level);
   const theme = themeForLevel(level);
-  drawLayeredBackdrop(scene, visualId, theme);
+  const presentation = resolveLevelPresentation(level);
+  drawLayeredBackdrop(scene, visualId, theme, presentation);
   addAmbientDrift(scene, theme, -17, 1);
   drawBureaucraticSigns(scene, theme);
   addBossArenaAtmosphere(scene, theme, level.boss.arenaLeftX, level.boss.arenaRightX, level.worldHeight);
@@ -39,14 +47,19 @@ export function addPaperDrift(scene: Phaser.Scene, depth: number): void {
   addAmbientDrift(scene, LEVEL_BG_THEMES.impuestos, depth, 1);
 }
 
-function drawLayeredBackdrop(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
+function drawLayeredBackdrop(
+  scene: Phaser.Scene,
+  id: BuiltinLevelId,
+  theme: BackgroundTheme,
+  presentation?: ResolvedPresentation
+): void {
   drawPainterlySky(scene, id, theme);
   addPainterlyClouds(scene, id, theme, -36);
-  drawFarHorizon(scene, id, theme);
+  drawFarHorizon(scene, id, theme, presentation);
   addGodRays(scene, id, theme, -29);
-  drawMidArchitecture(scene, id, theme);
+  drawMidArchitecture(scene, id, theme, presentation);
   addMechanicalProps(scene, id, theme, -23);
-  drawNearColumnsAndMist(scene, id, theme);
+  drawNearColumnsAndMist(scene, id, theme, presentation);
 }
 
 function drawPainterlySky(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
@@ -77,10 +90,11 @@ function drawPainterlySky(scene: Phaser.Scene, id: BuiltinLevelId, theme: Backgr
   scene.add.image(0, 0, texKey).setOrigin(0).setDepth(-40).setScrollFactor(0);
 }
 
-function drawFarHorizon(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
+function bakeFarTexture(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const texKey = `bg_far_${id}`;
   const tileW = 1380;
-  if (!scene.textures.exists(texKey)) {
+  if (scene.textures.exists(texKey)) return;
+  {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     g.fillStyle(theme.farSilhouette, 0.72);
     g.fillPoints(
@@ -127,12 +141,32 @@ function drawFarHorizon(scene: Phaser.Scene, id: BuiltinLevelId, theme: Backgrou
     g.generateTexture(texKey, tileW, 540);
     g.destroy();
   }
-  addSeamlessParallax(scene, texKey, -33, 0.08);
 }
 
-function drawMidArchitecture(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
+function ensureBackdropTexture(scene: Phaser.Scene, key: string): void {
+  const match = /^bg_(far|mid|near)_(impuestos|derechos_reales|transito|aduana)$/.exec(key);
+  if (!match || scene.textures.exists(key)) return;
+  const id = match[2] as BuiltinLevelId;
+  const theme = LEVEL_BG_THEMES[id];
+  if (match[1] === 'far') bakeFarTexture(scene, id, theme);
+  else if (match[1] === 'mid') bakeMidTexture(scene, id, theme);
+  else bakeNearTexture(scene, id, theme);
+}
+
+function drawFarHorizon(
+  scene: Phaser.Scene,
+  id: BuiltinLevelId,
+  theme: BackgroundTheme,
+  presentation?: ResolvedPresentation
+): void {
+  bakeFarTexture(scene, id, theme);
+  addPresentedParallax(scene, 'far', id, presentation, -33, 0.08);
+}
+
+function bakeMidTexture(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const texKey = `bg_mid_${id}`;
-  if (!scene.textures.exists(texKey)) {
+  if (scene.textures.exists(texKey)) return;
+  {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     for (let x = 0; x < 1760; x += 220) {
       // High-contrast SMB-style architectural pillars & open cathedral/industrial arches
@@ -160,12 +194,22 @@ function drawMidArchitecture(scene: Phaser.Scene, id: BuiltinLevelId, theme: Bac
     g.generateTexture(texKey, 1760, 540);
     g.destroy();
   }
-  addSeamlessParallax(scene, texKey, -26, 0.22);
 }
 
-function drawNearColumnsAndMist(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
+function drawMidArchitecture(
+  scene: Phaser.Scene,
+  id: BuiltinLevelId,
+  theme: BackgroundTheme,
+  presentation?: ResolvedPresentation
+): void {
+  bakeMidTexture(scene, id, theme);
+  addPresentedParallax(scene, 'mid', id, presentation, -26, 0.22);
+}
+
+function bakeNearTexture(scene: Phaser.Scene, id: BuiltinLevelId, theme: BackgroundTheme): void {
   const texKey = `bg_near_${id}`;
-  if (!scene.textures.exists(texKey)) {
+  if (scene.textures.exists(texKey)) return;
+  {
     const g = scene.make.graphics({ x: 0, y: 0 }, false);
     for (let x = 90; x < 1680; x += 420) {
       g.fillStyle(theme.nearArch, 0.45).fillRect(x, 0, 22, 540);
@@ -174,20 +218,49 @@ function drawNearColumnsAndMist(scene: Phaser.Scene, id: BuiltinLevelId, theme: 
     g.generateTexture(texKey, 1680, 540);
     g.destroy();
   }
-  addSeamlessParallax(scene, texKey, -20, 0.42);
+}
+
+function drawNearColumnsAndMist(
+  scene: Phaser.Scene,
+  id: BuiltinLevelId,
+  theme: BackgroundTheme,
+  presentation?: ResolvedPresentation
+): void {
+  bakeNearTexture(scene, id, theme);
+  addPresentedParallax(scene, 'near', id, presentation, -20, 0.42);
   scene.add.rectangle(0, 380, scene.scale.width, 160, theme.glowColor, 0.06).setOrigin(0).setDepth(-19).setScrollFactor(0);
   scene.add.rectangle(0, 0, scene.scale.width, 34, theme.nearArch, 0.24).setOrigin(0).setDepth(-19).setScrollFactor(0);
 }
 
-function addSeamlessParallax(scene: Phaser.Scene, texKey: string, depth: number, factor: number): void {
+function addPresentedParallax(
+  scene: Phaser.Scene,
+  layer: 'far' | 'mid' | 'near',
+  id: BuiltinLevelId,
+  presentation: ResolvedPresentation | undefined,
+  depth: number,
+  factor: number
+): void {
+  const look: LayerLook = presentation
+    ? resolveLayerLook(scene, layer, id, presentation, ensureBackdropTexture)
+    : { key: `bg_${layer}_${id}`, parallax: factor, opacity: 1, tint: 0xffffff, depth, fallback: false };
+  if (look.fallback) scene.data.set('bgPresentationFallback', true);
+  addSeamlessParallax(scene, look.key, look.depth, look.parallax, look);
+}
+
+function addSeamlessParallax(
+  scene: Phaser.Scene,
+  texKey: string,
+  depth: number,
+  factor: number,
+  look?: LayerLook
+): void {
   // El panorama usa varias cámaras. Phaser aplica el factor al desplazamiento de cada una.
   const camera = scene.cameras.main;
   const worldWidth = camera.useBounds ? camera.getBounds().width : camera.width;
   const span = camera.width + Math.ceil(Math.max(0, worldWidth - camera.width) * factor);
-  scene.add.tileSprite(0, 0, span, camera.height, texKey)
-    .setOrigin(0)
-    .setDepth(depth)
-    .setScrollFactor(factor, 0);
+  const sprite = scene.add.tileSprite(0, 0, span, camera.height, texKey).setOrigin(0);
+  if (look) paintLayer(sprite, look);
+  else sprite.setDepth(depth).setScrollFactor(factor, 0);
 }
 
 function drawBureaucraticSigns(scene: Phaser.Scene, theme: BackgroundTheme): void {

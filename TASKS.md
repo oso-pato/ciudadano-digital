@@ -41,7 +41,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [REVIEW] [CODEX/gpt-6.3-astra] **Auditoría E6.** Mostrar el tinte sobre los paneles fijos y verificar los colores de plataformas temporales al deshacer y rehacer.
 - [x] [REVIEW] [GROK/grok-4.7] **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
 - [x] [REVIEW] [GROK/grok-4.7] **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
-- [ ] [GROK] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
+- [x] [REVIEW] [GROK/grok-4.7] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
 - [ ] [GROK] **E10 · Preferencias y cobertura.** Parametrizar cuadrícula, zoom, ajuste y atajos. Inventariar los valores de diseño aún fijos y convertir los pendientes en tareas pequeñas con una prueba por opción. Repetir el inventario al agotar la cola.
 
 ## Fase 0: Esqueleto Base
@@ -142,6 +142,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Editor) Previsualizar en el panel de presentación el cuadro elegido del Ciudadano, el funcionario y el jefe antes de Probar.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Avisar en el inspector cuando una clave de presentación usa el respaldo procedural porque falta el recurso de Gemini.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Dibujar en el lienzo la X de activación del jefe junto a la arena cuando deja de coincidir con el valor heredado.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Mostrar las medallas del inspector también en segundos para comparar oro, plata y bronce sin convertir milisegundos a mano.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Tras pulsar Heredar, anunciar en el inspector el valor predeterminado restaurado.

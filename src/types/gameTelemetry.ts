@@ -65,6 +65,15 @@ export interface GameDebugState extends MinibusDebugFields {
   playerSlowed?: boolean;
   playerAnimation?: string;
   playerSheet?: string;
+  playerScale?: number;
+  playerOpacity?: number;
+  playerTint?: number;
+  playerFrame?: string;
+  bgFarParallax?: number;
+  bgMidParallax?: number;
+  bgNearParallax?: number;
+  bgFarOpacity?: number;
+  presentationFallback?: boolean;
   copyActive?: boolean;
   copyStamped?: boolean;
   copySolved?: boolean;

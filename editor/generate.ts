@@ -158,6 +158,7 @@ export function generateMap(id: MapId, template: LevelMap, raw: GenerateParams):
     spawnY: template.spawnY,
     platforms,
     actors: template.actors,
+    presentation: template.presentation,
     ...(rules ? { rules } : {}),
     ...dressed
   });

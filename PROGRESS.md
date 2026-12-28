@@ -882,3 +882,13 @@ Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typech
   - `tests/editor-rules.spec.ts` cubre validación de oro < plata < bronce, persistencia, deshacer y el efecto de vida y activación en Probar sobre copias temporales.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 25/25 tests de los últimos cambios). Además, 2/2 pruebas de `editor-rules.spec.ts`.
 - **Notas para el siguiente agente:** E9 puede elegir recursos, cuadros, escala, ancla, capas, tintes, opacidad y paralaje. El panel de reglas vive debajo de actores aunque haya un objeto seleccionado.
+
+## Editor — E9 Presentación (Grok / grok-4.7)
+- **Tarea:** **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): presentar recursos, capas y paralaje por escenario`)
+- **Cambios clave:**
+  - `src/data/levelDefs/presentation.ts` define claves, unidades, rangos y valores heredados. El JSON admite `presentation` opcional; los mapas antiguos conservan el aspecto actual del juego.
+  - El panel **Presentación** expone cada opción con herencia, deshacer y restauración. La vista Juego y Probar aplican capas, paralaje, tintes, escala y recursos de Gemini, con respaldo procedural si falta la textura.
+  - `tests/editor-presentation.spec.ts` cubre validación, persistencia, deshacer, cambio visible de opacidad lejana y el efecto de recurso, escala y paralaje en Probar sobre copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 6/6 tests de los últimos cambios). Además, 2/2 pruebas de `editor-presentation.spec.ts`.
+- **Notas para el siguiente agente:** E10 puede parametrizar cuadrícula, zoom, ajuste y atajos. El panel de presentación vive debajo de reglas aunque haya un objeto seleccionado.

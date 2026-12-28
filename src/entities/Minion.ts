@@ -4,6 +4,7 @@ import { spawnBurst, spawnFloatingText } from '../effects/GameJuice';
 import type { MinionKind } from '../types/game';
 import type { Player } from './Player';
 import { attackScale, patrolScale, resolveActors, type ActorMap } from '../data/levelDefs/actors';
+import { restoreBaseTint } from '../scenes/LevelPresentation';
 
 export interface MinionHitResult {
   killed: boolean;
@@ -139,7 +140,9 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   public updateMinion(deltaMs: number, player: Player): void {
     if (!this.active) return;
 
-    if (this.walkKey) {
+    if (this.getData('presentationKey')) {
+      if (this.anims.isPlaying) this.anims.stop();
+    } else if (this.walkKey) {
       if (Math.abs(this.arcadeBody.velocity.x) > 1) this.play(this.walkKey, true);
       else if (this.anims.isPlaying) this.stop().setFrame(this.walkKey + '1');
     }
@@ -153,7 +156,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     } else if (this.exposedTimerMs > 0) {
       this.setTint(Math.floor(this.scene.time.now / 90) % 2 === 0 ? 0x00f5d4 : 0xffd33d);
     } else {
-      this.clearTint();
+      restoreBaseTint(this);
     }
 
     if (this.kind === 'tramoyista_escudo') {

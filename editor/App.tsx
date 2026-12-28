@@ -9,6 +9,7 @@ import { ExtendDialog } from './ExtendDialog';
 import { GenerateDialog } from './GenerateDialog';
 import { ActorsPanel } from './ActorsPanel';
 import { RulesPanel } from './RulesPanel';
+import { PresentationPanel } from './PresentationPanel';
 import { Inspector } from './Inspector';
 import { LibraryDialog, type LibraryMode } from './LibraryDialog';
 import { createMap, renameMap } from './library';
@@ -251,6 +252,7 @@ function App() {
           }}/>
         <ActorsPanel/>
         <RulesPanel/>
+        <PresentationPanel/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
           <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(template, saved)), '')}>
             Restaurar extensión original

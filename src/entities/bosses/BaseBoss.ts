@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { BossDef } from '../../types/game';
 import type { Player } from '../Player';
+import { restoreBaseTint } from '../../scenes/LevelPresentation';
 
 export abstract class BaseBoss extends Phaser.Physics.Arcade.Sprite {
   public hp: number;
@@ -41,7 +42,7 @@ export abstract class BaseBoss extends Phaser.Physics.Arcade.Sprite {
   }
 
   protected pose(state: 'idle' | 'ready' | 'attack'): void {
-    if (!this.poseKey) return;
+    if (!this.poseKey || this.getData('presentationKey')) return;
     const idle = Math.floor(this.scene.time.now / 580) % 2;
     const frame = this.poseKey + (state === 'ready' ? 2 : state === 'attack' ? 3 : idle);
     if (frame !== this.frame.name) this.setFrame(frame);
@@ -57,7 +58,7 @@ export abstract class BaseBoss extends Phaser.Physics.Arcade.Sprite {
     this.hp = Math.max(0, this.hp - amount);
     this.setTint(0xffffff);
     this.scene.time.delayedCall(75, () => {
-      if (this.active) this.clearTint();
+      if (this.active) restoreBaseTint(this);
     });
 
     if (this.hp <= 0) {

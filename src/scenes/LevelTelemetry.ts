@@ -18,6 +18,7 @@ import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils
 import { getTouchInputState, isMobileControlsEnabled } from '../utils/mobile';
 import { getBestTimeMs } from '../utils/storage';
 import { resolveActors } from '../data/levelDefs/actors';
+import { readPresentationDebug } from './LevelPresentation';
 
 export interface TelemetryParams {
   game: Phaser.Game;
@@ -177,6 +178,15 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     enemyShotCount: Number(game.scene.getScene('LevelScene')?.data.get('enemyShotsFired') ?? enemyShots?.countActive(true) ?? 0),
     playerAnimation: player.anims.currentAnim?.key,
     playerSheet: player.texture.key,
+    playerScale: Math.round(player.scaleX * 100),
+    playerOpacity: Math.round(player.alpha * 100),
+    playerTint: player.tintTopLeft,
+    playerFrame: String(player.frame.name),
+    bgFarParallax: readPresentationDebug(player.scene)?.bgFarParallax,
+    bgMidParallax: readPresentationDebug(player.scene)?.bgMidParallax,
+    bgNearParallax: readPresentationDebug(player.scene)?.bgNearParallax,
+    bgFarOpacity: readPresentationDebug(player.scene)?.bgFarOpacity,
+    presentationFallback: readPresentationDebug(player.scene)?.presentationFallback,
     copyActive: params.copy.active,
     copyStamped: params.copy.stamped,
     copySolved: params.copy.solved,

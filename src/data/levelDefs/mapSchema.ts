@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ACTOR_LIMITS } from './actors';
 import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH } from './mapWorld';
+import { presentationSchema } from './presentation';
 import { rulesSchema } from './rules';
 
 // Los cuatro escenarios horizontales comparten el mismo espacio de juego.
@@ -25,6 +26,7 @@ const rawMapSchema = z.strictObject({
     patrolSpeed: actor('patrolSpeed'), attackMs: actor('attackMs')
   }).optional(),
   rules: rulesSchema.optional(),
+  presentation: presentationSchema.optional(),
   spawnX: x, spawnY: y,
   platforms: list(z.strictObject({
     ...point, ...size, label, labelOffsetY, temporary: z.boolean().optional(),

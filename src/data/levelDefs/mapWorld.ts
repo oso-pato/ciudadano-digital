@@ -47,7 +47,7 @@ export function applyMapToLevel(level: LevelDefinition, map: LevelMap): LevelDef
     : 'impuestos';
   const issue = rulesIssue(template, map);
   if (issue) throw new Error(issue);
-  const geometry = { ...map, actors: map.actors };
+  const geometry = { ...map, actors: map.actors, presentation: map.presentation };
   delete geometry.rules;
   const shifted = {
     ...level,

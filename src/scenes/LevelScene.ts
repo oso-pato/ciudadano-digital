@@ -25,7 +25,7 @@ import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
 import { LevelHazardFX } from './LevelHazardFX';
-import { createLevelPlayer, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
+import { createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
@@ -113,7 +113,7 @@ export class LevelScene extends Phaser.Scene {
     this.conveyors = createConveyors(this, this.levelDef.conveyors, this.player);
 
     this.spawnMinions();
-    this.boss = this.createBoss();
+    this.boss = presentLevelBoss(this, this.levelDef, this.createBoss());
     this.hazardFx?.update(0);
     this.trafficLights?.update(0);
   }

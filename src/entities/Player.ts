@@ -12,6 +12,8 @@ import {
 } from './PlayerAnims';
 import { readPlayerInput } from './PlayerInput';
 import { resolveActors, type ActorMap } from '../data/levelDefs/actors';
+import { firePlayerShot } from './PlayerShot';
+import { restoreBaseTint } from '../scenes/LevelPresentation';
 
 export type { PlayerKeys };
 
@@ -254,11 +256,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   private updateVisualFeedback(): void {
-    this.setAlpha(this.invulnTimerMs > 0 && Math.floor(this.invulnTimerMs / 80) % 2 === 0 ? 0.45 : 1);
+    const baseAlpha = Number(this.getData('baseAlpha') ?? 1);
+    this.setAlpha(this.invulnTimerMs > 0 && Math.floor(this.invulnTimerMs / 80) % 2 === 0 ? 0.45 * baseAlpha : baseAlpha);
     if (this.hurtFlashTimerMs > 0) this.setTint(0xff6b6b);
     else if (this.slowTimerMs > 0 && !this.isDashing) this.setTint(0xd29922);
     else if (this.isDashing) this.setTint(0x00f5d4);
-    else this.clearTint();
+    else restoreBaseTint(this);
   }
 
   private syncAnimation(onFloor: boolean, moving: boolean, deltaMs: number): void {
@@ -277,19 +280,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   private fireShot(): void {
-    const shot = this.shotsGroup.create(
-      this.x + this.facing * 20,
-      this.y - 2,
-      'player_shot'
-    ) as Phaser.Physics.Arcade.Sprite | undefined;
-    if (!shot) return;
-    const shotBody = shot.body as Phaser.Physics.Arcade.Body;
-    shotBody.setAllowGravity(false);
-    shotBody.setVelocityX(this.facing * 660);
-    shot.setFlipX(this.facing < 0);
-    shot.setDepth(25);
-    shot.setData('bornAt', this.scene.time.now);
-    spawnBurst(this.scene, shot.x, shot.y, 0x00f5d4, 4, 65, 4);
+    firePlayerShot(this.scene, this.shotsGroup, this.x, this.y, this.facing);
   }
 
   private clearIceShell(): void {
