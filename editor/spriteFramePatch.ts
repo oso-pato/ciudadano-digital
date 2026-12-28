@@ -28,7 +28,7 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
-function prepareSourceCanvas(
+export function prepareSourceCanvas(
   source: HTMLImageElement,
   placement: FramePlacement
 ): { canvas: HTMLCanvasElement; sx: number; sy: number; sw: number; sh: number } {

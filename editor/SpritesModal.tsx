@@ -17,6 +17,7 @@ import {
   Upload,
   X
 } from 'lucide-react';
+import { BatchFrameEditor } from './BatchFrameEditor';
 import { FrameEditor } from './FrameEditor';
 import { supportsSingleFrameEdit } from './spriteFrames';
 import { CATEGORY_LABELS, ROLE_LABELS, type SpriteEntry } from './spriteMeta';
@@ -69,7 +70,7 @@ export function SpritesModal({
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [nanoOpen, setNanoOpen] = useState(false);
-  const [editMode, setEditMode] = useState<'full' | 'frame'>('full');
+  const [editMode, setEditMode] = useState<'full' | 'frame' | 'batch'>('full');
   const [realScale, setRealScale] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
@@ -653,10 +654,53 @@ export function SpritesModal({
                     >
                       Un solo cuadro
                     </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={editMode === 'batch'}
+                      className={editMode === 'batch' ? 'on' : ''}
+                      onClick={() => setEditMode('batch')}
+                    >
+                      Lote por nombre
+                    </button>
                   </div>
                 )}
 
-                {editMode === 'frame' &&
+                {editMode === 'batch' &&
+                supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) ? (
+                  <>
+                    <BatchFrameEditor
+                      file={active.file}
+                      cacheBust={cacheBust}
+                      busy={busy}
+                      onPreviewInStage={onPreviewInStage}
+                      onConfirmSave={saveFramePatch}
+                      onError={(msg) => setError(msg)}
+                    />
+                    {(status || error) && (
+                      <div className={`sprite-feedback ${error ? 'is-error' : 'is-ok'}`}>
+                        {error || status}
+                      </div>
+                    )}
+                    <div className="modal-actions">
+                      <span className="grow" />
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasPrevious || busy}
+                        onClick={() => void undoSprite()}
+                      >
+                        <Undo2 />
+                        Deshacer último reemplazo
+                      </button>
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
+                        onClick={() => void restoreSprite()}
+                      >
+                        <RotateCcw />
+                        Restaurar original
+                      </button>
+                    </div>
+                  </>
+                ) : editMode === 'frame' &&
                 supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) ? (
                   <>
                     <FrameEditor
