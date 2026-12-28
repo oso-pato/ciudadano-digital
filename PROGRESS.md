@@ -802,3 +802,15 @@
 - **Cambios clave:** S6–S8 y E11–E13 amplían el backlog. El script de Gemini valida el alcance, verifica y confirma los cambios locales. Grok cuenta sus entregas de editor en el historial integrado.
 - **Verificación:** `npm run verify` completado sin pruebas seleccionadas para scripts. Ambos scripts pasan `bash -n`. En un repositorio temporal con comandos simulados se comprobó que Gemini no genera commit si falla la verificación y que crea uno cuando pasa.
 - **Notas para el siguiente agente:** Los servicios de usuario y los comandos de seguimiento se documentan en COLLABORATION.md. La próxima entrega de Gemini es S2 y la de Grok es E6.
+
+## Editor — S2 Guardar en el formato correcto (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S2 · Guardar en el formato correcto.** El procesador actual siempre exporta PNG. Respetar PNG o WebP según el destino, conservar alfa y validar formato real y dimensiones en el servidor antes de escribir. Probar archivos incompatibles, hojas truncadas y restauración byte por byte sin tocar el original ante errores.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/spriteImageInfo.ts` (nuevo): validación binaria de PNG (`IHDR`, `IDAT`, `IEND`, longitud exacta sin truncamiento ni basura) y WebP (`RIFF`/`WEBP`, `VP8X`/`VP8L`/`VP8 `, `ANMF`, longitud RIFF y chunks sin truncamiento), extracción de dimensiones reales y parser estricto `parseDataUrlImage`.
+  - `editor/spriteProcessor.ts`: añadido `outputMime?: 'image/png' | 'image/webp'` en `ProcessOptions`, exportación respetando PNG o WebP (`toDataURL(mime, 1)`), verificación de que el navegador respetó el formato solicitado y retorno del `mime` real.
+  - `editor/SpritesModal.tsx`: propaga `active.mime` al procesador, muestra el formato destino/exportado (`PNG` / `WEBP`) en la vista previa y en el mensaje de guardado, y reporta errores reales de codificación.
+  - `editor/spriteServer.ts`: rechaza recursos de solo lectura (`403`), valida `Content-Type` / `dataUrl` frente a `entry.mime`, valida formato real, truncamiento y dimensiones exactas **antes** de crear `.backups/` o escribir en disco.
+  - `tests/editor-sprites-format.spec.ts` (nuevo): prueba en copias temporales el guardado real PNG y WebP conservando alfa, restauración byte por byte, y rechazo HTTP `400` ante cruce PNG/WebP (honesto y falsificado en cabecera o `dataUrl`), dimensiones erróneas, hojas truncadas (`player_sheet.png`, `gargola.webp`) y basura sin modificar originales ni crear backups espurios.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, 6/6 tests E2E en `tests/editor-sprites-format.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
+- **Notas para el siguiente agente:** Continuar con **S3 · Sustituir un solo cuadro** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.

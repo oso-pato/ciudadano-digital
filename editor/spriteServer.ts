@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
+import { inspectImageBuffer, parseDataUrlImage } from './spriteImageInfo';
 import { SPRITE_BY_FILE, SPRITE_CATALOG } from './spriteMeta';
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -18,11 +19,8 @@ function isLocalAllowed(req: IncomingMessage): boolean {
   return true;
 }
 
-function isValidImageBuffer(buf: Buffer): boolean {
-  if (buf.length < 12) return false;
-  const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
-  const isWebp = buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP';
-  return isPng || isWebp;
+function formatLabel(mime: string): string {
+  return mime === 'image/webp' ? 'WebP' : mime === 'image/png' ? 'PNG' : mime;
 }
 
 async function readBody(req: IncomingMessage, maxBytes: number): Promise<Buffer> {
@@ -133,23 +131,54 @@ export function createSpriteMiddleware(spritesDir = resolve('public/assets/sprit
 
       // PUT /api/sprites/:file -> save PNG/WebP atomically with backup
       if (!action && req.method === 'PUT') {
-        const contentType = String(req.headers['content-type'] ?? '');
+        if (entry.readOnly) {
+          return sendJson(res, 403, { error: 'Este recurso es de solo lectura.' });
+        }
+        const contentType = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
         let buffer: Buffer;
+        let declaredMime: string;
         if (contentType.startsWith('image/')) {
+          declaredMime = contentType;
           buffer = await readBody(req, MAX_BYTES);
-        } else if (contentType.includes('application/json')) {
-          const json = JSON.parse((await readBody(req, MAX_BYTES * 1.4)).toString('utf8')) as {
-            dataUrl?: string;
-          };
-          const b64 = json.dataUrl?.split(',')[1];
-          if (!b64) return sendJson(res, 400, { error: 'Imagen no válida' });
-          buffer = Buffer.from(b64, 'base64');
+        } else if (contentType === 'application/json') {
+          const raw = await readBody(req, Math.ceil(MAX_BYTES * 1.4));
+          let json: { dataUrl?: unknown };
+          try {
+            json = JSON.parse(raw.toString('utf8')) as { dataUrl?: unknown };
+          } catch {
+            return sendJson(res, 400, { error: 'JSON de imagen no válido' });
+          }
+          if (typeof json.dataUrl !== 'string') return sendJson(res, 400, { error: 'Imagen no válida' });
+          const parsed = parseDataUrlImage(json.dataUrl);
+          if (!parsed) return sendJson(res, 400, { error: 'Imagen dataUrl no válida' });
+          declaredMime = parsed.mime;
+          buffer = parsed.buffer;
         } else {
           return sendJson(res, 415, { error: 'Formato no soportado (usa PNG o WebP)' });
         }
 
         if (buffer.length > MAX_BYTES) return sendJson(res, 413, { error: 'Imagen demasiado grande (máx. 5 MB)' });
-        if (!isValidImageBuffer(buffer)) return sendJson(res, 400, { error: 'El archivo no es un PNG o WebP válido' });
+        if (declaredMime !== entry.mime) {
+          return sendJson(res, 400, {
+            error: `Formato incompatible: ${entry.file} requiere ${formatLabel(entry.mime)}, pero se recibió ${formatLabel(declaredMime)}.`
+          });
+        }
+        const info = inspectImageBuffer(buffer);
+        if (!info) {
+          return sendJson(res, 400, {
+            error: `El archivo no es un ${formatLabel(entry.mime)} válido o está truncado.`
+          });
+        }
+        if (info.mime !== entry.mime) {
+          return sendJson(res, 400, {
+            error: `El contenido real es ${formatLabel(info.mime)}, pero ${entry.file} requiere ${formatLabel(entry.mime)}.`
+          });
+        }
+        if (info.width !== entry.width || info.height !== entry.height) {
+          return sendJson(res, 400, {
+            error: `Dimensiones incompatibles: se esperaba ${entry.width}×${entry.height} px y se recibió ${info.width}×${info.height} px.`
+          });
+        }
 
         if (!existsSync(backupDir)) mkdirSync(backupDir, { recursive: true });
         if (existsSync(targetPath) && !existsSync(backupPath)) {
@@ -157,7 +186,15 @@ export function createSpriteMiddleware(spritesDir = resolve('public/assets/sprit
         }
         atomicWrite(targetPath, buffer);
         const stat = statSync(targetPath);
-        return sendJson(res, 200, { ok: true, bytes: stat.size, mtimeMs: stat.mtimeMs, hasBackup: true });
+        return sendJson(res, 200, {
+          ok: true,
+          mime: info.mime,
+          width: info.width,
+          height: info.height,
+          bytes: stat.size,
+          mtimeMs: stat.mtimeMs,
+          hasBackup: true
+        });
       }
 
       // POST /api/sprites/:file/restore -> restore original backup

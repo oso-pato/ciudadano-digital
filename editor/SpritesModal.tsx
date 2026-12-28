@@ -46,7 +46,12 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
   const [nanoOpen, setNanoOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
-  const [processed, setProcessed] = useState<{ dataUrl: string; width: number; height: number } | null>(null);
+  const [processed, setProcessed] = useState<{
+    dataUrl: string;
+    width: number;
+    height: number;
+    mime: 'image/png' | 'image/webp';
+  } | null>(null);
   const [cacheBust, setCacheBust] = useState(() => Date.now());
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -58,7 +63,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     resize: true,
     targetWidth: 44,
     targetHeight: 46,
-    alignBottom: true
+    alignBottom: true,
+    outputMime: 'image/png'
   });
 
   const active = useMemo(
@@ -91,7 +97,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
       targetHeight: active.height,
       resize: active.kind === 'single',
       autoTrim: active.kind === 'single',
-      chromaKey: active.kind === 'single'
+      chromaKey: active.kind === 'single',
+      outputMime: active.mime
     }));
   }, [active?.file]);
 
@@ -102,8 +109,9 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     }
     try {
       setProcessed(processSprite(sourceImg, options));
-    } catch {
-      setError('No se pudo procesar la imagen.');
+    } catch (err) {
+      setProcessed(null);
+      setError(err instanceof Error ? err.message : 'No se pudo procesar la imagen.');
     }
   }, [sourceImg, options]);
 
@@ -160,7 +168,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
       setProcessed(null);
       await refreshCatalog();
       onSpritesChanged();
-      setStatus(`Guardado ${active.file} (${processed.width}×${processed.height} px) y recargado en el editor.`);
+      setStatus(`Guardado ${active.file} (${processed.width}×${processed.height} px · ${processed.mime === 'image/webp' ? 'WebP' : 'PNG'}) y recargado en el editor.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar el sprite.');
     } finally {
@@ -406,7 +414,11 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                     </div>
                   </div>
                   <div className="compare-card">
-                    <small>{processed ? `NUEVO (${processed.width}×${processed.height} px)` : 'IMPORTA O PEGA UNA IMAGEN (CTRL+V)'}</small>
+                    <small>
+                      {processed
+                        ? `NUEVO (${processed.width}×${processed.height} px · ${processed.mime === 'image/webp' ? 'WEBP' : 'PNG'})`
+                        : `IMPORTA O PEGA UNA IMAGEN (CTRL+V) · SE GUARDARÁ COMO ${active.mime === 'image/webp' ? 'WEBP' : 'PNG'}`}
+                    </small>
                     <div
                       className={`checker preview-box${active.readOnly ? '' : ' drop-target'}`}
                       onClick={() => { if (!active.readOnly) fileRef.current?.click(); }}

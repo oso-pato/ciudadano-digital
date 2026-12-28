@@ -1,3 +1,5 @@
+export type SpriteMime = 'image/png' | 'image/webp';
+
 export interface ProcessOptions {
   chromaKey: boolean;
   keyColor: string;
@@ -7,6 +9,7 @@ export interface ProcessOptions {
   targetWidth: number;
   targetHeight: number;
   alignBottom: boolean;
+  outputMime?: SpriteMime;
 }
 
 export function loadImage(src: string): Promise<HTMLImageElement> {
@@ -51,7 +54,7 @@ export function detectCornerColor(img: HTMLImageElement): string {
 export function processSprite(
   img: HTMLImageElement,
   options: ProcessOptions
-): { dataUrl: string; width: number; height: number } {
+): { dataUrl: string; width: number; height: number; mime: SpriteMime } {
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
   const work = document.createElement('canvas');
@@ -126,5 +129,10 @@ export function processSprite(
     octx.drawImage(work, sx, sy, sw, sh, 0, 0, sw, sh);
   }
 
-  return { dataUrl: out.toDataURL('image/png'), width: outW, height: outH };
+  const mime: SpriteMime = options.outputMime ?? 'image/png';
+  const dataUrl = mime === 'image/webp' ? out.toDataURL('image/webp', 1) : out.toDataURL('image/png');
+  if (!dataUrl.startsWith(`data:${mime};`)) {
+    throw new Error(`El navegador no pudo exportar la imagen en formato ${mime === 'image/webp' ? 'WebP' : 'PNG'}.`);
+  }
+  return { dataUrl, width: outW, height: outH, mime };
 }
