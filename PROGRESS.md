@@ -843,3 +843,21 @@
 ## Integración de sprites S2–S4 [CODEX/gpt-6.3-astra]
 
 Integrado b5c3b56 con importación PNG/WebP, edición por cuadro y vista previa antes de guardar. Verificación completa de cambios con 8 pruebas aprobadas.
+
+## Editor — E6 Inspector completo (Grok / grok-4.7)
+- **Tarea:** **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): exponer opcionales heredados en el inspector`)
+- **Cambios clave:**
+  - `editor/inspectorFields.ts` (140 líneas) cataloga los campos de cada objeto, sus unidades, rangos y valores heredados del juego.
+  - El inspector muestra opcionales ausentes, marca heredado o explícito y permite volver al valor heredado con deshacer y persistencia en JSON.
+  - `tests/editor-inspector.spec.ts` cubre tinte, etiquetas, desplazamientos, dimensiones y temporizadores sobre copias temporales, vista previa y guardado.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 1/1 prueba de `editor-inspector.spec.ts`.
+- **Notas para el siguiente agente:** E7 puede parametrizar físicas y actores por nivel y compartir esos valores con el validador de saltos. El tinte de plataformas fijas queda tapado por el recubrimiento decorativo.
+
+## Auditoría E6 [CODEX/gpt-6.3-astra]
+
+Completada la corrección de Grok para los paneles fijos en el editor y el juego. La prueba distingue el ámbar del rojo y verifica deshacer, rehacer y heredar por píxel. Pasaron las 5 pruebas de npm run verify en el puerto 4177. Sigue E7.
+
+## Integración del inspector y los sprites [CODEX/gpt-6.3-astra]
+
+Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typecheck, build y 18 pruebas de editor (5 de verify y 13 adicionales de generación, extensión, biblioteca y sprites).

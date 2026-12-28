@@ -55,10 +55,14 @@ export function Art({ piece }: { piece: Piece }) {
     <rect y={h-4} width={w} height="4" fill="#ff7363"/>
   </g>;
   const color = group !== 'platforms' ? '#58ecd8' : 'temporary' in item && item.temporary ? '#ffbf63' : '#ac9bff';
-  return <g><rect width={w} height={h} rx="2" fill="#252945" stroke={color} strokeOpacity=".7"/>
+  const tint = 'tint' in item ? item.tint : undefined;
+  const fill = tint !== undefined ? '#' + tint.toString(16).padStart(6, '0') : '#252945';
+  const panel = tint === undefined ? '#41466a' : '#' + [16, 8, 0].map(shift =>
+    Math.min(255, Math.round(((tint >> shift) & 255) * 0.72)).toString(16).padStart(2, '0')).join('');
+  return <g><rect width={w} height={h} rx="2" fill={fill} stroke={color} strokeOpacity=".7"/>
     <rect width={w} height="4" fill={color}/><rect width={w} height="1" fill="#fff"/>
     {Array.from({length:Math.floor(w/32)},(_,i)=><g key={i} transform={`translate(${i*32+3} 6)`}>
-      <rect width="27" height={Math.max(1,h-9)} rx="2" fill="#41466a"/>
+      <rect width="27" height={Math.max(1,h-9)} rx="2" fill={panel}/>
       <path d="M10 4h7" stroke={color} strokeWidth="2"/>
     </g>)}
     {group === 'boostPads' && <path d="M15 14l11 -9 11 9" stroke={color} strokeWidth="4" fill="none"/>}
