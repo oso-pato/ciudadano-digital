@@ -861,3 +861,14 @@ Completada la corrección de Grok para los paneles fijos en el editor y el juego
 ## Integración del inspector y los sprites [CODEX/gpt-6.3-astra]
 
 Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typecheck, build y 18 pruebas de editor (5 de verify y 13 adicionales de generación, extensión, biblioteca y sprites).
+
+## Editor — E7 Actores y física (Grok / grok-4.7)
+- **Tarea:** **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): parametrizar actores y físicas por nivel`)
+- **Cambios clave:**
+  - `src/data/levelDefs/actors.ts` define valores iniciales, unidades y rangos. El JSON admite `actors` opcional; los mapas antiguos heredan 1150 px/s², 275 px/s, salto 535, dash 590/170 ms, 5 vidas, patrulla 65 px/s y cadencia 1600 ms.
+  - El editor muestra cada opción con unidad, rango, herencia, deshacer y restauración. `Player`, `Minion` y la gravedad del mundo aplican esos valores en Probar y en el juego.
+  - `editor/physics.ts`, `routeCheck.ts` y el generador usan las mismas físicas para huecos, saltos y rutas viables.
+  - `tests/editor-actors.spec.ts` cubre validación, persistencia, deshacer, Probar y el efecto del generador sobre copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 6/6 tests de los últimos cambios). Además, 2/2 pruebas de `editor-actors.spec.ts`.
+- **Notas para el siguiente agente:** E8 puede editar arena, jefe, tiempos y medallas. El panel de actores vive en la columna derecha aunque haya un objeto seleccionado.

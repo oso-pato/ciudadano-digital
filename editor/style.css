@@ -63,6 +63,9 @@ dd {margin:0;font-variant-numeric:tabular-nums; color:#fff}
 .fields label.inherited input {border-style:dashed;color:#c5cde0}
 .fields label.explicit input {border-color:#3d6b62}
 .fields .inherit {align-self:flex-start;padding:2px 7px;font-size:10px;border-color:#454a59}
+.actors {margin-top:22px;padding-top:8px;border-top:1px solid var(--line)}
+.right .actors h3 {margin:0 0 10px;padding:0;border:0;height:auto}
+.actors p {margin:0 0 12px}
 .fields input[type=color] {height:32px;padding:2px;cursor:pointer}
 .wide {grid-column:1/-1}
 .actions {margin-top:24px}

@@ -17,6 +17,7 @@ import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getTouchInputState, isMobileControlsEnabled } from '../utils/mobile';
 import { getBestTimeMs } from '../utils/storage';
+import { resolveActors } from '../data/levelDefs/actors';
 
 export interface TelemetryParams {
   game: Phaser.Game;
@@ -38,6 +39,7 @@ export interface TelemetryParams {
   boostPads?: BoostPadManager;
   trafficLights?: TrafficLightManager;
   conveyors?: ConveyorBeltManager;
+  enemyShots?: Phaser.Physics.Arcade.Group;
   fullRun: boolean;
   accumulatedMs: number;
   fullRunCompleted: boolean;
@@ -63,6 +65,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     boostPads,
     trafficLights,
     conveyors,
+    enemyShots,
     fullRun,
     accumulatedMs,
     fullRunCompleted
@@ -156,11 +159,22 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const conveyorTelemetry = conveyors?.getTelemetry();
   const touchState = getTouchInputState();
   const mobileVisible = isMobileControlsEnabled() && !taxBoss?.inIntro;
+  const actors = resolveActors(levelDef.actors);
   window.__GAME_DEBUG__ = {
     scene: 'LevelScene',
     levelId: levelDef.id,
     status,
     playerHp: player.hp,
+    playerMaxHp: player.maxHp,
+    playerGravity: actors.gravity,
+    playerMoveSpeed: actors.moveSpeed,
+    playerJumpSpeed: actors.jumpSpeed,
+    playerDashSpeed: actors.dashSpeed,
+    playerDashMs: actors.dashMs,
+    playerPatrolSpeed: actors.patrolSpeed,
+    playerAttackMs: actors.attackMs,
+    minionLeadX: minions.find((minion) => minion.active)?.x,
+    enemyShotCount: Number(game.scene.getScene('LevelScene')?.data.get('enemyShotsFired') ?? enemyShots?.countActive(true) ?? 0),
     playerAnimation: player.anims.currentAnim?.key,
     playerSheet: player.texture.key,
     copyActive: params.copy.active,

@@ -3,6 +3,7 @@ import { SoundFX } from '../audio/SoundFX';
 import { spawnBurst, spawnFloatingText } from '../effects/GameJuice';
 import type { MinionKind } from '../types/game';
 import type { Player } from './Player';
+import { attackScale, patrolScale, resolveActors, type ActorMap } from '../data/levelDefs/actors';
 
 export interface MinionHitResult {
   killed: boolean;
@@ -23,6 +24,9 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
   private turnDelayMs = 0;
   private blockTextCooldownMs = 0;
   private hitFlashTimerMs = 0;
+  private readonly patrolSpeed: number;
+  private readonly chaseScale: number;
+  private readonly attackScale: number;
 
   constructor(
     scene: Phaser.Scene,
@@ -31,7 +35,8 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     kind: MinionKind,
     patrolMinX: number,
     patrolMaxX: number,
-    enemyShots: Phaser.Physics.Arcade.Group
+    enemyShots: Phaser.Physics.Arcade.Group,
+    actors?: ActorMap
   ) {
     const textureKey =
       kind === 'inspector_maltratador'
@@ -58,6 +63,11 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     this.enemyShots = enemyShots;
     this.direction = kind === 'tramoyista_escudo' ? -1 : 1;
     this.hp = kind === 'inspector_maltratador' || kind === 'tramoyista_escudo' ? 3 : 4;
+    const stats = resolveActors(actors);
+    this.chaseScale = patrolScale(stats);
+    this.attackScale = attackScale(stats);
+    this.attackCooldownMs = Math.round(1100 * this.attackScale);
+    this.patrolSpeed = Math.round((kind === 'tramoyista_escudo' ? 55 : 65) * this.chaseScale);
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
@@ -158,12 +168,13 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
       this.direction = distX >= 0 ? 1 : -1;
       this.setFlipX(this.direction < 0);
 
-      const moveSpeed =
+      const moveSpeed = Math.round((
         this.kind === 'inspector_maltratador'
           ? 85
           : this.kind === 'cajero_impaciente'
             ? 70
-            : 55;
+            : 55
+      ) * this.chaseScale);
 
       if (absDist > 125 && this.x > this.patrolMinX && this.x < this.patrolMaxX) {
         this.arcadeBody.setVelocityX(this.direction * moveSpeed);
@@ -174,16 +185,16 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
       if (this.attackCooldownMs <= 0) {
         if (this.kind === 'cajero_impaciente') {
           this.firePushWave();
-          this.attackCooldownMs = 2100;
+          this.attackCooldownMs = Math.round(2100 * this.attackScale);
         } else {
           this.fireStamp(player);
-          this.attackCooldownMs = this.kind === 'inspector_maltratador' ? 1600 : 1900;
+          this.attackCooldownMs = Math.round((this.kind === 'inspector_maltratador' ? 1600 : 1900) * this.attackScale);
         }
       }
       return;
     }
 
-    this.patrol(65);
+    this.patrol(this.patrolSpeed);
   }
 
   private updateShieldTramoyista(deltaMs: number, player: Player): void {
@@ -217,17 +228,17 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
         absDist > 75 &&
         ((this.direction > 0 && this.x < this.patrolMaxX) ||
           (this.direction < 0 && this.x > this.patrolMinX));
-      this.arcadeBody.setVelocityX(canAdvance ? this.direction * 62 : 0);
+      this.arcadeBody.setVelocityX(canAdvance ? this.direction * Math.round(62 * this.chaseScale) : 0);
 
       if (this.attackCooldownMs <= 0) {
         this.fireStamp(player);
-        this.attackCooldownMs = 2200;
+        this.attackCooldownMs = Math.round(2200 * this.attackScale);
       }
       return;
     }
 
     this.turnDelayMs = 0;
-    this.patrol(55);
+    this.patrol(this.patrolSpeed);
   }
 
   private patrol(speed: number): void {
@@ -256,6 +267,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     shot.setDepth(22);
     shot.setData('kind', 'stamp');
     shot.setData('bornAt', this.scene.time.now);
+    this.scene.data.set('enemyShotsFired', Number(this.scene.data.get('enemyShotsFired') ?? 0) + 1);
   }
 
   private firePushWave(): void {
@@ -274,6 +286,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     wave.setData('kind', 'push_wave');
     wave.setData('pushDir', this.direction);
     wave.setData('bornAt', this.scene.time.now);
+    this.scene.data.set('enemyShotsFired', Number(this.scene.data.get('enemyShotsFired') ?? 0) + 1);
 
     SoundFX.getInstance().playPushWave();
     spawnFloatingText(this.scene, this.x, this.y - 28, 'VUELVA MAÑANA!', '#ffa657', '11px');

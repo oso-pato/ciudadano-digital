@@ -7,6 +7,7 @@ import { DEFAULT_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
 import { Icon } from './Art';
 import { ExtendDialog } from './ExtendDialog';
 import { GenerateDialog } from './GenerateDialog';
+import { ActorsPanel } from './ActorsPanel';
 import { Inspector } from './Inspector';
 import { LibraryDialog, type LibraryMode } from './LibraryDialog';
 import { createMap, renameMap } from './library';
@@ -246,6 +247,7 @@ function App() {
             setGenerateParams({ length: mapWidth(map), difficulty: DEFAULT_DIFFICULTY, seed: DEFAULT_SEED });
             setGenerateOpen(true);
           }}/>
+        <ActorsPanel/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
           <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(template, saved)), '')}>
             Restaurar extensión original

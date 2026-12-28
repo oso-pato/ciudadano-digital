@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ACTOR_LIMITS } from './actors';
 import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH } from './mapWorld';
 
 // Los cuatro escenarios horizontales comparten el mismo espacio de juego.
@@ -12,9 +13,16 @@ const labelOffsetY = z.int().min(-540).max(540).optional();
 const time = z.int().positive().max(600000);
 const cycle = { offsetMs: z.int().min(0).max(600000).optional(), damage: z.int().min(1).max(100).optional(), label };
 const list = <T extends z.ZodType>(item: T) => z.array(item).max(500);
+const actor = (key: keyof typeof ACTOR_LIMITS) =>
+  z.int().min(ACTOR_LIMITS[key].min).max(ACTOR_LIMITS[key].max).optional();
 
 const rawMapSchema = z.strictObject({
   worldWidth: z.int().min(MIN_WORLD_WIDTH).max(MAX_WORLD_WIDTH).default(DEFAULT_WORLD_WIDTH),
+  actors: z.strictObject({
+    gravity: actor('gravity'), moveSpeed: actor('moveSpeed'), jumpSpeed: actor('jumpSpeed'),
+    dashSpeed: actor('dashSpeed'), dashMs: actor('dashMs'), maxHp: actor('maxHp'),
+    patrolSpeed: actor('patrolSpeed'), attackMs: actor('attackMs')
+  }).optional(),
   spawnX: x, spawnY: y,
   platforms: list(z.strictObject({
     ...point, ...size, label, labelOffsetY, temporary: z.boolean().optional(),

@@ -216,9 +216,21 @@ export interface TargetTimes {
   bronzeMs: number;
 }
 
+export interface ActorParams {
+  gravity?: number;
+  moveSpeed?: number;
+  jumpSpeed?: number;
+  dashSpeed?: number;
+  dashMs?: number;
+  maxHp?: number;
+  patrolSpeed?: number;
+  attackMs?: number;
+}
+
 export interface LevelDefinition {
   id: LevelId;
   templateId?: 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
+  actors?: ActorParams;
   order: number;
   title: string;
   institution: string;

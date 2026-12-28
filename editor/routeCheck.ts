@@ -18,7 +18,7 @@ function goalSurfaces(map: LevelMap, triggerX: number): Surface[] {
   return solids(map).filter((platform) => coversX(platform, triggerX, 24) || coversX(platform, triggerX + 40, 8));
 }
 
-function reachable(graph: Surface[], starts: Surface[], goals: Surface[]): boolean {
+function reachable(graph: Surface[], starts: Surface[], goals: Surface[], actors: LevelMap['actors']): boolean {
   const seen = new Set<Surface>();
   const queue = [...starts];
   for (const item of starts) seen.add(item);
@@ -26,7 +26,7 @@ function reachable(graph: Surface[], starts: Surface[], goals: Surface[]): boole
     const current = queue.shift()!;
     if (goals.includes(current)) return true;
     for (const next of graph) {
-      if (seen.has(next) || !canReach(current, next, true)) continue;
+      if (seen.has(next) || !canReach(current, next, true, actors)) continue;
       seen.add(next);
       queue.push(next);
     }
@@ -53,7 +53,7 @@ export function checkRoute(id: MapId, map: LevelMap): RouteReport {
   if (!start) return { ok: false, reason: 'El inicio no tiene suelo.' };
   const goals = goalSurfaces(map, boss.triggerX);
   if (!goals.length) return { ok: false, reason: 'No hay suelo en el acceso al jefe.' };
-  if (!reachable(solids(map), [start], goals)) {
+  if (!reachable(solids(map), [start], goals, map.actors)) {
     return { ok: false, reason: 'No hay una ruta viable con salto y dash.' };
   }
   if (!arenaAccessClear(map, boss.arenaLeftX)) {

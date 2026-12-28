@@ -49,6 +49,16 @@ export interface GameDebugState extends MinibusDebugFields {
   levelId: LevelId | null;
   status: GameStatus;
   playerHp: number;
+  playerMaxHp?: number;
+  playerGravity?: number;
+  playerMoveSpeed?: number;
+  playerJumpSpeed?: number;
+  playerDashSpeed?: number;
+  playerDashMs?: number;
+  playerPatrolSpeed?: number;
+  playerAttackMs?: number;
+  minionLeadX?: number;
+  enemyShotCount?: number;
   playerX: number;
   playerY: number;
   frozen: boolean;

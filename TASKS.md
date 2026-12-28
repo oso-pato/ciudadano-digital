@@ -39,7 +39,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 - [x] [REVIEW] [GROK/grok-4.7] **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
 - [x] [REVIEW] [CODEX/gpt-6.3-astra] **Auditoría E6.** Mostrar el tinte sobre los paneles fijos y verificar los colores de plataformas temporales al deshacer y rehacer.
-- [ ] [GROK] **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
+- [x] [REVIEW] [GROK/grok-4.7] **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
 - [ ] [GROK] **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
 - [ ] [GROK] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
 - [ ] [GROK] **E10 · Preferencias y cobertura.** Parametrizar cuadrícula, zoom, ajuste y atajos. Inventariar los valores de diseño aún fijos y convertir los pendientes en tareas pequeñas con una prueba por opción. Repetir el inventario al agotar la cola.
@@ -143,6 +143,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
 - [PROPUESTA][GROK/grok-4.7] (Editor) Tras pulsar Heredar, anunciar en el inspector el valor predeterminado restaurado.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Mostrar en el inspector la altura de salto y el alcance con dash calculados con las físicas del nivel.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Avisar al generar un recorrido si las físicas actuales dejan alguna plataforma elevada fuera de alcance.
 - [x] [RESUELTA E6] [GROK/grok-4.7] (Editor) Aplicar el tinte también al recubrimiento de las plataformas fijas para que el color se vea en Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Al abrir «Extender nivel» o «Generar recorrido», enfocar el primer campo y mantener el tabulador dentro del diálogo.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Permitir borrar una copia desde el catálogo y comprobar que el menú compilado deja de listarla.

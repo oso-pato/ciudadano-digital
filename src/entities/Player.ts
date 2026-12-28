@@ -11,19 +11,20 @@ import {
   syncPlayerAnimation
 } from './PlayerAnims';
 import { readPlayerInput } from './PlayerInput';
+import { resolveActors, type ActorMap } from '../data/levelDefs/actors';
 
 export type { PlayerKeys };
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   public hp = 5;
-  public readonly maxHp = 5;
+  public maxHp = 5;
   public facing: 1 | -1 = 1;
   public dashCooldownTotalMs = 900;
 
-  private readonly moveSpeed = 275;
-  private readonly jumpVelocity = -535;
-  private readonly dashSpeed = 590;
-  private readonly dashDurationMs = 170;
+  private readonly moveSpeed: number;
+  private readonly jumpVelocity: number;
+  private readonly dashSpeed: number;
+  private readonly dashDurationMs: number;
   private readonly shootCooldownTotalMs = 200;
 
   private dashTimerMs = 0;
@@ -47,10 +48,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private keys: PlayerKeys | null = null;
   private readonly shotsGroup: Phaser.Physics.Arcade.Group;
 
-  constructor(scene: Phaser.Scene, x: number, y: number, shotsGroup: Phaser.Physics.Arcade.Group) {
+  constructor(scene: Phaser.Scene, x: number, y: number, shotsGroup: Phaser.Physics.Arcade.Group, actors?: ActorMap) {
     const initialTexture = hasPlayerSpritesheet(scene) ? PLAYER_SHEET_KEY : 'player';
     super(scene, x, y, initialTexture, initialTexture === PLAYER_SHEET_KEY ? 0 : undefined);
     this.shotsGroup = shotsGroup;
+    const stats = resolveActors(actors);
+    this.maxHp = this.hp = stats.maxHp;
+    this.moveSpeed = stats.moveSpeed;
+    this.jumpVelocity = -stats.jumpSpeed;
+    this.dashSpeed = stats.dashSpeed;
+    this.dashDurationMs = stats.dashMs;
 
     scene.add.existing(this);
     scene.physics.add.existing(this);
