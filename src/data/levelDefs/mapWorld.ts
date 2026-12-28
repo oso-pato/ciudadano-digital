@@ -1,5 +1,6 @@
 import type { BossDef, LevelDefinition } from '../../types/game';
 import type { LevelMap } from './mapSchema';
+import { applyRulesToLevel, isRuleTemplate, rulesIssue } from './rules';
 
 export const DEFAULT_WORLD_WIDTH = 2800;
 export const MIN_WORLD_WIDTH = 1920;
@@ -41,12 +42,20 @@ export function restoreBoss(boss: BossDef, worldWidth: number): BossDef {
 
 export function applyMapToLevel(level: LevelDefinition, map: LevelMap): LevelDefinition {
   const worldWidth = resolveWorldWidth(map);
-  return {
+  const template = isRuleTemplate(String(level.templateId ?? level.id))
+    ? (level.templateId ?? level.id) as 'impuestos' | 'derechos_reales' | 'transito' | 'aduana'
+    : 'impuestos';
+  const issue = rulesIssue(template, map);
+  if (issue) throw new Error(issue);
+  const geometry = { ...map, actors: map.actors };
+  delete geometry.rules;
+  const shifted = {
     ...level,
     boostPads: undefined, conveyors: undefined,
     trafficLights: undefined, stampPresses: undefined,
-    ...map,
+    ...geometry,
     worldWidth,
     boss: shiftBoss(restoreBoss(level.boss, level.worldWidth), worldWidth)
   };
+  return applyRulesToLevel(shifted, template, map);
 }

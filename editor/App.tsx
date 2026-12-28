@@ -8,6 +8,7 @@ import { Icon } from './Art';
 import { ExtendDialog } from './ExtendDialog';
 import { GenerateDialog } from './GenerateDialog';
 import { ActorsPanel } from './ActorsPanel';
+import { RulesPanel } from './RulesPanel';
 import { Inspector } from './Inspector';
 import { LibraryDialog, type LibraryMode } from './LibraryDialog';
 import { createMap, renameMap } from './library';
@@ -134,6 +135,7 @@ function App() {
     try {
       if (file.size > 1000000) throw Error();
       const data = mapSchema.parse(JSON.parse(await file.text()));
+      if (!validate(data)) return;
       if (previous === useEditor.getState().map &&
           confirm('¿Reemplazar el borrador de ' + (mapTitle === template ? LEVELS[template].title : mapTitle) + '? Puedes deshacer antes de guardar.')) {
         change(data, '');
@@ -248,6 +250,7 @@ function App() {
             setGenerateOpen(true);
           }}/>
         <ActorsPanel/>
+        <RulesPanel/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
           <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(template, saved)), '')}>
             Restaurar extensión original

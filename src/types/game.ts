@@ -198,6 +198,7 @@ export interface BossDef {
   name: string;
   subtitle: string;
   maxHp: number;
+  phaseTwoHp?: number;
   spawnX: number;
   spawnY: number;
   triggerX: number;
@@ -242,6 +243,8 @@ export interface LevelDefinition {
   spawnX: number;
   spawnY: number;
   targetTimes: TargetTimes;
+  qrBonusMs?: number;
+  goldenBonusMs?: number;
   platforms: PlatformDef[];
   copyPuzzle?: {
     source: { x: number; y: number };

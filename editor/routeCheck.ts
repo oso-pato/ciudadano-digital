@@ -1,6 +1,5 @@
-import { LEVELS } from '../src/data/levels';
-import { restoreBoss, shiftBoss } from '../src/data/levelDefs/mapWorld';
 import type { LevelMap, MapId } from '../src/data/levelDefs/mapSchema';
+import { resolveRules } from '../src/data/levelDefs/rules';
 import { mapWidth } from './model';
 import { canReach, coversX, surfaceRight, type Surface } from './physics';
 
@@ -47,8 +46,7 @@ export function arenaAccessClear(map: LevelMap, cutX: number): boolean {
 }
 
 export function checkRoute(id: MapId, map: LevelMap): RouteReport {
-  const width = mapWidth(map);
-  const boss = shiftBoss(restoreBoss(LEVELS[id].boss, LEVELS[id].worldWidth), width);
+  const boss = resolveRules(id, map);
   const start = startSurface(map);
   if (!start) return { ok: false, reason: 'El inicio no tiene suelo.' };
   const goals = goalSurfaces(map, boss.triggerX);

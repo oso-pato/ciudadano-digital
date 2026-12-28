@@ -1,6 +1,6 @@
-import { LEVELS } from '../src/data/levels';
 import { mapSchema, type LevelMap, type MapId } from '../src/data/levelDefs/mapSchema';
-import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH, restoreBoss, shiftBoss } from '../src/data/levelDefs/mapWorld';
+import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
+import { resolveRules, shiftRuleCoords } from '../src/data/levelDefs/rules';
 import { arenaCutX } from './extend';
 import { mapWidth } from './model';
 import { resolveActors, type ActorMap } from '../src/data/levelDefs/actors';
@@ -147,7 +147,9 @@ export function generateMap(id: MapId, template: LevelMap, raw: GenerateParams):
   const parsed = parseGenerateParams(raw);
   if (typeof parsed === 'string') throw new Error(parsed);
   const rand = rng(parsed.seed + parsed.difficulty * 10007 + parsed.length);
-  const boss = shiftBoss(restoreBoss(LEVELS[id].boss, LEVELS[id].worldWidth), parsed.length);
+  const dx = parsed.length - mapWidth(template);
+  const rules = shiftRuleCoords(template.rules, arenaCutX(id, template), dx);
+  const boss = resolveRules(id, { ...template, worldWidth: parsed.length, rules });
   const platforms = [...floorRun(parsed.length, boss.arenaLeftX, parsed.difficulty, rand, template.actors), ...shiftArena(template, id, parsed.length)];
   const dressed = decorate(id, platforms, boss.arenaLeftX, parsed.difficulty, rand, template.actors);
   const map = mapSchema.parse({
@@ -156,6 +158,7 @@ export function generateMap(id: MapId, template: LevelMap, raw: GenerateParams):
     spawnY: template.spawnY,
     platforms,
     actors: template.actors,
+    ...(rules ? { rules } : {}),
     ...dressed
   });
   const report = checkRoute(id, map);

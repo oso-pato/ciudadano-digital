@@ -130,7 +130,7 @@ export class TrafficRadarBoss extends BaseBoss {
     spawnBurst(scene, x, y, 0x3fb950, 7, 110, 5);
     SoundFX.getInstance().playImpact();
 
-    if (!defeated && !this.phaseTwo && this.hp < this.maxHp / 2) {
+    if (!defeated && !this.phaseTwo && this.hp <= (this.bossDef.phaseTwoHp ?? Math.ceil(this.maxHp / 2) - 1)) {
       this.phaseTwo = true;
       SoundFX.getInstance().playShieldUp();
       spawnShockwaveRing(scene, x, y, 0x3fb950, 84);

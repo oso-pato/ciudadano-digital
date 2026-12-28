@@ -872,3 +872,13 @@ Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typech
   - `tests/editor-actors.spec.ts` cubre validación, persistencia, deshacer, Probar y el efecto del generador sobre copias temporales.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 6/6 tests de los últimos cambios). Además, 2/2 pruebas de `editor-actors.spec.ts`.
 - **Notas para el siguiente agente:** E8 puede editar arena, jefe, tiempos y medallas. El panel de actores vive en la columna derecha aunque haya un objeto seleccionado.
+
+## Editor — E8 Jefes y reglas (Grok / grok-4.7)
+- **Tarea:** **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): editar jefes, arena, medallas y copia al carbón`)
+- **Cambios clave:**
+  - `src/data/levelDefs/rules.ts` define valores iniciales, unidades, rangos y relaciones. El JSON admite `rules` opcional; los mapas antiguos heredan la arena, la vida, la fase 2, el daño, los avisos, las bonificaciones, la copia y las medallas de cada plantilla.
+  - El editor muestra cada opción con herencia, deshacer y restauración. El lienzo, el generador y `routeCheck.ts` usan la arena y la activación resueltas. El juego aplica vida, fase 2, daño, tiempos, bonus QR y copia en Probar.
+  - `tests/editor-rules.spec.ts` cubre validación de oro < plata < bronce, persistencia, deshacer y el efecto de vida y activación en Probar sobre copias temporales.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 25/25 tests de los últimos cambios). Además, 2/2 pruebas de `editor-rules.spec.ts`.
+- **Notas para el siguiente agente:** E9 puede elegir recursos, cuadros, escala, ancla, capas, tintes, opacidad y paralaje. El panel de reglas vive debajo de actores aunque haya un objeto seleccionado.

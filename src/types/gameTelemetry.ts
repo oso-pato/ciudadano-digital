@@ -72,6 +72,15 @@ export interface GameDebugState extends MinibusDebugFields {
   hudStatusNotice?: string;
   bossActive: boolean;
   bossHp: number;
+  bossMaxHp?: number;
+  bossTriggerX?: number;
+  bossArenaLeftX?: number;
+  bossPhaseTwoHp?: number;
+  medalGoldMs?: number;
+  medalSilverMs?: number;
+  medalBronzeMs?: number;
+  copyBonusMs?: number;
+  qrBonusMs?: number;
   elapsedMs: number;
   minionCount: number;
   tokensCollected?: number;
