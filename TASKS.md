@@ -37,7 +37,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [REVIEW] [GROK/grok-4.7] **Auditoría E2–E4.** Restaurar la extensión y el ancho original retira el tramo insertado, recoloca la arena y deja un mapa válido. Cubierto en los cuatro escenarios y en el editor.
 - [x] [REVIEW] [GROK/grok-4.7] **E5 · Guardar como nivel nuevo.** Crear, nombrar, duplicar y reabrir mapas independientes de los cuatro originales. Validar identificadores y conflictos, conservar la plantilla de jefe y permitir jugar la copia desde el menú tras compilar. Verificar la persistencia y que los originales quedan intactos. Documentar el flujo en README.md.
 
-- [ ] [GROK] **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
+- [x] [REVIEW] [GROK/grok-4.7] **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
 - [ ] [GROK] **E7 · Actores y física.** Configurar por nivel gravedad, velocidad, salto, dash, vida, patrullas y cadencia de ataques. Compartir los parámetros con el validador de saltos del generador.
 - [ ] [GROK] **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
 - [ ] [GROK] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
@@ -141,6 +141,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Editor) Tras pulsar Heredar, anunciar en el inspector el valor predeterminado restaurado.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Aplicar el tinte también al recubrimiento de las plataformas fijas para que el color se vea en Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Al abrir «Extender nivel» o «Generar recorrido», enfocar el primer campo y mantener el tabulador dentro del diálogo.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Permitir borrar una copia desde el catálogo y comprobar que el menú compilado deja de listarla.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Tras crear una copia, enfocar el identificador y anunciar el conflicto si el nombre o el id ya existen.

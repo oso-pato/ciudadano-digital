@@ -802,3 +802,13 @@
 - **Cambios clave:** S6–S8 y E11–E13 amplían el backlog. El script de Gemini valida el alcance, verifica y confirma los cambios locales. Grok cuenta sus entregas de editor en el historial integrado.
 - **Verificación:** `npm run verify` completado sin pruebas seleccionadas para scripts. Ambos scripts pasan `bash -n`. En un repositorio temporal con comandos simulados se comprobó que Gemini no genera commit si falla la verificación y que crea uno cuando pasa.
 - **Notas para el siguiente agente:** Los servicios de usuario y los comandos de seguimiento se documentan en COLLABORATION.md. La próxima entrega de Gemini es S2 y la de Grok es E6.
+
+## Editor — E6 Inspector completo (Grok / grok-4.7)
+- **Tarea:** **E6 · Inspector completo.** Exponer propiedades opcionales ausentes, incluidos color, etiquetas, desplazamientos, dimensiones y temporizadores. Distinguir valores heredados de valores explícitos y permitir volver al valor heredado.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): exponer opcionales heredados en el inspector`)
+- **Cambios clave:**
+  - `editor/inspectorFields.ts` (140 líneas) cataloga los campos de cada objeto, sus unidades, rangos y valores heredados del juego.
+  - El inspector muestra opcionales ausentes, marca heredado o explícito y permite volver al valor heredado con deshacer y persistencia en JSON.
+  - `tests/editor-inspector.spec.ts` cubre tinte, etiquetas, desplazamientos, dimensiones y temporizadores sobre copias temporales, vista previa y guardado.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 1/1 prueba de `editor-inspector.spec.ts`.
+- **Notas para el siguiente agente:** E7 puede parametrizar físicas y actores por nivel y compartir esos valores con el validador de saltos. El tinte de plataformas fijas queda tapado por el recubrimiento decorativo.

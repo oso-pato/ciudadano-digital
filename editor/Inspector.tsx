@@ -3,16 +3,61 @@ import { LEVELS } from '../src/data/levels';
 import { DEFAULT_WORLD_WIDTH, MAX_WORLD_WIDTH, MIN_WORLD_WIDTH } from '../src/data/levelDefs/mapWorld';
 import { Icon } from './Art';
 import { arenaCutX, restoreSavedExtent, wasExtended } from './extend';
-import { change, mapWidth, move, replace, title, top, update, useEditor, type Piece } from './model';
+import {
+  fieldOrigin, inheritField, parseField, shownValue, specsFor, toHex, writeField, type FieldSpec, type FieldValue
+} from './inspectorFields';
+import { change, mapWidth, move, replace, title, top, update, useEditor, validate, type Piece } from './model';
 
-const fields: Record<string, string> = {
-  x: 'X', y: 'Y', floorY: 'Y del suelo', width: 'Ancho', height: 'Alto', label: 'Etiqueta', hudLabel: 'Título HUD',
-  patrolMinX: 'Patrulla · inicio', patrolMaxX: 'Patrulla · fin', bonusMs: 'Premio (ms)', labelOffsetY: 'Texto Y',
-  labelOffsetX: 'Texto X', temporary: 'Temporal', golden: 'Dorado', periodMs: 'Ciclo (ms)', telegraphMs: 'Aviso (ms)',
-  slamMs: 'Golpe (ms)', offsetMs: 'Desfase (ms)', plateWidth: 'Ancho', travel: 'Recorrido', damage: 'Daño',
-  launchVelocityY: 'Impulso Y', cooldownMs: 'Pausa (ms)', greenMs: 'Verde (ms)', yellowMs: 'Ámbar (ms)',
-  redMs: 'Rojo (ms)', violationCooldownMs: 'Multa (ms)', speed: 'Velocidad', tint: 'Tinte'
-};
+function commit(piece: Piece, next: Piece['item']) {
+  const { map } = useEditor.getState();
+  if (!map) return;
+  const draft = replace(map, piece, next);
+  if (!validate(draft)) return;
+  change(draft);
+}
+
+function Field({ piece, spec }: { piece: Piece; spec: FieldSpec }) {
+  const { map } = useEditor();
+  if (!map) return null;
+  const origin = fieldOrigin(piece.item, spec);
+  const value = shownValue(piece.item, spec);
+  const worldWidth = mapWidth(map);
+  const apply = (raw: string | boolean) => {
+    const parsed = parseField(spec, raw, worldWidth);
+    if (typeof parsed === 'string' && spec.kind !== 'text') {
+      update({ error: parsed });
+      return false;
+    }
+    const nextValue = parsed as FieldValue;
+    const current = shownValue(piece.item, spec);
+    if (nextValue === current) return true;
+    const moved = spec.key === 'x' && typeof nextValue === 'number'
+      ? move(piece.item, nextValue, top(piece.item), worldWidth)
+      : writeField(piece.item, spec.key, nextValue);
+    commit(piece, moved);
+    return true;
+  };
+  const display = spec.kind === 'color'
+    ? (typeof value === 'number' ? toHex(value) : '#ffffff')
+    : value === undefined ? '' : String(value);
+  return <label className={`${spec.kind === 'text' || spec.kind === 'color' ? 'wide' : ''} ${origin}`}
+    data-field={spec.key} data-origin={origin}>
+    <span>{spec.label}{origin === 'inherited' ? ' · heredado' : origin === 'explicit' ? ' · explícito' : ''}</span>
+    {spec.kind === 'bool' ? <input aria-label={spec.label} type="checkbox" checked={Boolean(value)}
+      onChange={e => apply(e.target.checked)}/> :
+      spec.kind === 'color' ? <input aria-label={spec.label} type="color" key={display} defaultValue={display}
+        onChange={e => apply(e.target.value)}/> :
+      <input aria-label={spec.label} key={display} type={spec.kind === 'int' ? 'number' : 'text'} defaultValue={display}
+        min={spec.min} max={spec.key === 'width' || spec.key === 'plateWidth' || spec.key === 'x' ? worldWidth : spec.max}
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+        onBlur={e => {
+          const input = e.currentTarget;
+          if (!apply(input.value)) input.value = display;
+        }}/>}
+    {origin === 'explicit' && <button type="button" className="inherit" aria-label={`Heredar ${spec.label}`}
+      onClick={() => commit(piece, inheritField(piece.item, spec.key))}>Heredar</button>}
+  </label>;
+}
 
 export function Inspector({
   piece, onDuplicate, onExtend, onGenerate
@@ -72,23 +117,7 @@ export function Inspector({
   const { item } = piece;
   return <div className="summary">
     <div className="identity"><Icon piece={piece}/><strong>{title(piece)}</strong></div>
-    <div className="fields">{Object.entries(item).map(([k, v]) => {
-      if (!fields[k]) return null;
-      const edit = (value: number | string | boolean) => {
-        const next = k === 'x' ? move(item, Number(value), top(item), mapWidth(map)) : { ...item, [k]: value };
-        change(replace(map, piece, next));
-      };
-      return <label key={k} className={typeof v === 'string' ? 'wide' : ''}>{fields[k]}
-        {typeof v === 'boolean' ? <input type="checkbox" checked={v} onChange={e => edit(e.target.checked)}/> :
-          <input key={String(v)} type={typeof v === 'number' ? 'number' : 'text'} defaultValue={v}
-            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-            onBlur={e => {
-              const input = e.currentTarget;
-              if (typeof v === 'number' && !Number.isInteger(input.valueAsNumber)) input.value = String(v);
-              else if (input.value !== String(v)) edit(typeof v === 'number' ? input.valueAsNumber : input.value);
-            }}/>}
-      </label>;
-    })}</div>
+    <div className="fields">{specsFor(piece, map).map(spec => <Field key={spec.key} piece={piece} spec={spec}/>)}</div>
     {'patrolMinX' in item && <p>Arrastra los dos puntos verdes para cambiar el recorrido.</p>}
     {piece.group !== 'spawn' && <div className="actions">
       <button onClick={() => onDuplicate(piece)}><Copy/>Duplicar</button>

@@ -55,7 +55,8 @@ export function Art({ piece }: { piece: Piece }) {
     <rect y={h-4} width={w} height="4" fill="#ff7363"/>
   </g>;
   const color = group !== 'platforms' ? '#58ecd8' : 'temporary' in item && item.temporary ? '#ffbf63' : '#ac9bff';
-  return <g><rect width={w} height={h} rx="2" fill="#252945" stroke={color} strokeOpacity=".7"/>
+  const fill = 'tint' in item && item.tint !== undefined ? '#' + item.tint.toString(16).padStart(6, '0') : '#252945';
+  return <g><rect width={w} height={h} rx="2" fill={fill} stroke={color} strokeOpacity=".7"/>
     <rect width={w} height="4" fill={color}/><rect width={w} height="1" fill="#fff"/>
     {Array.from({length:Math.floor(w/32)},(_,i)=><g key={i} transform={`translate(${i*32+3} 6)`}>
       <rect width="27" height={Math.max(1,h-9)} rx="2" fill="#41466a"/>
