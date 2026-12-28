@@ -1,8 +1,14 @@
 import { useEffect, useRef } from 'react';
 import type { Draft } from './draft';
 import { createEditorPreviewGame } from './previewScene';
+import type { SpriteOverrides } from './spriteOverrides';
 
-export function GameView({ id, template, map, title }: Draft) {
+interface GameViewProps extends Draft {
+  spriteVersion?: number;
+  spriteOverrides?: SpriteOverrides;
+}
+
+export function GameView({ id, template, map, title, spriteVersion = 0, spriteOverrides }: GameViewProps) {
   const host = useRef<HTMLDivElement>(null);
   const draft = useRef({ id, template, map, title });
   const gameRef = useRef<Phaser.Game | null>(null);
@@ -11,7 +17,7 @@ export function GameView({ id, template, map, title }: Draft) {
     gameRef.current?.resume();
   }, [id, template, map, title]);
   useEffect(() => {
-    const game = createEditorPreviewGame(host.current!, () => draft.current);
+    const game = createEditorPreviewGame(host.current!, () => draft.current, spriteVersion, spriteOverrides);
     gameRef.current = game;
     return () => {
       gameRef.current = null;

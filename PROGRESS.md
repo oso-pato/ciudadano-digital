@@ -802,3 +802,44 @@
 - **Cambios clave:** S6–S8 y E11–E13 amplían el backlog. El script de Gemini valida el alcance, verifica y confirma los cambios locales. Grok cuenta sus entregas de editor en el historial integrado.
 - **Verificación:** `npm run verify` completado sin pruebas seleccionadas para scripts. Ambos scripts pasan `bash -n`. En un repositorio temporal con comandos simulados se comprobó que Gemini no genera commit si falla la verificación y que crea uno cuando pasa.
 - **Notas para el siguiente agente:** Los servicios de usuario y los comandos de seguimiento se documentan en COLLABORATION.md. La próxima entrega de Gemini es S2 y la de Grok es E6.
+
+## Editor — S2 Guardar en el formato correcto (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S2 · Guardar en el formato correcto.** El procesador actual siempre exporta PNG. Respetar PNG o WebP según el destino, conservar alfa y validar formato real y dimensiones en el servidor antes de escribir. Probar archivos incompatibles, hojas truncadas y restauración byte por byte sin tocar el original ante errores.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/spriteImageInfo.ts` (nuevo): validación binaria de PNG (`IHDR`, `IDAT`, `IEND`, longitud exacta sin truncamiento ni basura) y WebP (`RIFF`/`WEBP`, `VP8X`/`VP8L`/`VP8 `, `ANMF`, longitud RIFF y chunks sin truncamiento), extracción de dimensiones reales y parser estricto `parseDataUrlImage`.
+  - `editor/spriteProcessor.ts`: añadido `outputMime?: 'image/png' | 'image/webp'` en `ProcessOptions`, exportación respetando PNG o WebP (`toDataURL(mime, 1)`), verificación de que el navegador respetó el formato solicitado y retorno del `mime` real.
+  - `editor/SpritesModal.tsx`: propaga `active.mime` al procesador, muestra el formato destino/exportado (`PNG` / `WEBP`) en la vista previa y en el mensaje de guardado, y reporta errores reales de codificación.
+  - `editor/spriteServer.ts`: rechaza recursos de solo lectura (`403`), valida `Content-Type` / `dataUrl` frente a `entry.mime`, valida formato real, truncamiento y dimensiones exactas **antes** de crear `.backups/` o escribir en disco.
+  - `tests/editor-sprites-format.spec.ts` (nuevo): prueba en copias temporales el guardado real PNG y WebP conservando alfa, restauración byte por byte, y rechazo HTTP `400` ante cruce PNG/WebP (honesto y falsificado en cabecera o `dataUrl`), dimensiones erróneas, hojas truncadas (`player_sheet.png`, `gargola.webp`) y basura sin modificar originales ni crear backups espurios.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, 6/6 tests E2E en `tests/editor-sprites-format.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
+- **Notas para el siguiente agente:** Continuar con **S3 · Sustituir un solo cuadro** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
+
+## Editor — S3 Sustituir un solo cuadro (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S3 · Sustituir un solo cuadro.** Elegir una pose por nombre o miniatura en hojas y atlas PNG, importar una imagen, ajustar su escala y posición con guía de pies y confirmar el cambio. Comparar los píxeles fuera de la celda y comprobar que los cuadros vecinos y los metadatos siguen intactos.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/spriteFrames.ts`: catálogo de cuadros y etiquetas de pose para `player_sheet.png` (39 cuadros 56×52, ancla X 26), `player_actions.png` (12 cuadros 56×52, ancla X 26) y parser para atlas JSON (`funcionarios.json`, `jefes.json`).
+  - `editor/spriteFramePatch.ts`: extracción de miniaturas, vista previa de celda y composición estricta con `clip()` al rectángulo `(x, y, w, h)` para garantizar cero cambios fuera de la celda; soporta escala, desplazamiento X/Y, alineación inferior, chroma-key y recorte automático.
+  - `editor/spriteServer.ts`: añadido endpoint de solo lectura `GET /api/sprites/:file/frames` para servir los rectángulos de hojas y atlas sin tocar los archivos `.json`.
+  - `editor/FrameEditor.tsx`: interfaz dedicada con filtro por pose o id, tira de miniaturas, comparativa original/propuesta con guía de pies y línea de ancla X, controles de escala/X/Y y botón de confirmación que reutiliza el `PUT /api/sprites/:file` validado en S2.
+  - `editor/SpritesModal.tsx` y `editor/style.css`: selector `Hoja completa` / `Un solo cuadro` para hojas y atlas PNG editables y estilos compactos.
+  - `tests/editor-sprites-frame.spec.ts`: prueba con copias temporales en `player_actions.png` (`Dash #8`) y `funcionarios.png` (`minion_inspector1`), verificando `insideDiff > 0`, `outsideDiff === 0`, `funcionarios.json` idéntico byte por byte, restauración exacta y cero `console.error`/`pageerror`.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `5/5` tests E2E en `tests/editor-sprites-frame.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
+- **Notas para el siguiente agente:** Continuar con **S4 · Probar el cambio antes de guardar** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
+
+## Editor — S4 Probar el cambio antes de guardar (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S4 · Probar el cambio antes de guardar.** Comparar original y propuesta a escala real, reproducir la animación y previsualizar la sustitución en el escenario. Cancelar sin escribir archivos. Al guardar o restaurar, actualizar el lienzo y Probar sin recargar la pestaña ni perder el mapa. Verificar con una imagen de prueba visualmente distinta.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/spriteOverrides.ts`: nuevo `createEditorBootScene(spriteVersion, overrides)` que intercepta `image`, `spritesheet` y `atlas` en el `BootScene` del editor/Probar para inyectar overrides temporales en memoria (`dataUrl`) sin escribir en disco y añadir `?v=${spriteVersion}` a los sprites guardados/restaurados para evitar caché del navegador.
+  - `editor/SpriteAnimPreview.tsx`: vista previa animada original vs propuesta por grupo de poses (con pausa/reproducción y contador de cuadros) y conmutador de `Escala real 1:1`.
+  - `editor/FrameEditor.tsx`, `editor/SpritesModal.tsx`, `editor/App.tsx`, `editor/Stage.tsx`, `editor/GameView.tsx`, `editor/previewScene.ts`, `editor/play.ts` y `editor/style.css`: selector `Escala real 1:1`, botón `Probar en escenario` (tanto en modo hoja completa como en un solo cuadro), banner `sprite-preview-banner` (`Editar sprites`, `Probar jugable`, `Cancelar vista previa`) y refresco automático del lienzo y de `Probar` al guardar o restaurar sin recargar la pestaña ni perder el borrador del mapa.
+  - `editor/server.ts`: middleware `GET /assets/sprites/*` sirviendo directamente desde `spritesDir` con `Cache-Control: no-store` para que tanto el editor como las copias temporales de Playwright reflejen al instante cada guardado o restauración.
+  - `tests/editor-sprites-preview.spec.ts`: prueba con copias temporales de mapas y sprites usando una imagen visualmente distinta en `player_sheet.png` (`Reposo #0`); verifica animación, pausa/reproducción, escala real 1:1 (`56×52`), `Probar en escenario` y `Probar jugable` sin escribir en disco, cancelación que revierte el lienzo, preservación del borrador sin recarga (`__S4_NO_RELOAD__`), refresco con `?v=1` al guardar, restauración byte por byte y cero `console.error`/`pageerror`.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `5/5` tests E2E en `tests/editor-sprites-preview.spec.ts` y `tests/editor.spec.ts`, cero `console.error`/`pageerror`).
+- **Notas para el siguiente agente:** Continuar con **S5 · Recuperar versiones y evitar sobrescrituras** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
+
+## Integración de sprites S2–S4 [CODEX/gpt-6.3-astra]
+
+Integrado b5c3b56 con importación PNG/WebP, edición por cuadro y vista previa antes de guardar. Verificación completa de cambios con 8 pruebas aprobadas.

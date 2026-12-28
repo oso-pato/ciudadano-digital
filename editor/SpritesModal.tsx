@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Eye,
   ImagePlus,
   Pipette,
   RotateCcw,
@@ -13,7 +14,10 @@ import {
   Upload,
   X
 } from 'lucide-react';
+import { FrameEditor } from './FrameEditor';
+import { supportsSingleFrameEdit } from './spriteFrames';
 import { CATEGORY_LABELS, ROLE_LABELS, type SpriteEntry } from './spriteMeta';
+import type { SpriteOverridePayload } from './spriteOverrides';
 import {
   detectCornerColor,
   fileToDataUrl,
@@ -31,22 +35,36 @@ interface LiveSprite extends SpriteEntry {
 
 interface SpritesModalProps {
   onClose: () => void;
-  onSpritesChanged: () => void;
+  onSpritesChanged: (file?: string) => void;
+  onPreviewInStage: (payload: SpriteOverridePayload) => void;
+  activeOverrideFile?: string;
 }
 
-export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
+export function SpritesModal({
+  onClose,
+  onSpritesChanged,
+  onPreviewInStage,
+  activeOverrideFile
+}: SpritesModalProps) {
   const [items, setItems] = useState<LiveSprite[]>([]);
   const [hasGeminiKey, setHasGeminiKey] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<string>('player.png');
+  const [selectedFile, setSelectedFile] = useState<string>(activeOverrideFile ?? 'player.png');
   const [filter, setFilter] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [nanoOpen, setNanoOpen] = useState(false);
+  const [editMode, setEditMode] = useState<'full' | 'frame'>('full');
+  const [realScale, setRealScale] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
-  const [processed, setProcessed] = useState<{ dataUrl: string; width: number; height: number } | null>(null);
+  const [processed, setProcessed] = useState<{
+    dataUrl: string;
+    width: number;
+    height: number;
+    mime: 'image/png' | 'image/webp';
+  } | null>(null);
   const [cacheBust, setCacheBust] = useState(() => Date.now());
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -58,7 +76,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     resize: true,
     targetWidth: 44,
     targetHeight: 46,
-    alignBottom: true
+    alignBottom: true,
+    outputMime: 'image/png'
   });
 
   const active = useMemo(
@@ -83,6 +102,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     setPrompt(active.nanoPrompt);
     setSourceImg(null);
     setProcessed(null);
+    setEditMode('full');
     setStatus('');
     setError('');
     setOptions((prev) => ({
@@ -91,7 +111,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
       targetHeight: active.height,
       resize: active.kind === 'single',
       autoTrim: active.kind === 'single',
-      chromaKey: active.kind === 'single'
+      chromaKey: active.kind === 'single',
+      outputMime: active.mime
     }));
   }, [active?.file]);
 
@@ -102,8 +123,9 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     }
     try {
       setProcessed(processSprite(sourceImg, options));
-    } catch {
-      setError('No se pudo procesar la imagen.');
+    } catch (err) {
+      setProcessed(null);
+      setError(err instanceof Error ? err.message : 'No se pudo procesar la imagen.');
     }
   }, [sourceImg, options]);
 
@@ -143,6 +165,35 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
     };
   }, [onClose]);
 
+  async function saveFramePatch(payload: {
+    dataUrl: string;
+    width: number;
+    height: number;
+    frameLabel: string;
+    frameRect: string;
+  }) {
+    if (!active || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/sprites/' + active.file, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dataUrl: payload.dataUrl })
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Error al guardar el cuadro');
+      setCacheBust(Date.now());
+      await refreshCatalog();
+      onSpritesChanged(active.file);
+      setStatus(`Cuadro ${payload.frameLabel} (${payload.frameRect}) guardado en ${active.file}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el cuadro.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveSprite() {
     if (!active || !processed || busy) return;
     setBusy(true);
@@ -159,8 +210,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
       setSourceImg(null);
       setProcessed(null);
       await refreshCatalog();
-      onSpritesChanged();
-      setStatus(`Guardado ${active.file} (${processed.width}×${processed.height} px) y recargado en el editor.`);
+      onSpritesChanged(active.file);
+      setStatus(`Guardado ${active.file} (${processed.width}×${processed.height} px · ${processed.mime === 'image/webp' ? 'WebP' : 'PNG'}) y recargado en el editor.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar el sprite.');
     } finally {
@@ -178,7 +229,7 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
       if (!res.ok) throw new Error(data.error ?? 'No se pudo restaurar');
       setCacheBust(Date.now());
       await refreshCatalog();
-      onSpritesChanged();
+      onSpritesChanged(active.file);
       setStatus(`Restaurado el original de ${active.file}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al restaurar.');
@@ -394,6 +445,58 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                   </div>
                 )}
 
+                {supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) && (
+                  <div className="edit-mode-bar" role="tablist" aria-label="Modo de edición">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={editMode === 'full'}
+                      className={editMode === 'full' ? 'on' : ''}
+                      onClick={() => setEditMode('full')}
+                    >
+                      Hoja completa
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={editMode === 'frame'}
+                      className={editMode === 'frame' ? 'on' : ''}
+                      onClick={() => setEditMode('frame')}
+                    >
+                      Un solo cuadro
+                    </button>
+                  </div>
+                )}
+
+                {editMode === 'frame' &&
+                supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) ? (
+                  <>
+                    <FrameEditor
+                      file={active.file}
+                      cacheBust={cacheBust}
+                      busy={busy}
+                      onPreviewInStage={onPreviewInStage}
+                      onConfirmSave={saveFramePatch}
+                      onError={(msg) => setError(msg)}
+                    />
+                    {(status || error) && (
+                      <div className={`sprite-feedback ${error ? 'is-error' : 'is-ok'}`}>
+                        {error || status}
+                      </div>
+                    )}
+                    <div className="modal-actions">
+                      <span className="grow" />
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
+                        onClick={() => void restoreSprite()}
+                      >
+                        <RotateCcw />
+                        Restaurar original
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
                 <div className="compare-grid">
                   <div className="compare-card">
                     <small>
@@ -402,17 +505,37 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                         : 'ACTUAL EN EL JUEGO'}
                     </small>
                     <div className="checker preview-box">
-                      <img src={`/assets/sprites/${active.file}?v=${cacheBust}`} alt="Actual" />
+                      <img
+                        src={`/assets/sprites/${active.file}?v=${cacheBust}`}
+                        alt="Actual"
+                        style={
+                          realScale
+                            ? { width: active.width, height: active.height, maxWidth: 'none', maxHeight: 'none' }
+                            : undefined
+                        }
+                      />
                     </div>
                   </div>
                   <div className="compare-card">
-                    <small>{processed ? `NUEVO (${processed.width}×${processed.height} px)` : 'IMPORTA O PEGA UNA IMAGEN (CTRL+V)'}</small>
+                    <small>
+                      {processed
+                        ? `NUEVO (${processed.width}×${processed.height} px · ${processed.mime === 'image/webp' ? 'WEBP' : 'PNG'})`
+                        : `IMPORTA O PEGA UNA IMAGEN (CTRL+V) · SE GUARDARÁ COMO ${active.mime === 'image/webp' ? 'WEBP' : 'PNG'}`}
+                    </small>
                     <div
                       className={`checker preview-box${active.readOnly ? '' : ' drop-target'}`}
                       onClick={() => { if (!active.readOnly) fileRef.current?.click(); }}
                     >
                       {processed ? (
-                        <img src={processed.dataUrl} alt="Nuevo" />
+                        <img
+                          src={processed.dataUrl}
+                          alt="Nuevo"
+                          style={
+                            realScale
+                              ? { width: processed.width, height: processed.height, maxWidth: 'none', maxHeight: 'none' }
+                              : undefined
+                          }
+                        />
                       ) : (
                         <div className="drop-empty">
                           <ImagePlus />
@@ -483,6 +606,14 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                     />
                     Ajustar a {active.width}×{active.height} (pixel-art)
                   </label>
+                  <label className="check-row">
+                    <input
+                      type="checkbox"
+                      checked={realScale}
+                      onChange={(e) => setRealScale(e.target.checked)}
+                    />
+                    Escala real 1:1
+                  </label>
                 </div>
 
                 {(status || error) && (
@@ -501,6 +632,20 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                   )}
                   <span className="grow" />
                   <button
+                    disabled={Boolean(active.readOnly) || !processed || busy}
+                    onClick={() => {
+                      if (!processed) return;
+                      onPreviewInStage({
+                        file: active.file,
+                        label: active.file,
+                        dataUrl: processed.dataUrl
+                      });
+                    }}
+                  >
+                    <Eye />
+                    Probar en escenario
+                  </button>
+                  <button
                     disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
                     onClick={() => void restoreSprite()}
                   >
@@ -516,6 +661,8 @@ export function SpritesModal({ onClose, onSpritesChanged }: SpritesModalProps) {
                     Guardar en disco
                   </button>
                 </div>
+                  </>
+                )}
               </>
             )}
           </div>

@@ -11,6 +11,7 @@ import { Inspector } from './Inspector';
 import { LibraryDialog, type LibraryMode } from './LibraryDialog';
 import { createMap, renameMap } from './library';
 import { SpritesModal } from './SpritesModal';
+import type { SpriteOverridePayload, SpriteOverrides } from './spriteOverrides';
 import { Stage } from './Stage';
 import { DEFAULT_EXTEND_PX, arenaCutX, extendMap, parseExtendPx, restoreSavedExtent } from './extend';
 import { DEFAULT_DIFFICULTY, DEFAULT_SEED, generateMap, parseGenerateParams, type GenerateParams } from './generate';
@@ -29,6 +30,8 @@ function App() {
   const [preview, setPreview] = useState('');
   const [spritesOpen, setSpritesOpen] = useState(false);
   const [spriteVersion, setSpriteVersion] = useState(0);
+  const [spriteOverride, setSpriteOverride] = useState<SpriteOverridePayload>();
+  const [overrideRevision, setOverrideRevision] = useState(0);
   const [extendOpen, setExtendOpen] = useState(false);
   const [extendPx, setExtendPx] = useState(DEFAULT_EXTEND_PX);
   const [generateOpen, setGenerateOpen] = useState(false);
@@ -48,7 +51,30 @@ function App() {
   const shown = stretch ?? map;
   const previewPx = extendOpen && map && !stretch && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
   const stretchPx = stretch && map && typeof parseExtendPx(extendPx, map) === 'number' ? extendPx : 0;
-  const play = (draft = shown) => { if (draft && validate(draft)) setPreview(JSON.stringify({ id, template, title: mapTitle, map: draft })); };
+  const activeOverrides: SpriteOverrides | undefined = spriteOverride
+    ? { [spriteOverride.file]: spriteOverride.dataUrl }
+    : undefined;
+  const play = (draft = shown) => {
+    if (draft && validate(draft)) {
+      setPreview(JSON.stringify({
+        id,
+        template,
+        title: mapTitle,
+        map: draft,
+        spriteVersion,
+        spriteOverrides: activeOverrides
+      }));
+    }
+  };
+  function clearSpriteOverride() {
+    setSpriteOverride(undefined);
+    setOverrideRevision((v) => v + 1);
+  }
+  function previewSpriteInStage(payload: SpriteOverridePayload) {
+    setSpriteOverride(payload);
+    setOverrideRevision((v) => v + 1);
+    setSpritesOpen(false);
+  }
   function closeExtend() { setStretch(undefined); setExtendOpen(false); }
   function previewStretch(seed = stretchSeed) {
     if (!map) return;
@@ -207,6 +233,7 @@ function App() {
         })}
       </aside>
       {map ? <Stage key={id} tool={tool} clear={() => setTool(undefined)} spriteVersion={spriteVersion}
+        spriteOverrides={activeOverrides} overrideRevision={overrideRevision}
         extendPreview={previewPx} stretchPx={stretchPx} map={shown} locked={Boolean(stretch)}/> : <main/>}
       <aside className="right"><h3><SlidersHorizontal/>Propiedades</h3>
         <Inspector piece={active} onDuplicate={duplicate}
@@ -230,8 +257,29 @@ function App() {
       <span>{id}.json</span><span className="grow"/>
       {tool ? title(tool) + ' · Haz clic en el mapa para colocar' : 'Alt + arrastrar para desplazar　·　Rueda para acercar'}
     </footer>
+    {spriteOverride && !spritesOpen && !preview && (
+      <div className="sprite-preview-banner" data-testid="sprite-preview-banner" role="status">
+        <span>
+          <strong>Vista previa temporal:</strong> {spriteOverride.label} (sin guardar en disco)
+        </span>
+        <button type="button" onClick={() => setSpritesOpen(true)}>Editar sprites</button>
+        <button type="button" className="play" onClick={() => play()}>Probar jugable</button>
+        <button type="button" onClick={clearSpriteOverride}><X/>Cancelar vista previa</button>
+      </div>
+    )}
     {error && <div role="alert">{error}<button onClick={() => update({ error: '' })}><X/></button></div>}
-    {spritesOpen && <SpritesModal onClose={() => setSpritesOpen(false)} onSpritesChanged={() => setSpriteVersion(v => v + 1)}/>}
+    {spritesOpen && <SpritesModal
+      activeOverrideFile={spriteOverride?.file}
+      onClose={() => setSpritesOpen(false)}
+      onPreviewInStage={previewSpriteInStage}
+      onSpritesChanged={(changedFile) => {
+        if (!changedFile || spriteOverride?.file === changedFile) {
+          setSpriteOverride(undefined);
+          setOverrideRevision((v) => v + 1);
+        }
+        setSpriteVersion((v) => v + 1);
+      }}
+    />}
     {extendOpen && map && <ExtendDialog map={map} length={extendPx} cutX={cutX}
       difficulty={stretchDifficulty} seed={stretchSeed} generated={Boolean(stretch)}
       onLength={value => { setStretch(undefined); setExtendPx(value); }}
