@@ -861,3 +861,55 @@ Completada la corrección de Grok para los paneles fijos en el editor y el juego
 ## Integración del inspector y los sprites [CODEX/gpt-6.3-astra]
 
 Integrado 3e89c9f sobre fc18f55. Se conservaron ambas bitácoras. Pasaron typecheck, build y 18 pruebas de editor (5 de verify y 13 adicionales de generación, extensión, biblioteca y sprites).
+
+## Editor — S5 Recuperar versiones y evitar sobrescrituras (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S5 · Recuperar versiones y evitar sobrescrituras.** Separar deshacer el último reemplazo de restaurar el original. Comprobar la revisión del archivo al guardar y restaurar, avisar de conflictos entre pestañas y conservar la propuesta para exportarla. Probar dos reemplazos consecutivos y un cambio externo. Documentar el flujo y proponer el siguiente pulido según lo observado.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Flujo de versiones y conflictos:**
+  1. Al guardar (`PUT /api/sprites/:file`), el servidor conserva el original inmutable en `.backups/<archivo>` (solo se crea si no existe) y guarda la versión inmediatamente anterior en `.backups/<archivo>.prev`.
+  2. `Deshacer último reemplazo` (`POST /api/sprites/:file/undo`) revierte únicamente el último guardado usando `.prev` y deshabilita el botón hasta un nuevo reemplazo, mientras `Restaurar original` (`POST /api/sprites/:file/restore`) siempre vuelve al archivo original.
+  3. Cada entrada expone su revisión SHA-256 (`revision`). El editor envía `expectedRevision` al guardar, deshacer y restaurar; si el archivo cambió externamente o en otra pestaña, el servidor responde `409 REVISION_CONFLICT` sin tocar el disco.
+  4. Ante un `409`, el gestor conserva la propuesta cargada (tanto en hoja completa como en un solo cuadro), muestra `sprite-conflict-banner` con `Exportar propuesta` y `Recargar versión del disco` (recarga manteniendo la propuesta). Además, `BroadcastChannel('cd-sprites-sync')` avisa a otras pestañas abiertas cuando se modifica el mismo archivo.
+- **Cambios clave:**
+  - `editor/spriteServer.ts`: cálculo de revisión SHA-256, ranura `.prev`, endpoint `POST /:file/undo`, validación `expectedRevision` con HTTP `409` en `PUT`/`undo`/`restore`, y campos `revision`/`hasPrevious` en el catálogo y respuestas.
+  - `editor/SpritesModal.tsx`: envía `expectedRevision`, separa `Deshacer último reemplazo` de `Restaurar original`, muestra revisión en disco, banner de conflicto con exportación y recarga segura, y aviso entre pestañas vía `BroadcastChannel`.
+  - `editor/FrameEditor.tsx`: `onConfirmSave` devuelve `Promise<boolean>` para no limpiar la propuesta ante un conflicto/error y no resetea la imagen cargada al recargar `cacheBust`.
+  - `editor/style.css`: estilos compactos para `.sprite-conflict` y `.sprite-conflict.is-warning`.
+  - `tests/editor-sprites-versions.spec.ts`: prueba con copias temporales de dos reemplazos consecutivos (`v0 -> v1 -> v2`, deshacer a `v1` y restaurar a `v0`), conflicto externo `409` con conservación y descarga de la propuesta, protección `409` en API para `undo`/`restore`, y aviso entre pestañas sin errores inesperados.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `6/6` tests E2E en `tests/editor-sprites-versions.spec.ts` y `tests/editor.spec.ts`, cero errores inesperados).
+- **Notas para el siguiente agente:** Continuar con **S6 · Prueba de animación** en `agent/ag/arte-editor`. No se modificaron recursos originales, claves de Phaser, anclas ni mapas.
+
+## Editor — S6 Prueba de animación (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S6 · Prueba de animación.** Mostrar el ciclo de poses real de la hoja o atlas en el gestor, con pausa, avance cuadro a cuadro y velocidad ajustable. Señalar anclas y bordes para detectar recortes antes de aceptar.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/SpriteAnimPreview.tsx`: selector de ciclos reales alineados con los `frameRate` de `src/entities/PlayerAnims.ts` (`Reposo` 5 fps, `Caminar` 10 fps, `Disparo` 16 fps, `Daño` 13 fps, `Correr` 16 fps, `Giro` 14 fps, `Salto` 12 fps, `Dash` 24 fps) y grupos por prefijo para atlas (`funcionarios.png`, `jefes.png`); botones `Anterior`/`Siguiente` que pausan al avanzar paso a paso con wrap-around; control de velocidad `0.25×`–`2.00×` con FPS efectivo; conmutador `Anclas y bordes` con guías de `footLineY`, `anchorX` y borde de celda; detección real de píxeles tocando bordes (`useEdgeTouches`) que distingue apoyo inferior (`Base apoyada en borde inf`) de recortes (`Posible recorte (izq, der, sup)`); y foco automático en el ciclo/cuadro correspondiente al importar una propuesta (`proposalUrl`).
+  - `editor/style.css`: estilos compactos para el selector de ciclo, barra de controles, control de velocidad, marcas de borde por lado y alerta de recorte.
+  - `tests/editor-sprites-anim.spec.ts` (nuevo): prueba con copias temporales de mapas y sprites que valida cambio de ciclo real, velocidad ajustable, pausa y avance/retroceso con wrap-around, guías de ancla/pies activables, detección de recorte al importar una imagen que toca los cuatro bordes sin escribir en disco, ciclos de atlas en `funcionarios.png`, y cero `console.error`/`pageerror`.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, `5/5` tests E2E en `tests/editor-sprites-anim.spec.ts` y `tests/editor.spec.ts`).
+- **Notas para el siguiente agente:** Continuar con **S7 · Reemplazo por lote** en `agent/ag/arte-editor`. No se modificaron mapas, recursos originales, claves de Phaser ni anclas.
+
+## Editor — S7 Reemplazo por lote (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S7 · Reemplazo por lote.** Importar cuadros por nombre, listar faltantes y duplicados y mostrar una comparación previa. Permitir cancelar sin escribir archivos. Verificar que un fallo de validación no produzca un lote parcial.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `editor/spriteFramePatch.ts`: exportado `prepareSourceCanvas` para reutilizar la preparación de chroma-key y recorte automático en el parcheo por lote.
+  - `editor/spriteBatchMatch.ts` (nuevo): coincidencia de archivos por `id`, `label` o slug normalizado (`Dash #8` ↔ `dash_8.png` / `8.png`), análisis de `matched`, `missing` (faltantes), `duplicates` (duplicados) y `unmatched` (sin coincidencia), y compositor atómico `patchSheetBatchFrames` con recorte estricto `clip()` por celda.
+  - `editor/BatchFrameEditor.tsx` (nuevo): interfaz de importación múltiple (clic o arrastrar y soltar), chips de resumen, alertas y listas de duplicados, inválidos, sin coincidencia y faltantes, cuadrícula comparativa original vs. propuesto con guía de pies, controles de ajuste (`Apoyar pies abajo`, `Chroma-key`, `Recortar bordes`, `Escala`), botón `Cancelar lote` sin escribir archivos, `Probar lote en escenario` y `Aplicar lote (N)` bloqueado ante errores de validación para impedir lotes parciales.
+  - `editor/SpritesModal.tsx`: añadida pestaña `Lote por nombre` para hojas y atlas PNG editables, reutilizando `saveFramePatch` (revisión SHA-256, `expectedRevision`, HTTP `409`, backup original, `.prev` y `BroadcastChannel`).
+  - `editor/style.css`: estilos compactos para `.batch-editor`, resumen, alertas, listas y cuadrícula comparativa.
+  - `tests/editor-sprites-batch.spec.ts` (nuevo): prueba con copias temporales de mapas y sprites que valida detección de duplicados, faltantes, inválidos y sin coincidencia con botón bloqueado y disco intacto, cancelación sin escrituras, reemplazo atómico de 2 cuadros en `player_actions.png` (`insideDiff > 0` en ambas celdas y `outsideDiff === 0`), restauración byte por byte, reemplazo por lote en `funcionarios.png` conservando `funcionarios.json` intacto y cero `console.error`/`pageerror`.
+- **Verificación:** `npm run typecheck` y `npm run verify` en verde (`tsc --noEmit`, `vite build`, `5/5` tests E2E en `tests/editor-sprites-batch.spec.ts` y `tests/editor.spec.ts`).
+- **Notas para el siguiente agente:** Continuar con **S8 · Comprobar la restauración en el juego** en `agent/ag/arte-editor`. No se modificaron mapas, recursos originales, claves de Phaser ni anclas.
+
+## Editor — S8 Comprobar la restauración en el juego (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **S8 · Comprobar la restauración en el juego.** Probar desde el editor dos personajes y un jefe con imágenes temporales distintas. Confirmar que el cambio aparece en el lienzo y en Probar, y que restaurar recupera la animación y el borrador.
+- **Rama / Commit:** `agent/ag/arte-editor` (sin commit local; listo para verificación y commit del ciclo)
+- **Cambios clave:**
+  - `tests/editor-sprites-restore.spec.ts` (nuevo): prueba E2E con copias temporales de mapas y sprites sobre `Nivel 3: Vía de Tránsito` (`transito`). Reemplaza dos personajes (`player_sheet.png` `Reposo #0` en verde neón `#00ff22` y `funcionarios.png` `minion_inspector1` en magenta `#ff00dd`) y un jefe (`jefes.png` `boss_traffic_radar0` en amarillo `#ffee00`), valida que los tres cambios aparecen simultáneamente en el lienzo `GameView` y en `Probar` (leyendo la captura real del compositor porque `src/gameConfig.ts` usa `preserveDrawingBuffer: false` y verificando `?v=3`), restaura los tres originales desde el gestor comprobando igualdad byte por byte, confirma que la vista previa de animación `Reposo` y el reloj de `Probar` (`elapsedMs`) siguen funcionando con `?v=6`, y comprueba que el borrador `Sin guardar` y la pestaña (`__S8_NO_RELOAD__`) se preservan sin errores `console.error` ni `pageerror`.
+- **Verificación:** `npm run verify` en verde (`tsc --noEmit`, `vite build`, `1/1` test E2E en `tests/editor-sprites-restore.spec.ts`, 34.1s).
+- **Notas para el siguiente agente:** Cola S1–S8 completada en `agent/ag/arte-editor`. No se modificaron archivos de `editor/`, `src/`, mapas, recursos originales, claves de Phaser ni anclas.
+
+## Integración de Gemini S5–S8
+
+Se integran versiones, animaciones, reemplazo por lote y la prueba de restauración. El ciclo admite que S8 se complete con pruebas y bitácora.

@@ -22,7 +22,7 @@ interface FrameEditorProps {
     height: number;
     frameLabel: string;
     frameRect: string;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   onError: (message: string) => void;
 }
 
@@ -49,12 +49,6 @@ export function FrameEditor({
 
   useEffect(() => {
     let cancelled = false;
-    setFrames([]);
-    setThumbs({});
-    setSheetImg(null);
-    setSourceImg(null);
-    setSourceName('');
-    setPlacement(DEFAULT_FRAME_PLACEMENT);
 
     async function load() {
       const res = await fetch(`/api/sprites/${file}/frames`);
@@ -83,6 +77,12 @@ export function FrameEditor({
       cancelled = true;
     };
   }, [file, cacheBust]);
+
+  useEffect(() => {
+    setSourceImg(null);
+    setSourceName('');
+    setPlacement(DEFAULT_FRAME_PLACEMENT);
+  }, [file]);
 
   const activeFrame = useMemo(
     () => frames.find((f) => f.id === selectedId) ?? frames[0],
@@ -143,16 +143,18 @@ export function FrameEditor({
     if (!sheetImg || !sourceImg || !activeFrame || busy) return;
     try {
       const patched = patchSheetSingleFrame(sheetImg, sourceImg, activeFrame, placement);
-      await onConfirmSave({
+      const saved = await onConfirmSave({
         dataUrl: patched.dataUrl,
         width: patched.width,
         height: patched.height,
         frameLabel: activeFrame.label,
         frameRect: `${activeFrame.x},${activeFrame.y} ${activeFrame.w}×${activeFrame.h}`
       });
-      setSourceImg(null);
-      setSourceName('');
-      setPlacement(DEFAULT_FRAME_PLACEMENT);
+      if (saved) {
+        setSourceImg(null);
+        setSourceName('');
+        setPlacement(DEFAULT_FRAME_PLACEMENT);
+      }
     } catch (err) {
       onError(err instanceof Error ? err.message : 'No se pudo aplicar el cuadro.');
     }

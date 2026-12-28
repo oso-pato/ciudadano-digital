@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   Copy,
@@ -8,12 +9,15 @@ import {
   Eye,
   ImagePlus,
   Pipette,
+  RefreshCw,
   RotateCcw,
   Save,
   Sparkles,
+  Undo2,
   Upload,
   X
 } from 'lucide-react';
+import { BatchFrameEditor } from './BatchFrameEditor';
 import { FrameEditor } from './FrameEditor';
 import { supportsSingleFrameEdit } from './spriteFrames';
 import { CATEGORY_LABELS, ROLE_LABELS, type SpriteEntry } from './spriteMeta';
@@ -30,8 +34,19 @@ interface LiveSprite extends SpriteEntry {
   exists: boolean;
   bytes: number;
   mtimeMs: number;
+  revision: string;
   hasBackup: boolean;
+  hasPrevious: boolean;
 }
+
+interface ConflictState {
+  file: string;
+  message: string;
+  exportDataUrl?: string;
+  exportFilename?: string;
+}
+
+const SYNC_CHANNEL = 'cd-sprites-sync';
 
 interface SpritesModalProps {
   onClose: () => void;
@@ -55,7 +70,7 @@ export function SpritesModal({
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [nanoOpen, setNanoOpen] = useState(false);
-  const [editMode, setEditMode] = useState<'full' | 'frame'>('full');
+  const [editMode, setEditMode] = useState<'full' | 'frame' | 'batch'>('full');
   const [realScale, setRealScale] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
@@ -66,7 +81,10 @@ export function SpritesModal({
     mime: 'image/png' | 'image/webp';
   } | null>(null);
   const [cacheBust, setCacheBust] = useState(() => Date.now());
+  const [conflict, setConflict] = useState<ConflictState | null>(null);
+  const [externalNotice, setExternalNotice] = useState<string>('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const channelRef = useRef<BroadcastChannel | null>(null);
 
   const [options, setOptions] = useState<ProcessOptions>({
     chromaKey: true,
@@ -98,6 +116,54 @@ export function SpritesModal({
   }, []);
 
   useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel(SYNC_CHANNEL);
+    channelRef.current = channel;
+    channel.onmessage = (event: MessageEvent<{ file?: string; action?: string }>) => {
+      const changedFile = event.data?.file;
+      if (changedFile && changedFile === selectedFile) {
+        setExternalNotice(
+          `Otra pestaña modificó ${changedFile}. Recarga la versión del disco o exporta tu propuesta antes de guardar.`
+        );
+      }
+    };
+    return () => {
+      channel.close();
+      channelRef.current = null;
+    };
+  }, [selectedFile]);
+
+  function notifyOtherTabs(file: string, action: string) {
+    try {
+      channelRef.current?.postMessage({ file, action });
+    } catch {
+      /* Ignorar si el canal no está disponible. */
+    }
+  }
+
+  function downloadProposal(dataUrl: string, filename: string) {
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  async function reloadFromDiskKeepingProposal() {
+    setError('');
+    setExternalNotice('');
+    setConflict(null);
+    setCacheBust(Date.now());
+    try {
+      await refreshCatalog();
+      setStatus('Versión del disco recargada. Tu propuesta se conserva para que puedas revisarla, exportarla o volver a guardar.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo recargar el disco.');
+    }
+  }
+
+  useEffect(() => {
     if (!active) return;
     setPrompt(active.nanoPrompt);
     setSourceImg(null);
@@ -105,6 +171,8 @@ export function SpritesModal({
     setEditMode('full');
     setStatus('');
     setError('');
+    setConflict(null);
+    setExternalNotice('');
     setOptions((prev) => ({
       ...prev,
       targetWidth: active.width,
@@ -171,24 +239,42 @@ export function SpritesModal({
     height: number;
     frameLabel: string;
     frameRect: string;
-  }) {
-    if (!active || busy) return;
+  }): Promise<boolean> {
+    if (!active || busy) return false;
     setBusy(true);
     setError('');
+    setConflict(null);
     try {
       const res = await fetch('/api/sprites/' + active.file, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dataUrl: payload.dataUrl })
+        body: JSON.stringify({ dataUrl: payload.dataUrl, expectedRevision: active.revision })
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; code?: string };
+      if (res.status === 409 || data.code === 'REVISION_CONFLICT') {
+        const baseName = active.file.replace(/\.(png|webp)$/i, '');
+        const ext = active.mime === 'image/webp' ? 'webp' : 'png';
+        setConflict({
+          file: active.file,
+          message:
+            data.error ??
+            `Conflicto de revisión en ${active.file}. Tu propuesta se conserva para que puedas exportarla.`,
+          exportDataUrl: payload.dataUrl,
+          exportFilename: `${baseName}.propuesta.${ext}`
+        });
+        return false;
+      }
       if (!res.ok) throw new Error(data.error ?? 'Error al guardar el cuadro');
       setCacheBust(Date.now());
+      setExternalNotice('');
       await refreshCatalog();
       onSpritesChanged(active.file);
+      notifyOtherTabs(active.file, 'save');
       setStatus(`Cuadro ${payload.frameLabel} (${payload.frameRect}) guardado en ${active.file}.`);
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar el cuadro.');
+      return false;
     } finally {
       setBusy(false);
     }
@@ -198,22 +284,73 @@ export function SpritesModal({
     if (!active || !processed || busy) return;
     setBusy(true);
     setError('');
+    setConflict(null);
     try {
       const res = await fetch('/api/sprites/' + active.file, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dataUrl: processed.dataUrl })
+        body: JSON.stringify({ dataUrl: processed.dataUrl, expectedRevision: active.revision })
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; code?: string };
+      if (res.status === 409 || data.code === 'REVISION_CONFLICT') {
+        const baseName = active.file.replace(/\.(png|webp)$/i, '');
+        const ext = processed.mime === 'image/webp' ? 'webp' : 'png';
+        setConflict({
+          file: active.file,
+          message:
+            data.error ??
+            `Conflicto de revisión en ${active.file}. Tu propuesta se conserva para que puedas exportarla.`,
+          exportDataUrl: processed.dataUrl,
+          exportFilename: `${baseName}.propuesta.${ext}`
+        });
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? 'Error al guardar');
       setCacheBust(Date.now());
+      setExternalNotice('');
       setSourceImg(null);
       setProcessed(null);
       await refreshCatalog();
       onSpritesChanged(active.file);
+      notifyOtherTabs(active.file, 'save');
       setStatus(`Guardado ${active.file} (${processed.width}×${processed.height} px · ${processed.mime === 'image/webp' ? 'WebP' : 'PNG'}) y recargado en el editor.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar el sprite.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function undoSprite() {
+    if (!active || busy) return;
+    setBusy(true);
+    setError('');
+    setConflict(null);
+    try {
+      const res = await fetch(`/api/sprites/${active.file}/undo`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expectedRevision: active.revision })
+      });
+      const data = (await res.json()) as { error?: string; code?: string };
+      if (res.status === 409 || data.code === 'REVISION_CONFLICT') {
+        setConflict({
+          file: active.file,
+          message: data.error ?? `Conflicto de revisión al deshacer ${active.file}.`,
+          exportDataUrl: processed?.dataUrl,
+          exportFilename: processed ? `${active.file.replace(/\.(png|webp)$/i, '')}.propuesta.${processed.mime === 'image/webp' ? 'webp' : 'png'}` : undefined
+        });
+        return;
+      }
+      if (!res.ok) throw new Error(data.error ?? 'No se pudo deshacer el último reemplazo');
+      setCacheBust(Date.now());
+      setExternalNotice('');
+      await refreshCatalog();
+      onSpritesChanged(active.file);
+      notifyOtherTabs(active.file, 'undo');
+      setStatus(`Deshecho el último reemplazo en ${active.file}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al deshacer el último reemplazo.');
     } finally {
       setBusy(false);
     }
@@ -223,13 +360,29 @@ export function SpritesModal({
     if (!active || busy) return;
     setBusy(true);
     setError('');
+    setConflict(null);
     try {
-      const res = await fetch(`/api/sprites/${active.file}/restore`, { method: 'POST' });
-      const data = (await res.json()) as { error?: string };
+      const res = await fetch(`/api/sprites/${active.file}/restore`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expectedRevision: active.revision })
+      });
+      const data = (await res.json()) as { error?: string; code?: string };
+      if (res.status === 409 || data.code === 'REVISION_CONFLICT') {
+        setConflict({
+          file: active.file,
+          message: data.error ?? `Conflicto de revisión al restaurar ${active.file}.`,
+          exportDataUrl: processed?.dataUrl,
+          exportFilename: processed ? `${active.file.replace(/\.(png|webp)$/i, '')}.propuesta.${processed.mime === 'image/webp' ? 'webp' : 'png'}` : undefined
+        });
+        return;
+      }
       if (!res.ok) throw new Error(data.error ?? 'No se pudo restaurar');
       setCacheBust(Date.now());
+      setExternalNotice('');
       await refreshCatalog();
       onSpritesChanged(active.file);
+      notifyOtherTabs(active.file, 'restore');
       setStatus(`Restaurado el original de ${active.file}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al restaurar.');
@@ -318,7 +471,7 @@ export function SpritesModal({
                     </span>
                     <span>
                       {CATEGORY_LABELS[item.category]} · {item.width}×{item.height}
-                      {item.hasBackup ? ' · copia previa' : ''}
+                      {item.hasBackup ? ' · original guardado' : ''}
                     </span>
                   </small>
                 </span>
@@ -398,7 +551,43 @@ export function SpritesModal({
                     </div>
                   </dl>
                   {active.runtime.note && <p className="runtime-note">{active.runtime.note}</p>}
+                  {active.revision && (
+                    <p className="runtime-note">Revisión en disco: <code>{active.revision.slice(0, 12)}</code></p>
+                  )}
                 </div>
+
+                {externalNotice && !conflict && (
+                  <div className="sprite-conflict is-warning" role="status" data-testid="sprite-external-notice">
+                    <AlertTriangle />
+                    <span>{externalNotice}</span>
+                    <button type="button" onClick={() => void reloadFromDiskKeepingProposal()}>
+                      <RefreshCw />
+                      Recargar versión del disco
+                    </button>
+                  </div>
+                )}
+
+                {conflict && conflict.file === active.file && (
+                  <div className="sprite-conflict" role="alert" data-testid="sprite-conflict-banner">
+                    <AlertTriangle />
+                    <span>{conflict.message}</span>
+                    <div className="conflict-actions">
+                      {conflict.exportDataUrl && conflict.exportFilename && (
+                        <button
+                          type="button"
+                          onClick={() => downloadProposal(conflict.exportDataUrl!, conflict.exportFilename!)}
+                        >
+                          <Download />
+                          Exportar propuesta
+                        </button>
+                      )}
+                      <button type="button" onClick={() => void reloadFromDiskKeepingProposal()}>
+                        <RefreshCw />
+                        Recargar versión del disco
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {nanoOpen && (
                   <div className="nano-box">
@@ -465,10 +654,53 @@ export function SpritesModal({
                     >
                       Un solo cuadro
                     </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={editMode === 'batch'}
+                      className={editMode === 'batch' ? 'on' : ''}
+                      onClick={() => setEditMode('batch')}
+                    >
+                      Lote por nombre
+                    </button>
                   </div>
                 )}
 
-                {editMode === 'frame' &&
+                {editMode === 'batch' &&
+                supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) ? (
+                  <>
+                    <BatchFrameEditor
+                      file={active.file}
+                      cacheBust={cacheBust}
+                      busy={busy}
+                      onPreviewInStage={onPreviewInStage}
+                      onConfirmSave={saveFramePatch}
+                      onError={(msg) => setError(msg)}
+                    />
+                    {(status || error) && (
+                      <div className={`sprite-feedback ${error ? 'is-error' : 'is-ok'}`}>
+                        {error || status}
+                      </div>
+                    )}
+                    <div className="modal-actions">
+                      <span className="grow" />
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasPrevious || busy}
+                        onClick={() => void undoSprite()}
+                      >
+                        <Undo2 />
+                        Deshacer último reemplazo
+                      </button>
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
+                        onClick={() => void restoreSprite()}
+                      >
+                        <RotateCcw />
+                        Restaurar original
+                      </button>
+                    </div>
+                  </>
+                ) : editMode === 'frame' &&
                 supportsSingleFrameEdit(active.file, active.mime, active.kind, active.readOnly) ? (
                   <>
                     <FrameEditor
@@ -486,6 +718,13 @@ export function SpritesModal({
                     )}
                     <div className="modal-actions">
                       <span className="grow" />
+                      <button
+                        disabled={Boolean(active.readOnly) || !active.hasPrevious || busy}
+                        onClick={() => void undoSprite()}
+                      >
+                        <Undo2 />
+                        Deshacer último reemplazo
+                      </button>
                       <button
                         disabled={Boolean(active.readOnly) || !active.hasBackup || busy}
                         onClick={() => void restoreSprite()}
@@ -644,6 +883,13 @@ export function SpritesModal({
                   >
                     <Eye />
                     Probar en escenario
+                  </button>
+                  <button
+                    disabled={Boolean(active.readOnly) || !active.hasPrevious || busy}
+                    onClick={() => void undoSprite()}
+                  >
+                    <Undo2 />
+                    Deshacer último reemplazo
                   </button>
                   <button
                     disabled={Boolean(active.readOnly) || !active.hasBackup || busy}

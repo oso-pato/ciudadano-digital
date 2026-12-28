@@ -31,7 +31,10 @@ while true; do
   check_branch
   [[ $(git rev-parse HEAD) == "$before" ]]
   git add -- editor tests TASKS.md PROGRESS.md
-  git diff --cached --quiet -- editor && { echo "Falta el cambio en el editor"; exit 1; }
+  if [[ "$task" != S8 ]] && git diff --cached --quiet -- editor; then
+    echo "Falta el cambio en el editor"
+    exit 1
+  fi
   git diff --cached --quiet -- tests && { echo "Falta la prueba del cambio"; exit 1; }
   git diff --cached --check
   title=$(grep -F "**$task · " TASKS.md | head -1 | cut -d "*" -f3)
