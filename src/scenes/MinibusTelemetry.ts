@@ -7,6 +7,7 @@ import type { MinibusLevelConfig } from '../types/minibus';
 import { scaleTargetTimes } from '../stats/difficulty';
 import { peekSelectedDifficulty } from '../stats/difficultyStore';
 import { getStatsRunsCount } from '../stats/statsSession';
+import { DISTRICT_TEXTURE_KEYS } from '../assets/MinibusDistrictArt';
 
 export interface MinibusTelemetryParams {
   game: Phaser.Game;
@@ -140,6 +141,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     })),
     minibusSector: run.sector.name,
     minibusSpeed: Math.round(run.currentSpeed),
+    minibusDistrictArt: DISTRICT_TEXTURE_KEYS.every((key) => game.textures.exists(key)),
     difficulty,
     statsRunsCount: getStatsRunsCount()
   };

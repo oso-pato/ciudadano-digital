@@ -39,6 +39,7 @@ src/
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
 │   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
+│   ├── MinibusDistrictArt.ts        # Fachadas, paradas y señalética de los tres barrios del minibús
 │   ├── MinibusPixelArt.ts           # Conductor, marcha, turbo, daño, derrape, taxi, baches y botellas
 │   ├── BackgroundThemes.ts          # Paletas pictóricas y configuraciones temáticas por nivel (Braid/SMB)
 │   ├── BackgroundAtmosphereFX.ts    # Nubes, rayos de luz, engranajes, péndulos, teleférico y deriva ambiental
@@ -152,6 +153,7 @@ tests/
 ├── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ├── nivel5-superficies.spec.ts       # Entrada lateral, turbo y patinaje con distintos pasos de simulación
 ├── nivel5-trafico.spec.ts           # Colisiones laterales y ruta de plata sin turbo ni coimas
+├── nivel5-arte.spec.ts              # 5F: fachadas, paradas, señalética de barrio y lectura móvil
 ├── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ├── stats-contracts.spec.ts          # ST1: dificultades, repositorio local, top-N y migración de récords
 ├── stats-tips.spec.ts               # ST2: sugerencias de primer récord, PB, medalla, empate y hábitos

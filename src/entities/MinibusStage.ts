@@ -170,9 +170,9 @@ export class MinibusStage {
       if (signal.label) {
         this.scene.add
           .text(480, signal.y + 24, signal.label, {
-            fontSize: '9px',
+            fontSize: '11px',
             fontStyle: 'bold',
-            color: '#8b949e'
+            color: '#ffe7a8'
           })
           .setOrigin(0.5)
           .setDepth(9);
@@ -203,9 +203,9 @@ export class MinibusStage {
           .setDepth(15);
         this.scene.add
           .text(sideX, cone.y - 8, cone.signLabel, {
-            fontSize: '9px',
+            fontSize: '11px',
             fontStyle: 'bold',
-            color: '#ffd33d',
+            color: '#ffe27a',
             align: 'center'
           })
           .setOrigin(0.5)

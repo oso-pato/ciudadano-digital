@@ -125,7 +125,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [CODEX/gpt-6] `c1bf64c` **5C · Minibuses rivales** (cubierta por la prioridad 4 de 4B, prevista inicialmente para OC). Ampliar MinibusTraffic con minibuses de rutas y colores distintos, intermitentes y disputa de carril telegrafiada. Probar adelantamiento y choque único. Dejar siempre una salida.
 - [x] [CODEX/gpt-6] `e3c467a` **5D · Peatones en rojo** (tras 5C). Pasos de cebra, peatones pixel art animados que cruzan con luz roja y reaccionan a bocina. Frenado de emergencia y penalización de tiempo si se invade el paso. Probar cruce seguro, aviso y reinicio.
 - [x] [CODEX/gpt-6] `1f9055a` **5E · Pelea de choferes** (tras 5B–5D). Encuentro breve en parada con rival, Ciudadano animado desde la hoja existente, esquivas IZQ/DER y contraataque con BOCINA. Pausar tráfico durante el duelo. Probar victoria, derrota y retorno a carretera sin listeners duplicados.
-- [ ] [GROK] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
+- [x] [REVIEW] [GROK/grok-4.7] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
 - [ ] [CODEX] **5G · Recorrido completo** (tras 5E y 5F). Calibrar dificultad y medallas. Probar rutas con y sin bonus, interacción de patinaje y baches, derrota y reinicio en cada encuentro, escritorio y móvil.
 - [ ] [AG] **5H · Auditoría e integración** (tras 5G). Revisar identidad visual con los niveles 1–2 en progreso, tres controles, accesibilidad de avisos, rendimiento y verify antes de integrar.
 
@@ -143,6 +143,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Nivel 5 / Arte) Animar un destello corto en las ventanas de fachada al pasar el minibús por cada parada, sin tapar conos ni retenes.
+- [PROPUESTA][GROK/grok-4.7] (Nivel 5 / Arte) Diferenciar el toldo de cada parada con el color del sector también en la vista 640×360.
 - [PROPUESTA][GROK/grok-4.7] (Stats) Compactar el Top 10 en dos columnas a 640×360 para separar mejor la fila #10 del aviso de ranking remoto.
 - [PROPUESTA][GROK/grok-4.7] (Stats) Recalcular en el menú el récord y la medalla con el mejor tiempo de la dificultad activa, no solo con la clave legado.
 - [PROPUESTA][GROK/grok-4.7] (Stats) Permitir importar el respaldo desde un archivo `.json` además de pegarlo en el diálogo.

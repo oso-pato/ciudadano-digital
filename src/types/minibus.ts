@@ -166,6 +166,7 @@ export interface MinibusDebugFields {
   minibusSector?: string;
   minibusGreenStreak?: number;
   minibusSpeed?: number;
+  minibusDistrictArt?: boolean;
 }
 
 /** Campos aditivos del snapshot del HUD para el modo minibús. */

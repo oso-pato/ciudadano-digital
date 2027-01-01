@@ -1046,3 +1046,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 ## Reasignación de tareas OpenCode a Grok
 - Las tareas abiertas que estaban etiquetadas `[OC]` pasan a `[GROK]` por pedido del usuario: **5F · Arte de los tres barrios**, pulido portrait de `MenuScene`/`HudScene`, trampas de los primeros escenarios y **Nivel 6**.
 - Las entregas ya cerradas con `[OC]` se conservan como historial. Siguiente: 5F.
+
+## Nivel 5 — Iteración 5F (Grok/grok-4.7)
+- **Tarea:** **5F · Arte de los tres barrios.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(nivel5): arte de barrios, paradas y señalética`)
+- **Cambios clave:**
+  - `src/assets/MinibusDistrictArt.ts`: pixel art de conos, patrullas, policías, semáforos con carcasa, recibos, fachadas, paradas y carteles `AV. FISCAL` / `ZONA DE OBRAS` / `HORA PICO`.
+  - Las fachadas se omiten junto a paradas, carteles y letreros laterales para no tapar la calzada ni la señalética. Etiquetas de semáforo y desvío suben a 11 px.
+  - Telemetría aditiva `minibusDistrictArt`. `tests/nivel5-arte.spec.ts` entra al Nivel 5, comprueba las texturas, mira 960×540 y 640×360 y reinicia con `R`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 30/30 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** 5G (Codex) puede calibrar medallas sobre estos barrios. Siguiente tarea Grok reasignada: pulido portrait de menú y HUD.
