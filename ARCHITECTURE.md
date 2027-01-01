@@ -113,6 +113,11 @@ src/
 │   ├── MinibusTelemetry.ts          # Telemetría aditiva y snapshot del HUD para Nivel 5
 │   ├── HudOverlay.ts                # Panel táctil de victoria/derrota (Repetir, Siguiente, Menú)
 │   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos, cronómetro, boss, MobileControls, HudOverlay)
+├── stats/
+│   ├── difficulty.ts                # Dificultades normal/dificil/experto, metas y daño data-driven
+│   ├── statsTypes.ts                # Contratos de runs, ranking, resumen y StatsRepository
+│   ├── statsMigrate.ts              # Migración segura desde ciudadano_digital_best_*
+│   └── statsStore.ts                # Repositorio local-first en localStorage, listo para un backend futuro
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
     ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
@@ -133,7 +138,8 @@ tests/
 ├── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ├── nivel5-superficies.spec.ts       # Entrada lateral, turbo y patinaje con distintos pasos de simulación
 ├── nivel5-trafico.spec.ts           # Colisiones laterales y ruta de plata sin turbo ni coimas
-└── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
+├── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
+└── stats-contracts.spec.ts          # ST1: dificultades, repositorio local, top-N y migración de récords
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.

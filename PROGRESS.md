@@ -971,3 +971,14 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 ## Loop de Grok — Estadísticas, rankings y dificultad (preparación)
 - Creado `scripts/grok-stats-loop.sh` (sigue el patrón de `grok-editor-loop.sh`, lockfile propio `stats-loop.lock`, rama `agent/grok/stats`, puerto `4177`, soporte `--once` y `--help`).
 - Añadida la cola ordenada **ST1–ST7** en `TASKS.md` (contratos/repositorio local-first preparado para backend futuro, niveles de dificultad `normal`/`dificil`/`experto`, motor de sugerencias motivadoras, pantalla de ranking y mejores tiempos, resumen post-partida, exportar/importar JSON con Zod y auditoría).
+
+## Stats — Iteración ST1 (Grok/grok-4.7)
+- **Tarea:** **ST1 · Contratos de estadísticas, dificultad y repositorio.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): contratos de dificultad, ranking local y migración`)
+- **Cambios clave:**
+  - `src/stats/difficulty.ts` (67 líneas): dificultades `normal`/`dificil`/`experto` con etiqueta, multiplicador de metas y de daño.
+  - `src/stats/statsTypes.ts` (90 líneas) + `src/stats/statsStore.ts` (194 líneas) + `src/stats/statsMigrate.ts` (62 líneas): alias, historial acotado, top-10 por `levelId`+`difficulty` y `fullRun`, racha, intentos, muertes y tokens. `StatsRepository` deja `pullRemote`/`pushRemote` opcionales para un backend futuro.
+  - Migración idempotente desde `ciudadano_digital_best_*` sin borrar las claves antiguas. `bootStats()` corre al arrancar y expone `window.__STATS__` para las pruebas.
+  - `tests/stats-contracts.spec.ts`: escalas de dificultad, migración, persistencia, top-N, JSON corrupto y cero errores JS.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST2 puede consumir `getSummary`/`getTopTimes` para armar las sugerencias. El menú y `LevelFlow` siguen leyendo las claves legado hasta ST3.
