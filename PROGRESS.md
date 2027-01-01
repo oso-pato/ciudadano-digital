@@ -1042,3 +1042,7 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - `LevelFlow` desuscribe `R`/`Esc`/`N`/`Enter` en `SHUTDOWN`; `HudScene` destruye el overlay al salir. `tests/stats-audit.spec.ts` cubre tope, viewports y reinicio sin duplicar intentos.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** la cola ST1–ST7 queda cerrada en revisión. El menú aún muestra el récord legado; conviene leer el mejor tiempo de la dificultad activa.
+
+## Reasignación de tareas OpenCode a Grok
+- Las tareas abiertas que estaban etiquetadas `[OC]` pasan a `[GROK]` por pedido del usuario: **5F · Arte de los tres barrios**, pulido portrait de `MenuScene`/`HudScene`, trampas de los primeros escenarios y **Nivel 6**.
+- Las entregas ya cerradas con `[OC]` se conservan como historial. Siguiente: 5F.

@@ -125,21 +125,21 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [CODEX/gpt-6] `c1bf64c` **5C · Minibuses rivales** (cubierta por la prioridad 4 de 4B, prevista inicialmente para OC). Ampliar MinibusTraffic con minibuses de rutas y colores distintos, intermitentes y disputa de carril telegrafiada. Probar adelantamiento y choque único. Dejar siempre una salida.
 - [x] [CODEX/gpt-6] `e3c467a` **5D · Peatones en rojo** (tras 5C). Pasos de cebra, peatones pixel art animados que cruzan con luz roja y reaccionan a bocina. Frenado de emergencia y penalización de tiempo si se invade el paso. Probar cruce seguro, aviso y reinicio.
 - [x] [CODEX/gpt-6] `1f9055a` **5E · Pelea de choferes** (tras 5B–5D). Encuentro breve en parada con rival, Ciudadano animado desde la hoja existente, esquivas IZQ/DER y contraataque con BOCINA. Pausar tráfico durante el duelo. Probar victoria, derrota y retorno a carretera sin listeners duplicados.
-- [ ] [OC] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
+- [ ] [GROK] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
 - [ ] [CODEX] **5G · Recorrido completo** (tras 5E y 5F). Calibrar dificultad y medallas. Probar rutas con y sin bonus, interacción de patinaje y baches, derrota y reinicio en cada encuentro, escritorio y móvil.
 - [ ] [AG] **5H · Auditoría e integración** (tras 5G). Revisar identidad visual con los niveles 1–2 en progreso, tres controles, accesibilidad de avisos, rendimiento y verify antes de integrar.
 
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
 - [x] [CODEX/gpt-6] `a9a5ae1` **Integración de controles táctiles en el Minibús.** Conservar el HUD de Antigravity al reiniciar con `R` o `↻`, detenerlo al salir y probar que cada toque cambia un solo carril tras reiniciar y volver a entrar en el Nivel 5.
 - [x] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas deslizador unificado `◀ MOVER ▶` + `SALTAR` + `DASH` con **Auto-Disparo Inteligente** en `AutoAim.ts`; en Nivel 5 vertical `◀ IZQ` + `DER ▶` + `⚡ TURBO`, `activePointers: 4` multi-touch, `safe-area`, botones rápidos `↻`/`☰`, overlay táctil `HudOverlay.ts`, toggle `📱 MÓVIL: AUTO/ON/OFF` en `MenuScene` y cero regresión en controles de teclado PC)
-- [ ] [OC] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
+- [ ] [GROK] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
 
 ## Fase 6: Mejora Visual de Trampas y Pipeline de Sprites Externos (Nano Banana)
-- [ ] [OC] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
+- [ ] [GROK] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
 - [ ] [AG] Implementar pipeline de spritesheets animados externos (`public/assets/sprites/`) con fallback automático a texturas procedurales según [SPRITE_SPEC.md](./SPRITE_SPEC.md) para integrar los sprites generados con Nano Banana
 
 ## Fase 7: Expansión Futura
-- [ ] [OC] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+- [ ] [GROK] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
