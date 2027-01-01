@@ -1011,3 +1011,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `statsLevel`, `statsAlias`, `statsTopMs` y `statsHeadline`. `tests/stats-ranking.spec.ts` cubre navegación, filtros, alias, recarga y cero errores.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST5 puede reutilizar `tipsForSelection` y el puesto del Top 10 en el resumen post-partida.
+
+## Stats — Iteración ST5 (Grok/grok-4.7)
+- **Tarea:** **ST5 · Resumen post-partida con comparativa y consejos.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): resumen post-partida con delta, puesto y consejo`)
+- **Cambios clave:**
+  - `src/stats/runResult.ts`: delta frente al récord previo (`-0.84s NUEVO RÉCORD` / `+1.20s`), puesto local, brecha exacta de medalla y titular de ST2 al terminar un nivel o Run Completo.
+  - `HudOverlay` + `HudResultView.ts`: el panel de victoria/derrota muestra esa comparativa; `[T]` o el botón Ranking abre `StatsScene` filtrada. `R` limpia el resumen.
+  - Telemetría aditiva `statsDeltaMs`, `statsRank`, `statsMedalGapMs`, `statsResultTip` y `statsResultDelta`. `tests/stats-result.spec.ts` cubre cálculo, derrota, ranking desde el overlay, reinicio y victoria.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST6 puede exportar/importar el mismo snapshot `ciudadano_digital_stats_v1` que ya alimenta el resumen y el ranking.

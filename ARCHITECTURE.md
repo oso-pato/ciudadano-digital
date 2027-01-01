@@ -115,7 +115,9 @@ src/
 │   ├── LevelTelemetry.ts            # Publicación de window.__GAME_DEBUG__ y snapshot hacia HudScene
 │   ├── MinibusScene.ts              # Escena del Nivel 5 (acceso con [5], cámara vertical, hotkeys, SHUTDOWN)
 │   ├── MinibusTelemetry.ts          # Telemetría aditiva y snapshot del HUD para Nivel 5
-│   ├── HudOverlay.ts                # Panel táctil de victoria/derrota (Repetir, Siguiente, Menú)
+│   ├── HudOverlay.ts                # Panel táctil de victoria/derrota (Repetir, Siguiente, Ranking, Menú)
+│   ├── HudResultView.ts             # Comparativa post-partida: delta, puesto, medalla y sugerencia
+│   ├── openRanking.ts               # Abre StatsScene desde el resumen de un nivel o Run Completo
 │   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos, cronómetro, boss, MobileControls, HudOverlay)
 ├── stats/
 │   ├── difficulty.ts                # Dificultades normal/dificil/experto, metas y daño data-driven
@@ -125,7 +127,8 @@ src/
 │   ├── difficultyStore.ts           # Dificultad persistida (normal/dificil/experto)
 │   ├── statsSession.ts              # Apertura y cierre de cada intento hacia statsStore
 │   ├── improvementTips.ts           # Sugerencias motivadoras por corrida o resumen (brecha, medalla, hábitos)
-│   └── statsQuery.ts                # Niveles del ranking, medallas, metas escaladas y sugerencias
+│   ├── statsQuery.ts                # Niveles del ranking, medallas, metas escaladas y sugerencias
+│   └── runResult.ts                 # Delta vs récord, puesto local y consejo al terminar un intento
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
     ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
@@ -150,7 +153,8 @@ tests/
 ├── stats-contracts.spec.ts          # ST1: dificultades, repositorio local, top-N y migración de récords
 ├── stats-tips.spec.ts               # ST2: sugerencias de primer récord, PB, medalla, empate y hábitos
 ├── stats-record.spec.ts             # ST3: dificultad persistida, registro al reiniciar con R y migración
-└── stats-ranking.spec.ts            # ST4: ranking, filtros, alias, persistencia y vuelta al menú
+├── stats-ranking.spec.ts            # ST4: ranking, filtros, alias, persistencia y vuelta al menú
+└── stats-result.spec.ts             # ST5: resumen post-partida, ranking desde el overlay y reinicio
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.

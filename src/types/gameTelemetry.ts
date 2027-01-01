@@ -165,6 +165,11 @@ export interface GameDebugState extends MinibusDebugFields {
   statsAlias?: string;
   statsTopMs?: number | null;
   statsHeadline?: string;
+  statsDeltaMs?: number | null;
+  statsRank?: number | null;
+  statsMedalGapMs?: number | null;
+  statsResultTip?: string;
+  statsResultDelta?: string;
 }
 
 declare global {
