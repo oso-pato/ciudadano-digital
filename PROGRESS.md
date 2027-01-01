@@ -970,4 +970,4 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 
 ## Loop de Grok — Estadísticas, rankings y dificultad (preparación)
 - Creado `scripts/grok-stats-loop.sh` (sigue el patrón de `grok-editor-loop.sh`, lockfile propio `stats-loop.lock`, rama `agent/grok/stats`, puerto `4177`, soporte `--once` y `--help`).
-- Añadida la cola ordenada **ST1–ST7** en `TASKS.md` (contratos/repositorio local-first preparado para backend futuro, niveles de dificultad `normal`/`dificil`/`experto`, motor de sugerencias motivadoras, pantalla de ranking y mejores tiempos, resumen post-partida, exportar/importar JSON con Zod y auditoría).
+- Añadida la cola ordenada **ST1–ST8** en `TASKS.md` orientada a **comparación social entre jugadores** en niveles largos/grandes (marcadores en el mundo de hasta dónde llegaron otros jugadores, percentil y distancia al siguiente rival), **Laberinto de Impuestos multijugador** (contratos `PresenceProvider`, salas descubiertas, pistas y salidas encontradas), dificultades `normal`/`dificil`/`experto`, motor de sugerencias motivadoras, ranking Top 10, resumen post-partida, respaldo JSON con Zod y auditoría.

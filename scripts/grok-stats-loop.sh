@@ -30,12 +30,13 @@ while true; do
   echo "Grok (Stats) · vuelta $round en $before"
   grok --no-subagents --disable-web-search --permission-mode auto -p "Vuelta $round. $(cat <<'PROMPT'
 Trabaja solo en el worktree actual agent/grok/stats. Lee AGENTS.md, COLLABORATION.md, AGENT_LOOP.md, ARCHITECTURE.md, TASKS.md y PROGRESS.md.
-Resuelve exactamente una tarea pendiente [GROK] de la sección «Grok · Estadísticas, rankings y dificultad» (ST1 a ST6 y las siguientes que se añadan), respetando el orden.
+Resuelve exactamente una tarea pendiente [GROK] de la sección «Grok · Estadísticas, rankings y dificultad» (ST1 a ST8 y las siguientes que se añadan), respetando el orden.
 Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
 Principios obligatorios:
-- Arquitectura preparada para futuro backend (repositorio/proveedor abstracto + implementación localStorage offline-first), sin depender de servidores externos.
-- Los niveles finales aún no están diseñados: desacopla estadísticas, rankings y dificultades (normal, dificil, experto) de geometría concreta usando LevelId, dificultad y contratos genéricos data-driven.
-- Incluye sugerencias motivadoras y accionables para animar a los jugadores a mejorar sus tiempos (delta vs. récord personal, brecha hacia la siguiente medalla, tokens/reintentos y reto sugerido).
+- Visión de producto: el juego tendrá niveles largos/grandes, comparación social entre jugadores (mostrando dentro del nivel hasta dónde llegaron otros jugadores y en el ranking) y un Laberinto de Impuestos donde varios jugadores buscan la salida juntos.
+- Arquitectura preparada para backend y multijugador futuro (StatsRepository, LeaderboardProvider, PresenceProvider) con implementación localStorage offline-first + rivales semilla claramente marcados como ejemplo, sin llamadas de red reales.
+- Los niveles finales aún no están diseñados: desacopla estadísticas, progreso (maxProgressPct, farthestX/Y, reachedRoomId), rankings y dificultades (normal, dificil, experto) de geometría concreta usando contratos genéricos data-driven.
+- Incluye sugerencias motivadoras y accionables basadas en récord personal, siguiente medalla y comparación con otros jugadores (percentil, distancia al siguiente jugador y progreso en el laberinto).
 - Respeta estrictamente el límite de ≤300 líneas por archivo en src/ (verificado por npm run check:rules).
 - No elimines ni renombres campos existentes de window.__GAME_DEBUG__; agrega solo campos opcionales.
 - Desuscribe listeners y destruye recursos en SHUTDOWN.
