@@ -1032,3 +1032,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `statsBackupStatus`, `statsLastExport` y `statsRemoteStub`. `tests/stats-backup.spec.ts` cubre exportación, importación válida e inválida.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST7 debe auditar ST1–ST6, contraste 960×540 y 640×360, tope de `localStorage` y limpieza en `SHUTDOWN`.
+
+## Stats — Iteración ST7 (Grok/grok-4.7)
+- **Tarea:** **ST7 · Auditoría ST1–ST6 y pulido UX.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] fix(stats): auditar ST1–ST6, tope local y lectura móvil`)
+- **Cambios clave:**
+  - El menú separa la fila de dificultad de la ayuda de controles; el ranking y el overlay suben contraste y cuerpo de letra para 960×540 y 640×360.
+  - `sanitizeStatsSnapshot` recorta el historial a 200 partidas y las rachas al persistir, migrar o recargar un `localStorage` inflado. El Top 10 sigue acotado.
+  - `LevelFlow` desuscribe `R`/`Esc`/`N`/`Enter` en `SHUTDOWN`; `HudScene` destruye el overlay al salir. `tests/stats-audit.spec.ts` cubre tope, viewports y reinicio sin duplicar intentos.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** la cola ST1–ST7 queda cerrada en revisión. El menú aún muestra el récord legado; conviene leer el mejor tiempo de la dificultad activa.

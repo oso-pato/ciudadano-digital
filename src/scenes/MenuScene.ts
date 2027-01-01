@@ -49,8 +49,8 @@ export class MenuScene extends Phaser.Scene {
     const toggle = this.add.rectangle(842, 57, 134, 36, 0x192f40)
       .setStrokeStyle(1, 0x789798).setInteractive({ useHandCursor: true });
     const mobileLabel = label(842, 57, '', 14).setOrigin(0.5);
-    const help = label(461, 443, '', 15).setLineSpacing(6);
-    const detail = label(461, 485, '', 14, GOLD);
+    const help = label(461, 448, '', 14).setOrigin(0, 0).setLineSpacing(4);
+    const detail = label(461, 492, '', 13, GOLD).setOrigin(0, 0);
     const extras = CUSTOM_LEVEL_ORDER.filter(id => LEVELS[id]);
     const ids: LevelId[] = [...LEVEL_ORDER, 'minibus', ...extras];
     const step = extras.length ? 40 : 50;

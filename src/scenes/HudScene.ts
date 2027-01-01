@@ -158,6 +158,7 @@ export class HudScene extends Phaser.Scene {
       this.input.keyboard?.off('keydown-T', this.openRanking, this);
       this.game.events.off('hud:update', this.handleHudUpdate, this);
       this.mobileControls.destroy();
+      this.overlay.destroy();
     });
   }
 

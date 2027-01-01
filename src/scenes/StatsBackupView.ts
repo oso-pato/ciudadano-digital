@@ -19,7 +19,7 @@ export function mountStatsBackupControls(
     scene.add
       .text(x, 500, label, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '13px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: '#ffedca'
       })
@@ -33,8 +33,8 @@ export function mountStatsBackupControls(
   scene.add
     .text(36, 468, remoteLabel, {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '12px',
-      color: '#9fb3c8'
+      fontSize: '13px',
+      color: '#c5d4e4'
     })
     .setData('role', 'remote-stub');
 

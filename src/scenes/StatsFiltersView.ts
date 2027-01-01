@@ -30,7 +30,7 @@ export function mountStatsFilters(
     scene.add
       .text(x, y, level.label, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '12px',
+        fontSize: '13px',
         fontStyle: 'bold',
         color: active ? GOLD : PAPER
       })
@@ -49,7 +49,7 @@ export function mountStatsFilters(
     scene.add
       .text(x, y, DIFFICULTIES[id].label, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '12px',
+        fontSize: '13px',
         fontStyle: 'bold',
         color: active ? GOLD : PAPER
       })

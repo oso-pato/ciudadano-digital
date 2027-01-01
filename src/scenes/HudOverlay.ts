@@ -39,20 +39,20 @@ export class HudOverlay {
       .rectangle(0, 0, 640, 318, 0x0d1117, 0.95)
       .setStrokeStyle(2, 0x58a6ff);
     this.titleText = scene.add
-      .text(0, -122, '', { fontSize: '25px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(0, -122, '', { fontSize: '26px', fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5);
     this.subText = scene.add
       .text(0, -78, '', {
-        fontSize: '13px',
-        color: '#c9d1d9',
+        fontSize: '14px',
+        color: '#e6edf3',
         align: 'center',
         lineSpacing: 6
       })
       .setOrigin(0.5);
     this.resultText = scene.add
       .text(0, -8, '', {
-        fontSize: '13px',
-        color: '#c9d1d9',
+        fontSize: '14px',
+        color: '#e6edf3',
         align: 'center',
         lineSpacing: 5,
         wordWrap: { width: 580 }
@@ -170,7 +170,7 @@ export class HudOverlay {
       .setStrokeStyle(1.5, accent, 0.92)
       .setInteractive({ useHandCursor: true });
     const label = scene.add
-      .text(x, y, text, { fontSize: '12px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(x, y, text, { fontSize: '13px', fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5);
     bg.on('pointerdown', () => {
       bg.setFillStyle(0x283548, 1);
@@ -189,5 +189,9 @@ export class HudOverlay {
   private setButtonX(btn: OverlayButton, x: number): void {
     btn.bg.setX(x);
     btn.label.setX(x);
+  }
+
+  public destroy(): void {
+    this.group.destroy(true);
   }
 }

@@ -76,7 +76,7 @@ export class StatsScene extends Phaser.Scene {
     this.add
       .text(860, 500, '☰ MENÚ  [Esc]', {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '13px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: '#ffedca'
       })

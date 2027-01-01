@@ -28,16 +28,27 @@ export function bindLevelHotkeys(ctx: LevelFlowContext): void {
     ctx.scene.scene.start(nextData ? 'LevelScene' : 'MenuScene', nextData ?? undefined);
   };
 
-  ctx.scene.input.keyboard?.on('keydown-R', () => {
+  const keyboard = ctx.scene.input.keyboard;
+  const onRestart = (): void => {
     ctx.scene.scene.restart(buildRestartData(ctx.getLevelId(), ctx.isFullRun()));
-  });
-  ctx.scene.input.keyboard?.on('keydown-ESC', () => {
+  };
+  const onMenu = (): void => {
     ctx.scene.scene.stop('HudScene');
     ctx.scene.scene.start('MenuScene');
-  });
-  ctx.scene.input.keyboard?.on('keydown-N', advance);
-  ctx.scene.input.keyboard?.on('keydown-ENTER', () => {
+  };
+  const onEnter = (): void => {
     if (ctx.isFullRun()) advance();
+  };
+
+  keyboard?.on('keydown-R', onRestart);
+  keyboard?.on('keydown-ESC', onMenu);
+  keyboard?.on('keydown-N', advance);
+  keyboard?.on('keydown-ENTER', onEnter);
+  ctx.scene.events.once('shutdown', () => {
+    keyboard?.off('keydown-R', onRestart);
+    keyboard?.off('keydown-ESC', onMenu);
+    keyboard?.off('keydown-N', advance);
+    keyboard?.off('keydown-ENTER', onEnter);
   });
 }
 

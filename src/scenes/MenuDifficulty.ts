@@ -57,7 +57,7 @@ export function mountMenuDifficulty(
       chip.bg.setStrokeStyle(1, active ? 0xebbf80 : 0x789798);
       chip.label.setColor(active ? GOLD : PAPER);
     }
-    title.setText(`Dificultad  [G]  ${DIFFICULTIES[current].label}`);
+    title.setText('Dificultad  [G]');
     if (window.__GAME_DEBUG__) window.__GAME_DEBUG__.difficulty = current;
   };
 

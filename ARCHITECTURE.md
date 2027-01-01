@@ -158,7 +158,8 @@ tests/
 ├── stats-record.spec.ts             # ST3: dificultad persistida, registro al reiniciar con R y migración
 ├── stats-ranking.spec.ts            # ST4: ranking, filtros, alias, persistencia y vuelta al menú
 ├── stats-result.spec.ts             # ST5: resumen post-partida, ranking desde el overlay y reinicio
-└── stats-backup.spec.ts             # ST6: exportar/importar JSON y stub de ranking remoto
+├── stats-backup.spec.ts             # ST6: exportar/importar JSON y stub de ranking remoto
+└── stats-audit.spec.ts              # ST7: tope de localStorage, viewports 960/640 y limpieza SHUTDOWN
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
