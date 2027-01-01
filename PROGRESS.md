@@ -1066,3 +1066,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - `tests/mobile-portrait.spec.ts` entra a un trámite desde 390×844 y comprueba que 960×540 sigue en layout horizontal.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** los controles táctiles siguen al tamaño de paisaje. Siguiente tarea Grok: trampas de los primeros escenarios.
+
+## Fase 6 — Iteración trampas (Grok/grok-4.7)
+- **Tarea:** Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(trampas): más contraste y telegrafiado en niveles 1–4`)
+- **Cambios clave:**
+  - Texturas de púas, tinta, fila lenta, zona de prensa y cinta con bordes más claros; la tinta se separa del fondo violeta del Nivel 2.
+  - `LevelHazardFX` engrosa pulsos y destellos. Etiquetas de trampa, prensa, semáforo y cinta suben a 12 px. El semáforo agranda la franja y pulsa en amarillo/rojo; la prensa tiñe el cabezal en telegrafiado.
+  - Telemetría aditiva `trapVisuals`. `tests/traps-visual.spec.ts` recorre niveles 1–4, reinicia con `R` y comprueba 640×360.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 15/15 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** las hitboxes de púas y zonas lentas no cambiaron. Siguiente tarea Grok: Nivel 6 Caja de Salud.

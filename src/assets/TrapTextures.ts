@@ -42,53 +42,53 @@ export function generateTrapTextures(scene: Phaser.Scene): void {
   });
 
   createTexture(scene, 'tile_slow', 64, 16, (g) => {
-    g.fillStyle(0x3d2a05, 1);
+    g.fillStyle(0x1a1204, 1);
     g.fillRoundedRect(0, 0, 64, 16, 3);
     for (let x = 0; x < 64; x += 12) {
-      g.fillStyle(x % 24 === 0 ? 0xffd33d : 0x0d1117, 1);
+      g.fillStyle(x % 24 === 0 ? 0xffe566 : 0x0d1117, 1);
       g.fillTriangle(x, 16, x + 6, 0, x + 12, 16);
     }
-    g.fillStyle(0xfff5cc, 0.55);
+    g.fillStyle(0xfff8dc, 0.85);
     g.fillRect(0, 1, 64, 2);
-    g.lineStyle(1.5, 0xffd33d, 0.95);
+    g.lineStyle(2, 0xfff3b0, 1);
     g.strokeRoundedRect(1, 1, 62, 14, 3);
   });
 
   createTexture(scene, 'tile_spikes', 48, 22, (g) => {
-    g.fillStyle(0x2b1214, 1);
+    g.fillStyle(0x1a080a, 1);
     g.fillRoundedRect(0, 14, 48, 8, 2);
-    g.fillStyle(0x6e2b2b, 1);
+    g.fillStyle(0x8b1e1e, 1);
     g.fillRect(1, 15, 46, 3);
-    g.fillStyle(0xf85149, 1);
+    g.fillStyle(0xff4d45, 1);
     const tips = [4, 14, 24, 34, 44];
     for (const tip of tips) {
       g.fillTriangle(tip - 5, 16, tip, 1, tip + 5, 16);
     }
-    g.fillStyle(0xffb3ad, 0.95);
+    g.fillStyle(0xfff1f0, 1);
     for (const tip of tips) {
       g.fillTriangle(tip - 1.5, 15, tip, 3, tip + 1.5, 15);
     }
-    g.fillStyle(0xffd33d, 1);
+    g.fillStyle(0xffe566, 1);
     g.fillRect(2, 17, 44, 2);
-    g.lineStyle(1, 0xff7b72, 0.9);
+    g.lineStyle(1.5, 0xffd0cc, 1);
     g.strokeRoundedRect(0.5, 14, 47, 7.5, 2);
   });
 
   createTexture(scene, 'tile_ink', 64, 16, (g) => {
-    g.fillStyle(0x1a0b33, 0.95);
+    g.fillStyle(0x070312, 0.98);
     g.fillRoundedRect(0, 3, 64, 13, 6);
-    g.fillStyle(0x6e40c9, 0.95);
+    g.fillStyle(0x4c1d95, 1);
     g.fillRoundedRect(2, 2, 60, 11, 5);
-    g.fillStyle(0xa371f7, 0.85);
+    g.fillStyle(0xc084fc, 0.95);
     g.fillRoundedRect(8, 3, 22, 4, 2);
     g.fillRoundedRect(38, 5, 16, 3, 2);
-    g.fillStyle(0xe9d5ff, 0.7);
-    g.fillCircle(18, 7, 2);
-    g.fillCircle(48, 8, 1.6);
-    g.fillCircle(30, 10, 1.2);
-    g.fillStyle(0xf85149, 0.55);
-    g.fillCircle(40, 9, 1.4);
-    g.lineStyle(1.5, 0xd2a8ff, 0.9);
+    g.fillStyle(0xf5e9ff, 0.95);
+    g.fillCircle(18, 7, 2.2);
+    g.fillCircle(48, 8, 1.8);
+    g.fillCircle(30, 10, 1.4);
+    g.fillStyle(0xff7b72, 0.85);
+    g.fillCircle(40, 9, 1.6);
+    g.lineStyle(2, 0xf5d0fe, 1);
     g.strokeRoundedRect(1, 2, 62, 12, 5);
   });
 
@@ -150,15 +150,15 @@ export function generateTrapTextures(scene: Phaser.Scene): void {
   });
 
   createTexture(scene, 'stamp_press_zone', 96, 30, (g) => {
-    g.fillStyle(0xf85149, 0.2);
+    g.fillStyle(0xf85149, 0.38);
     g.fillRect(0, 0, 96, 30);
-    g.fillStyle(0xffd33d, 0.62);
+    g.fillStyle(0xffe566, 0.88);
     for (let x = -16; x < 96; x += 16) {
       g.fillTriangle(x, 30, x + 8, 30, x + 20, 0);
     }
-    g.fillStyle(0xffffff, 0.18);
+    g.fillStyle(0xffffff, 0.35);
     g.fillRect(0, 0, 96, 3);
-    g.lineStyle(2.5, 0xf85149, 1);
+    g.lineStyle(3, 0xffd0cc, 1);
     g.strokeRect(1, 1, 94, 28);
   });
 }

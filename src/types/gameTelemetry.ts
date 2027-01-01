@@ -174,6 +174,7 @@ export interface GameDebugState extends MinibusDebugFields {
   statsLastExport?: string;
   statsRemoteStub?: string;
   portraitUi?: boolean;
+  trapVisuals?: boolean;
 }
 
 declare global {

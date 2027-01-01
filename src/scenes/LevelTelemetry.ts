@@ -288,7 +288,8 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     touchLeft: touchState.left,
     touchRight: touchState.right,
     difficulty,
-    statsRunsCount: getStatsRunsCount()
+    statsRunsCount: getStatsRunsCount(),
+    trapVisuals: true
   };
 
   game.events.emit('hud:update', snapshot);

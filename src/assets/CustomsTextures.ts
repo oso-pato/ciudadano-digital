@@ -11,12 +11,12 @@ export function generateCustomsTextures(scene: Phaser.Scene): void {
     g.fillRoundedRect(0, 0, 48, 20, 4);
     g.fillStyle(0x1a2834, 1);
     g.fillRect(0, 2, 48, 16);
-    g.fillStyle(0x2dd4bf, 0.35);
+    g.fillStyle(0x5eead4, 0.7);
     g.fillRect(0, 2, 48, 2);
     g.fillRect(0, 16, 48, 2);
     g.fillStyle(0x3b5063, 1);
     for (let x = 4; x < 48; x += 10) g.fillCircle(x, 17, 1.8);
-    g.lineStyle(3.5, 0x5eead4, 1);
+    g.lineStyle(4, 0x99f6e4, 1);
     g.lineBetween(6, 5, 14, 10);
     g.lineBetween(14, 10, 6, 15);
     g.lineBetween(22, 5, 30, 10);
@@ -25,7 +25,7 @@ export function generateCustomsTextures(scene: Phaser.Scene): void {
     g.lineBetween(46, 10, 40, 14);
     g.lineStyle(1.5, 0xccfbf1, 0.85);
     g.lineBetween(0, 1, 48, 1);
-    g.lineStyle(1.5, 0xffd33d, 0.85);
+    g.lineStyle(2, 0xffe566, 1);
     g.strokeRoundedRect(1, 1, 46, 18, 3);
   });
 
