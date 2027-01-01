@@ -1,3 +1,5 @@
+import { LevelStatsBridge } from './LevelStatsBridge';
+import { scaleTargetTimes } from '../stats/difficulty';
 import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { TUTORIALS } from '../data/tutorials';
@@ -29,6 +31,8 @@ import { createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMin
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
+  private stats!: LevelStatsBridge;
+  private priorTokens = 0;
   private status: GameStatus = 'playing';
   private elapsedMs = 0;
   private tokensCollected = 0;
@@ -65,6 +69,7 @@ export class LevelScene extends Phaser.Scene {
 
   public init(data?: LevelSceneData): void {
     const levelId: LevelId = data?.levelId && LEVELS[data.levelId] ? data.levelId : 'impuestos';
+    this.priorTokens = data?.priorTokens ?? 0;
     this.levelDef = LEVELS[levelId];
     this.status = 'playing';
     this.elapsedMs = 0;
@@ -112,14 +117,15 @@ export class LevelScene extends Phaser.Scene {
     this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
     this.conveyors = createConveyors(this, this.levelDef.conveyors, this.player);
 
-    this.spawnMinions();
+    this.minions = spawnLevelMinions(this, this.levelDef, this.enemyShots, this.minionsGroup);
     this.boss = presentLevelBoss(this, this.levelDef, this.createBoss());
     this.hazardFx?.update(0);
     this.trafficLights?.update(0);
   }
 
   public create(): void {
-    this.buildWorld(this.levelDef);
+    this.stats = new LevelStatsBridge(this, this.levelDef.id);
+    this.buildWorld({ ...this.levelDef, targetTimes: scaleTargetTimes(this.levelDef.targetTimes, this.stats.difficulty) });
     const tutorialDef = TUTORIALS[this.levelDef.templateId ?? this.levelDef.id];
     this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -187,9 +193,6 @@ export class LevelScene extends Phaser.Scene {
     this.emitHudAndDebug();
   }
 
-  private spawnMinions(): void {
-    this.minions = spawnLevelMinions(this, this.levelDef, this.enemyShots, this.minionsGroup);
-  }
 
   private createBoss(): BaseBoss {
     const onDefeated = (): void => {
@@ -250,7 +253,7 @@ export class LevelScene extends Phaser.Scene {
 
   private getFlowContext() {
     return {
-      scene: this,
+      scene: this, stats: this.stats, getTotalTokens: () => this.priorTokens + this.tokensCollected,
       getLevelId: (): LevelId => this.levelDef.id,
       getStatus: (): GameStatus => this.status,
       isFullRun: (): boolean => this.fullRun,
@@ -260,16 +263,11 @@ export class LevelScene extends Phaser.Scene {
   }
 
   private emitHudAndDebug(): void {
+    const pct = 100 * (this.player.x - this.levelDef.spawnX) / Math.max(1, this.levelDef.worldWidth - this.levelDef.spawnX);
+    this.stats.update(this.status, pct, this.player.x, this.player.y, this.elapsedMs, this.tokensCollected);
     const guide = this.tutorialGuide;
-    const tutorialSteps = guide
-      ? guide.steps.map((step) => ({
-          id: step.id,
-          label: step.label,
-          done: guide.isStepDone(step.id)
-        }))
-      : [];
     emitLevelTelemetry({
-      game: this.game,
+      game: this.game, stats: this.stats,
       levelDef: this.levelDef,
       copy: this.copy,
       status: this.status,
@@ -279,7 +277,7 @@ export class LevelScene extends Phaser.Scene {
       tutorialJumpUsed: guide?.isStepDone('jump') ?? false,
       tutorialDashUsed: guide?.isStepDone('dash') ?? false,
       tutorialGuideVisible: guide?.visible ?? false,
-      tutorialSteps,
+      tutorialSteps: guide?.steps.map(({ id, label }) => ({ id, label, done: guide.isStepDone(id) })) ?? [],
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,

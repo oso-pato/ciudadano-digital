@@ -45,6 +45,9 @@ export interface HudSnapshot extends MinibusHudFields {
 }
 
 export interface GameDebugState extends MinibusDebugFields {
+  difficulty?: import('../stats/difficulty').DifficultyId;
+  maxProgressPct?: number;
+  statsRunsCount?: number;
   scene: string;
   levelId: LevelId | null;
   status: GameStatus;

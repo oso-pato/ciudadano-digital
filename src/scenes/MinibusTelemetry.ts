@@ -6,6 +6,7 @@ import type { LevelDefinition, HudSnapshot } from '../types/game';
 import type { MinibusLevelConfig } from '../types/minibus';
 
 export interface MinibusTelemetryParams {
+  stats: import('./LevelStatsBridge').LevelStatsBridge;
   game: Phaser.Game;
   sprite: string;
   levelDef: LevelDefinition;
@@ -70,7 +71,9 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusBribes: run.bribes
   };
 
+  const { difficulty, maxProgressPct, statsRunsCount } = params.stats;
   window.__GAME_DEBUG__ = {
+    difficulty, maxProgressPct, statsRunsCount,
     scene: 'MinibusScene',
     levelId: 'minibus',
     status: run.status,

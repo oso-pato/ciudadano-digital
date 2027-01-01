@@ -983,3 +983,12 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - `tests/stats-contracts.spec.ts`: escalas de dificultad, migración, persistencia, top-N, JSON corrupto y cero errores JS.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST2 puede consumir `getSummary`/`getTopTimes` para armar las sugerencias. El menú y `LevelFlow` siguen leyendo las claves legado hasta ST3.
+
+## Estadísticas — CX1 (Codex / gpt-6)
+
+- **Tarea.** Integración de dificultad y progreso máximo en vivo en `agent/codex/stats-multi`.
+- **Entrega.** El selector táctil y la tecla D cambian las metas de medalla, los récords mostrados y el daño. La selección se conserva al reiniciar, cambiar de nivel y volver al menú durante la sesión.
+- **Registro.** `LevelStatsBridge` conserva el punto más avanzado de cada recorrido horizontal o vertical y guarda tiempo, fichas y resultado al terminar, reiniciar, salir o recargar. Las claves históricas de récord siguen correspondiendo a dificultad normal. La migración reconoce victorias que ya están en el historial.
+- **Cobertura.** Playwright compara tiempo y fichas con la partida de victoria y derrota, retrocede antes de reiniciar, cambia de dificultad y comprueba el historial tras recargar. La prueba de victoria usa reloj controlado y las pruebas de trufi y asfalto observan las transiciones durante la captura.
+- **Relevo.** El tablero de Grok en `f455bf2` aún asigna el registro automático a su ST3. El tablero vigente de `main` asigna esa integración a CX1 y la pantalla de ranking a ST3. CX2 y CX3 esperan los contratos compartidos `LeaderboardProvider` y `PresenceProvider` de la ST1 ampliada.
+- **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó las reglas de arquitectura, TypeScript, la compilación y las 30 pruebas seleccionadas.

@@ -8,6 +8,7 @@ export const FULL_RUN_AUTO_ADVANCE_MS = 2200;
 export interface LevelSceneData {
   levelId?: LevelId;
   fullRun?: boolean;
+  priorTokens?: number;
   accumulatedMs?: number;
 }
 

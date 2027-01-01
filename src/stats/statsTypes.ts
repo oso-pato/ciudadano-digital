@@ -5,7 +5,13 @@ export type StatsLevelKey = LevelId | 'fullRun';
 
 export type RunOutcome = 'victory' | 'defeat' | 'abort';
 
-export interface RunRecord {
+interface RunProgress {
+  maxProgressPct?: number;
+  farthestX?: number;
+  farthestY?: number;
+}
+
+export interface RunRecord extends RunProgress {
   id: string;
   levelId: StatsLevelKey;
   difficulty: DifficultyId;
@@ -17,7 +23,7 @@ export interface RunRecord {
   migrated?: boolean;
 }
 
-export interface RunInput {
+export interface RunInput extends RunProgress {
   levelId: StatsLevelKey;
   difficulty: DifficultyId;
   elapsedMs: number;

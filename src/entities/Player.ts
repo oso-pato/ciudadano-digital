@@ -1,3 +1,4 @@
+import { scaleDamage, parseDifficulty } from '../stats/difficulty';
 import Phaser from 'phaser';
 import { SoundFX } from '../audio/SoundFX';
 import { spawnBurst, spawnDashAfterimage, spawnFloatingText } from '../effects/GameJuice';
@@ -128,7 +129,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    */
   public takeDamage(amount = 1, knockbackX = 0, ignoreDash = false): boolean {
     if (this.invulnTimerMs > 0 || (!ignoreDash && this.isDashing) || this.hp <= 0) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - scaleDamage(amount, parseDifficulty(this.scene.registry.get('difficulty'))));
     this.invulnTimerMs = 850;
     this.hurtFlashTimerMs = 140;
     this.hurtAnimTimerMs = 340;

@@ -31,7 +31,6 @@ function listLegacyBests(storage: Storage): Array<{ levelId: StatsLevelKey; elap
 function alreadyMigrated(runs: RunRecord[], levelId: StatsLevelKey, elapsedMs: number): boolean {
   return runs.some(
     (run) =>
-      run.migrated === true &&
       run.levelId === levelId &&
       run.difficulty === 'normal' &&
       run.elapsedMs === elapsedMs &&

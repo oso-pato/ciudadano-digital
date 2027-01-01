@@ -1,13 +1,15 @@
+import { DIFFICULTIES, DIFFICULTY_ORDER, parseDifficulty, scaleTargetTimes } from '../stats/difficulty';
+import { getLocalStatsRepository } from '../stats/statsStore';
 import Phaser from 'phaser';
 import { buildMenuBackground } from '../assets/EnvironmentFactory';
 import { CUSTOM_LEVEL_ORDER, LEVEL_ORDER, LEVELS } from '../data/levels';
 import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
-import { getBestFullRunMs, getFullRunTargetTimes } from '../utils/fullRun';
+import { getFullRunTargetTimes } from '../utils/fullRun';
 import {
   cycleMobileModePreference, getMobileModePreference, isAutoShootPreferenceEnabled, isMobileControlsEnabled
 } from '../utils/mobile';
-import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
+import { formatSpeedrunTime } from '../utils/storage';
 
 const PAPER = '#ffedca';
 const GOLD = '#ffce78';
@@ -57,14 +59,22 @@ export class MenuScene extends Phaser.Scene {
       if (id === 'minibus') this.scene.start('MinibusScene');
       else this.scene.start('LevelScene', { levelId: id, fullRun, accumulatedMs: 0 });
     };
+    const difficulty = parseDifficulty(this.registry.get('difficulty'));
+    const changeDifficulty = () => {
+      this.registry.set('difficulty', DIFFICULTY_ORDER[(DIFFICULTY_ORDER.indexOf(difficulty) + 1) % DIFFICULTY_ORDER.length]);
+      this.scene.restart();
+    };
+    label(70, 250, '[D] Dificultad · ' + DIFFICULTIES[difficulty].label, 20, GOLD)
+      .setInteractive({ useHandCursor: true }).on('pointerdown', changeDifficulty);
+    bind('D', changeDifficulty);
     bind('ENTER', () => choose('impuestos'));
     for (let i = 0; i <= ids.length; i++) {
       const full = i === ids.length;
       const id = full ? LEVEL_ORDER[0] : ids[i];
       const level = LEVELS[id];
       if (!level) continue;
-      const targets = full ? getFullRunTargetTimes() : level.targetTimes;
-      const best = full ? getBestFullRunMs() : getBestTimeMs(id);
+      const targets = scaleTargetTimes(full ? getFullRunTargetTimes() : level.targetTimes, difficulty);
+      const best = getLocalStatsRepository().getTopTimes(full ? 'fullRun' : id, difficulty, 1)[0]?.elapsedMs ?? null;
       const medal = best === null ? null : formatMedalBadge(getMedalForTime(best, targets));
       const y = extras.length ? startY + i * step + (full ? 10 : 0) : 114 + i * 50 + (full ? 14 : 0);
       const accent = full ? 0xf4c783 : level.accentColor;
@@ -90,7 +100,7 @@ export class MenuScene extends Phaser.Scene {
       for (const [event, action] of shortcuts) keyboard?.off(event, action);
     });
     window.__GAME_DEBUG__ = {
-      scene: 'MenuScene', levelId: null, status: 'menu', playerHp: 0, playerX: 0, playerY: 0,
+      scene: 'MenuScene', difficulty, levelId: null, status: 'menu', playerHp: 0, playerX: 0, playerY: 0,
       frozen: false, bossActive: false, bossHp: 0, elapsedMs: 0, minionCount: 0, fullRun: false, fullRunTotalMs: 0
     };
     const sync = () => {

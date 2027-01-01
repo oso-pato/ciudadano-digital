@@ -3,7 +3,9 @@ import { SoundFX } from '../audio/SoundFX';
 import { MINIBUS_CONFIG, MINIBUS_LEVEL } from '../data/levelDefs/minibus';
 import { MinibusRun } from '../entities/MinibusRun';
 import { MinibusStage } from '../entities/MinibusStage';
-import { getBestTimeMs, saveBestTimeMs } from '../utils/storage';
+import { scaleTargetTimes } from '../stats/difficulty';
+import { LevelStatsBridge } from './LevelStatsBridge';
+import { saveBestTimeMs } from '../utils/storage';
 import { emitMinibusTelemetry } from './MinibusTelemetry';
 
 const BUS_SCREEN_Y = 380;
@@ -16,7 +18,8 @@ const BUS_SCREEN_Y = 380;
 export class MinibusScene extends Phaser.Scene {
   private run!: MinibusRun;
   private stage!: MinibusStage;
-  private bestMs: number | null = null;
+  private stats!: LevelStatsBridge;
+  private level = MINIBUS_LEVEL;
   private victoryHandled = false;
   private keyboardRef: Phaser.Input.Keyboard.KeyboardPlugin | null = null;
 
@@ -45,8 +48,9 @@ export class MinibusScene extends Phaser.Scene {
   }
 
   public create(): void {
-    this.run = new MinibusRun(MINIBUS_CONFIG);
-    this.bestMs = getBestTimeMs('minibus');
+    this.stats = new LevelStatsBridge(this, 'minibus');
+    this.level = { ...MINIBUS_LEVEL, targetTimes: scaleTargetTimes(MINIBUS_LEVEL.targetTimes, this.stats.difficulty) };
+    this.run = new MinibusRun(MINIBUS_CONFIG, this.stats.difficulty);
     this.victoryHandled = false;
 
     this.cameras.main.setBackgroundColor(MINIBUS_LEVEL.backgroundColor);
@@ -71,8 +75,7 @@ export class MinibusScene extends Phaser.Scene {
     }
     if (this.run.status === 'victory' && !this.victoryHandled) {
       this.victoryHandled = true;
-      saveBestTimeMs('minibus', this.run.elapsedMs);
-      this.bestMs = getBestTimeMs('minibus');
+      if (this.stats.difficulty === 'normal') saveBestTimeMs('minibus', this.run.elapsedMs);
       SoundFX.getInstance().playVictory();
     }
     this.stage.sync(this.run, time);
@@ -123,13 +126,16 @@ export class MinibusScene extends Phaser.Scene {
   }
 
   private emitTelemetry(): void {
+    const { status, progressPct, x, y, elapsedMs, tokensCollected } = this.run;
+    this.stats.update(status, progressPct, x, y, elapsedMs, tokensCollected);
     emitMinibusTelemetry({
+      stats: this.stats,
       game: this.game,
       sprite: this.stage.bus.texture.key,
-      levelDef: MINIBUS_LEVEL,
+      levelDef: this.level,
       config: MINIBUS_CONFIG,
       run: this.run,
-      bestMs: this.bestMs
+      bestMs: this.stats.bestMs
     });
   }
 }
