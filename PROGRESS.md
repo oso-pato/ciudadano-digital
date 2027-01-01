@@ -982,3 +982,12 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - `tests/stats-contracts.spec.ts`: escalas de dificultad, migración, persistencia, top-N, JSON corrupto y cero errores JS.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST2 puede consumir `getSummary`/`getTopTimes` para armar las sugerencias. El menú y `LevelFlow` siguen leyendo las claves legado hasta ST3.
+
+## Stats — Iteración ST2 (Grok/grok-4.7)
+- **Tarea:** **ST2 · Motor de sugerencias para mejorar tiempos.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): sugerencias motivadoras de récord, medalla y hábitos`)
+- **Cambios clave:**
+  - `src/stats/improvementTips.ts` (250 líneas): `buildImprovementTips` recibe una corrida o el resumen por nivel y devuelve mensajes en español con la brecha exacta en segundos hacia el récord o la siguiente medalla (`Bronce → Plata → Oro`), avisos de tokens/daño/reintentos, comparación entre dificultades y reto siguiente.
+  - `tests/stats-tips.spec.ts`: cubre sin datos, primer récord, nuevo PB, cerca de medalla, empate, más lento, hábitos, resumen con Oro y arranque del menú sin errores JS.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 8/8 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST3 debe registrar cada intento en `statsStore` y ST5 puede pintar `headline`/`tips` en el resumen post-partida. El menú aún no muestra estas sugerencias.
