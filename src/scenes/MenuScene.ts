@@ -8,6 +8,10 @@ import {
   cycleMobileModePreference, getMobileModePreference, isAutoShootPreferenceEnabled, isMobileControlsEnabled
 } from '../utils/mobile';
 import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
+import { scaleTargetTimes } from '../stats/difficulty';
+import { peekSelectedDifficulty } from '../stats/difficultyStore';
+import { getStatsRunsCount } from '../stats/statsSession';
+import { mountMenuDifficulty } from './MenuDifficulty';
 
 const PAPER = '#ffedca';
 const GOLD = '#ffce78';
@@ -63,7 +67,8 @@ export class MenuScene extends Phaser.Scene {
       const id = full ? LEVEL_ORDER[0] : ids[i];
       const level = LEVELS[id];
       if (!level) continue;
-      const targets = full ? getFullRunTargetTimes() : level.targetTimes;
+      const difficulty = peekSelectedDifficulty();
+      const targets = scaleTargetTimes(full ? getFullRunTargetTimes() : level.targetTimes, difficulty);
       const best = full ? getBestFullRunMs() : getBestTimeMs(id);
       const medal = best === null ? null : formatMedalBadge(getMedalForTime(best, targets));
       const y = extras.length ? startY + i * step + (full ? 10 : 0) : 114 + i * 50 + (full ? 14 : 0);
@@ -86,13 +91,16 @@ export class MenuScene extends Phaser.Scene {
       card.on('pointerdown', open);
       bind(full ? 'F' : keys[i], open);
     }
+    const difficultyUi = mountMenuDifficulty(this, bind);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const [event, action] of shortcuts) keyboard?.off(event, action);
     });
     window.__GAME_DEBUG__ = {
       scene: 'MenuScene', levelId: null, status: 'menu', playerHp: 0, playerX: 0, playerY: 0,
-      frozen: false, bossActive: false, bossHp: 0, elapsedMs: 0, minionCount: 0, fullRun: false, fullRunTotalMs: 0
+      frozen: false, bossActive: false, bossHp: 0, elapsedMs: 0, minionCount: 0, fullRun: false, fullRunTotalMs: 0,
+      difficulty: peekSelectedDifficulty(), statsRunsCount: getStatsRunsCount()
     };
+    difficultyUi.refresh();
     const sync = () => {
       const mobile = isMobileControlsEnabled();
       mobileLabel.setText('MÓVIL  ' + getMobileModePreference().toUpperCase()).setColor(mobile ? '#71eddb' : PAPER);
@@ -104,6 +112,8 @@ export class MenuScene extends Phaser.Scene {
       if (window.__GAME_DEBUG__) {
         window.__GAME_DEBUG__.mobileControlsVisible = mobile;
         window.__GAME_DEBUG__.mobileAutoShoot = mobile && isAutoShootPreferenceEnabled();
+        window.__GAME_DEBUG__.difficulty = peekSelectedDifficulty();
+        window.__GAME_DEBUG__.statsRunsCount = getStatsRunsCount();
       }
     };
     toggle.on('pointerdown', () => { cycleMobileModePreference(); sync(); });

@@ -7,6 +7,7 @@ import {
   FULL_RUN_AUTO_ADVANCE_MS,
   saveBestFullRunMs
 } from '../utils/fullRun';
+import { finishFullRunAttempt, finishStatsAttempt } from '../stats/statsSession';
 import { saveBestTimeMs } from '../utils/storage';
 
 export interface LevelFlowContext {
@@ -47,6 +48,7 @@ export function resolveBossVictory(ctx: LevelFlowContext): {
   const levelId = ctx.getLevelId();
   const elapsedMs = ctx.getElapsedMs();
   saveBestTimeMs(levelId, elapsedMs);
+  finishStatsAttempt('victory');
   SoundFX.getInstance().playVictory();
 
   if (!ctx.isFullRun()) {
@@ -65,6 +67,7 @@ export function resolveBossVictory(ctx: LevelFlowContext): {
   }
 
   saveBestFullRunMs(totalMs);
+  finishFullRunAttempt('victory', totalMs);
   return { fullRunCompleted: true };
 }
 

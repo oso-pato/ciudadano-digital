@@ -1,4 +1,5 @@
 import { parseDifficulty } from './difficulty';
+import { hydrateSelectedDifficulty } from './difficultyStore';
 import { applyLegacyMigration } from './statsMigrate';
 import {
   STATS_ALIAS_MAX,
@@ -183,6 +184,7 @@ export function getLocalStatsRepository(storage: Storage = window.localStorage):
 export function bootStats(): LocalStatsRepository {
   const repo = getLocalStatsRepository();
   repo.migrateLegacy();
+  hydrateSelectedDifficulty();
   window.__STATS__ = repo;
   return repo;
 }

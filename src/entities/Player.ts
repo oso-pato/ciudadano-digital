@@ -14,6 +14,8 @@ import { readPlayerInput } from './PlayerInput';
 import { resolveActors, type ActorMap } from '../data/levelDefs/actors';
 import { firePlayerShot } from './PlayerShot';
 import { restoreBaseTint } from '../scenes/LevelPresentation';
+import { scaleDamage } from '../stats/difficulty';
+import { peekSelectedDifficulty } from '../stats/difficultyStore';
 
 export type { PlayerKeys };
 
@@ -128,7 +130,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    */
   public takeDamage(amount = 1, knockbackX = 0, ignoreDash = false): boolean {
     if (this.invulnTimerMs > 0 || (!ignoreDash && this.isDashing) || this.hp <= 0) return false;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - scaleDamage(amount, peekSelectedDifficulty()));
     this.invulnTimerMs = 850;
     this.hurtFlashTimerMs = 140;
     this.hurtAnimTimerMs = 340;

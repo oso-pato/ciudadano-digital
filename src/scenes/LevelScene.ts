@@ -23,6 +23,7 @@ import type { LevelSceneData } from '../utils/fullRun';
 import { buildLevelGeometry } from './LevelBuilders';
 import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
+import { abortOpenStatsAttempt, beginStatsAttempt, finishStatsAttempt } from '../stats/statsSession';
 import { emitLevelTelemetry } from './LevelTelemetry';
 import { LevelHazardFX } from './LevelHazardFX';
 import { createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
@@ -126,6 +127,7 @@ export class LevelScene extends Phaser.Scene {
     this.copy = new CarbonCopy(this, this.levelDef, this.player, this.boss, this.enemyShots);
     this.setupCollisions();
     bindLevelHotkeys(this.getFlowContext());
+    beginStatsAttempt(() => this.getStatsSnapshot());
 
     if (!this.scene.isActive('HudScene')) {
       this.scene.launch('HudScene');
@@ -137,6 +139,7 @@ export class LevelScene extends Phaser.Scene {
       this.tutorialGuide?.destroy();
       resetTouchInput();
       restoreLevelGravity(this);
+      abortOpenStatsAttempt();
     });
 
     this.emitHudAndDebug();
@@ -176,6 +179,7 @@ export class LevelScene extends Phaser.Scene {
       }
       if (this.player.hp <= 0) {
         this.status = 'defeat';
+        finishStatsAttempt('defeat');
         if (this.boss instanceof TaxMonsterBoss) this.boss.stopAudio();
       }
     }
@@ -250,24 +254,22 @@ export class LevelScene extends Phaser.Scene {
 
   private getFlowContext() {
     return {
-      scene: this,
-      getLevelId: (): LevelId => this.levelDef.id,
-      getStatus: (): GameStatus => this.status,
-      isFullRun: (): boolean => this.fullRun,
-      getElapsedMs: (): number => this.elapsedMs,
+      scene: this, getLevelId: (): LevelId => this.levelDef.id, getStatus: (): GameStatus => this.status,
+      isFullRun: (): boolean => this.fullRun, getElapsedMs: (): number => this.elapsedMs,
       getAccumulatedMs: (): number => this.accumulatedMs
     };
   }
 
+  private getStatsSnapshot() {
+    return {
+      levelId: this.levelDef.id, elapsedMs: this.elapsedMs,
+      tokens: this.tokensCollected + this.goldenTokensCollected,
+      deaths: Math.max(0, this.player.maxHp - this.player.hp),
+      fullRun: this.fullRun, fullRunTotalMs: this.accumulatedMs + this.elapsedMs
+    };
+  }
+
   private emitHudAndDebug(): void {
-    const guide = this.tutorialGuide;
-    const tutorialSteps = guide
-      ? guide.steps.map((step) => ({
-          id: step.id,
-          label: step.label,
-          done: guide.isStepDone(step.id)
-        }))
-      : [];
     emitLevelTelemetry({
       game: this.game,
       levelDef: this.levelDef,
@@ -276,10 +278,7 @@ export class LevelScene extends Phaser.Scene {
       elapsedMs: this.elapsedMs,
       tokensCollected: this.tokensCollected,
       goldenTokensCollected: this.goldenTokensCollected,
-      tutorialJumpUsed: guide?.isStepDone('jump') ?? false,
-      tutorialDashUsed: guide?.isStepDone('dash') ?? false,
-      tutorialGuideVisible: guide?.visible ?? false,
-      tutorialSteps,
+      tutorialGuide: this.tutorialGuide,
       frontShieldBlocks: this.frontShieldBlocks,
       player: this.player,
       boss: this.boss,

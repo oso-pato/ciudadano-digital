@@ -5,6 +5,8 @@ import { MinibusDrinks } from './MinibusDrinks';
 import { MinibusHazards } from './MinibusHazards';
 import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
 import { MinibusTraffic, signalPhase } from './MinibusTraffic';
+import { scaleDamage } from '../stats/difficulty';
+import { peekSelectedDifficulty } from '../stats/difficultyStore';
 import type { MinibusLevelConfig } from '../types/minibus';
 import type { MinibusRunStatus, RuntimeSignal, RuntimeCone, RuntimeReten, RuntimeToken, MinibusEvent } from './MinibusRuntime';
 export type { MinibusRunStatus, RuntimeSignal, RuntimeCone, RuntimeReten, RuntimeToken, MinibusEvent } from './MinibusRuntime';
@@ -203,7 +205,7 @@ export class MinibusRun {
 
   private addDamage(amount: number): void {
     if (this.invulnMs > 0 || this.hp <= 0) return;
-    this.hp = Math.max(0, this.hp - amount);
+    this.hp = Math.max(0, this.hp - scaleDamage(amount, peekSelectedDifficulty()));
     this.invulnMs = this.config.hitCooldownMs;
     this.hitFlashMs = 180;
   }

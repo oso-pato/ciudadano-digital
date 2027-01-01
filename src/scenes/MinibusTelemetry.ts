@@ -4,6 +4,9 @@ import { getMedalForTime } from '../effects/GameJuice';
 import type { MinibusRun } from '../entities/MinibusRun';
 import type { LevelDefinition, HudSnapshot } from '../types/game';
 import type { MinibusLevelConfig } from '../types/minibus';
+import { scaleTargetTimes } from '../stats/difficulty';
+import { peekSelectedDifficulty } from '../stats/difficultyStore';
+import { getStatsRunsCount } from '../stats/statsSession';
 
 export interface MinibusTelemetryParams {
   game: Phaser.Game;
@@ -25,7 +28,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const progressPct = Math.round(run.progressPct);
   const lane = run.laneIndex + 1;
   const lanes = config.lanes.length;
-  const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
+  const difficulty = peekSelectedDifficulty();
+  const medal = getMedalForTime(run.elapsedMs, scaleTargetTimes(levelDef.targetTimes, difficulty));
   const minibusDrinkNotice = run.status === 'playing' ? run.drinks.notice(run.y) : '';
   const hazard = run.crossings.brakeMs ? run.crossings.notice
     : run.hazards.notice || run.drinks.skidNotice || run.crossings.notice;
@@ -135,7 +139,9 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
       x, y, warning, kind: def.kind, route: def.route, turning: turn > 0 && turn < 1, toLane: def.toLane + 1
     })),
     minibusSector: run.sector.name,
-    minibusSpeed: Math.round(run.currentSpeed)
+    minibusSpeed: Math.round(run.currentSpeed),
+    difficulty,
+    statsRunsCount: getStatsRunsCount()
   };
 
   game.events.emit('hud:update', snapshot);

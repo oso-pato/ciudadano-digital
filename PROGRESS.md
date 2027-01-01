@@ -991,3 +991,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - `tests/stats-tips.spec.ts`: cubre sin datos, primer récord, nuevo PB, cerca de medalla, empate, más lento, hábitos, resumen con Oro y arranque del menú sin errores JS.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 8/8 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST3 debe registrar cada intento en `statsStore` y ST5 puede pintar `headline`/`tips` en el resumen post-partida. El menú aún no muestra estas sugerencias.
+
+## Stats — Iteración ST3 (Grok/grok-4.7)
+- **Tarea:** **ST3 · Registro automático y dificultad seleccionable.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): elegir dificultad y registrar cada intento`)
+- **Cambios clave:**
+  - `src/stats/difficultyStore.ts` + `src/scenes/MenuDifficulty.ts`: selector Normal/Difícil/Experto con `[G]`, toque y persistencia en `ciudadano_digital_difficulty`.
+  - `src/stats/statsSession.ts`: cada nivel y el minibús abren un intento y lo cierran como victoria, derrota o aborto (`R`/`Esc`), con tokens, bajas y tiempo. Las metas y el daño usan los multiplicadores de ST1.
+  - Telemetría aditiva `difficulty` y `statsRunsCount`. `tests/stats-record.spec.ts` cubre ciclo, toque, persistencia, `R`, migración y minibús.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 32/32 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST4 puede leer `getTopTimes` por dificultad. El menú sigue mostrando el récord legado hasta que el ranking use el repositorio nuevo.
