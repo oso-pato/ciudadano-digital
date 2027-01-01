@@ -30,8 +30,9 @@ while true; do
   echo "Grok (Stats) · vuelta $round en $before"
   grok --no-subagents --disable-web-search --permission-mode auto -p "Vuelta $round. $(cat <<'PROMPT'
 Trabaja solo en el worktree actual agent/grok/stats. Lee AGENTS.md, COLLABORATION.md, AGENT_LOOP.md, ARCHITECTURE.md, TASKS.md y PROGRESS.md.
-Resuelve exactamente una tarea pendiente [GROK] de la sección «Grok · Estadísticas, rankings y dificultad» (ST1 a ST8 y las siguientes que se añadan), respetando el orden.
+Resuelve exactamente una tarea pendiente [GROK] de la sección «Grok · Estadísticas, rankings, UI y sugerencias» (ST1 a ST5 y las siguientes que se añadan), respetando el orden.
 Cada cuarta vuelta audita las tres anteriores y corrige una regresión o amplía una prueba de cobertura.
+No toques las tareas [CODEX] (CX1–CX4) ni los archivos LevelScene.ts, ProgressMarkers.ts o mazePresence.ts.
 Principios obligatorios:
 - Visión de producto: el juego tendrá niveles largos/grandes, comparación social entre jugadores (mostrando dentro del nivel hasta dónde llegaron otros jugadores y en el ranking) y un Laberinto de Impuestos donde varios jugadores buscan la salida juntos.
 - Arquitectura preparada para backend y multijugador futuro (StatsRepository, LeaderboardProvider, PresenceProvider) con implementación localStorage offline-first + rivales semilla claramente marcados como ejemplo, sin llamadas de red reales.
