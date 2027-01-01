@@ -970,4 +970,54 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 
 ## Loop de Grok — Estadísticas, rankings y dificultad (preparación)
 - Creado `scripts/grok-stats-loop.sh` (sigue el patrón de `grok-editor-loop.sh`, lockfile propio `stats-loop.lock`, rama `agent/grok/stats`, puerto `4177`, soporte `--once` y `--help`).
-- Divididas las tareas entre **Grok (`ST1–ST5`)** (contratos, sugerencias sociales, `StatsScene` ranking/comparativa, resumen post-partida y respaldo JSON con Zod) y **Codex (`CX1–CX4`)** (integración en `LevelScene`/`LevelFlow`/`MinibusScene` con progreso máximo y dificultad, marcadores en el mundo `ProgressMarkers.ts` + barra HUD, presencia multijugador del Laberinto de Impuestos `mazePresence.ts` y auditoría de integración).
+- Divididas las tareas entre **Grok (`ST1–ST7`)** (contratos, sugerencias motivadoras, registro y dificultad, `StatsScene` ranking/comparativa, resumen post-partida, respaldo JSON con Zod y auditoría) y **Codex (`CX1–CX4`)** (integración en `LevelScene`/`LevelFlow`/`MinibusScene` con progreso máximo y dificultad, marcadores en el mundo `ProgressMarkers.ts` + barra HUD, presencia multijugador del Laberinto de Impuestos `mazePresence.ts` y auditoría de integración).
+
+## Stats — Iteración ST1 (Grok/grok-4.7)
+- **Tarea:** **ST1 · Contratos de estadísticas, dificultad y repositorio.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): contratos de dificultad, ranking local y migración`)
+- **Cambios clave:**
+  - `src/stats/difficulty.ts` (67 líneas): dificultades `normal`/`dificil`/`experto` con etiqueta, multiplicador de metas y de daño.
+  - `src/stats/statsTypes.ts` (90 líneas) + `src/stats/statsStore.ts` (194 líneas) + `src/stats/statsMigrate.ts` (62 líneas): alias, historial acotado, top-10 por `levelId`+`difficulty` y `fullRun`, racha, intentos, muertes y tokens. `StatsRepository` deja `pullRemote`/`pushRemote` opcionales para un backend futuro.
+  - Migración idempotente desde `ciudadano_digital_best_*` sin borrar las claves antiguas. `bootStats()` corre al arrancar y expone `window.__STATS__` para las pruebas.
+  - `tests/stats-contracts.spec.ts`: escalas de dificultad, migración, persistencia, top-N, JSON corrupto y cero errores JS.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST2 puede consumir `getSummary`/`getTopTimes` para armar las sugerencias. El menú y `LevelFlow` siguen leyendo las claves legado hasta ST3.
+
+## Stats — Iteración ST2 (Grok/grok-4.7)
+- **Tarea:** **ST2 · Motor de sugerencias para mejorar tiempos.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): sugerencias motivadoras de récord, medalla y hábitos`)
+- **Cambios clave:**
+  - `src/stats/improvementTips.ts` (250 líneas): `buildImprovementTips` recibe una corrida o el resumen por nivel y devuelve mensajes en español con la brecha exacta en segundos hacia el récord o la siguiente medalla (`Bronce → Plata → Oro`), avisos de tokens/daño/reintentos, comparación entre dificultades y reto siguiente.
+  - `tests/stats-tips.spec.ts`: cubre sin datos, primer récord, nuevo PB, cerca de medalla, empate, más lento, hábitos, resumen con Oro y arranque del menú sin errores JS.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 8/8 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST3 debe registrar cada intento en `statsStore` y ST5 puede pintar `headline`/`tips` en el resumen post-partida. El menú aún no muestra estas sugerencias.
+
+## Stats — Iteración ST3 (Grok/grok-4.7)
+- **Tarea:** **ST3 · Registro automático y dificultad seleccionable.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): elegir dificultad y registrar cada intento`)
+- **Cambios clave:**
+  - `src/stats/difficultyStore.ts` + `src/scenes/MenuDifficulty.ts`: selector Normal/Difícil/Experto con `[G]`, toque y persistencia en `ciudadano_digital_difficulty`.
+  - `src/stats/statsSession.ts`: cada nivel y el minibús abren un intento y lo cierran como victoria, derrota o aborto (`R`/`Esc`), con tokens, bajas y tiempo. Las metas y el daño usan los multiplicadores de ST1.
+  - Telemetría aditiva `difficulty` y `statsRunsCount`. `tests/stats-record.spec.ts` cubre ciclo, toque, persistencia, `R`, migración y minibús.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 32/32 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST4 puede leer `getTopTimes` por dificultad. El menú sigue mostrando el récord legado hasta que el ranking use el repositorio nuevo.
+
+## Stats — Iteración ST4 (Grok/grok-4.7)
+- **Tarea:** **ST4 · Pantalla de Ranking y Estadísticas.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): abrir el ranking local con filtros y alias`)
+- **Cambios clave:**
+  - `src/scenes/StatsScene.ts` + `StatsFiltersView.ts` + `StatsBoardView.ts`: ranking Top 10, filtros por nivel/`fullRun` y dificultad, resumen del jugador, alias editable y sugerencia de ST2. Acceso con `[T]` o el botón Ranking; `Esc` y Menú vuelven.
+  - `src/stats/statsQuery.ts`: lista genérica de niveles, medallas según metas escaladas y armado de sugerencias.
+  - Telemetría aditiva `statsLevel`, `statsAlias`, `statsTopMs` y `statsHeadline`. `tests/stats-ranking.spec.ts` cubre navegación, filtros, alias, recarga y cero errores.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST5 puede reutilizar `tipsForSelection` y el puesto del Top 10 en el resumen post-partida.
+
+## Stats — Iteración ST5 (Grok/grok-4.7)
+- **Tarea:** **ST5 · Resumen post-partida con comparativa y consejos.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): resumen post-partida con delta, puesto y consejo`)
+- **Cambios clave:**
+  - `src/stats/runResult.ts`: delta frente al récord previo (`-0.84s NUEVO RÉCORD` / `+1.20s`), puesto local, brecha exacta de medalla y titular de ST2 al terminar un nivel o Run Completo.
+  - `HudOverlay` + `HudResultView.ts`: el panel de victoria/derrota muestra esa comparativa; `[T]` o el botón Ranking abre `StatsScene` filtrada. `R` limpia el resumen.
+  - Telemetría aditiva `statsDeltaMs`, `statsRank`, `statsMedalGapMs`, `statsResultTip` y `statsResultDelta`. `tests/stats-result.spec.ts` cubre cálculo, derrota, ranking desde el overlay, reinicio y victoria.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST6 puede exportar/importar el mismo snapshot `ciudadano_digital_stats_v1` que ya alimenta el resumen y el ranking.

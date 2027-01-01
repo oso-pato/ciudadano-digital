@@ -4,6 +4,7 @@ import { MINIBUS_CONFIG, MINIBUS_LEVEL } from '../data/levelDefs/minibus';
 import { MinibusRun } from '../entities/MinibusRun';
 import { MinibusStage } from '../entities/MinibusStage';
 import { getBestTimeMs, saveBestTimeMs } from '../utils/storage';
+import { abortOpenStatsAttempt, beginStatsAttempt, finishStatsAttempt } from '../stats/statsSession';
 import { emitMinibusTelemetry } from './MinibusTelemetry';
 
 const BUS_SCREEN_Y = 380;
@@ -59,6 +60,12 @@ export class MinibusScene extends Phaser.Scene {
     // Conservar los controles táctiles durante restart(), incluso si el dedo sigue pulsado.
     if (this.scene.isActive('HudScene')) this.scene.bringToTop('HudScene');
     else this.scene.launch('HudScene');
+    beginStatsAttempt(() => ({
+      levelId: 'minibus',
+      elapsedMs: this.run.elapsedMs,
+      tokens: this.run.tokensCollected,
+      deaths: Math.max(0, MINIBUS_CONFIG.maxHp - this.run.hp)
+    }));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
     this.emitTelemetry();
   }
@@ -73,8 +80,10 @@ export class MinibusScene extends Phaser.Scene {
       this.victoryHandled = true;
       saveBestTimeMs('minibus', this.run.elapsedMs);
       this.bestMs = getBestTimeMs('minibus');
+      finishStatsAttempt('victory');
       SoundFX.getInstance().playVictory();
     }
+    if (this.run.status === 'defeat') finishStatsAttempt('defeat');
     this.stage.sync(this.run, time);
     this.syncCamera();
     this.emitTelemetry();
@@ -112,6 +121,7 @@ export class MinibusScene extends Phaser.Scene {
       kb.off('keydown-N', this.onNext);
       kb.off('keydown-ENTER', this.onNext);
     }
+    abortOpenStatsAttempt();
     this.stage.destroy();
     this.keyboardRef = null;
   }

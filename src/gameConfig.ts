@@ -4,6 +4,7 @@ import { HudScene } from './scenes/HudScene';
 import { LevelScene } from './scenes/LevelScene';
 import { MenuScene } from './scenes/MenuScene';
 import { MinibusScene } from './scenes/MinibusScene';
+import { StatsScene } from './scenes/StatsScene';
 
 export const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -25,5 +26,5 @@ export const config: Phaser.Types.Core.GameConfig = {
       debug: false
     }
   },
-  scene: [BootScene, MenuScene, LevelScene, MinibusScene, HudScene]
+  scene: [BootScene, MenuScene, LevelScene, MinibusScene, StatsScene, HudScene]
 };

@@ -4,6 +4,8 @@ import { MobileControls } from '../entities/MobileControls';
 import type { HudSnapshot } from '../types/game';
 import { formatSpeedrunTime } from '../utils/storage';
 import { HudOverlay } from './HudOverlay';
+import { publishRunResultDebug } from './HudResultView';
+import { openRankingFromPlay } from './openRanking';
 
 export class HudScene extends Phaser.Scene {
   private hpText!: Phaser.GameObjects.Text;
@@ -146,11 +148,14 @@ export class HudScene extends Phaser.Scene {
     this.overlay = new HudOverlay(this, {
       onRestart: () => this.mobileControls.triggerOverlayAction('keydown-R'),
       onNext: () => this.mobileControls.triggerOverlayAction('keydown-N'),
-      onMenu: () => this.mobileControls.triggerOverlayAction('keydown-ESC')
+      onMenu: () => this.mobileControls.triggerOverlayAction('keydown-ESC'),
+      onRanking: () => this.openRanking()
     });
 
+    this.input.keyboard?.on('keydown-T', this.openRanking, this);
     this.game.events.on('hud:update', this.handleHudUpdate, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.keyboard?.off('keydown-T', this.openRanking, this);
       this.game.events.off('hud:update', this.handleHudUpdate, this);
       this.mobileControls.destroy();
     });
@@ -227,6 +232,11 @@ export class HudScene extends Phaser.Scene {
     }
 
     this.overlay.render(s, badge.label, totalMs);
+    publishRunResultDebug(this.overlay.getLastResult());
+  }
+
+  private openRanking(): void {
+    openRankingFromPlay(this.game, this.overlay.getLastResult());
   }
 
   private renderTutorial(s: HudSnapshot): void {

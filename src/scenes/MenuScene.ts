@@ -8,6 +8,10 @@ import {
   cycleMobileModePreference, getMobileModePreference, isAutoShootPreferenceEnabled, isMobileControlsEnabled
 } from '../utils/mobile';
 import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
+import { scaleTargetTimes } from '../stats/difficulty';
+import { peekSelectedDifficulty } from '../stats/difficultyStore';
+import { getStatsRunsCount } from '../stats/statsSession';
+import { mountMenuDifficulty } from './MenuDifficulty';
 
 const PAPER = '#ffedca';
 const GOLD = '#ffce78';
@@ -27,6 +31,12 @@ export class MenuScene extends Phaser.Scene {
     heading(80, 'CIUDADANO', 46, PAPER);
     heading(135, 'DIGITAL', 64, GOLD);
     heading(186, 'vs. la burocracia', 23, PAPER);
+    const rankingBtn = this.add.rectangle(210, 250, 188, 40, 0x192f40)
+      .setStrokeStyle(1, 0xebbf80).setInteractive({ useHandCursor: true });
+    this.add.text(210, 250, 'RANKING  [T]', {
+      fontFamily: 'Arial, sans-serif', fontSize: '16px', fontStyle: 'bold', color: GOLD
+    }).setOrigin(0.5);
+    rankingBtn.on('pointerdown', () => this.scene.start('StatsScene'));
 
     const panel = this.add.graphics();
     panel.fillStyle(0x0c1d2c, 0.93).fillRoundedRect(432, 21, 502, 498, 13);
@@ -58,12 +68,14 @@ export class MenuScene extends Phaser.Scene {
       else this.scene.start('LevelScene', { levelId: id, fullRun, accumulatedMs: 0 });
     };
     bind('ENTER', () => choose('impuestos'));
+    bind('T', () => this.scene.start('StatsScene'));
     for (let i = 0; i <= ids.length; i++) {
       const full = i === ids.length;
       const id = full ? LEVEL_ORDER[0] : ids[i];
       const level = LEVELS[id];
       if (!level) continue;
-      const targets = full ? getFullRunTargetTimes() : level.targetTimes;
+      const difficulty = peekSelectedDifficulty();
+      const targets = scaleTargetTimes(full ? getFullRunTargetTimes() : level.targetTimes, difficulty);
       const best = full ? getBestFullRunMs() : getBestTimeMs(id);
       const medal = best === null ? null : formatMedalBadge(getMedalForTime(best, targets));
       const y = extras.length ? startY + i * step + (full ? 10 : 0) : 114 + i * 50 + (full ? 14 : 0);
@@ -86,13 +98,16 @@ export class MenuScene extends Phaser.Scene {
       card.on('pointerdown', open);
       bind(full ? 'F' : keys[i], open);
     }
+    const difficultyUi = mountMenuDifficulty(this, bind);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const [event, action] of shortcuts) keyboard?.off(event, action);
     });
     window.__GAME_DEBUG__ = {
       scene: 'MenuScene', levelId: null, status: 'menu', playerHp: 0, playerX: 0, playerY: 0,
-      frozen: false, bossActive: false, bossHp: 0, elapsedMs: 0, minionCount: 0, fullRun: false, fullRunTotalMs: 0
+      frozen: false, bossActive: false, bossHp: 0, elapsedMs: 0, minionCount: 0, fullRun: false, fullRunTotalMs: 0,
+      difficulty: peekSelectedDifficulty(), statsRunsCount: getStatsRunsCount()
     };
+    difficultyUi.refresh();
     const sync = () => {
       const mobile = isMobileControlsEnabled();
       mobileLabel.setText('MÓVIL  ' + getMobileModePreference().toUpperCase()).setColor(mobile ? '#71eddb' : PAPER);
@@ -100,10 +115,12 @@ export class MenuScene extends Phaser.Scene {
         : 'A/D   Mover      Espacio   Saltar      Shift   Dash\nJ   Disparar       R   Repetir       Esc   Menú');
       detail.setText(mobile ? 'Toca un trámite para empezar'
         : extras.length ? '1–9   Elegir nivel       F   Carrera       Enter   Empezar'
-        : '1–5   Elegir nivel       F   Carrera       Enter   Empezar');
+        : '1–5   Elegir nivel       F   Carrera       T   Ranking');
       if (window.__GAME_DEBUG__) {
         window.__GAME_DEBUG__.mobileControlsVisible = mobile;
         window.__GAME_DEBUG__.mobileAutoShoot = mobile && isAutoShootPreferenceEnabled();
+        window.__GAME_DEBUG__.difficulty = peekSelectedDifficulty();
+        window.__GAME_DEBUG__.statsRunsCount = getStatsRunsCount();
       }
     };
     toggle.on('pointerdown', () => { cycleMobileModePreference(); sync(); });

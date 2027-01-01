@@ -11,12 +11,16 @@ import type { BoostPadManager } from '../entities/BoostPad';
 import type { ConveyorBeltManager } from '../entities/ConveyorBelt';
 import type { StampPressManager } from '../entities/StampPress';
 import type { TrafficLightManager } from '../entities/TrafficLight';
+import type { TutorialGuide } from '../entities/TutorialGuide';
 import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
 import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getTouchInputState, isMobileControlsEnabled } from '../utils/mobile';
 import { getBestTimeMs } from '../utils/storage';
+import { scaleTargetTimes } from '../stats/difficulty';
+import { peekSelectedDifficulty } from '../stats/difficultyStore';
+import { getStatsRunsCount } from '../stats/statsSession';
 import { resolveActors } from '../data/levelDefs/actors';
 import { readPresentationDebug } from './LevelPresentation';
 
@@ -27,10 +31,7 @@ export interface TelemetryParams {
   elapsedMs: number;
   tokensCollected: number;
   goldenTokensCollected: number;
-  tutorialJumpUsed: boolean;
-  tutorialDashUsed: boolean;
-  tutorialGuideVisible: boolean;
-  tutorialSteps: Array<{ id: string; label: string; done: boolean }>;
+  tutorialGuide?: TutorialGuide | null;
   frontShieldBlocks: number;
   player: Player;
   copy: CarbonCopy;
@@ -54,10 +55,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     elapsedMs,
     tokensCollected,
     goldenTokensCollected,
-    tutorialJumpUsed,
-    tutorialDashUsed,
-    tutorialGuideVisible,
-    tutorialSteps,
+    tutorialGuide,
     frontShieldBlocks,
     player,
     boss,
@@ -72,11 +70,23 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     fullRunCompleted
   } = params;
 
+  const tutorialJumpUsed = tutorialGuide?.isStepDone('jump') ?? false;
+  const tutorialDashUsed = tutorialGuide?.isStepDone('dash') ?? false;
+  const tutorialGuideVisible = tutorialGuide?.visible ?? false;
+  const tutorialSteps = tutorialGuide
+    ? tutorialGuide.steps.map((step) => ({
+        id: step.id,
+        label: step.label,
+        done: tutorialGuide.isStepDone(step.id)
+      }))
+    : [];
   const fullRunTotalMs = accumulatedMs + elapsedMs;
   const fullRunStageIndex = getStageIndex(levelDef.id);
+  const difficulty = peekSelectedDifficulty();
+  const medalTargets = scaleTargetTimes(fullRun ? getFullRunTargetTimes() : levelDef.targetTimes, difficulty);
   const medal = fullRun
-    ? getMedalForTime(fullRunTotalMs, getFullRunTargetTimes())
-    : getMedalForTime(elapsedMs, levelDef.targetTimes);
+    ? getMedalForTime(fullRunTotalMs, medalTargets)
+    : getMedalForTime(elapsedMs, medalTargets);
   const statusNotice = player.isFrozen
     ? '❄ ¡CUENTA CONGELADA! ❄'
     : player.isSlowed
@@ -202,9 +212,9 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossTriggerX: levelDef.boss.triggerX,
     bossArenaLeftX: levelDef.boss.arenaLeftX,
     bossPhaseTwoHp: levelDef.boss.phaseTwoHp,
-    medalGoldMs: levelDef.targetTimes.goldMs,
-    medalSilverMs: levelDef.targetTimes.silverMs,
-    medalBronzeMs: levelDef.targetTimes.bronzeMs,
+    medalGoldMs: medalTargets.goldMs,
+    medalSilverMs: medalTargets.silverMs,
+    medalBronzeMs: medalTargets.bronzeMs,
     copyBonusMs: levelDef.copyPuzzle?.bonusMs,
     qrBonusMs: levelDef.qrBonusMs,
     elapsedMs: Math.round(elapsedMs),
@@ -276,7 +286,9 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     mobileControlsVisible: mobileVisible,
     mobileAutoShoot: touchState.autoShoot,
     touchLeft: touchState.left,
-    touchRight: touchState.right
+    touchRight: touchState.right,
+    difficulty,
+    statsRunsCount: getStatsRunsCount()
   };
 
   game.events.emit('hud:update', snapshot);
