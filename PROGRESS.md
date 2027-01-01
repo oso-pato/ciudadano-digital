@@ -960,3 +960,14 @@ Se integran versiones, animaciones, reemplazo por lote y la prueba de restauraci
 Se integran actores, física, reglas, presentación y herencia de premios junto con los cambios de sprites de Gemini.
 
 Verificación de la versión combinada completada con typecheck, build, 31 pruebas de verify y 5 pruebas adicionales de sprites.
+
+## Harness — Guardrails automáticos (Antigravity / Gemini-Helium-Medium)
+- **Tarea:** **H1 · Guardrails automáticos en `verify`** (aplicando *Harness engineering* del Thoughtworks Technology Radar Vol. 35).
+- **Cambios clave:**
+  - Creado `scripts/check-rules.mjs` (`npm run check:rules`) para validar en <100 ms: límite de ≤300 líneas por archivo `.ts`/`.tsx` en `src/` (con advertencias desde 285 líneas), cero directivas `@ts-ignore`/`@ts-nocheck`, y sintaxis JSON válida en todos los archivos de `src/data/levelDefs/maps/`.
+  - Conectado `npm run check:rules` dentro de `npm run verify` y `npm run verify:full` en `package.json`.
+- **Verificación:** `npm run check:rules` en verde (109 archivos TS/TSX ≤300 líneas, 5 JSON de mapas válidos; 10 archivos advertidos en 288–300 líneas).
+
+## Loop de Grok — Estadísticas, rankings y dificultad (preparación)
+- Creado `scripts/grok-stats-loop.sh` (sigue el patrón de `grok-editor-loop.sh`, lockfile propio `stats-loop.lock`, rama `agent/grok/stats`, puerto `4177`, soporte `--once` y `--help`).
+- Añadida la cola ordenada **ST1–ST7** en `TASKS.md` (contratos/repositorio local-first preparado para backend futuro, niveles de dificultad `normal`/`dificil`/`experto`, motor de sugerencias motivadoras, pantalla de ranking y mejores tiempos, resumen post-partida, exportar/importar JSON con Zod y auditoría).
