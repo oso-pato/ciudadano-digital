@@ -144,7 +144,7 @@ function bakeFarTexture(scene: Phaser.Scene, id: BuiltinLevelId, theme: Backgrou
 }
 
 function ensureBackdropTexture(scene: Phaser.Scene, key: string): void {
-  const match = /^bg_(far|mid|near)_(impuestos|derechos_reales|transito|aduana)$/.exec(key);
+  const match = /^bg_(far|mid|near)_(impuestos|derechos_reales|transito|aduana|salud)$/.exec(key);
   if (!match || scene.textures.exists(key)) return;
   const id = match[2] as BuiltinLevelId;
   const theme = LEVEL_BG_THEMES[id];

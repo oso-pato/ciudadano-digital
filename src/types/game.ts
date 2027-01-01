@@ -1,6 +1,6 @@
 export type { GameDebugState, HudSnapshot } from './gameTelemetry';
 
-export type BuiltinLevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'minibus';
+export type BuiltinLevelId = 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'minibus' | 'salud';
 export type LevelId = BuiltinLevelId | (string & {});
 
 export type GameStatus = 'menu' | 'playing' | 'boss' | 'victory' | 'defeat';
@@ -11,9 +11,10 @@ export type MinionKind =
   | 'inspector_maltratador'
   | 'archivador_hostil'
   | 'cajero_impaciente'
-  | 'tramoyista_escudo';
+  | 'tramoyista_escudo'
+  | 'recepcionista_ficha';
 
-export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder' | 'minibus_road';
+export type BossKind = 'tax_monster' | 'registry_seal' | 'traffic_radar' | 'customs_holder' | 'minibus_road' | 'receta_ilegible';
 
 export type TrafficLightState = 'green' | 'yellow' | 'red';
 
@@ -209,6 +210,14 @@ export interface BossDef {
   registrySeal?: RegistrySealConfig;
   trafficRadar?: TrafficRadarConfig;
   customsHolder?: CustomsHolderConfig;
+  recetaIlegible?: RecetaIlegibleConfig;
+}
+
+export interface RecetaIlegibleConfig {
+  teleportTelegraphMs: number;
+  spiralCount: number;
+  phaseTwoSpiralCount: number;
+  camillaXs: number[];
 }
 
 export interface TargetTimes {
@@ -247,7 +256,7 @@ export interface PresentationParams {
 
 export interface LevelDefinition {
   id: LevelId;
-  templateId?: 'impuestos' | 'derechos_reales' | 'transito' | 'aduana';
+  templateId?: 'impuestos' | 'derechos_reales' | 'transito' | 'aduana' | 'salud';
   actors?: ActorParams;
   presentation?: PresentationParams;
   order: number;
@@ -276,5 +285,6 @@ export interface LevelDefinition {
   boostPads?: BoostPadDef[];
   trafficLights?: TrafficLightDef[];
   conveyors?: ConveyorBeltDef[];
+  fichaClock?: { windowMs: number; drainPerSec: number };
   boss: BossDef;
 }

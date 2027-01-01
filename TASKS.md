@@ -139,10 +139,12 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [ ] [AG] Implementar pipeline de spritesheets animados externos (`public/assets/sprites/`) con fallback automático a texturas procedurales según [SPRITE_SPEC.md](./SPRITE_SPEC.md) para integrar los sprites generados con Nano Banana
 
 ## Fase 7: Expansión Futura
-- [ ] [GROK] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+- [x] [REVIEW] [GROK/grok-4.7] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Nivel 6) Pintar los turnos dorados con la textura `health_ficha` para distinguirlos del token QR dorado de los otros trámites.
+- [PROPUESTA][GROK/grok-4.7] (Nivel 6) Subir el aviso `FICHA AGOTADA` al HUD junto al cronómetro, además de la etiqueta de escena, para leerlo igual en 640×360.
 - [PROPUESTA][GROK/grok-4.7] (Trampas / Móvil) Añadir un icono de peligro junto a cada etiqueta de trampa para que se distinga aunque el jugador tape el texto.
 - [PROPUESTA][GROK/grok-4.7] (Nivel 2 / Prensas) Mostrar una barra de llenado sobre `SELLO DENEGADO` durante el telegrafiado, además del pulso de la zona.
 - [PROPUESTA][GROK/grok-4.7] (Móvil / Portrait) Agrandar también los botones táctiles `SALTAR`/`DASH` y el pad `MOVER` cuando el viewport está en retrato, para que el HUD más grande no deje los controles al tamaño de paisaje.

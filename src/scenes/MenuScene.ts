@@ -25,7 +25,8 @@ export class MenuScene extends Phaser.Scene {
   public create(): void {
     buildMenuBackground(this);
     const extras = CUSTOM_LEVEL_ORDER.filter(id => LEVELS[id]);
-    const layout = menuPortraitLayout(isPortraitViewport(), extras.length > 0);
+    const idsPreview = LEVEL_ORDER.length + 2 + extras.length;
+    const layout = menuPortraitLayout(isPortraitViewport(), extras.length > 0 || idsPreview > 5);
     const heading = (y: number, title: string, size: number, color: string) => {
       this.add.text(layout.titleX, y, title, {
         fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: size + 'px', color,
@@ -60,7 +61,7 @@ export class MenuScene extends Phaser.Scene {
     const help = label(layout.portrait ? 52 : 461, layout.helpY, '', layout.helpFont).setOrigin(0, 0.5).setLineSpacing(3);
     const detail = label(layout.portrait ? 52 : 461, layout.portrait ? 514 : 492, '', layout.portrait ? 14 : 13, GOLD)
       .setOrigin(0, 0.5);
-    const ids: LevelId[] = [...LEVEL_ORDER, 'minibus', ...extras];
+    const ids: LevelId[] = [...LEVEL_ORDER, 'minibus', 'salud', ...extras];
     const shortcuts: [string, () => void][] = [];
     const keyboard = this.input.keyboard;
     const bind = (key: string, action: () => void) => {
@@ -132,7 +133,7 @@ export class MenuScene extends Phaser.Scene {
           : 'A/D   Mover      Espacio   Saltar      Shift   Dash\nJ   Disparar       R   Repetir       Esc   Menú'));
       detail.setText(mobile ? 'Toca un trámite para empezar'
         : extras.length ? '1–9   Elegir nivel       F   Carrera       Enter   Empezar'
-        : '1–5   Elegir nivel       F   Carrera       T   Ranking');
+        : '1–6   Elegir nivel       F   Carrera       T   Ranking');
       if (window.__GAME_DEBUG__) {
         window.__GAME_DEBUG__.mobileControlsVisible = mobile;
         window.__GAME_DEBUG__.mobileAutoShoot = mobile && isAutoShootPreferenceEnabled();

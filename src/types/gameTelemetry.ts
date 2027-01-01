@@ -175,6 +175,9 @@ export interface GameDebugState extends MinibusDebugFields {
   statsRemoteStub?: string;
   portraitUi?: boolean;
   trapVisuals?: boolean;
+  fichaClockMs?: number;
+  fichaDraining?: boolean;
+  recetaTeleports?: number;
 }
 
 declare global {

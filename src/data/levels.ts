@@ -6,6 +6,7 @@ import type { LevelDefinition, LevelId } from '../types/game';
 import { ADUANA_LEVEL } from './levelDefs/aduana';
 import { MINIBUS_LEVEL } from './levelDefs/minibus';
 import { TRANSITO_LEVEL } from './levelDefs/transito';
+import { SALUD_LEVEL } from './levelDefs/salud';
 import { LEVEL_TEMPLATES } from './levelTemplates';
 
 export { LEVEL_TEMPLATES };
@@ -15,7 +16,8 @@ export const LEVELS: Record<string, LevelDefinition> = {
   derechos_reales: applyMapToLevel(LEVEL_TEMPLATES.derechos_reales, mapSchema.parse(derechos_realesMap)),
   transito: TRANSITO_LEVEL,
   aduana: ADUANA_LEVEL,
-  minibus: MINIBUS_LEVEL
+  minibus: MINIBUS_LEVEL,
+  salud: SALUD_LEVEL
 };
 
 export const LEVEL_ORDER: LevelId[] = ['impuestos', 'derechos_reales', 'transito', 'aduana'];

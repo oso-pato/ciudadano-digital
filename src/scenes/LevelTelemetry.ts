@@ -91,7 +91,9 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     ? '❄ ¡CUENTA CONGELADA! ❄'
     : player.isSlowed
       ? '¡MARCHA LENTA! SALTA O USA DASH'
-      : '';
+      : player.scene.data.get('fichaDraining') === true
+        ? '¡FICHA AGOTADA! RECOGE UN TURNO'
+        : '';
   const goldenTokensTotal = levelDef.tokens?.filter((t) => t.golden).length ?? 0;
   const hudGoldenText =
     goldenTokensTotal > 0
@@ -115,7 +117,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     : '';
   const bossWarning = radarWarning || taxWarning || sealWarning;
   const copyHint = boss.isBossActive && boss.bossDef.counterDamage && params.copy.counters === 0
-    ? 'DASH · Tu copia devuelve ' + (sealBoss ? 'el sello' : radarBoss ? 'conos' : customsBoss ? 'cajas' : 'facturas')
+    ? 'DASH · Tu copia devuelve ' + (sealBoss ? 'el sello' : radarBoss ? 'conos' : customsBoss ? 'cajas' : levelDef.boss.kind === 'receta_ilegible' ? 'ondas' : 'facturas')
     : levelDef.copyPuzzle && !params.copy.solved && player.x < 380
       ? params.copy.stamped ? 'Copia en I · Salta al sello II' : 'DASH sobre I · Deja una copia y alcanza II'
       : '';

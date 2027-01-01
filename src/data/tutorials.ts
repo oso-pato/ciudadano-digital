@@ -36,5 +36,19 @@ export const TUTORIALS: Record<string, TutorialDef> = {
   transito: {
     clearX: 950,
     steps: [{ id: 'red_light', label: 'DETENTE EN LUZ ROJA', actions: [{ kind: 'red_light' }] }]
+  },
+  salud: {
+    clearX: 950,
+    steps: [
+      { id: 'jump', label: 'SALTA: ESPACIO · FICHA', actions: [{ kind: 'key', key: 'SPACE' }] },
+      {
+        id: 'dash',
+        label: 'DASH: SHIFT / K · TURNO',
+        actions: [
+          { kind: 'key', key: 'K' },
+          { kind: 'key', key: 'SHIFT' }
+        ]
+      }
+    ]
   }
 };

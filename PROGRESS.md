@@ -1076,3 +1076,14 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `trapVisuals`. `tests/traps-visual.spec.ts` recorre niveles 1–4, reinicia con `R` y comprueba 640×360.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 15/15 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** las hitboxes de púas y zonas lentas no cambiaron. Siguiente tarea Grok: Nivel 6 Caja de Salud.
+
+## Fase 7 — Iteración Nivel 6 (Grok/grok-4.7)
+- **Tarea:** Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(nivel6): Caja de Salud, Ficha Agotada y La Receta Ilegible`)
+- **Cambios clave:**
+  - `salud.ts` define el recorrido, tres fichas doradas, recepcionistas y La Receta Ilegible. El menú entra con `[6]`; `LEVEL_ORDER` sigue en 1–4 para la carrera completa. Las copias del editor pasan a `[7]`.
+  - `FichaClock` drena tiempo extra si no se recoge un turno en 9 s. El HUD muestra `FICHA AGOTADA`. Recoger una ficha reinicia la ventana.
+  - `RecetaIlegibleBoss` telegrafía la camilla, se teletransporta y dispara ondas en espiral. Fase 2 a mitad de vida.
+  - Telemetría aditiva `fichaClockMs`, `fichaDraining` y `recetaTeleports`. `tests/nivel6-salud.spec.ts` cubre acceso, drenaje, reinicio, teletransporte y `[R]`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** 5G/5H siguen en Codex/AG. E10–E13 siguen en el worktree del editor. El Nivel 6 no entra en Full Run.

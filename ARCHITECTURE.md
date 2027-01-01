@@ -38,6 +38,7 @@ src/
 │   ├── WorldTextures.ts             # Tokens QR/dorado, boost pads, piezas de Boss 2 y orquestador
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
+│   ├── HealthTextures.ts            # Texturas procedurales de Nivel 6 (recepcionista, camilla, receta, onda)
 │   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
 │   ├── MinibusDistrictArt.ts        # Fachadas, paradas y señalética de los tres barrios del minibús
 │   ├── MinibusPixelArt.ts           # Conductor, marcha, turbo, daño, derrape, taxi, baches y botellas
@@ -58,7 +59,8 @@ src/
 │       ├── mapSchema.ts             # Validación compartida entre el editor y el juego
 │       ├── transito.ts              # Definición data-driven de Nivel 3 (Tránsito y Licencias)
 │       ├── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
-│       └── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)
+│       ├── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)
+│       └── salud.ts                 # Definición data-driven de Nivel 6 (Caja de Salud / Ficha Agotada)
 ├── entities/
 │   ├── Player.ts                    # CiudadanoDigital: movimiento, coyote/jump buffer, dash, disparo, slow/hielo
 │   ├── PlayerAnims.ts               # Registro idempotente de animaciones player_sheet.png con fallback procedural
@@ -66,6 +68,8 @@ src/
 │   ├── MobileControls.ts            # Controles táctiles Mobile-First (≤3 controles) + botones rápidos ↻/☰
 │   ├── AutoAim.ts                   # Auto-Disparo Inteligente para modo móvil (esbirros, Folio Verde, bosses)
 │   ├── Minion.ts                    # Esbirros burocráticos (inspector, cajero, archivador, tramoyista escudo)
+│   ├── MinionLooks.ts               # Textura y velocidad de persecución por tipo de esbirro
+│   ├── FichaClock.ts                # Reloj de Ficha Agotada del Nivel 6; drena tiempo si no hay turno
 │   ├── BoostPad.ts                  # Impulsores "Trámite Express" (Nivel 1)
 │   ├── StampPress.ts                # Prensas rítmicas "Sello Denegado" (Nivel 2)
 │   ├── TrafficLight.ts              # Semáforos deterministas verde/amarillo/rojo (Nivel 3)
@@ -100,10 +104,12 @@ src/
 │       ├── RegistrySealBoss.ts      # Boss 2: Sello que a mitad de vida rompe la armadura y pelea como pulpo
 │       ├── SealTentacleFX.ts        # Cadena visual del tentáculo y limpieza de sus sprites
 │       ├── TrafficRadarBoss.ts      # Boss 3: Radar Blindado (fotomulta, conos, barrido Fase 2)
-│       └── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)
+│       ├── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)
+│       └── RecetaIlegibleBoss.ts    # Boss 6: La Receta Ilegible (camillas, teletransporte, ondas en espiral)
 ├── scenes/
 │   ├── BootScene.ts                 # Carga PNGs opcionales + texturas procedurales y arranca MenuScene
-│   ├── MenuScene.ts                 # Selección de nivel ([1]-[4]), Run Completo ([F]), récords y medallas
+│   ├── MenuScene.ts                 # Selección de nivel ([1]-[6]), Run Completo ([F]), récords y medallas
+│   ├── LevelBossFactory.ts          # Instancia el boss del nivel según `BossKind`
 │   ├── MenuPortrait.ts              # Layout del menú en retrato: tarjetas anchas y tipografía mayor
 │   ├── MenuDifficulty.ts            # Selector táctil y atajo [G] de dificultad en el menú
 │   ├── StatsScene.ts                # Ranking local, filtros, alias y sugerencia ([T] desde el menú)
@@ -156,6 +162,7 @@ tests/
 ├── nivel5-superficies.spec.ts       # Entrada lateral, turbo y patinaje con distintos pasos de simulación
 ├── nivel5-trafico.spec.ts           # Colisiones laterales y ruta de plata sin turbo ni coimas
 ├── nivel5-arte.spec.ts              # 5F: fachadas, paradas, señalética de barrio y lectura móvil
+├── nivel6-salud.spec.ts             # Nivel 6: acceso [6], Ficha Agotada, Receta Ilegible y reinicio
 ├── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ├── stats-contracts.spec.ts          # ST1: dificultades, repositorio local, top-N y migración de récords
 ├── stats-tips.spec.ts               # ST2: sugerencias de primer récord, PB, medalla, empate y hábitos
@@ -176,6 +183,7 @@ tests/
 2. **Estado de depuración (`window.__GAME_DEBUG__`):**
    - `LevelTelemetry.ts` actualiza `window.__GAME_DEBUG__` en cada frame/cambio importante (`scene`, `levelId`, `playerHp`, `playerX`, `playerY`, `bossActive`, `bossHp`, `elapsedMs`, `status`, más campos aditivos por mecánica).
    - El Nivel 5 usa `MinibusScene` + `MinibusTelemetry.ts` con `scene: 'MinibusScene'`, `levelId: 'minibus'` y campos opcionales `minibus*`; no forma parte de `LEVEL_ORDER` (Run Completo 1–4).
+   - El Nivel 6 usa `LevelScene` con `levelId: 'salud'`, reloj `fichaClock` y campos opcionales `fichaClockMs`, `fichaDraining` y `recetaTeleports`; tampoco forma parte de `LEVEL_ORDER`. El menú lo abre con `[6]`.
    - Nunca eliminar ni renombrar campos existentes; los tests en Playwright **deben validar comportamiento real** leyendo este estado y verificando cero `console.error` / `pageerror`.
 3. **Eventos entre `LevelScene` y `HudScene`:**
    - `LevelScene` (vía `LevelTelemetry.ts` y `LevelFlow.ts`) emite `hud:update` y `hud:result` sobre `this.game.events` para mantener desacoplada la lógica de juego de la interfaz. Todo listener debe desuscribirse en `SHUTDOWN`.
