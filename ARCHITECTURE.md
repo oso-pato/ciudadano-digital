@@ -104,6 +104,7 @@ src/
 ├── scenes/
 │   ├── BootScene.ts                 # Carga PNGs opcionales + texturas procedurales y arranca MenuScene
 │   ├── MenuScene.ts                 # Selección de nivel ([1]-[4]), Run Completo ([F]), récords y medallas
+│   ├── MenuPortrait.ts              # Layout del menú en retrato: tarjetas anchas y tipografía mayor
 │   ├── MenuDifficulty.ts            # Selector táctil y atajo [G] de dificultad en el menú
 │   ├── StatsScene.ts                # Ranking local, filtros, alias y sugerencia ([T] desde el menú)
 │   ├── StatsFiltersView.ts          # Chips de nivel y dificultad del ranking
@@ -118,6 +119,7 @@ src/
 │   ├── MinibusScene.ts              # Escena del Nivel 5 (acceso con [5], cámara vertical, hotkeys, SHUTDOWN)
 │   ├── MinibusTelemetry.ts          # Telemetría aditiva y snapshot del HUD para Nivel 5
 │   ├── HudOverlay.ts                # Panel táctil de victoria/derrota (Repetir, Siguiente, Ranking, Menú)
+│   ├── HudPortrait.ts               # Tipografía y overlay más grandes cuando el viewport está en retrato
 │   ├── HudResultView.ts             # Comparativa post-partida: delta, puesto, medalla y sugerencia
 │   ├── openRanking.ts               # Abre StatsScene desde el resumen de un nivel o Run Completo
 │   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos, cronómetro, boss, MobileControls, HudOverlay)
@@ -135,7 +137,7 @@ src/
 │   └── leaderboardProvider.ts       # Ranking local + stub remoto sin llamadas de red
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
-    ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
+    ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF, retrato y estado de entrada virtual
     └── storage.ts                   # Lectura/escritura segura de récords speedrun en localStorage
 tests/
 ├── smoke.spec.ts                    # Flujo base Niveles 1-2, disparos, Boss 2 (Sello/Folio Verde/Tramoyista)

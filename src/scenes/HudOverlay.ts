@@ -3,6 +3,7 @@ import type { HudSnapshot } from '../types/game';
 import { resultFromSnapshot, type RunResultView } from '../stats/runResult';
 import { formatSpeedrunTime } from '../utils/storage';
 import { applyRunResultText } from './HudResultView';
+import { hudPortraitScale } from './HudPortrait';
 
 interface OverlayButton {
   bg: Phaser.GameObjects.Rectangle;
@@ -33,17 +34,18 @@ export class HudOverlay {
 
   constructor(scene: Phaser.Scene, handlers: OverlayActionHandlers) {
     const { width, height } = scene.scale;
+    const ui = hudPortraitScale();
     this.group = scene.add.container(width / 2, height / 2).setDepth(60).setVisible(false);
 
     const panel = scene.add
-      .rectangle(0, 0, 640, 318, 0x0d1117, 0.95)
+      .rectangle(0, 0, ui.portrait ? 700 : 640, ui.portrait ? 340 : 318, 0x0d1117, 0.95)
       .setStrokeStyle(2, 0x58a6ff);
     this.titleText = scene.add
-      .text(0, -122, '', { fontSize: '26px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(0, -122, '', { fontSize: `${ui.overlayTitle}px`, fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5);
     this.subText = scene.add
       .text(0, -78, '', {
-        fontSize: '14px',
+        fontSize: `${ui.overlayBody}px`,
         color: '#e6edf3',
         align: 'center',
         lineSpacing: 6
@@ -51,7 +53,7 @@ export class HudOverlay {
       .setOrigin(0.5);
     this.resultText = scene.add
       .text(0, -8, '', {
-        fontSize: '14px',
+        fontSize: `${ui.overlayBody}px`,
         color: '#e6edf3',
         align: 'center',
         lineSpacing: 5,
@@ -59,10 +61,12 @@ export class HudOverlay {
       })
       .setOrigin(0.5);
 
-    this.retryBtn = this.createButton(scene, -210, 118, 140, 42, '↻ REPETIR [R]', 0x58a6ff, handlers.onRestart);
-    this.nextBtn = this.createButton(scene, -70, 118, 140, 42, '▸ SIGUIENTE [N]', 0x00f5d4, handlers.onNext);
-    this.rankingBtn = this.createButton(scene, 70, 118, 140, 42, '★ RANKING [T]', 0xffd33d, handlers.onRanking);
-    this.menuBtn = this.createButton(scene, 210, 118, 128, 42, '☰ MENÚ', 0x8b949e, handlers.onMenu);
+    const bw = ui.overlayButtonW;
+    const bh = ui.overlayButtonH;
+    this.retryBtn = this.createButton(scene, -210, 118, bw, bh, '↻ REPETIR [R]', 0x58a6ff, handlers.onRestart, ui.overlayButtonFont);
+    this.nextBtn = this.createButton(scene, -70, 118, bw, bh, '▸ SIGUIENTE [N]', 0x00f5d4, handlers.onNext, ui.overlayButtonFont);
+    this.rankingBtn = this.createButton(scene, 70, 118, bw, bh, '★ RANKING [T]', 0xffd33d, handlers.onRanking, ui.overlayButtonFont);
+    this.menuBtn = this.createButton(scene, 210, 118, bw - 12, bh, '☰ MENÚ', 0x8b949e, handlers.onMenu, ui.overlayButtonFont);
 
     this.group.add([
       panel,
@@ -163,14 +167,15 @@ export class HudOverlay {
     h: number,
     text: string,
     accent: number,
-    onPress: () => void
+    onPress: () => void,
+    fontSize = 13
   ): OverlayButton {
     const bg = scene.add
       .rectangle(x, y, w, h, 0x161b22, 0.96)
       .setStrokeStyle(1.5, accent, 0.92)
       .setInteractive({ useHandCursor: true });
     const label = scene.add
-      .text(x, y, text, { fontSize: '13px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(x, y, text, { fontSize: `${fontSize}px`, fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5);
     bg.on('pointerdown', () => {
       bg.setFillStyle(0x283548, 1);

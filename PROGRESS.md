@@ -1056,3 +1056,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `minibusDistrictArt`. `tests/nivel5-arte.spec.ts` entra al Nivel 5, comprueba las texturas, mira 960×540 y 640×360 y reinicia con `R`.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 30/30 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** 5G (Codex) puede calibrar medallas sobre estos barrios. Siguiente tarea Grok reasignada: pulido portrait de menú y HUD.
+
+## Móvil — Iteración portrait (Grok/grok-4.7)
+- **Tarea:** Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(movil): menú y HUD más legibles en retrato`)
+- **Cambios clave:**
+  - `MenuPortrait.ts` reacomoda el menú en retrato: título compacto, ranking, tarjetas a ancho completo y dificultad/ayuda debajo, sin solapes. El paisaje conserva el layout de dos columnas.
+  - `HudPortrait.ts` sube cuerpo de HP, cronómetro, avisos y botones del overlay. `MenuScene`/`HudScene` reinician al cambiar orientación y publican `portraitUi`.
+  - `tests/mobile-portrait.spec.ts` entra a un trámite desde 390×844 y comprueba que 960×540 sigue en layout horizontal.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** los controles táctiles siguen al tamaño de paisaje. Siguiente tarea Grok: trampas de los primeros escenarios.

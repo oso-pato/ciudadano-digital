@@ -132,7 +132,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
 - [x] [CODEX/gpt-6] `a9a5ae1` **Integración de controles táctiles en el Minibús.** Conservar el HUD de Antigravity al reiniciar con `R` o `↻`, detenerlo al salir y probar que cada toque cambia un solo carril tras reiniciar y volver a entrar en el Nivel 5.
 - [x] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas deslizador unificado `◀ MOVER ▶` + `SALTAR` + `DASH` con **Auto-Disparo Inteligente** en `AutoAim.ts`; en Nivel 5 vertical `◀ IZQ` + `DER ▶` + `⚡ TURBO`, `activePointers: 4` multi-touch, `safe-area`, botones rápidos `↻`/`☰`, overlay táctil `HudOverlay.ts`, toggle `📱 MÓVIL: AUTO/ON/OFF` en `MenuScene` y cero regresión en controles de teclado PC)
-- [ ] [GROK] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
+- [x] [REVIEW] [GROK/grok-4.7] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
 
 ## Fase 6: Mejora Visual de Trampas y Pipeline de Sprites Externos (Nano Banana)
 - [ ] [GROK] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
@@ -143,6 +143,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Móvil / Portrait) Agrandar también los botones táctiles `SALTAR`/`DASH` y el pad `MOVER` cuando el viewport está en retrato, para que el HUD más grande no deje los controles al tamaño de paisaje.
+- [PROPUESTA][GROK/grok-4.7] (Móvil / Portrait) Recortar el título del nivel en el HUD de retrato si choca con los botones rápidos `↻`/`☰`.
 - [PROPUESTA][GROK/grok-4.7] (Nivel 5 / Arte) Animar un destello corto en las ventanas de fachada al pasar el minibús por cada parada, sin tapar conos ni retenes.
 - [PROPUESTA][GROK/grok-4.7] (Nivel 5 / Arte) Diferenciar el toldo de cada parada con el color del sector también en la vista 640×360.
 - [PROPUESTA][GROK/grok-4.7] (Stats) Compactar el Top 10 en dos columnas a 640×360 para separar mejor la fila #10 del aviso de ranking remoto.

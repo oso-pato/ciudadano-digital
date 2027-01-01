@@ -108,6 +108,11 @@ export function isTouchDevice(): boolean {
   return maxTouch || hasOntouch || coarsePointer;
 }
 
+export function isPortraitViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerHeight > window.innerWidth;
+}
+
 export function isMobileControlsEnabled(): boolean {
   const pref = getMobileModePreference();
   if (pref === 'on') return true;
