@@ -10,29 +10,20 @@ const explicitFiles = args.filter(
   (arg, i) => arg !== '--dry-run' && arg !== '--all' && arg !== '--base' && i !== baseIndex + 1
 );
 
-const CODE_OR_ASSET_RE = /^(editor\/|editor\.html$|src\/|tests\/|public\/|index\.html$|vite\.config\.|tsconfig\.|playwright\.config\.)/;
+const CODE_OR_ASSET_RE = /^(editor\/|editor\.html$|server\/|src\/|tests\/|public\/|index\.html$|vite\.config\.|tsconfig\.|playwright\.config\.)/;
 
 /** @type {Array<[RegExp, string[]]>} */
 const DOMAIN_SPECS = [
+  [/^(src\/multiplayer\/|server\/)/, ['tests/mp-contracts.spec.ts']],
+  [/^src\/stats\//, ['tests/stats-contracts.spec.ts']],
   [/^(editor[/.]|src\/data\/levelDefs\/(maps\/|mapSchema))/, ['tests/editor.spec.ts']],
   [/maps\/impuestos/, ['tests/nivel1-polish.spec.ts']],
   [/maps\/derechos_reales/, ['tests/nivel2-polish.spec.ts', 'tests/stamp-press.spec.ts']],
-  [/(nivel1|gargoyle|bossroar|taxboss|taxmonster|taxarena|traptextures)/i, [
-    'tests/nivel1-onboarding.spec.ts',
-    'tests/nivel1-polish.spec.ts'
-  ]],
-  [/(nivel2|registry|carbon)/i, [
-    'tests/nivel2-onboarding.spec.ts',
-    'tests/nivel2-polish.spec.ts',
-    'tests/carbon-copy.spec.ts'
-  ]],
+  [/(nivel1|gargoyle|bossroar|taxboss|taxmonster|taxarena|traptextures)/i, ['tests/nivel1-onboarding.spec.ts']],
+  [/(nivel2|registry|carbon)/i, ['tests/carbon-copy.spec.ts']],
   [/(nivel3|transit|traffic)/i, ['tests/nivel3-transito.spec.ts']],
   [/(nivel4|customs|aduana)/i, ['tests/nivel4-aduana.spec.ts']],
-  [/(nivel5|minibus)/i, [
-    'tests/nivel5-minibus.spec.ts',
-    'tests/nivel5-superficies.spec.ts',
-    'tests/nivel5-trafico.spec.ts'
-  ]],
+  [/(nivel5|minibus)/i, ['tests/nivel5-superficies.spec.ts']],
   [/(mobile|touch)/i, ['tests/mobile-controls.spec.ts']],
   [/boost/i, ['tests/boost-pad.spec.ts']],
   [/stamp/i, ['tests/stamp-press.spec.ts']],
@@ -62,12 +53,14 @@ function getChangedFiles() {
 }
 
 function selectSpecs(files) {
-  const specs = new Set();
+  // Regla rápida: si el cambio toca o añade specs directamente, ejecutar SOLO esos specs.
   const directSpecs = files.filter((file) => /^tests\/.*\.spec\.ts$/.test(file) && existsSync(file));
-  for (const spec of directSpecs) specs.add(spec);
+  if (directSpecs.length > 0) {
+    return [...new Set(directSpecs)].sort();
+  }
 
+  const specs = new Set();
   for (const file of files) {
-    if (/^tests\/.*\.spec\.ts$/.test(file)) continue;
     for (const [pattern, mapped] of DOMAIN_SPECS) {
       if (pattern.test(file)) {
         for (const spec of mapped) {

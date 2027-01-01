@@ -14,7 +14,10 @@ Instrucciones operativas para agentes de código (**OpenCode / DeepSeek, Antigra
 - Build producción: `npm run build`
 - Pruebas E2E Playwright (últimos cambios): `npm run test:changed`
 - Pruebas E2E Playwright (suite completa opcional): `npm run test:e2e`
-- **Verificación obligatoria para commits que incluyan archivos distintos de `.md`:** `npm run verify` (`typecheck && build && test:changed`, ejecutando **solo** las pruebas de los últimos cambios; usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes o `PLAYWRIGHT_PORT=4176` para Codex si trabajas en *worktrees* paralelos). Reserva `npm run verify:full` para auditorías globales o releases.
+- **Verificación obligatoria para commits que incluyan archivos distintos de `.md`:** `npm run verify` (`check:rules && typecheck && build && test:changed`).
+  - **Regla de pruebas rápidas (solo cambios hechos):** `test:changed` ejecuta **únicamente** los archivos `tests/*.spec.ts` modificados o añadidos en el cambio actual (y si no se tocó ningún spec, solo el spec puntual del dominio afectado). **No** ejecutes `npm run test:e2e` ni `npm run verify:full` en iteraciones normales; resérvalos solo para releases o cuando el usuario lo pida explícitamente.
+  - Para lógica pura (protocolo, servidor, stats, física), prioriza pruebas unitarias sin abrir navegador (sin usar el fixture `page` de Playwright), ya que corren en milisegundos.
+  - Usa `PLAYWRIGHT_PORT=4174` para OpenCode, `PLAYWRIGHT_PORT=4175` para Hermes, `PLAYWRIGHT_PORT=4176` para Codex o `PLAYWRIGHT_PORT=4177` para Grok si trabajas en *worktrees* paralelos.
 - **Solo Markdown:** Si todos los archivos del cambio son `.md`, basta revisar el diff. Omite `npm run verify`, typecheck, build y pruebas. Esta excepción también aplica a la integración.
 
 ## Reglas no negociables
