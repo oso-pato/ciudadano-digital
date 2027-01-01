@@ -129,6 +129,10 @@ src/
 │   ├── improvementTips.ts           # Sugerencias motivadoras por corrida o resumen (brecha, medalla, hábitos)
 │   ├── statsQuery.ts                # Niveles del ranking, medallas, metas escaladas y sugerencias
 │   └── runResult.ts                 # Delta vs récord, puesto local y consejo al terminar un intento
+├── multiplayer/
+│   ├── mpTypes.ts                   # Contratos y límites de salas multijugador (100 jugadores, 10 Hz, AOI)
+│   ├── mpProtocol.ts                # Esquemas Zod Cliente↔Servidor (hello/welcome/move/signal/finish/snapshot)
+│   └── identityStore.ts             # Identidad de navegador (deviceId, nick confirmado y sessionToken)
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
     ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual

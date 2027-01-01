@@ -1030,3 +1030,12 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 - **Cobertura.** Playwright compara tiempo y fichas con la partida de victoria y derrota, retrocede antes de reiniciar, cambia de dificultad y comprueba el historial tras recargar. La prueba de victoria usa reloj controlado y las pruebas de trufi y asfalto observan las transiciones durante la captura.
 - **Integración.** Unificado con ST1–ST5 de Grok en `main`: `difficultyStore` (`[G]`) es la fuente única de dificultad y `LevelStatsBridge` es la fuente única de registro por intento (sin duplicados) conservando `maxProgressPct`, `farthestX` y `farthestY`.
 - **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó las reglas de arquitectura, TypeScript, la compilación y las 30 pruebas seleccionadas.
+
+## Multijugador — MP1 (Antigravity / Gemini Neon)
+- **Tarea:** **MP1 · Contratos de red, protocolo Zod e identidad de navegador** + planificación de tareas paralelas `MP2–MP6` para el Laberinto de Impuestos Multijugador.
+- **Cambios clave:**
+  - `src/multiplayer/mpTypes.ts` (74 líneas): límites y contratos para salas WebSocket de hasta 100 jugadores (`MP_MAX_ROOM_PLAYERS = 100`, tick a 10 Hz, radio AOI de 960 px con ≤32 vecinos por snapshot, máx. 5 conexiones por IP).
+  - `src/multiplayer/mpProtocol.ts` (167 líneas): validación Zod completa de mensajes Cliente↔Servidor (`hello`, `welcome`, `move`, `signal`, `finish`, `snapshot`, `error`, `ping`, `pong`) y normalización/validación estricta de nicks (`3–16` caracteres).
+  - `src/multiplayer/identityStore.ts` (113 líneas): identidad de navegador persistida (`deviceId` UUID, `nick`, `nickConfirmed`, `sessionToken`) sincronizada con `statsStore`.
+  - `tests/mp-contracts.spec.ts`: pruebas unitarias puras sin navegador (corren en milisegundos).
+  - Añadida cola paralela `MP2–MP6` en `TASKS.md` repartida entre `[CODEX]`, `[GROK]` y `[OC]`.
