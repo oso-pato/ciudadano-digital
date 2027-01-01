@@ -1000,3 +1000,11 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 - **Cambios.** `progressRanking.ts` selecciona el máximo personal del historial por nivel y dificultad. `ProgressMarkers.ts` sitúa los hitos en las rutas horizontales y en la calzada vertical, descarta las etiquetas fuera de cámara y limpia los objetos al salir. `HudProgress.ts` muestra el avance actual y ubica los hitos sobre la barra.
 - **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó las reglas, TypeScript, la compilación y las 31 pruebas seleccionadas. Las capturas de 960×540 y 640×360 comprueban el récord, sus marcas en el HUD, el reinicio y el cambio a la ruta vertical.
 - **Relevo.** Los rivales Ana y Carlos son ejemplos etiquetados como demo. El proveedor de Grok en `5edd299` devuelve tiempos y carece de coordenadas o porcentajes de otros jugadores. Conectar esa fuente en `progressRanking.ts` cuando exponga distancias.
+
+## Estadísticas — CX3 (Codex / gpt-6)
+
+- **Tarea.** Motor de presencia multijugador para el Laberinto de Impuestos.
+- **Rama y commit.** `agent/codex/stats-multi` · `[CODEX/gpt-6] feat(laberinto): fusionar recorridos y pistas sin conexión`.
+- **Cambios.** `src/stats/mazePresence.ts` define el contrato compartido de lectura y fusión, el adaptador local y una réplica en memoria para simular WebSockets. Las observaciones conservan la autoría de cada visita, pista y salida. El grafo registra el sentido de cada paso. Las réplicas deduplican los reenvíos y resuelven empates de posición de forma determinista.
+- **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó reglas, TypeScript, compilación y las 2 pruebas de CX3. Chromium comprobó escrituras simultáneas entre pestañas, recarga sin conexión, aislamiento por nivel y dificultad y rechazo de paquetes inválidos.
+- **Relevo.** La futura escena puede consumir `PresenceProvider` y `describeMaze`. El adaptador local usa Web Locks y localStorage del mismo origen. El transporte WebSocket es simulado.
