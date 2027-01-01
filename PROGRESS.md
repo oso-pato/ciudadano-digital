@@ -1021,3 +1021,14 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `statsDeltaMs`, `statsRank`, `statsMedalGapMs`, `statsResultTip` y `statsResultDelta`. `tests/stats-result.spec.ts` cubre cálculo, derrota, ranking desde el overlay, reinicio y victoria.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST6 puede exportar/importar el mismo snapshot `ciudadano_digital_stats_v1` que ya alimenta el resumen y el ranking.
+
+## Stats — Iteración ST6 (Grok/grok-4.7)
+- **Tarea:** **ST6 · Exportar/importar datos y adaptador de ranking.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): exportar e importar respaldo JSON con stub remoto`)
+- **Cambios clave:**
+  - `src/stats/statsBackup.ts`: exporta el snapshot y lo importa solo si Zod valida el contrato; un JSON inválido no pisa `localStorage`.
+  - `src/stats/leaderboardProvider.ts`: `LeaderboardProvider` local y `RemoteLeaderboardStub` (`remote-stub`, sin red) mezclados en el Top 10.
+  - `StatsScene` + `StatsBackupView.ts`: botones y atajos `[E]`/`[I]`; el ranking muestra «Ranking local + Remoto simulado · sin red».
+  - Telemetría aditiva `statsBackupStatus`, `statsLastExport` y `statsRemoteStub`. `tests/stats-backup.spec.ts` cubre exportación, importación válida e inválida.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST7 debe auditar ST1–ST6, contraste 960×540 y 640×360, tope de `localStorage` y limpieza en `SHUTDOWN`.

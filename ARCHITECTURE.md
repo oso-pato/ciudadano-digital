@@ -107,6 +107,7 @@ src/
 │   ├── StatsScene.ts                # Ranking local, filtros, alias y sugerencia ([T] desde el menú)
 │   ├── StatsFiltersView.ts          # Chips de nivel y dificultad del ranking
 │   ├── StatsBoardView.ts            # Top 10, resumen del jugador y titular motivador
+│   ├── StatsBackupView.ts           # Botones de exportar/importar respaldo y aviso del stub remoto
 │   ├── LevelScene.ts                # Orquestador de nivel, arena de boss, ciclo de actualización y SHUTDOWN
 │   ├── LevelBuilders.ts             # Construcción de plataformas, trampas, zonas lentas y tokens QR/dorado
 │   ├── LevelHazardFX.ts             # Contornos pulsantes/partículas de peligros y plataformas temporales; limpieza SHUTDOWN
@@ -128,7 +129,9 @@ src/
 │   ├── statsSession.ts              # Apertura y cierre de cada intento hacia statsStore
 │   ├── improvementTips.ts           # Sugerencias motivadoras por corrida o resumen (brecha, medalla, hábitos)
 │   ├── statsQuery.ts                # Niveles del ranking, medallas, metas escaladas y sugerencias
-│   └── runResult.ts                 # Delta vs récord, puesto local y consejo al terminar un intento
+│   ├── runResult.ts                 # Delta vs récord, puesto local y consejo al terminar un intento
+│   ├── statsBackup.ts               # Exportar/importar snapshot JSON validado con Zod
+│   └── leaderboardProvider.ts       # Ranking local + stub remoto sin llamadas de red
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
     ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
@@ -154,7 +157,8 @@ tests/
 ├── stats-tips.spec.ts               # ST2: sugerencias de primer récord, PB, medalla, empate y hábitos
 ├── stats-record.spec.ts             # ST3: dificultad persistida, registro al reiniciar con R y migración
 ├── stats-ranking.spec.ts            # ST4: ranking, filtros, alias, persistencia y vuelta al menú
-└── stats-result.spec.ts             # ST5: resumen post-partida, ranking desde el overlay y reinicio
+├── stats-result.spec.ts             # ST5: resumen post-partida, ranking desde el overlay y reinicio
+└── stats-backup.spec.ts             # ST6: exportar/importar JSON y stub de ranking remoto
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.

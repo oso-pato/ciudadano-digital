@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { DIFFICULTIES, type DifficultyId } from '../stats/difficulty';
 import { countMedals, successRateLabel, tipsForSelection } from '../stats/statsQuery';
+import { createDefaultLeaderboards, mergeLeaderboards } from '../stats/leaderboardProvider';
 import type { StatsLevelKey, StatsRepository } from '../stats/statsTypes';
 import { formatSpeedrunTime } from '../utils/storage';
 
@@ -18,10 +19,15 @@ export function renderStatsBoard(scene: Phaser.Scene, model: StatsBoardModel): {
   headline: string;
   topMs: number | null;
   alias: string;
+  remoteLabel: string;
 } {
   const { repo, levelId, difficulty } = model;
   const alias = repo.getAlias();
-  const top = repo.getTopTimes(levelId, difficulty);
+  const boards = createDefaultLeaderboards(repo);
+  const top = mergeLeaderboards(
+    boards.local.listTop(levelId, difficulty),
+    boards.remote.listTop(levelId, difficulty)
+  );
   const summary = repo.getSummary({ levelId, difficulty });
   const medals = countMedals(repo, levelId, difficulty);
   const tips = tipsForSelection(repo, levelId, difficulty);
@@ -110,5 +116,10 @@ export function renderStatsBoard(scene: Phaser.Scene, model: StatsBoardModel): {
     })
     .setData('role', 'tip');
 
-  return { headline: tips.headline, topMs: top[0]?.elapsedMs ?? null, alias };
+  return {
+    headline: tips.headline,
+    topMs: top[0]?.elapsedMs ?? null,
+    alias,
+    remoteLabel: `${boards.local.label} + ${boards.remote.label}`
+  };
 }

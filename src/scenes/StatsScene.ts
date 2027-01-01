@@ -4,18 +4,28 @@ import { peekSelectedDifficulty } from '../stats/difficultyStore';
 import { getStatsRunsCount } from '../stats/statsSession';
 import { listStatsLevels } from '../stats/statsQuery';
 import { getLocalStatsRepository } from '../stats/statsStore';
+import {
+  downloadStatsBackup,
+  exportStatsBackup,
+  importStatsBackup
+} from '../stats/statsBackup';
 import type { StatsLevelKey } from '../stats/statsTypes';
+import { mountStatsBackupControls } from './StatsBackupView';
 import { renderStatsBoard } from './StatsBoardView';
 import { mountStatsFilters, type StatsFilterState } from './StatsFiltersView';
 
 export interface StatsSceneData {
   levelId?: StatsLevelKey;
   difficulty?: DifficultyId;
+  backupStatus?: string;
+  lastExportJson?: string;
 }
 
 export class StatsScene extends Phaser.Scene {
   private levelId: StatsLevelKey = 'impuestos';
   private difficulty: DifficultyId = 'normal';
+  private backupStatus = '';
+  private lastExportJson = '';
   private readonly shortcuts: Array<[string, () => void]> = [];
 
   constructor() {
@@ -26,6 +36,8 @@ export class StatsScene extends Phaser.Scene {
     const levels = listStatsLevels().map((item) => item.id);
     this.levelId = data?.levelId && levels.includes(data.levelId) ? data.levelId : 'impuestos';
     this.difficulty = parseDifficulty(data?.difficulty ?? peekSelectedDifficulty());
+    this.backupStatus = data?.backupStatus ?? '';
+    this.lastExportJson = data?.lastExportJson ?? '';
   }
 
   public create(): void {
@@ -71,8 +83,17 @@ export class StatsScene extends Phaser.Scene {
       .setOrigin(0.5);
     back.on('pointerdown', () => this.leave());
 
+    mountStatsBackupControls(
+      this,
+      { onExport: () => this.exportBackup(), onImport: () => this.importBackup() },
+      this.backupStatus,
+      board.remoteLabel
+    );
+
     this.bind('ESC', () => this.leave());
     this.bind('A', () => this.editAlias());
+    this.bind('E', () => this.exportBackup());
+    this.bind('I', () => this.importBackup());
     this.bind('G', () => {
       const index = DIFFICULTY_ORDER.indexOf(this.difficulty);
       const next = DIFFICULTY_ORDER[(index + 1) % DIFFICULTY_ORDER.length] ?? 'normal';
@@ -82,7 +103,32 @@ export class StatsScene extends Phaser.Scene {
     this.bind('RIGHT', () => this.cycleLevel(1));
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
-    this.publishDebug(board.alias, board.topMs, board.headline);
+    this.publishDebug(board.alias, board.topMs, board.headline, board.remoteLabel);
+  }
+
+  private exportBackup(): void {
+    const repo = window.__STATS__ ?? getLocalStatsRepository();
+    const json = exportStatsBackup(repo);
+    downloadStatsBackup(json);
+    this.scene.restart({
+      levelId: this.levelId,
+      difficulty: this.difficulty,
+      backupStatus: 'Respaldo exportado.',
+      lastExportJson: json
+    });
+  }
+
+  private importBackup(): void {
+    const raw = window.prompt('Pega el respaldo JSON de estadísticas', '');
+    if (raw === null) return;
+    const repo = window.__STATS__ ?? getLocalStatsRepository();
+    const result = importStatsBackup(repo, raw);
+    this.scene.restart({
+      levelId: this.levelId,
+      difficulty: this.difficulty,
+      backupStatus: result.message,
+      lastExportJson: this.lastExportJson
+    });
   }
 
   private cycleLevel(step: number): void {
@@ -115,7 +161,7 @@ export class StatsScene extends Phaser.Scene {
     this.shortcuts.length = 0;
   }
 
-  private publishDebug(alias: string, topMs: number | null, headline: string): void {
+  private publishDebug(alias: string, topMs: number | null, headline: string, remoteLabel: string): void {
     window.__GAME_DEBUG__ = {
       scene: 'StatsScene',
       levelId: this.levelId === 'fullRun' ? null : this.levelId,
@@ -133,7 +179,10 @@ export class StatsScene extends Phaser.Scene {
       statsLevel: this.levelId,
       statsAlias: alias,
       statsTopMs: topMs,
-      statsHeadline: headline
+      statsHeadline: headline,
+      statsBackupStatus: this.backupStatus,
+      statsLastExport: this.lastExportJson,
+      statsRemoteStub: remoteLabel
     };
   }
 }
