@@ -1,3 +1,4 @@
+import { HudProgress } from './HudProgress';
 import Phaser from 'phaser';
 import { formatMedalBadge } from '../effects/GameJuice';
 import { MobileControls } from '../entities/MobileControls';
@@ -6,6 +7,7 @@ import { formatSpeedrunTime } from '../utils/storage';
 import { HudOverlay } from './HudOverlay';
 
 export class HudScene extends Phaser.Scene {
+  private progress!: HudProgress;
   private hpText!: Phaser.GameObjects.Text;
   private dashBarFill!: Phaser.GameObjects.Rectangle;
   private meterLabel!: Phaser.GameObjects.Text;
@@ -38,6 +40,7 @@ export class HudScene extends Phaser.Scene {
     // Top translucent bar for crisp contrast over parallax background
     this.add.rectangle(width / 2, 32, width, 64, 0x0d1117, 0.72).setDepth(0);
 
+    this.progress = new HudProgress(this);
     this.hpText = this.add.text(18, 12, '♥♥♥♥♥ 5/5', {
       fontSize: '15px',
       fontStyle: 'bold',
@@ -166,6 +169,7 @@ export class HudScene extends Phaser.Scene {
     this.cameras.main.setVisible(!s.bossIntroActive);
     this.mobileControls.sync(s);
     if (s.bossIntroActive) return;
+    if (s.milestones) this.progress.update(s.milestones, s.routeProgressPct ?? 0);
     const filled = '♥'.repeat(Math.max(0, s.hp));
     const empty = '♡'.repeat(Math.max(0, s.maxHp - s.hp));
     this.hpText.setText(`${filled}${empty} ${s.hp}/${s.maxHp}`);

@@ -1,3 +1,4 @@
+import { ProgressMarkers } from '../entities/ProgressMarkers';
 import { LevelStatsBridge } from './LevelStatsBridge';
 import { scaleTargetTimes } from '../stats/difficulty';
 import Phaser from 'phaser';
@@ -16,10 +17,7 @@ import { createConveyors, type ConveyorBeltManager } from '../entities/ConveyorB
 import { createStampPresses, type StampPressManager } from '../entities/StampPress';
 import { createTrafficLights, type TrafficLightManager } from '../entities/TrafficLight';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
-import { CustomsHolderBoss } from '../entities/bosses/CustomsHolderBoss';
-import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
-import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
 import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
 import type { LevelSceneData } from '../utils/fullRun';
 import { buildLevelGeometry } from './LevelBuilders';
@@ -27,7 +25,7 @@ import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
 import { emitLevelTelemetry } from './LevelTelemetry';
 import { LevelHazardFX } from './LevelHazardFX';
-import { createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
+import { createLevelBoss, createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
@@ -126,6 +124,9 @@ export class LevelScene extends Phaser.Scene {
   public create(): void {
     this.stats = new LevelStatsBridge(this, this.levelDef.id);
     this.buildWorld({ ...this.levelDef, targetTimes: scaleTargetTimes(this.levelDef.targetTimes, this.stats.difficulty) });
+    new ProgressMarkers(this, this.stats.milestones, {
+      startX: this.levelDef.spawnX, endX: this.levelDef.worldWidth, startY: this.levelDef.spawnY, endY: this.levelDef.spawnY
+    });
     const tutorialDef = TUTORIALS[this.levelDef.templateId ?? this.levelDef.id];
     this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -201,16 +202,7 @@ export class LevelScene extends Phaser.Scene {
       this.fullRunCompleted = outcome.fullRunCompleted;
       this.advanceTimer = outcome.advanceTimer;
     };
-    if (this.levelDef.boss.kind === 'registry_seal') {
-      return new RegistrySealBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
-    }
-    if (this.levelDef.boss.kind === 'traffic_radar') {
-      return new TrafficRadarBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
-    }
-    if (this.levelDef.boss.kind === 'customs_holder') {
-      return new CustomsHolderBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
-    }
-    return new TaxMonsterBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
+    return createLevelBoss(this, this.levelDef, this.enemyShots, onDefeated);
   }
 
   private activateBossArena(): void {

@@ -3,6 +3,8 @@ import type { GameStatus, LevelId, MedalKind, TrafficLightState } from './game';
 
 export interface HudSnapshot extends MinibusHudFields {
   levelId: LevelId;
+  milestones?: import('../stats/progressRanking').ProgressMilestone[];
+  routeProgressPct?: number;
   levelTitle: string;
   institution: string;
   hp: number;

@@ -992,3 +992,11 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
 - **Cobertura.** Playwright compara tiempo y fichas con la partida de victoria y derrota, retrocede antes de reiniciar, cambia de dificultad y comprueba el historial tras recargar. La prueba de victoria usa reloj controlado y las pruebas de trufi y asfalto observan las transiciones durante la captura.
 - **Relevo.** El tablero de Grok en `f455bf2` aún asigna el registro automático a su ST3. El tablero vigente de `main` asigna esa integración a CX1 y la pantalla de ranking a ST3. CX2 y CX3 esperan los contratos compartidos `LeaderboardProvider` y `PresenceProvider` de la ST1 ampliada.
 - **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó las reglas de arquitectura, TypeScript, la compilación y las 30 pruebas seleccionadas.
+
+## Estadísticas — CX2 (Codex / gpt-6)
+
+- **Tarea.** Marcadores de otros jugadores dentro de niveles largos.
+- **Rama y commit.** `agent/codex/stats-multi` · `[CODEX/gpt-6] feat(stats): mostrar hitos de avance en el mundo y el HUD`.
+- **Cambios.** `progressRanking.ts` selecciona el máximo personal del historial por nivel y dificultad. `ProgressMarkers.ts` sitúa los hitos en las rutas horizontales y en la calzada vertical, descarta las etiquetas fuera de cámara y limpia los objetos al salir. `HudProgress.ts` muestra el avance actual y ubica los hitos sobre la barra.
+- **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó las reglas, TypeScript, la compilación y las 31 pruebas seleccionadas. Las capturas de 960×540 y 640×360 comprueban el récord, sus marcas en el HUD, el reinicio y el cambio a la ruta vertical.
+- **Relevo.** Los rivales Ana y Carlos son ejemplos etiquetados como demo. El proveedor de Grok en `5edd299` devuelve tiempos y carece de coordenadas o porcentajes de otros jugadores. Conectar esa fuente en `progressRanking.ts` cuando exponga distancias.

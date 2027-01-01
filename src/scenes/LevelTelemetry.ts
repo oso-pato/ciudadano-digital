@@ -114,6 +114,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const hudNoticeText = bossWarning || statusNotice || copyHint;
 
   const snapshot: HudSnapshot = {
+    milestones: params.stats.milestones, routeProgressPct: params.stats.progressPct,
     levelId: levelDef.id,
     levelTitle: levelDef.title,
     institution: levelDef.institution,

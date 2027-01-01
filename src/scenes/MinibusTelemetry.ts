@@ -35,6 +35,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const statusNotice = run.duel.active ? '' : routePrompt(run);
 
   const snapshot: HudSnapshot = {
+    milestones: params.stats.milestones, routeProgressPct: progressPct,
     mode: 'minibus',
     minibusUseHorn: run.duel.active || !!run.crossings.active,
     levelId: 'minibus',

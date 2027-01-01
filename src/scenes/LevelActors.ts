@@ -1,3 +1,7 @@
+import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
+import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
+import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
+import { CustomsHolderBoss } from '../entities/bosses/CustomsHolderBoss';
 import type Phaser from 'phaser';
 import { DEFAULT_ACTORS, resolveActors } from '../data/levelDefs/actors';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
@@ -57,4 +61,19 @@ export function presentLevelBoss(scene: Phaser.Scene, level: LevelDefinition, bo
     || applyBossPresentation(boss, level);
   writePresentationDebug(scene, level, fallback);
   return boss;
+}
+
+export function createLevelBoss(
+  scene: Phaser.Scene, level: LevelDefinition, shots: Phaser.Physics.Arcade.Group, onDefeated: () => void
+): BaseBoss {
+  if (level.boss.kind === 'registry_seal') {
+    return new RegistrySealBoss(scene, level.boss, shots, onDefeated);
+  }
+  if (level.boss.kind === 'traffic_radar') {
+    return new TrafficRadarBoss(scene, level.boss, shots, onDefeated);
+  }
+  if (level.boss.kind === 'customs_holder') {
+    return new CustomsHolderBoss(scene, level.boss, shots, onDefeated);
+  }
+  return new TaxMonsterBoss(scene, level.boss, shots, onDefeated);
 }
