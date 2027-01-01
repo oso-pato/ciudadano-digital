@@ -7,6 +7,8 @@ import { GameView } from './GameView';
 import type { SpriteOverrides } from './spriteOverrides';
 import { change, clamp, insert, library, mapWidth, move, pieces, replace, title, top, update, useEditor, type Piece } from './model';
 import { setGrid, setSnap, setZoom, usePrefs } from './prefsStore';
+import { RouteMarks } from './RouteMarks';
+import { ROUTE_FOCUS, type RouteIssue } from './routeDiagnose';
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
@@ -47,6 +49,18 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
     el.scrollTop=el.scrollHeight;
     requestAnimationFrame(viewport);
   },[]);
+  useEffect(()=>{
+    const onFocus = (event: Event) => {
+      const issue = (event as CustomEvent<RouteIssue>).detail;
+      const el = area.current;
+      if (!el || !issue) return;
+      el.scrollLeft = Math.max(0, issue.x * zoom - el.clientWidth / 2);
+      if (issue.platformKey) update({ selected: issue.platformKey });
+      requestAnimationFrame(viewport);
+    };
+    window.addEventListener(ROUTE_FOCUS, onFocus);
+    return () => window.removeEventListener(ROUTE_FOCUS, onFocus);
+  },[zoom]);
   useEffect(()=>{
     const el = area.current!;
     const key = (e:KeyboardEvent)=>{
@@ -159,6 +173,7 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
         </g>}
         <rect x={boss.arenaLeftX} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill={gameView ? 'none' : '#f5807110'} stroke="#f58071" strokeDasharray="8 6"/>
         <text x={boss.arenaLeftX+20} y={42} fill="#ffb8a9">ARENA · {boss.name}</text>
+        <RouteMarks id={template} map={map}/>
         {objects.map(obj=>{
           const p = ghost?.key === obj.key ? ghost : obj;
           const {item,key} = p, {w,h} = bounds(p);

@@ -970,3 +970,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Inventario de diseño aún fijo convertido en E14–E22: coyote, buffer de salto, recarga de dash, cadencia de disparo, invulnerabilidad, cámara, vida de la copia, flash del radar y ráfaga de aduana.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios). Además, 1/1 prueba de `editor-prefs.spec.ts`.
 - **Notas para el siguiente agente:** E11 puede marcar en el lienzo los saltos inalcanzables. Las preferencias viven en `localStorage` y no viajan con el mapa.
+
+## Editor — E11 Diagnóstico de ruta (Grok / grok-4.7)
+- **Tarea:** **E11 · Diagnóstico de ruta.** Marcar en el lienzo los saltos y huecos que el generador considera inalcanzables para las físicas configuradas. Mostrar el motivo y permitir ir al tramo desde el inspector.
+- **Rama / Commit:** `agent/grok/editor` (`[GROK/grok-4.7] feat(editor): marcar saltos y huecos inalcanzables`)
+- **Cambios clave:**
+  - `routeDiagnose.ts` reutiliza las físicas de `canReach` y lista cada plataforma sólida que no se alcanza desde el inicio, con el motivo (salto demasiado alto o hueco mayor que salto+dash).
+  - El lienzo dibuja una línea discontinua hasta la plataforma y el inspector muestra el motivo con **Ir al tramo**, que centra la vista y selecciona el objeto.
+  - `tests/editor-route.spec.ts` comprueba un mapa original viable, sube una plataforma a Y 80, ve el aviso, salta al tramo y deshace sin tocar el JSON en disco.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios).
+- **Notas para el siguiente agente:** E12 puede recuperar el borrador local al reabrir el editor. El diagnóstico no escribe el mapa.
