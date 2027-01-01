@@ -3,8 +3,9 @@ import { SoundFX } from '../audio/SoundFX';
 import { MINIBUS_CONFIG, MINIBUS_LEVEL } from '../data/levelDefs/minibus';
 import { MinibusRun } from '../entities/MinibusRun';
 import { MinibusStage } from '../entities/MinibusStage';
-import { getBestTimeMs, saveBestTimeMs } from '../utils/storage';
-import { abortOpenStatsAttempt, beginStatsAttempt, finishStatsAttempt } from '../stats/statsSession';
+import { scaleTargetTimes } from '../stats/difficulty';
+import { LevelStatsBridge } from './LevelStatsBridge';
+import { saveBestTimeMs } from '../utils/storage';
 import { emitMinibusTelemetry } from './MinibusTelemetry';
 
 const BUS_SCREEN_Y = 380;
@@ -17,7 +18,8 @@ const BUS_SCREEN_Y = 380;
 export class MinibusScene extends Phaser.Scene {
   private run!: MinibusRun;
   private stage!: MinibusStage;
-  private bestMs: number | null = null;
+  private stats!: LevelStatsBridge;
+  private level = MINIBUS_LEVEL;
   private victoryHandled = false;
   private keyboardRef: Phaser.Input.Keyboard.KeyboardPlugin | null = null;
 
@@ -46,8 +48,9 @@ export class MinibusScene extends Phaser.Scene {
   }
 
   public create(): void {
-    this.run = new MinibusRun(MINIBUS_CONFIG);
-    this.bestMs = getBestTimeMs('minibus');
+    this.stats = new LevelStatsBridge(this, 'minibus');
+    this.level = { ...MINIBUS_LEVEL, targetTimes: scaleTargetTimes(MINIBUS_LEVEL.targetTimes, this.stats.difficulty) };
+    this.run = new MinibusRun(MINIBUS_CONFIG, this.stats.difficulty);
     this.victoryHandled = false;
 
     this.cameras.main.setBackgroundColor(MINIBUS_LEVEL.backgroundColor);
@@ -60,12 +63,6 @@ export class MinibusScene extends Phaser.Scene {
     // Conservar los controles táctiles durante restart(), incluso si el dedo sigue pulsado.
     if (this.scene.isActive('HudScene')) this.scene.bringToTop('HudScene');
     else this.scene.launch('HudScene');
-    beginStatsAttempt(() => ({
-      levelId: 'minibus',
-      elapsedMs: this.run.elapsedMs,
-      tokens: this.run.tokensCollected,
-      deaths: Math.max(0, MINIBUS_CONFIG.maxHp - this.run.hp)
-    }));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
     this.emitTelemetry();
   }
@@ -78,12 +75,9 @@ export class MinibusScene extends Phaser.Scene {
     }
     if (this.run.status === 'victory' && !this.victoryHandled) {
       this.victoryHandled = true;
-      saveBestTimeMs('minibus', this.run.elapsedMs);
-      this.bestMs = getBestTimeMs('minibus');
-      finishStatsAttempt('victory');
+      if (this.stats.difficulty === 'normal') saveBestTimeMs('minibus', this.run.elapsedMs);
       SoundFX.getInstance().playVictory();
     }
-    if (this.run.status === 'defeat') finishStatsAttempt('defeat');
     this.stage.sync(this.run, time);
     this.syncCamera();
     this.emitTelemetry();
@@ -121,7 +115,6 @@ export class MinibusScene extends Phaser.Scene {
       kb.off('keydown-N', this.onNext);
       kb.off('keydown-ENTER', this.onNext);
     }
-    abortOpenStatsAttempt();
     this.stage.destroy();
     this.keyboardRef = null;
   }
@@ -133,13 +126,16 @@ export class MinibusScene extends Phaser.Scene {
   }
 
   private emitTelemetry(): void {
+    const { status, progressPct, x, y, elapsedMs, tokensCollected } = this.run;
+    this.stats.update(status, progressPct, x, y, elapsedMs, tokensCollected);
     emitMinibusTelemetry({
+      stats: this.stats,
       game: this.game,
       sprite: this.stage.bus.texture.key,
-      levelDef: MINIBUS_LEVEL,
+      levelDef: this.level,
       config: MINIBUS_CONFIG,
       run: this.run,
-      bestMs: this.bestMs
+      bestMs: this.stats.bestMs
     });
   }
 }

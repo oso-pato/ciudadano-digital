@@ -4,11 +4,9 @@ import { getMedalForTime } from '../effects/GameJuice';
 import type { MinibusRun } from '../entities/MinibusRun';
 import type { LevelDefinition, HudSnapshot } from '../types/game';
 import type { MinibusLevelConfig } from '../types/minibus';
-import { scaleTargetTimes } from '../stats/difficulty';
-import { peekSelectedDifficulty } from '../stats/difficultyStore';
-import { getStatsRunsCount } from '../stats/statsSession';
 
 export interface MinibusTelemetryParams {
+  stats: import('./LevelStatsBridge').LevelStatsBridge;
   game: Phaser.Game;
   sprite: string;
   levelDef: LevelDefinition;
@@ -28,8 +26,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
   const progressPct = Math.round(run.progressPct);
   const lane = run.laneIndex + 1;
   const lanes = config.lanes.length;
-  const difficulty = peekSelectedDifficulty();
-  const medal = getMedalForTime(run.elapsedMs, scaleTargetTimes(levelDef.targetTimes, difficulty));
+  const medal = getMedalForTime(run.elapsedMs, levelDef.targetTimes);
   const minibusDrinkNotice = run.status === 'playing' ? run.drinks.notice(run.y) : '';
   const hazard = run.crossings.brakeMs ? run.crossings.notice
     : run.hazards.notice || run.drinks.skidNotice || run.crossings.notice;
@@ -74,7 +71,9 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
     minibusBribes: run.bribes
   };
 
+  const { difficulty, maxProgressPct, statsRunsCount } = params.stats;
   window.__GAME_DEBUG__ = {
+    difficulty, maxProgressPct, statsRunsCount,
     scene: 'MinibusScene',
     levelId: 'minibus',
     status: run.status,
@@ -139,9 +138,7 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
       x, y, warning, kind: def.kind, route: def.route, turning: turn > 0 && turn < 1, toLane: def.toLane + 1
     })),
     minibusSector: run.sector.name,
-    minibusSpeed: Math.round(run.currentSpeed),
-    difficulty,
-    statsRunsCount: getStatsRunsCount()
+    minibusSpeed: Math.round(run.currentSpeed)
   };
 
   game.events.emit('hud:update', snapshot);

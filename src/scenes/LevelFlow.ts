@@ -7,10 +7,13 @@ import {
   FULL_RUN_AUTO_ADVANCE_MS,
   saveBestFullRunMs
 } from '../utils/fullRun';
-import { finishFullRunAttempt, finishStatsAttempt } from '../stats/statsSession';
 import { saveBestTimeMs } from '../utils/storage';
 
+import type { LevelStatsBridge } from './LevelStatsBridge';
+
 export interface LevelFlowContext {
+  stats: LevelStatsBridge;
+  getTotalTokens: () => number;
   scene: Phaser.Scene;
   getLevelId: () => LevelId;
   getStatus: () => GameStatus;
@@ -24,6 +27,7 @@ export function bindLevelHotkeys(ctx: LevelFlowContext): void {
     if (ctx.getStatus() !== 'victory') return;
     const totalMs = ctx.getAccumulatedMs() + ctx.getElapsedMs();
     const nextData = buildNextLevelData(ctx.getLevelId(), ctx.isFullRun(), totalMs);
+    if (nextData && ctx.isFullRun()) nextData.priorTokens = ctx.getTotalTokens();
     if (!nextData) ctx.scene.scene.stop('HudScene');
     ctx.scene.scene.start(nextData ? 'LevelScene' : 'MenuScene', nextData ?? undefined);
   };
@@ -47,8 +51,7 @@ export function resolveBossVictory(ctx: LevelFlowContext): {
 } {
   const levelId = ctx.getLevelId();
   const elapsedMs = ctx.getElapsedMs();
-  saveBestTimeMs(levelId, elapsedMs);
-  finishStatsAttempt('victory');
+  if (ctx.stats.difficulty === 'normal') saveBestTimeMs(levelId, elapsedMs);
   SoundFX.getInstance().playVictory();
 
   if (!ctx.isFullRun()) {
@@ -58,6 +61,7 @@ export function resolveBossVictory(ctx: LevelFlowContext): {
   const totalMs = ctx.getAccumulatedMs() + elapsedMs;
   const nextData = buildNextLevelData(levelId, true, totalMs);
   if (nextData) {
+    nextData.priorTokens = ctx.getTotalTokens();
     const advanceTimer = ctx.scene.time.delayedCall(FULL_RUN_AUTO_ADVANCE_MS, () => {
       if (ctx.getStatus() === 'victory') {
         ctx.scene.scene.start('LevelScene', nextData);
@@ -66,8 +70,8 @@ export function resolveBossVictory(ctx: LevelFlowContext): {
     return { fullRunCompleted: false, advanceTimer };
   }
 
-  saveBestFullRunMs(totalMs);
-  finishFullRunAttempt('victory', totalMs);
+  ctx.stats.completeFullRun(totalMs, ctx.getTotalTokens());
+  if (ctx.stats.difficulty === 'normal') saveBestFullRunMs(totalMs);
   return { fullRunCompleted: true };
 }
 

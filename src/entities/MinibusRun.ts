@@ -1,3 +1,4 @@
+import { scaleDamage, type DifficultyId } from '../stats/difficulty';
 import { MinibusDuel } from './MinibusDuel';
 import { resolveBarriers, resolveTokens } from './MinibusRoadRows';
 import { MinibusCrossings } from './MinibusCrossings';
@@ -5,8 +6,6 @@ import { MinibusDrinks } from './MinibusDrinks';
 import { MinibusHazards } from './MinibusHazards';
 import { blocksLane, BRIBE_ZONE_AHEAD } from './MinibusRoute';
 import { MinibusTraffic, signalPhase } from './MinibusTraffic';
-import { scaleDamage } from '../stats/difficulty';
-import { peekSelectedDifficulty } from '../stats/difficultyStore';
 import type { MinibusLevelConfig } from '../types/minibus';
 import type { MinibusRunStatus, RuntimeSignal, RuntimeCone, RuntimeReten, RuntimeToken, MinibusEvent } from './MinibusRuntime';
 export type { MinibusRunStatus, RuntimeSignal, RuntimeCone, RuntimeReten, RuntimeToken, MinibusEvent } from './MinibusRuntime';
@@ -52,7 +51,7 @@ export class MinibusRun {
   private turboCooldownMs = 0;
   private events: MinibusEvent[] = [];
 
-  constructor(private readonly config: MinibusLevelConfig) {
+  constructor(private readonly config: MinibusLevelConfig, private readonly difficulty: DifficultyId = 'normal') {
     this.laneIndex = Math.floor(config.lanes.length / 2);
     this.x = config.lanes[this.laneIndex] ?? 480;
     this.y = config.startY;
@@ -205,7 +204,7 @@ export class MinibusRun {
 
   private addDamage(amount: number): void {
     if (this.invulnMs > 0 || this.hp <= 0) return;
-    this.hp = Math.max(0, this.hp - scaleDamage(amount, peekSelectedDifficulty()));
+    this.hp = Math.max(0, this.hp - scaleDamage(amount, this.difficulty));
     this.invulnMs = this.config.hitCooldownMs;
     this.hitFlashMs = 180;
   }

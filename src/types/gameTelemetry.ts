@@ -45,6 +45,7 @@ export interface HudSnapshot extends MinibusHudFields {
 }
 
 export interface GameDebugState extends MinibusDebugFields {
+  maxProgressPct?: number;
   scene: string;
   levelId: LevelId | null;
   status: GameStatus;

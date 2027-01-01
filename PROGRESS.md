@@ -1021,3 +1021,12 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `statsDeltaMs`, `statsRank`, `statsMedalGapMs`, `statsResultTip` y `statsResultDelta`. `tests/stats-result.spec.ts` cubre cálculo, derrota, ranking desde el overlay, reinicio y victoria.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST6 puede exportar/importar el mismo snapshot `ciudadano_digital_stats_v1` que ya alimenta el resumen y el ranking.
+
+## Estadísticas — CX1 (Codex / gpt-6)
+
+- **Tarea.** Integración de dificultad y progreso máximo en vivo en `agent/codex/stats-multi`.
+- **Entrega.** El selector táctil y la tecla D (unificado a `[G]` al integrar con Grok) cambian las metas de medalla, los récords mostrados y el daño. La selección persiste en `ciudadano_digital_difficulty`.
+- **Registro.** `LevelStatsBridge` conserva el punto más avanzado de cada recorrido horizontal o vertical y guarda tiempo, fichas y resultado al terminar, reiniciar, salir o recargar. Las claves históricas de récord siguen correspondiendo a dificultad normal. La migración reconoce victorias que ya están en el historial.
+- **Cobertura.** Playwright compara tiempo y fichas con la partida de victoria y derrota, retrocede antes de reiniciar, cambia de dificultad y comprueba el historial tras recargar. La prueba de victoria usa reloj controlado y las pruebas de trufi y asfalto observan las transiciones durante la captura.
+- **Integración.** Unificado con ST1–ST5 de Grok en `main`: `difficultyStore` (`[G]`) es la fuente única de dificultad y `LevelStatsBridge` es la fuente única de registro por intento (sin duplicados) conservando `maxProgressPct`, `farthestX` y `farthestY`.
+- **Verificación.** `PLAYWRIGHT_PORT=4176 npm run verify` aprobó las reglas de arquitectura, TypeScript, la compilación y las 30 pruebas seleccionadas.

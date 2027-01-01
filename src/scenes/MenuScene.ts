@@ -1,14 +1,15 @@
+import { scaleTargetTimes } from '../stats/difficulty';
+import { getLocalStatsRepository } from '../stats/statsStore';
 import Phaser from 'phaser';
 import { buildMenuBackground } from '../assets/EnvironmentFactory';
 import { CUSTOM_LEVEL_ORDER, LEVEL_ORDER, LEVELS } from '../data/levels';
 import { formatMedalBadge, getMedalForTime } from '../effects/GameJuice';
 import type { LevelId } from '../types/game';
-import { getBestFullRunMs, getFullRunTargetTimes } from '../utils/fullRun';
+import { getFullRunTargetTimes } from '../utils/fullRun';
 import {
   cycleMobileModePreference, getMobileModePreference, isAutoShootPreferenceEnabled, isMobileControlsEnabled
 } from '../utils/mobile';
-import { formatSpeedrunTime, getBestTimeMs } from '../utils/storage';
-import { scaleTargetTimes } from '../stats/difficulty';
+import { formatSpeedrunTime } from '../utils/storage';
 import { peekSelectedDifficulty } from '../stats/difficultyStore';
 import { getStatsRunsCount } from '../stats/statsSession';
 import { mountMenuDifficulty } from './MenuDifficulty';
@@ -76,7 +77,7 @@ export class MenuScene extends Phaser.Scene {
       if (!level) continue;
       const difficulty = peekSelectedDifficulty();
       const targets = scaleTargetTimes(full ? getFullRunTargetTimes() : level.targetTimes, difficulty);
-      const best = full ? getBestFullRunMs() : getBestTimeMs(id);
+      const best = getLocalStatsRepository().getTopTimes(full ? 'fullRun' : id, difficulty, 1)[0]?.elapsedMs ?? null;
       const medal = best === null ? null : formatMedalBadge(getMedalForTime(best, targets));
       const y = extras.length ? startY + i * step + (full ? 10 : 0) : 114 + i * 50 + (full ? 14 : 0);
       const accent = full ? 0xf4c783 : level.accentColor;

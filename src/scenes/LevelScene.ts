@@ -1,3 +1,5 @@
+import { LevelStatsBridge } from './LevelStatsBridge';
+import { scaleTargetTimes } from '../stats/difficulty';
 import Phaser from 'phaser';
 import { buildLevelBackground } from '../assets/EnvironmentFactory';
 import { TUTORIALS } from '../data/tutorials';
@@ -23,13 +25,14 @@ import type { LevelSceneData } from '../utils/fullRun';
 import { buildLevelGeometry } from './LevelBuilders';
 import { bindLevelCollisions } from './LevelCollisions';
 import { bindLevelHotkeys, resolveBossVictory, sweepExpiredProjectiles } from './LevelFlow';
-import { abortOpenStatsAttempt, beginStatsAttempt, finishStatsAttempt } from '../stats/statsSession';
 import { emitLevelTelemetry } from './LevelTelemetry';
 import { LevelHazardFX } from './LevelHazardFX';
 import { createLevelPlayer, presentLevelBoss, restoreLevelGravity, spawnLevelMinions } from './LevelActors';
 
 export class LevelScene extends Phaser.Scene {
   private levelDef!: LevelDefinition;
+  private stats!: LevelStatsBridge;
+  private priorTokens = 0;
   private status: GameStatus = 'playing';
   private elapsedMs = 0;
   private tokensCollected = 0;
@@ -66,6 +69,7 @@ export class LevelScene extends Phaser.Scene {
 
   public init(data?: LevelSceneData): void {
     const levelId: LevelId = data?.levelId && LEVELS[data.levelId] ? data.levelId : 'impuestos';
+    this.priorTokens = data?.priorTokens ?? 0;
     this.levelDef = LEVELS[levelId];
     this.status = 'playing';
     this.elapsedMs = 0;
@@ -113,21 +117,21 @@ export class LevelScene extends Phaser.Scene {
     this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
     this.conveyors = createConveyors(this, this.levelDef.conveyors, this.player);
 
-    this.spawnMinions();
+    this.minions = spawnLevelMinions(this, this.levelDef, this.enemyShots, this.minionsGroup);
     this.boss = presentLevelBoss(this, this.levelDef, this.createBoss());
     this.hazardFx?.update(0);
     this.trafficLights?.update(0);
   }
 
   public create(): void {
-    this.buildWorld(this.levelDef);
+    this.stats = new LevelStatsBridge(this, this.levelDef.id);
+    this.buildWorld({ ...this.levelDef, targetTimes: scaleTargetTimes(this.levelDef.targetTimes, this.stats.difficulty) });
     const tutorialDef = TUTORIALS[this.levelDef.templateId ?? this.levelDef.id];
     this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.copy = new CarbonCopy(this, this.levelDef, this.player, this.boss, this.enemyShots);
     this.setupCollisions();
     bindLevelHotkeys(this.getFlowContext());
-    beginStatsAttempt(() => this.getStatsSnapshot());
 
     if (!this.scene.isActive('HudScene')) {
       this.scene.launch('HudScene');
@@ -139,7 +143,6 @@ export class LevelScene extends Phaser.Scene {
       this.tutorialGuide?.destroy();
       resetTouchInput();
       restoreLevelGravity(this);
-      abortOpenStatsAttempt();
     });
 
     this.emitHudAndDebug();
@@ -179,7 +182,6 @@ export class LevelScene extends Phaser.Scene {
       }
       if (this.player.hp <= 0) {
         this.status = 'defeat';
-        finishStatsAttempt('defeat');
         if (this.boss instanceof TaxMonsterBoss) this.boss.stopAudio();
       }
     }
@@ -191,9 +193,6 @@ export class LevelScene extends Phaser.Scene {
     this.emitHudAndDebug();
   }
 
-  private spawnMinions(): void {
-    this.minions = spawnLevelMinions(this, this.levelDef, this.enemyShots, this.minionsGroup);
-  }
 
   private createBoss(): BaseBoss {
     const onDefeated = (): void => {
@@ -254,24 +253,20 @@ export class LevelScene extends Phaser.Scene {
 
   private getFlowContext() {
     return {
-      scene: this, getLevelId: (): LevelId => this.levelDef.id, getStatus: (): GameStatus => this.status,
-      isFullRun: (): boolean => this.fullRun, getElapsedMs: (): number => this.elapsedMs,
+      scene: this, stats: this.stats, getTotalTokens: () => this.priorTokens + this.tokensCollected,
+      getLevelId: (): LevelId => this.levelDef.id,
+      getStatus: (): GameStatus => this.status,
+      isFullRun: (): boolean => this.fullRun,
+      getElapsedMs: (): number => this.elapsedMs,
       getAccumulatedMs: (): number => this.accumulatedMs
     };
   }
 
-  private getStatsSnapshot() {
-    return {
-      levelId: this.levelDef.id, elapsedMs: this.elapsedMs,
-      tokens: this.tokensCollected + this.goldenTokensCollected,
-      deaths: Math.max(0, this.player.maxHp - this.player.hp),
-      fullRun: this.fullRun, fullRunTotalMs: this.accumulatedMs + this.elapsedMs
-    };
-  }
-
   private emitHudAndDebug(): void {
+    const pct = 100 * (this.player.x - this.levelDef.spawnX) / Math.max(1, this.levelDef.worldWidth - this.levelDef.spawnX);
+    this.stats.update(this.status, pct, this.player.x, this.player.y, this.elapsedMs, this.tokensCollected);
     emitLevelTelemetry({
-      game: this.game,
+      game: this.game, stats: this.stats,
       levelDef: this.levelDef,
       copy: this.copy,
       status: this.status,

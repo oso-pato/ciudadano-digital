@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+import { LEVELS } from '../src/data/levels';
+import { scaleTargetTimes } from '../src/stats/difficulty';
+
+test('el récord migrado, la dificultad y el punto máximo sobreviven al reinicio', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', err => errors.push(err.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await page.addInitScript(() => localStorage.setItem('ciudadano_digital_best_impuestos', '34567'));
+  await page.goto('/');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+  await page.keyboard.press('g');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.difficulty === 'dificil');
+  await page.keyboard.press('1');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.levelId === 'impuestos');
+  expect(await page.evaluate(() => window.__GAME_DEBUG__?.medalGoldMs))
+    .toBe(scaleTargetTimes(LEVELS.impuestos.targetTimes, 'dificil').goldMs);
+  await page.keyboard.down('ArrowRight');
+  await page.waitForFunction(() => (window.__GAME_DEBUG__?.maxProgressPct ?? 0) > 2);
+  await page.keyboard.up('ArrowRight');
+  const peak = await page.evaluate(() => window.__GAME_DEBUG__!.maxProgressPct!);
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(() => window.__GAME_DEBUG__!.playerX < 110);
+  await page.keyboard.up('ArrowLeft');
+  await page.keyboard.press('r');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.statsRunsCount === 2);
+  const run = await page.evaluate(() => window.__STATS__!.load().runs[1]);
+  expect(run).toMatchObject({ outcome: 'abort', levelId: 'impuestos', difficulty: 'dificil' });
+  expect(run.maxProgressPct).toBeGreaterThanOrEqual(peak);
+  expect(run.farthestX).toBeGreaterThan(110);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
+  await page.keyboard.press('g');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.difficulty === 'experto');
+  await page.keyboard.press('5');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.levelId === 'minibus' && window.__GAME_DEBUG__.maxProgressPct! > 1);
+  await page.keyboard.press('r');
+  await page.waitForFunction(() => window.__GAME_DEBUG__?.statsRunsCount === 4);
+  await page.reload();
+  await page.waitForFunction(() => !!window.__STATS__);
+  const runs = await page.evaluate(() => window.__STATS__!.load().runs);
+  expect(runs).toHaveLength(5);
+  expect(runs[0]).toMatchObject({ migrated: true, difficulty: 'normal', elapsedMs: 34567 });
+  expect(runs[3]).toMatchObject({ levelId: 'minibus', outcome: 'abort', difficulty: 'experto' });
+  expect(runs[3].maxProgressPct).toBeGreaterThan(1);
+  expect(errors).toEqual([]);
+});

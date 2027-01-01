@@ -15,16 +15,15 @@ import type { TutorialGuide } from '../entities/TutorialGuide';
 import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
 import type { GameStatus, HudSnapshot, LevelDefinition } from '../types/game';
-import { getBestFullRunMs, getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
+import { getFullRunTargetTimes, getStageIndex } from '../utils/fullRun';
 import { getTouchInputState, isMobileControlsEnabled } from '../utils/mobile';
-import { getBestTimeMs } from '../utils/storage';
+import type { LevelStatsBridge } from './LevelStatsBridge';
 import { scaleTargetTimes } from '../stats/difficulty';
-import { peekSelectedDifficulty } from '../stats/difficultyStore';
-import { getStatsRunsCount } from '../stats/statsSession';
 import { resolveActors } from '../data/levelDefs/actors';
 import { readPresentationDebug } from './LevelPresentation';
 
 export interface TelemetryParams {
+  stats: LevelStatsBridge;
   game: Phaser.Game;
   levelDef: LevelDefinition;
   status: GameStatus;
@@ -82,8 +81,9 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     : [];
   const fullRunTotalMs = accumulatedMs + elapsedMs;
   const fullRunStageIndex = getStageIndex(levelDef.id);
-  const difficulty = peekSelectedDifficulty();
-  const medalTargets = scaleTargetTimes(fullRun ? getFullRunTargetTimes() : levelDef.targetTimes, difficulty);
+  const medalTargets = fullRun
+    ? scaleTargetTimes(getFullRunTargetTimes(), params.stats.difficulty)
+    : levelDef.targetTimes;
   const medal = fullRun
     ? getMedalForTime(fullRunTotalMs, medalTargets)
     : getMedalForTime(elapsedMs, medalTargets);
@@ -138,7 +138,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     bossHp: boss.hp,
     bossMaxHp: boss.maxHp,
     status,
-    bestMs: getBestTimeMs(levelDef.id),
+    bestMs: params.stats.bestMs,
     medal,
     tokensCollected,
     tokensTotal: levelDef.tokens?.length ?? 0,
@@ -158,7 +158,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     tutorialSteps,
     fullRun,
     fullRunTotalMs,
-    fullRunBestMs: fullRun ? getBestFullRunMs() : null,
+    fullRunBestMs: fullRun ? params.stats.fullRunBestMs : null,
     fullRunStageIndex,
     fullRunStageCount: LEVEL_ORDER.length,
     fullRunCompleted
@@ -171,7 +171,9 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
   const touchState = getTouchInputState();
   const mobileVisible = isMobileControlsEnabled() && !taxBoss?.inIntro;
   const actors = resolveActors(levelDef.actors);
+  const { difficulty, maxProgressPct, statsRunsCount } = params.stats;
   window.__GAME_DEBUG__ = {
+    difficulty, maxProgressPct, statsRunsCount,
     scene: 'LevelScene',
     levelId: levelDef.id,
     status,
@@ -286,9 +288,7 @@ export function emitLevelTelemetry(params: TelemetryParams): void {
     mobileControlsVisible: mobileVisible,
     mobileAutoShoot: touchState.autoShoot,
     touchLeft: touchState.left,
-    touchRight: touchState.right,
-    difficulty,
-    statsRunsCount: getStatsRunsCount()
+    touchRight: touchState.right
   };
 
   game.events.emit('hud:update', snapshot);

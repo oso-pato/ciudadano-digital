@@ -116,6 +116,7 @@ export class LocalStatsRepository implements StatsRepository {
       outcome: input.outcome,
       tokens: Math.max(0, Math.round(input.tokens ?? 0)),
       deaths: Math.max(0, Math.round(input.deaths ?? 0)),
+      maxProgressPct: input.maxProgressPct, farthestX: input.farthestX, farthestY: input.farthestY,
       recordedAt
     };
     const currentStreak = run.outcome === 'victory' ? snapshot.currentStreak + 1 : 0;
