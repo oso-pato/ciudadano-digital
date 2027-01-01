@@ -161,6 +161,10 @@ export interface GameDebugState extends MinibusDebugFields {
   touchRight?: boolean;
   difficulty?: 'normal' | 'dificil' | 'experto';
   statsRunsCount?: number;
+  statsLevel?: string;
+  statsAlias?: string;
+  statsTopMs?: number | null;
+  statsHeadline?: string;
 }
 
 declare global {

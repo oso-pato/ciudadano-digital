@@ -1001,3 +1001,13 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - Telemetría aditiva `difficulty` y `statsRunsCount`. `tests/stats-record.spec.ts` cubre ciclo, toque, persistencia, `R`, migración y minibús.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 32/32 tests E2E de los últimos cambios).
 - **Notas para el siguiente agente:** ST4 puede leer `getTopTimes` por dificultad. El menú sigue mostrando el récord legado hasta que el ranking use el repositorio nuevo.
+
+## Stats — Iteración ST4 (Grok/grok-4.7)
+- **Tarea:** **ST4 · Pantalla de Ranking y Estadísticas.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): abrir el ranking local con filtros y alias`)
+- **Cambios clave:**
+  - `src/scenes/StatsScene.ts` + `StatsFiltersView.ts` + `StatsBoardView.ts`: ranking Top 10, filtros por nivel/`fullRun` y dificultad, resumen del jugador, alias editable y sugerencia de ST2. Acceso con `[T]` o el botón Ranking; `Esc` y Menú vuelven.
+  - `src/stats/statsQuery.ts`: lista genérica de niveles, medallas según metas escaladas y armado de sugerencias.
+  - Telemetría aditiva `statsLevel`, `statsAlias`, `statsTopMs` y `statsHeadline`. `tests/stats-ranking.spec.ts` cubre navegación, filtros, alias, recarga y cero errores.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST5 puede reutilizar `tipsForSelection` y el puesto del Top 10 en el resumen post-partida.

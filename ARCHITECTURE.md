@@ -104,6 +104,9 @@ src/
 │   ├── BootScene.ts                 # Carga PNGs opcionales + texturas procedurales y arranca MenuScene
 │   ├── MenuScene.ts                 # Selección de nivel ([1]-[4]), Run Completo ([F]), récords y medallas
 │   ├── MenuDifficulty.ts            # Selector táctil y atajo [G] de dificultad en el menú
+│   ├── StatsScene.ts                # Ranking local, filtros, alias y sugerencia ([T] desde el menú)
+│   ├── StatsFiltersView.ts          # Chips de nivel y dificultad del ranking
+│   ├── StatsBoardView.ts            # Top 10, resumen del jugador y titular motivador
 │   ├── LevelScene.ts                # Orquestador de nivel, arena de boss, ciclo de actualización y SHUTDOWN
 │   ├── LevelBuilders.ts             # Construcción de plataformas, trampas, zonas lentas y tokens QR/dorado
 │   ├── LevelHazardFX.ts             # Contornos pulsantes/partículas de peligros y plataformas temporales; limpieza SHUTDOWN
@@ -121,7 +124,8 @@ src/
 │   ├── statsStore.ts                # Repositorio local-first en localStorage, listo para un backend futuro
 │   ├── difficultyStore.ts           # Dificultad persistida (normal/dificil/experto)
 │   ├── statsSession.ts              # Apertura y cierre de cada intento hacia statsStore
-│   └── improvementTips.ts           # Sugerencias motivadoras por corrida o resumen (brecha, medalla, hábitos)
+│   ├── improvementTips.ts           # Sugerencias motivadoras por corrida o resumen (brecha, medalla, hábitos)
+│   └── statsQuery.ts                # Niveles del ranking, medallas, metas escaladas y sugerencias
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
     ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
@@ -145,7 +149,8 @@ tests/
 ├── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ├── stats-contracts.spec.ts          # ST1: dificultades, repositorio local, top-N y migración de récords
 ├── stats-tips.spec.ts               # ST2: sugerencias de primer récord, PB, medalla, empate y hábitos
-└── stats-record.spec.ts             # ST3: dificultad persistida, registro al reiniciar con R y migración
+├── stats-record.spec.ts             # ST3: dificultad persistida, registro al reiniciar con R y migración
+└── stats-ranking.spec.ts            # ST4: ranking, filtros, alias, persistencia y vuelta al menú
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.

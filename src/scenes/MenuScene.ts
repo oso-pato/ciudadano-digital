@@ -31,6 +31,12 @@ export class MenuScene extends Phaser.Scene {
     heading(80, 'CIUDADANO', 46, PAPER);
     heading(135, 'DIGITAL', 64, GOLD);
     heading(186, 'vs. la burocracia', 23, PAPER);
+    const rankingBtn = this.add.rectangle(210, 250, 188, 40, 0x192f40)
+      .setStrokeStyle(1, 0xebbf80).setInteractive({ useHandCursor: true });
+    this.add.text(210, 250, 'RANKING  [T]', {
+      fontFamily: 'Arial, sans-serif', fontSize: '16px', fontStyle: 'bold', color: GOLD
+    }).setOrigin(0.5);
+    rankingBtn.on('pointerdown', () => this.scene.start('StatsScene'));
 
     const panel = this.add.graphics();
     panel.fillStyle(0x0c1d2c, 0.93).fillRoundedRect(432, 21, 502, 498, 13);
@@ -62,6 +68,7 @@ export class MenuScene extends Phaser.Scene {
       else this.scene.start('LevelScene', { levelId: id, fullRun, accumulatedMs: 0 });
     };
     bind('ENTER', () => choose('impuestos'));
+    bind('T', () => this.scene.start('StatsScene'));
     for (let i = 0; i <= ids.length; i++) {
       const full = i === ids.length;
       const id = full ? LEVEL_ORDER[0] : ids[i];
@@ -108,7 +115,7 @@ export class MenuScene extends Phaser.Scene {
         : 'A/D   Mover      Espacio   Saltar      Shift   Dash\nJ   Disparar       R   Repetir       Esc   Menú');
       detail.setText(mobile ? 'Toca un trámite para empezar'
         : extras.length ? '1–9   Elegir nivel       F   Carrera       Enter   Empezar'
-        : '1–5   Elegir nivel       F   Carrera       Enter   Empezar');
+        : '1–5   Elegir nivel       F   Carrera       T   Ranking');
       if (window.__GAME_DEBUG__) {
         window.__GAME_DEBUG__.mobileControlsVisible = mobile;
         window.__GAME_DEBUG__.mobileAutoShoot = mobile && isAutoShootPreferenceEnabled();
