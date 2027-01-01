@@ -143,6 +143,8 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Stats) Mostrar en el menú la etiqueta de dificultad activa junto al récord cuando ST3 conecte la selección.
+- [PROPUESTA][GROK/grok-4.7] (Stats) Conservar en el historial migrado la fecha original si más adelante se guarda un timestamp junto al récord legado.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Evitar que la Gárgola reemplace el cuadro de presentación en cada fotograma de Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Previsualizar en el panel de presentación el cuadro elegido del Ciudadano, el funcionario y el jefe antes de Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Avisar en el inspector cuando una clave de presentación usa el respaldo procedural porque falta el recurso de Gemini.
