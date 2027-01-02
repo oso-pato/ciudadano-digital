@@ -74,7 +74,7 @@ export function Icon({piece}: {piece: Piece}) {
   return <svg width="60" height="38" viewBox={`0 0 ${w} ${h}`}><Art piece={piece}/></svg>;
 }
 
-export function Backdrop({grid}: {grid: boolean}) {
+export function Backdrop({grid, gridSize = 16}: {grid: boolean; gridSize?: number}) {
   return <>
     <defs>
       <linearGradient id="sky" x2="0" y2="1">
@@ -84,8 +84,8 @@ export function Backdrop({grid}: {grid: boolean}) {
         <rect width="24" height="36" fill="#222544"/><rect x="6" y="5" width="12" height="23" fill="#393858"/>
         <rect x="6" y="5" width="12" height="3" fill="#665270"/>
       </pattern>
-      <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
-        <path d="M16 0H0V16" fill="none" stroke="#c6cbff" strokeOpacity=".16"/>
+      <pattern id="grid" data-testid="grid-pattern" width={gridSize} height={gridSize} patternUnits="userSpaceOnUse">
+        <path d={`M${gridSize} 0H0V${gridSize}`} fill="none" stroke="#c6cbff" strokeOpacity=".16"/>
       </pattern>
       <pattern id="city" width="720" height="540" patternUnits="userSpaceOnUse">
         {[235,140,200,315,260,170,290,220,150,270].map((y,i)=>

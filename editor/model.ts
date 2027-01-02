@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { mapSchema, type LevelMap, type MapId } from '../src/data/levelDefs/mapSchema';
 import { resolveWorldWidth } from '../src/data/levelDefs/mapWorld';
 import { isRuleTemplate, rulesIssue } from '../src/data/levelDefs/rules';
+import { clearEdits, noteEdit } from './editLog';
 import { fetchCatalog, templateOf, type ListedMap } from './library';
 
 export const groups = ['platforms','hazards','boostPads','conveyors','trafficLights','stampPresses','tokens','minions'] as const;
@@ -86,6 +87,7 @@ export function change(map: LevelMap, selected = read().selected) {
   if (!s.map || s.busy) return;
   if (JSON.stringify(map) === JSON.stringify(s.map)) return;
   update({ map, selected, undo:[...s.undo.slice(-99),s.map], redo:[], error:'' });
+  noteEdit('map');
 }
 export function insert(piece: Piece, x: number, y: number) {
   const {map} = read();
@@ -121,6 +123,7 @@ export async function openMap(id: string) {
       id, template, title: data.title ?? id, catalog, map, saved:map,
       revision:data.revision, selected:'', undo:[], redo:[]
     });
+    clearEdits();
   } catch { update({error:'No se pudo abrir el mapa. Inicia el editor con npm run editor.'}); }
   finally { update({busy:false}); }
 }

@@ -10,6 +10,9 @@ import { GenerateDialog } from './GenerateDialog';
 import { ActorsPanel } from './ActorsPanel';
 import { RulesPanel } from './RulesPanel';
 import { PresentationPanel } from './PresentationPanel';
+import { PrefsPanel } from './PrefsPanel';
+import { handleEditorKey } from './editorKeys';
+import { canRedo, canUndo, stepEdit, usePrefs } from './prefsStore';
 import { Inspector } from './Inspector';
 import { LibraryDialog, type LibraryMode } from './LibraryDialog';
 import { createMap, renameMap } from './library';
@@ -19,14 +22,15 @@ import { Stage } from './Stage';
 import { DEFAULT_EXTEND_PX, arenaCutX, extendMap, parseExtendPx, restoreSavedExtent } from './extend';
 import { DEFAULT_DIFFICULTY, DEFAULT_SEED, generateMap, parseGenerateParams, type GenerateParams } from './generate';
 import { DEFAULT_STRETCH_DIFFICULTY, DEFAULT_STRETCH_SEED, generateStretch } from './generateStretch';
-import { change, dirty, insert, library, loadCatalog, mapWidth, move, openMap, pieces, replace, save, step, title, top, update, useEditor, validate, type Piece } from './model';
+import { change, dirty, insert, library, loadCatalog, mapWidth, openMap, pieces, save, title, top, update, useEditor, validate, type Piece } from './model';
 import './style.css';
 
 function duplicate(p: Piece) { insert(p, p.item.x + 32, top(p.item) - 16); }
 
 function App() {
   const state = useEditor();
-  const { map, id, template, title: mapTitle, catalog, busy, selected, undo, redo, error, saved } = state;
+  const { map, id, template, title: mapTitle, catalog, busy, selected, error, saved } = state;
+  usePrefs();
   const picker = useRef<HTMLInputElement>(null);
   const [tool, setTool] = useState<Piece>();
   const [query, setQuery] = useState('');
@@ -92,33 +96,15 @@ function App() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        if (preview) { setPreview(''); return; }
-        if (extendOpen) { closeExtend(); return; }
-        if (generateOpen) { setGenerateOpen(false); return; }
-        if (libraryMode) { setLibraryMode(undefined); return; }
-        setPreview(''); setTool(undefined); update({ selected: '' }); return;
-      }
-      if (preview || busy || !map || extendOpen || generateOpen || libraryMode) return;
-      const mod = e.ctrlKey || e.metaKey;
-      const k = e.key.toLowerCase();
-      if (mod && k === 's') {
-        e.preventDefault();
-        if (e.target instanceof HTMLInputElement) e.target.blur();
-        void save(); return;
-      }
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-      if (mod && k === 'z') { e.preventDefault(); step(!e.shiftKey); }
-      if (mod && k === 'd' && active) { e.preventDefault(); duplicate(active); }
-      if (k === 'delete' && active && active.group !== 'spawn') change(replace(map, active), '');
-      if (k === 'f5') { e.preventDefault(); play(); }
-      if (active && k.startsWith('arrow')) {
-        e.preventDefault();
-        const d = e.shiftKey ? 16 : 1;
-        const item = active.item;
-        change(replace(map, active, move(item, item.x + (k === 'arrowright' ? d : k === 'arrowleft' ? -d : 0),
-          top(item) + (k === 'arrowdown' ? d : k === 'arrowup' ? -d : 0), mapWidth(map))));
-      }
+      handleEditorKey(e, {
+        preview, busy, map, extendOpen, generateOpen, libraryMode, active, duplicate, play,
+        closePreview: () => setPreview(''),
+        closeExtend,
+        closeGenerate: () => setGenerateOpen(false),
+        closeLibrary: () => setLibraryMode(undefined),
+        clearTool: () => setTool(undefined),
+        clearSelected: () => update({ selected: '' })
+      });
     }
     function warn(e: BeforeUnloadEvent) { if (unsaved) { e.preventDefault(); e.returnValue = true; } }
     function exit(e: MessageEvent) { if (e.origin === location.origin && e.data === 'exit-preview') setPreview(''); }
@@ -207,8 +193,8 @@ function App() {
         setLibraryMode('rename'); setLibraryTitle(mapTitle);
       }}>Nombrar</button>
       <span className="grow"/>
-      <button title="Deshacer · Ctrl Z" disabled={!undo.length} onClick={() => step(true)}><Undo2/></button>
-      <button title="Rehacer · Ctrl Mayús Z" disabled={!redo.length} onClick={() => step(false)}><Redo2/></button>
+      <button title="Deshacer · Ctrl Z" disabled={!canUndo()} onClick={() => stepEdit(true)}><Undo2/></button>
+      <button title="Rehacer · Ctrl Mayús Z" disabled={!canRedo()} onClick={() => stepEdit(false)}><Redo2/></button>
       <i/>
       <input type="file" ref={picker} hidden accept=".json" onChange={e => {
         const file = e.target.files?.[0];
@@ -253,6 +239,7 @@ function App() {
         <ActorsPanel/>
         <RulesPanel/>
         <PresentationPanel/>
+        <PrefsPanel/>
         {map && saved && mapWidth(map) > mapWidth(saved) && !active &&
           <div className="actions"><button onClick={() => change(restoreSavedExtent(map, saved, arenaCutX(template, saved)), '')}>
             Restaurar extensión original

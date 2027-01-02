@@ -6,6 +6,9 @@ import { Art, Backdrop, bounds } from './Art';
 import { GameView } from './GameView';
 import type { SpriteOverrides } from './spriteOverrides';
 import { change, clamp, insert, library, mapWidth, move, pieces, replace, title, top, update, useEditor, type Piece } from './model';
+import { setGrid, setSnap, setZoom, usePrefs } from './prefsStore';
+import { RouteMarks } from './RouteMarks';
+import { ROUTE_FOCUS, type RouteIssue } from './routeDiagnose';
 
 type Drag = {piece:Piece; startX:number; startY:number; handle:string};
 const H = 540;
@@ -14,10 +17,8 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
   const map = mapProp ?? storeMap;
   const area = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const [zoom,setZoom] = useState(1);
-  const [grid,setGrid] = useState(false);
+  const { zoom, grid, snap, prefs } = usePrefs();
   const [gameView,setGameView] = useState(true);
-  const [snap,setSnap] = useState(false);
   const [hand,setHand] = useState(false);
   const [pan,setPan] = useState<{x:number;y:number}>();
   const [drag,setDrag] = useState<Drag>();
@@ -49,23 +50,37 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
     requestAnimationFrame(viewport);
   },[]);
   useEffect(()=>{
+    const onFocus = (event: Event) => {
+      const issue = (event as CustomEvent<RouteIssue>).detail;
+      const el = area.current;
+      if (!el || !issue) return;
+      el.scrollLeft = Math.max(0, issue.x * zoom - el.clientWidth / 2);
+      if (issue.platformKey) update({ selected: issue.platformKey });
+      requestAnimationFrame(viewport);
+    };
+    window.addEventListener(ROUTE_FOCUS, onFocus);
+    return () => window.removeEventListener(ROUTE_FOCUS, onFocus);
+  },[zoom]);
+  useEffect(()=>{
     const el = area.current!;
     const key = (e:KeyboardEvent)=>{
       if (e.key === 'Escape') { setHand(false); setDrag(undefined); setGhost(undefined); }
-      if (e.key.toLowerCase() === 'g' && e.target === document.body) setGrid(v=>!v);
     };
     function wheel(e:WheelEvent) {
       e.preventDefault();
       if (e.shiftKey) el.scrollLeft += e.deltaY;
-      else scale(zoom * (e.deltaY > 0 ? .9 : 1.1),e.clientX-el.getBoundingClientRect().left);
+      else {
+        const factor = prefs.zoomWheel / 100;
+        scale(zoom * (e.deltaY > 0 ? 1 / factor : factor), e.clientX-el.getBoundingClientRect().left);
+      }
     }
     el.addEventListener('wheel',wheel,{passive:false});
     window.addEventListener('keydown',key);
     return ()=>{ el.removeEventListener('wheel',wheel); window.removeEventListener('keydown',key); };
-  },[zoom]);
+  },[zoom, prefs.zoomWheel]);
   function scale(value:number,anchor=area.current!.clientWidth/2) {
     const el = area.current!;
-    const next = Math.min(3,Math.max(.12,value));
+    const next = Math.min(prefs.zoomMax / 100, Math.max(prefs.zoomMin / 100, value));
     const target = (el.scrollLeft+anchor)*next/zoom-anchor;
     setZoom(next);
     requestAnimationFrame(()=>{el.scrollLeft=target; el.scrollTop=(el.scrollHeight-el.clientHeight)/2;});
@@ -74,7 +89,7 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
     const rect = svg.current!.getBoundingClientRect();
     return {x:(e.clientX-rect.left)/zoom,y:(e.clientY-rect.top)/zoom};
   }
-  const align = (n:number) => snap ? Math.round(n/16)*16 : Math.round(n);
+  const align = (n:number) => snap ? Math.round(n / prefs.snapSize) * prefs.snapSize : Math.round(n);
   if (!map) return null;
   const objects = pieces(map);
   function start(e: PointerEvent<SVGSVGElement>) {
@@ -115,12 +130,12 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
       <button className={hand && !tool?'on':''} title="Desplazar · Alt + arrastrar" onClick={()=>{clear();setHand(true);}}><Hand/></button>
       <i/>
       <button className={gameView?'on':''} title="Vista real del juego" onClick={()=>setGameView(v=>!v)}><Eye/>Juego</button>
-      <button className={grid?'on':''} title="Cuadrícula · G" onClick={()=>setGrid(!grid)}><Grid3X3/></button>
-      <button className={snap?'on':''} title="Ajustar a 16 px" onClick={()=>setSnap(!snap)}><Magnet/></button>
+      <button className={grid?'on':''} title={`Cuadrícula · ${prefs.shortcuts.grid.toUpperCase()}`} onClick={()=>setGrid(!grid)}><Grid3X3/></button>
+      <button className={snap?'on':''} title={`Ajustar a ${prefs.snapSize} px · ${prefs.shortcuts.snap.toUpperCase()}`} onClick={()=>setSnap(!snap)}><Magnet/></button>
       <span className="grow"/>
-      <button title="Alejar" onClick={()=>scale(zoom/1.2)}><Minus/></button>
-      <button onClick={()=>scale(1)}>{Math.round(zoom*100)}%</button>
-      <button title="Acercar" onClick={()=>scale(zoom*1.2)}><Plus/></button>
+      <button title="Alejar" onClick={()=>scale(zoom / (prefs.zoomStep / 100))}><Minus/></button>
+      <button onClick={()=>scale(prefs.zoomDefault / 100)}>{Math.round(zoom*100)}%</button>
+      <button title="Acercar" onClick={()=>scale(zoom * (prefs.zoomStep / 100))}><Plus/></button>
       <button title="Ver mapa completo" onClick={()=>scale(Math.min(area.current!.clientWidth/W,area.current!.clientHeight/H))}><Scan/></button>
     </div>
     <div className="area" ref={area} onScroll={viewport}>
@@ -141,10 +156,10 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
             <rect width="100%" height="100%" fill="transparent"/>
             {grid && <rect width="100%" height="100%" fill="url(#editor-grid)"/>}
           </>
-        ) : <Backdrop grid={grid}/>}
+        ) : <Backdrop grid={grid} gridSize={prefs.gridSize}/>}
         {gameView && grid && <defs>
-          <pattern id="editor-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M16 0H0V16" fill="none" stroke="#c6cbff" strokeOpacity=".22"/>
+          <pattern id="editor-grid" data-testid="grid-pattern" width={prefs.gridSize} height={prefs.gridSize} patternUnits="userSpaceOnUse">
+            <path d={`M${prefs.gridSize} 0H0V${prefs.gridSize}`} fill="none" stroke="#c6cbff" strokeOpacity=".22"/>
           </pattern>
         </defs>}
         {locked && stretchPx > 0 && <g data-testid="stretch-preview">
@@ -158,6 +173,7 @@ export function Stage({tool,clear,spriteVersion,spriteOverrides,overrideRevision
         </g>}
         <rect x={boss.arenaLeftX} width={boss.arenaRightX-boss.arenaLeftX} height={H} fill={gameView ? 'none' : '#f5807110'} stroke="#f58071" strokeDasharray="8 6"/>
         <text x={boss.arenaLeftX+20} y={42} fill="#ffb8a9">ARENA · {boss.name}</text>
+        <RouteMarks id={template} map={map}/>
         {objects.map(obj=>{
           const p = ghost?.key === obj.key ? ghost : obj;
           const {item,key} = p, {w,h} = bounds(p);

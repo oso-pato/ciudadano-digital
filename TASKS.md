@@ -43,7 +43,7 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [REVIEW] [GROK/grok-4.7] **E8 · Jefes y reglas.** Editar arena, activación, vida, fases, daño, tiempos, bonificaciones, copia al carbón y medallas. Validar relaciones entre límites y tiempos.
 - [x] [REVIEW] [GROK/grok-4.7] **E9 · Presentación.** Elegir recursos por clave, cuadros, escala, ancla, capas, tintes, opacidad y paralaje por escenario. Usar los recursos de Gemini con fallback y previsualización.
 - [x] [REVIEW] [GROK/grok-4.7] **Auditoría E7–E9.** Las fichas QR y doradas sin premio propio heredan las bonificaciones del nivel; el inspector y el HUD muestran el valor resuelto. Cubierto al recoger una ficha en Probar.
-- [ ] [GROK] **E10 · Preferencias y cobertura.** Parametrizar cuadrícula, zoom, ajuste y atajos. Inventariar los valores de diseño aún fijos y convertir los pendientes en tareas pequeñas con una prueba por opción. Repetir el inventario al agotar la cola.
+- [x] [REVIEW] [GROK/grok-4.7] **E10 · Preferencias y cobertura.** Parametrizar cuadrícula, zoom, ajuste y atajos. Inventariar los valores de diseño aún fijos y convertir los pendientes en tareas pequeñas con una prueba por opción. Repetir el inventario al agotar la cola.
 
 ## Fase 0: Esqueleto Base
 - [x] Inicializar proyecto Vite + TypeScript + Phaser 3
@@ -154,6 +154,10 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [PROPUESTA][GROK/grok-4.7] (Stats) Mostrar en el menú la etiqueta de dificultad activa junto al récord cuando ST3 conecte la selección.
 - [PROPUESTA][GROK/grok-4.7] (Stats) Conservar en el historial migrado la fecha original si más adelante se guarda un timestamp junto al récord legado.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Evitar que la Gárgola reemplace el cuadro de presentación en cada fotograma de Probar.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Mostrar en Preferencias el atajo activo junto a cada botón de la barra del lienzo.
+- [PROPUESTA][GROK/grok-4.7] (Editor / Ruta) Dibujar también el hueco horizontal entre suelos cuando el salto con dash no alcanza, aunque ambas plataformas sigan en el mapa.
+- [PROPUESTA][GROK/grok-4.7] (Editor / Ruta) Atenuar las plataformas temporales en el diagnóstico para dejar claro que el generador no las usa como ruta.
+- [PROPUESTA][GROK/grok-4.7] (Editor) Exportar e importar las preferencias del editor como JSON para copiarlas a otro navegador.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Previsualizar en el panel de presentación el cuadro elegido del Ciudadano, el funcionario y el jefe antes de Probar.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Avisar en el inspector cuando una clave de presentación usa el respaldo procedural porque falta el recurso de Gemini.
 - [PROPUESTA][GROK/grok-4.7] (Editor) Dibujar en el lienzo la X de activación del jefe junto a la arena cuando deja de coincidir con el valor heredado.
@@ -244,9 +248,18 @@ Continuar en `agent/ag/arte-editor` con S1–S5 en orden. Una entrega por commit
 - [x] [REVIEW] [AG/Gemini-Helium-Medium] **S6 · Prueba de animación.** Mostrar el ciclo de poses real de la hoja o atlas en el gestor, con pausa, avance cuadro a cuadro y velocidad ajustable. Señalar anclas y bordes para detectar recortes antes de aceptar. *(Añadido selector de ciclos reales con FPS de `PlayerAnims.ts` y grupos por prefijo para atlas en `editor/SpriteAnimPreview.tsx`, botones `Anterior`/`Siguiente` que pausan al avanzar, control de velocidad `0.25×`–`2.00×`, guías de ancla X/línea de pies/bordes activables, detección de píxeles tocando bordes con alerta `Posible recorte`, salto automático al ciclo/cuadro editado al importar propuesta y cobertura en `tests/editor-sprites-anim.spec.ts`.)*
 - [x] [REVIEW] [AG/Gemini-Helium-Medium] **S7 · Reemplazo por lote.** Importar cuadros por nombre, listar faltantes y duplicados y mostrar una comparación previa. Permitir cancelar sin escribir archivos. Verificar que un fallo de validación no produzca un lote parcial. *(Añadidos `editor/spriteBatchMatch.ts`, `editor/BatchFrameEditor.tsx` y pestaña `Lote por nombre` en `editor/SpritesModal.tsx` para hojas y atlas PNG: coincidencia por id/pose normalizada, resumen y listas de faltantes/duplicados/inválidos/sin coincidencia, comparación previa original vs. propuesto con guía de pies, cancelación sin escrituras, validación atómica que impide lotes parciales, guardado único reutilizando revisión/backup/.prev y cobertura en `tests/editor-sprites-batch.spec.ts`.)*
 - [x] [REVIEW] [AG/Gemini-Helium-Medium] **S8 · Comprobar la restauración en el juego.** Probar desde el editor dos personajes y un jefe con imágenes temporales distintas. Confirmar que el cambio aparece en el lienzo y en Probar, y que restaurar recupera la animación y el borrador. *(Cubierto de extremo a extremo en `tests/editor-sprites-restore.spec.ts` sobre `transito` con copias temporales: reemplazo simultáneo de `player_sheet.png` (`Reposo #0`), `funcionarios.png` (`minion_inspector1`) y `jefes.png` (`boss_traffic_radar0`), verificación visual en `GameView` y en el iframe `Probar` con `?v=3`/`?v=6`, restauración byte por byte, animación `Reposo` y avance del juego tras restaurar, borrador sin guardar y pestaña sin recargar conservados, y cero `console.error`/`pageerror`.)*
-- [ ] [GROK] **E11 · Diagnóstico de ruta.** Marcar en el lienzo los saltos y huecos que el generador considera inalcanzables para las físicas configuradas. Mostrar el motivo y permitir ir al tramo desde el inspector.
+- [x] [REVIEW] [GROK/grok-4.7] **E11 · Diagnóstico de ruta.** Marcar en el lienzo los saltos y huecos que el generador considera inalcanzables para las físicas configuradas. Mostrar el motivo y permitir ir al tramo desde el inspector.
 - [ ] [GROK] **E12 · Recuperación del borrador.** Guardar una copia local por nivel y revisión. Ofrecer recuperar, descartar o exportar después de cerrar la pestaña. Probar conflicto con una modificación posterior en disco.
 - [ ] [GROK] **E13 · Edición por grupos.** Permitir seleccionar, duplicar y desplazar conjuntos con una sola operación de deshacer. Mantener distancias, trayectorias de patrulla y límites de mapa.
+- [ ] [GROK] **E14 · Coyote.** Parametrizar el tiempo coyote del salto (ms), con herencia 110 ms, rango validado, inspector, deshacer, JSON y prueba de salto al dejar el suelo.
+- [ ] [GROK] **E15 · Buffer de salto.** Parametrizar la ventana de buffer de salto (ms), con herencia 110 ms y prueba de salto anticipado antes de aterrizar.
+- [ ] [GROK] **E16 · Recarga de dash.** Parametrizar la recarga del dash (ms), con herencia 900 ms y prueba de segundo dash antes y después del tiempo configurado.
+- [ ] [GROK] **E17 · Cadencia de disparo.** Parametrizar la pausa entre disparos (ms), con herencia 200 ms y prueba de dos disparos seguidos.
+- [ ] [GROK] **E18 · Invulnerabilidad.** Parametrizar la invulnerabilidad tras un golpe (ms), con herencia 850 ms y prueba de un segundo impacto dentro y fuera de la ventana.
+- [ ] [GROK] **E19 · Cámara.** Parametrizar el seguimiento de cámara (lerp), con herencia 0,12 y prueba de que Probar alcanza al jugador con el valor nuevo.
+- [ ] [GROK] **E20 · Vida de la copia.** Parametrizar la duración de la copia al carbón (ms), con herencia 3200 ms y prueba de expiración en Probar.
+- [ ] [GROK] **E21 · Flash del radar.** Parametrizar duración, alcance y conos del Radar Blindado que E8 no cubre, con una prueba por opción en Tránsito.
+- [ ] [GROK] **E22 · Ráfaga de aduana.** Parametrizar el ancho de impacto y el número de cajas del Retenedor, con una prueba por opción en Aduana.
 
 ## Harness & Verificación Automatizada
 - [x] [REVIEW] [AG/Gemini-Helium-Medium] **H1 · Guardrails automáticos en `verify`.** Añadir `scripts/check-rules.mjs` (`npm run check:rules`) integrado en `npm run verify` y `verify:full` para validar límite de 300 líneas en `src/`, ausencia de `@ts-ignore`/`@ts-nocheck` y JSON válido en `src/data/levelDefs/maps/`.

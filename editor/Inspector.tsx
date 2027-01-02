@@ -7,6 +7,7 @@ import {
   fieldOrigin, inheritField, parseField, shownValue, specsFor, toHex, writeField, type FieldSpec, type FieldValue
 } from './inspectorFields';
 import { change, mapWidth, move, replace, title, top, update, useEditor, validate, type Piece } from './model';
+import { RoutePanel } from './RoutePanel';
 
 function commit(piece: Piece, next: Piece['item']) {
   const { map } = useEditor.getState();
@@ -112,6 +113,7 @@ export function Inspector({
         <button onClick={onGenerate}>Generar recorrido</button>
       </div>
       <div className="hint"><MousePointer2/><p>Selecciona un objeto del mapa para editar sus propiedades.</p></div>
+      <RoutePanel/>
     </div>;
   }
   const { item } = piece;
@@ -123,5 +125,6 @@ export function Inspector({
       <button onClick={() => onDuplicate(piece)}><Copy/>Duplicar</button>
       <button className="danger" title="Eliminar" onClick={() => change(replace(map, piece), '')}><Trash2/></button>
     </div>}
+    <RoutePanel/>
   </div>;
 }
