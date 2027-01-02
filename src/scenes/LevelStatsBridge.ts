@@ -1,3 +1,4 @@
+import { progressRanking } from '../stats/progressRanking';
 import type Phaser from 'phaser';
 import { peekSelectedDifficulty } from '../stats/difficultyStore';
 import { getLocalStatsRepository } from '../stats/statsStore';
@@ -7,6 +8,8 @@ import type { GameStatus } from '../types/game';
 export class LevelStatsBridge {
   private readonly repo = getLocalStatsRepository();
   public readonly difficulty;
+  public readonly milestones;
+  public progressPct = 0;
   public maxProgressPct = 0;
   public farthestX = 0;
   public farthestY = 0;
@@ -19,7 +22,9 @@ export class LevelStatsBridge {
 
   constructor(scene: Phaser.Scene, private readonly levelId: StatsLevelKey) {
     this.difficulty = peekSelectedDifficulty();
-    this.statsRunsCount = this.repo.load().runs.length;
+    const { runs } = this.repo.load();
+    this.statsRunsCount = runs.length;
+    this.milestones = progressRanking(runs, levelId, this.difficulty);
     this.bestMs = this.best(levelId);
     this.fullRunBestMs = this.best('fullRun');
     const onLeave = (event: PageTransitionEvent) => {
@@ -39,6 +44,7 @@ export class LevelStatsBridge {
   public update(status: GameStatus, pct: number, x: number, y: number, elapsedMs: number, tokens: number): void {
     if (this.finished) return;
     const progress = status === 'victory' ? 100 : Math.min(99, Math.max(0, pct));
+    this.progressPct = progress;
     if (progress >= this.maxProgressPct) {
       this.maxProgressPct = progress;
       this.farthestX = x;

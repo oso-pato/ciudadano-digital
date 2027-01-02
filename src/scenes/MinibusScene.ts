@@ -1,3 +1,4 @@
+import { ProgressMarkers } from '../entities/ProgressMarkers';
 import Phaser from 'phaser';
 import { SoundFX } from '../audio/SoundFX';
 import { MINIBUS_CONFIG, MINIBUS_LEVEL } from '../data/levelDefs/minibus';
@@ -56,6 +57,9 @@ export class MinibusScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(MINIBUS_LEVEL.backgroundColor);
     this.cameras.main.setBounds(0, 0, 960, MINIBUS_CONFIG.worldHeight);
     this.stage = new MinibusStage(this, MINIBUS_CONFIG);
+    new ProgressMarkers(this, this.stats.milestones, {
+      startX: MINIBUS_CONFIG.lanes[0], endX: MINIBUS_CONFIG.lanes[0], startY: MINIBUS_CONFIG.startY, endY: MINIBUS_CONFIG.finishY
+    });
     this.syncCamera();
     this.stage.sync(this.run, 0);
     this.bindInput();

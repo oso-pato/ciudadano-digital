@@ -1,3 +1,4 @@
+import { ProgressMarkers } from '../entities/ProgressMarkers';
 import { LevelStatsBridge } from './LevelStatsBridge';
 import { scaleTargetTimes } from '../stats/difficulty';
 import Phaser from 'phaser';
@@ -129,6 +130,9 @@ export class LevelScene extends Phaser.Scene {
   public create(): void {
     this.stats = new LevelStatsBridge(this, this.levelDef.id);
     this.buildWorld({ ...this.levelDef, targetTimes: scaleTargetTimes(this.levelDef.targetTimes, this.stats.difficulty) });
+    new ProgressMarkers(this, this.stats.milestones, {
+      startX: this.levelDef.spawnX, endX: this.levelDef.worldWidth, startY: this.levelDef.spawnY, endY: this.levelDef.spawnY
+    });
     const tutorialDef = TUTORIALS[this.levelDef.templateId ?? this.levelDef.id];
     this.tutorialGuide = tutorialDef ? new TutorialGuide(this, tutorialDef) : null;
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
