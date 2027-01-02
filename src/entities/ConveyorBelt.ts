@@ -68,7 +68,7 @@ export class ConveyorBeltManager {
         }
       } else {
         belt.playerOnBelt = false;
-        belt.tile.setAlpha(0.92);
+        belt.tile.setAlpha(0.96);
       }
     }
   }
@@ -93,16 +93,16 @@ export class ConveyorBeltManager {
     const tile = this.scene.add
       .tileSprite(def.x, def.floorY - height / 2, def.width, height, 'conveyor_belt')
       .setDepth(11)
-      .setAlpha(0.92);
+      .setAlpha(1);
     tile.setFlipX(def.speed < 0);
 
     const label = this.scene.add
       .text(def.x, def.floorY - height - 26, def.label ?? 'CINTA DE CARGA', {
-        fontSize: '8px',
+        fontSize: '12px',
         fontStyle: 'bold',
-        color: '#2dd4bf',
+        color: '#99f6e4',
         stroke: '#0d1117',
-        strokeThickness: 2
+        strokeThickness: 3
       })
       .setOrigin(0.5)
       .setDepth(12);

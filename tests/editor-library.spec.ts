@@ -155,7 +155,7 @@ test('Juego compilado · la copia aparece en el menú y conserva la plantilla de
   const previewUrl = previewServer.resolvedUrls!.local[0];
   await page.goto(previewUrl);
   await page.waitForFunction(() => window.__GAME_DEBUG__?.scene === 'MenuScene');
-  await page.keyboard.press('Digit6');
+  await page.keyboard.press('Digit7');
   await expect.poll(() => page.evaluate(() => window.__GAME_DEBUG__?.levelId), { timeout: 15000 }).toBe('copia_folio');
   await expect.poll(() => page.evaluate(() => window.__GAME_DEBUG__?.scene)).toBe('LevelScene');
   await page.keyboard.press('KeyR');

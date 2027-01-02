@@ -5,6 +5,7 @@ import type { MinionKind } from '../types/game';
 import type { Player } from './Player';
 import { attackScale, patrolScale, resolveActors, type ActorMap } from '../data/levelDefs/actors';
 import { restoreBaseTint } from '../scenes/LevelPresentation';
+import { minionChaseSpeed, minionTextureKey } from './MinionLooks';
 
 export interface MinionHitResult {
   killed: boolean;
@@ -39,14 +40,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
     enemyShots: Phaser.Physics.Arcade.Group,
     actors?: ActorMap
   ) {
-    const textureKey =
-      kind === 'inspector_maltratador'
-        ? 'minion_inspector'
-        : kind === 'cajero_impaciente'
-          ? 'minion_cajero'
-          : kind === 'tramoyista_escudo'
-            ? 'minion_tramoyista'
-            : 'minion_archivador';
+    const textureKey = minionTextureKey(kind);
 
     const animated = scene.textures.exists('funcionarios') && scene.textures.get('funcionarios').has(textureKey + '3');
     super(scene, x, y, animated ? 'funcionarios' : textureKey, animated ? textureKey + '1' : undefined);
@@ -171,13 +165,7 @@ export class Minion extends Phaser.Physics.Arcade.Sprite {
       this.direction = distX >= 0 ? 1 : -1;
       this.setFlipX(this.direction < 0);
 
-      const moveSpeed = Math.round((
-        this.kind === 'inspector_maltratador'
-          ? 85
-          : this.kind === 'cajero_impaciente'
-            ? 70
-            : 55
-      ) * this.chaseScale);
+      const moveSpeed = Math.round(minionChaseSpeed(this.kind) * this.chaseScale);
 
       if (absDist > 125 && this.x > this.patrolMinX && this.x < this.patrolMaxX) {
         this.arcadeBody.setVelocityX(this.direction * moveSpeed);

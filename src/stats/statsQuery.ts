@@ -29,6 +29,7 @@ export function listStatsLevels(): StatsLevelOption[] {
     { id: 'transito', label: 'Tránsito' },
     { id: 'aduana', label: 'Aduana' },
     { id: 'minibus', label: 'Minibús' },
+    { id: 'salud', label: 'Salud' },
     { id: 'fullRun', label: 'Run Completo' },
     ...extras
   ];

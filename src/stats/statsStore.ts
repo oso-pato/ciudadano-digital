@@ -53,14 +53,14 @@ function parseSnapshot(raw: string | null): StatsSnapshot {
   try {
     const parsed = JSON.parse(raw) as Partial<StatsSnapshot>;
     if (parsed.version !== 1 || !Array.isArray(parsed.runs)) return emptySnapshot();
-    return {
+    return sanitizeStatsSnapshot({
       version: 1,
-      alias: sanitizeAlias(typeof parsed.alias === 'string' ? parsed.alias : STATS_DEFAULT_ALIAS),
-      runs: parsed.runs.filter(isRunRecord).slice(-STATS_MAX_RUNS),
-      currentStreak: Number.isFinite(parsed.currentStreak) ? Math.max(0, Number(parsed.currentStreak)) : 0,
-      bestStreak: Number.isFinite(parsed.bestStreak) ? Math.max(0, Number(parsed.bestStreak)) : 0,
+      alias: typeof parsed.alias === 'string' ? parsed.alias : STATS_DEFAULT_ALIAS,
+      runs: parsed.runs.filter(isRunRecord),
+      currentStreak: Number(parsed.currentStreak),
+      bestStreak: Number(parsed.bestStreak),
       legacyMigrated: parsed.legacyMigrated === true
-    };
+    });
   } catch {
     return emptySnapshot();
   }
@@ -72,6 +72,22 @@ function nextRunId(recordedAt: number): string {
 
 function trimRuns(runs: RunRecord[]): RunRecord[] {
   return runs.length <= STATS_MAX_RUNS ? runs : runs.slice(runs.length - STATS_MAX_RUNS);
+}
+
+function capStreak(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(STATS_MAX_RUNS, Math.max(0, Math.round(value)));
+}
+
+export function sanitizeStatsSnapshot(snapshot: StatsSnapshot): StatsSnapshot {
+  return {
+    version: 1,
+    alias: sanitizeAlias(snapshot.alias),
+    runs: trimRuns(snapshot.runs.filter(isRunRecord)),
+    currentStreak: capStreak(snapshot.currentStreak),
+    bestStreak: capStreak(snapshot.bestStreak),
+    legacyMigrated: snapshot.legacyMigrated === true
+  };
 }
 
 export class LocalStatsRepository implements StatsRepository {
@@ -89,7 +105,7 @@ export class LocalStatsRepository implements StatsRepository {
 
   public save(snapshot: StatsSnapshot): void {
     try {
-      this.storage.setItem(STATS_STORAGE_KEY, JSON.stringify(snapshot));
+      this.storage.setItem(STATS_STORAGE_KEY, JSON.stringify(sanitizeStatsSnapshot(snapshot)));
     } catch {
       // localStorage lleno o bloqueado: el juego sigue sin persistir.
     }
@@ -120,12 +136,12 @@ export class LocalStatsRepository implements StatsRepository {
       recordedAt
     };
     const currentStreak = run.outcome === 'victory' ? snapshot.currentStreak + 1 : 0;
-    const next: StatsSnapshot = {
+    const next: StatsSnapshot = sanitizeStatsSnapshot({
       ...snapshot,
-      runs: trimRuns([...snapshot.runs, run]),
+      runs: [...snapshot.runs, run],
       currentStreak,
       bestStreak: Math.max(snapshot.bestStreak, currentStreak)
-    };
+    });
     this.save(next);
     return next;
   }
@@ -169,7 +185,7 @@ export class LocalStatsRepository implements StatsRepository {
   }
 
   public migrateLegacy(): StatsSnapshot {
-    const migrated = applyLegacyMigration(this.load(), this.storage);
+    const migrated = sanitizeStatsSnapshot(applyLegacyMigration(this.load(), this.storage));
     this.save(migrated);
     return migrated;
   }

@@ -125,24 +125,36 @@ Trabajar en `agent/grok/editor`, puerto 4177. Una tarea por vuelta, en orden. Ca
 - [x] [CODEX/gpt-6] `c1bf64c` **5C · Minibuses rivales** (cubierta por la prioridad 4 de 4B, prevista inicialmente para OC). Ampliar MinibusTraffic con minibuses de rutas y colores distintos, intermitentes y disputa de carril telegrafiada. Probar adelantamiento y choque único. Dejar siempre una salida.
 - [x] [CODEX/gpt-6] `e3c467a` **5D · Peatones en rojo** (tras 5C). Pasos de cebra, peatones pixel art animados que cruzan con luz roja y reaccionan a bocina. Frenado de emergencia y penalización de tiempo si se invade el paso. Probar cruce seguro, aviso y reinicio.
 - [x] [CODEX/gpt-6] `1f9055a` **5E · Pelea de choferes** (tras 5B–5D). Encuentro breve en parada con rival, Ciudadano animado desde la hoja existente, esquivas IZQ/DER y contraataque con BOCINA. Pausar tráfico durante el duelo. Probar victoria, derrota y retorno a carretera sin listeners duplicados.
-- [ ] [OC] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
+- [x] [REVIEW] [GROK/grok-4.7] **5F · Arte de los tres barrios** (tras 5D). Completar pixel art de patrullas, policías, conos, semáforos, recibos, fachadas, paradas y señalización por sector. Evitar solapes y validar contraste móvil con capturas.
 - [ ] [CODEX] **5G · Recorrido completo** (tras 5E y 5F). Calibrar dificultad y medallas. Probar rutas con y sin bonus, interacción de patinaje y baches, derrota y reinicio en cada encuentro, escritorio y móvil.
 - [ ] [AG] **5H · Auditoría e integración** (tras 5G). Revisar identidad visual con los niveles 1–2 en progreso, tres controles, accesibilidad de avisos, rendimiento y verify antes de integrar.
 
 ## Fase 5: Jugabilidad Mobile-First (Máximo 2–3 Botones Táctiles)
 - [x] [CODEX/gpt-6] `a9a5ae1` **Integración de controles táctiles en el Minibús.** Conservar el HUD de Antigravity al reiniciar con `R` o `↻`, detenerlo al salir y probar que cada toque cambia un solo carril tras reiniciar y volver a entrar en el Nivel 5.
 - [x] [AG] Diseñar e implementar controles táctiles Mobile-First con **máximo 2–3 botones en pantalla** (modo móvil simplificado: en plataformas deslizador unificado `◀ MOVER ▶` + `SALTAR` + `DASH` con **Auto-Disparo Inteligente** en `AutoAim.ts`; en Nivel 5 vertical `◀ IZQ` + `DER ▶` + `⚡ TURBO`, `activePointers: 4` multi-touch, `safe-area`, botones rápidos `↻`/`☰`, overlay táctil `HudOverlay.ts`, toggle `📱 MÓVIL: AUTO/ON/OFF` en `MenuScene` y cero regresión en controles de teclado PC)
-- [ ] [OC] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
+- [x] [REVIEW] [GROK/grok-4.7] Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
 
 ## Fase 6: Mejora Visual de Trampas y Pipeline de Sprites Externos (Nano Banana)
-- [ ] [OC] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
+- [x] [REVIEW] [GROK/grok-4.7] Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
 - [ ] [AG] Implementar pipeline de spritesheets animados externos (`public/assets/sprites/`) con fallback automático a texturas procedurales según [SPRITE_SPEC.md](./SPRITE_SPEC.md) para integrar los sprites generados con Nano Banana
 
 ## Fase 7: Expansión Futura
-- [ ] [OC] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+- [x] [REVIEW] [GROK/grok-4.7] Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
 
 ## 💡 Sugerencias de Mejora Continua (Propuestas por Agentes)
 
+- [PROPUESTA][GROK/grok-4.7] (Nivel 6) Pintar los turnos dorados con la textura `health_ficha` para distinguirlos del token QR dorado de los otros trámites.
+- [PROPUESTA][GROK/grok-4.7] (Nivel 6) Subir el aviso `FICHA AGOTADA` al HUD junto al cronómetro, además de la etiqueta de escena, para leerlo igual en 640×360.
+- [PROPUESTA][GROK/grok-4.7] (Trampas / Móvil) Añadir un icono de peligro junto a cada etiqueta de trampa para que se distinga aunque el jugador tape el texto.
+- [PROPUESTA][GROK/grok-4.7] (Nivel 2 / Prensas) Mostrar una barra de llenado sobre `SELLO DENEGADO` durante el telegrafiado, además del pulso de la zona.
+- [PROPUESTA][GROK/grok-4.7] (Móvil / Portrait) Agrandar también los botones táctiles `SALTAR`/`DASH` y el pad `MOVER` cuando el viewport está en retrato, para que el HUD más grande no deje los controles al tamaño de paisaje.
+- [PROPUESTA][GROK/grok-4.7] (Móvil / Portrait) Recortar el título del nivel en el HUD de retrato si choca con los botones rápidos `↻`/`☰`.
+- [PROPUESTA][GROK/grok-4.7] (Nivel 5 / Arte) Animar un destello corto en las ventanas de fachada al pasar el minibús por cada parada, sin tapar conos ni retenes.
+- [PROPUESTA][GROK/grok-4.7] (Nivel 5 / Arte) Diferenciar el toldo de cada parada con el color del sector también en la vista 640×360.
+- [PROPUESTA][GROK/grok-4.7] (Stats) Compactar el Top 10 en dos columnas a 640×360 para separar mejor la fila #10 del aviso de ranking remoto.
+- [PROPUESTA][GROK/grok-4.7] (Stats) Recalcular en el menú el récord y la medalla con el mejor tiempo de la dificultad activa, no solo con la clave legado.
+- [PROPUESTA][GROK/grok-4.7] (Stats) Permitir importar el respaldo desde un archivo `.json` además de pegarlo en el diálogo.
+- [PROPUESTA][GROK/grok-4.7] (Stats) Pedir confirmación antes de importar un respaldo que reemplace un historial con más partidas que el archivo.
 - [PROPUESTA][GROK/grok-4.7] (Stats) En el resumen post-partida, mostrar también la segunda sugerencia de ST2 debajo del titular.
 - [PROPUESTA][GROK/grok-4.7] (Stats) Tras abrir Ranking desde el overlay, hacer que Esc vuelva al trámite recién terminado en lugar del menú.
 - [PROPUESTA][GROK/grok-4.7] (Stats) En Ranking, mostrar también la segunda y tercera sugerencia de ST2 debajo del titular.
@@ -273,8 +285,8 @@ Trabajar en `agent/grok/stats`, puerto 4177 (`bash scripts/grok-stats-loop.sh [-
 - [x] [REVIEW] [GROK/grok-4.7] **ST3 · Registro automático y dificultad seleccionable.** Integrar la selección de dificultad (`normal` / `dificil` / `experto`) en `MenuScene.ts` (persistida en almacenamiento, con atajo de teclado y soporte táctil) y conectar `LevelFlow.ts` + `MinibusScene.ts` para registrar cada intento, victoria, derrota, tokens y tiempo en `statsStore` sin romper los campos existentes de `window.__GAME_DEBUG__` (solo añadir opcionales como `difficulty` y `statsRunsCount`). Verificar reinicio con `R` y migración transparente.
 - [x] [REVIEW] [GROK/grok-4.7] **ST4 · Pantalla de Ranking y Estadísticas.** Crear `src/scenes/StatsScene.ts` (+ helpers `*View.ts` para mantener ≤300 líneas) accesible desde `MenuScene.ts` (`[T]` / botón «Ranking»): pestañas o filtros por nivel/`Run Completo` y dificultad, tabla de **mejores tiempos (Top 10)**, resumen de **estadísticas del jugador** (partidas, victorias, tasa de éxito, tiempo total jugado, medallas obtenidas, mejor racha), nombre/alias editable del jugador y bloque de **sugerencia motivadora** para el nivel seleccionado. Incluir prueba Playwright completa (navegación, filtros, persistencia tras recargar, `Esc`/botón volver, cero errores).
 - [x] [REVIEW] [GROK/grok-4.7] **ST5 · Resumen post-partida con comparativa y consejos.** Ampliar `src/scenes/HudOverlay.ts` (extrayendo helper si se acerca a 300 líneas) para mostrar al terminar un nivel o Run Completo: delta frente al récord personal (`-0.84s NUEVO RÉCORD` / `+1.20s`), puesto en el ranking local (`#1`, `#2`, etc.), siguiente objetivo de medalla con distancia exacta y una **sugerencia motivadora** del motor `ST2`. Botón/atajo opcional para abrir `StatsScene` y ver el ranking completo. Cubrir con Playwright.
-- [ ] [GROK] **ST6 · Exportar/importar datos y adaptador de ranking.** Añadir en `StatsScene` opciones seguras de **exportar/importar respaldo JSON** (validado con Zod) y una vista de ranking preparada para mezclar registros locales con un futuro proveedor remoto (`LeaderboardProvider` con stub/mock local claramente señalado, sin llamadas de red reales). Incluir prueba Playwright de exportación/importación válida e inválida sin corromper datos existentes.
-- [ ] [GROK] **ST7 · Auditoría ST1–ST6 y pulido UX.** Revisar regresión de `MenuScene`/`HudOverlay`/`full-run`, contraste y legibilidad en 960×540 y 640×360 (móvil), límites de `localStorage` (top-N acotado para evitar crecimiento infinito) y limpieza de listeners en `SHUTDOWN`. Corregir cualquier detalle encontrado y ampliar cobertura Playwright.
+- [x] [REVIEW] [GROK/grok-4.7] **ST6 · Exportar/importar datos y adaptador de ranking.** Añadir en `StatsScene` opciones seguras de **exportar/importar respaldo JSON** (validado con Zod) y una vista de ranking preparada para mezclar registros locales con un futuro proveedor remoto (`LeaderboardProvider` con stub/mock local claramente señalado, sin llamadas de red reales). Incluir prueba Playwright de exportación/importación válida e inválida sin corromper datos existentes.
+- [x] [REVIEW] [GROK/grok-4.7] **ST7 · Auditoría ST1–ST6 y pulido UX.** Revisar regresión de `MenuScene`/`HudOverlay`/`full-run`, contraste y legibilidad en 960×540 y 640×360 (móvil), límites de `localStorage` (top-N acotado para evitar crecimiento infinito) y limpieza de listeners en `SHUTDOWN`. Corregir cualquier detalle encontrado y ampliar cobertura Playwright.
 
 ### Codex · Integración profunda, marcadores en el mundo y Laberinto multijugador (`[CODEX]`)
 

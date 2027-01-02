@@ -4,6 +4,7 @@ import { getMedalForTime } from '../effects/GameJuice';
 import type { MinibusRun } from '../entities/MinibusRun';
 import type { LevelDefinition, HudSnapshot } from '../types/game';
 import type { MinibusLevelConfig } from '../types/minibus';
+import { DISTRICT_TEXTURE_KEYS } from '../assets/MinibusDistrictArt';
 
 export interface MinibusTelemetryParams {
   stats: import('./LevelStatsBridge').LevelStatsBridge;
@@ -138,7 +139,8 @@ export function emitMinibusTelemetry(params: MinibusTelemetryParams): void {
       x, y, warning, kind: def.kind, route: def.route, turning: turn > 0 && turn < 1, toLane: def.toLane + 1
     })),
     minibusSector: run.sector.name,
-    minibusSpeed: Math.round(run.currentSpeed)
+    minibusSpeed: Math.round(run.currentSpeed),
+    minibusDistrictArt: DISTRICT_TEXTURE_KEYS.every((key) => game.textures.exists(key))
   };
 
   game.events.emit('hud:update', snapshot);

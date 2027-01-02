@@ -15,11 +15,11 @@ import { createBoostPads, type BoostPadManager } from '../entities/BoostPad';
 import { createConveyors, type ConveyorBeltManager } from '../entities/ConveyorBelt';
 import { createStampPresses, type StampPressManager } from '../entities/StampPress';
 import { createTrafficLights, type TrafficLightManager } from '../entities/TrafficLight';
+import { createFichaClock, type FichaClock } from '../entities/FichaClock';
 import type { BaseBoss } from '../entities/bosses/BaseBoss';
-import { CustomsHolderBoss } from '../entities/bosses/CustomsHolderBoss';
-import { RegistrySealBoss } from '../entities/bosses/RegistrySealBoss';
+import { RecetaIlegibleBoss } from '../entities/bosses/RecetaIlegibleBoss';
 import { TaxMonsterBoss } from '../entities/bosses/TaxMonsterBoss';
-import { TrafficRadarBoss } from '../entities/bosses/TrafficRadarBoss';
+import { createLevelBoss } from './LevelBossFactory';
 import type { GameStatus, LevelDefinition, LevelId } from '../types/game';
 import type { LevelSceneData } from '../utils/fullRun';
 import { buildLevelGeometry } from './LevelBuilders';
@@ -43,6 +43,7 @@ export class LevelScene extends Phaser.Scene {
   private boostPads?: BoostPadManager;
   private trafficLights?: TrafficLightManager;
   private conveyors?: ConveyorBeltManager;
+  private fichaClock?: FichaClock;
   private fullRun = false;
   private accumulatedMs = 0;
   private fullRunCompleted = false;
@@ -80,6 +81,7 @@ export class LevelScene extends Phaser.Scene {
     this.boostPads = undefined;
     this.trafficLights = undefined;
     this.conveyors = undefined;
+    this.fichaClock = undefined;
     this.fullRun = Boolean(data?.fullRun);
     this.accumulatedMs = this.fullRun ? Math.max(0, data?.accumulatedMs ?? 0) : 0;
     this.fullRunCompleted = false;
@@ -116,6 +118,7 @@ export class LevelScene extends Phaser.Scene {
     this.boostPads = createBoostPads(this, this.levelDef.boostPads, this.player);
     this.trafficLights = createTrafficLights(this, this.levelDef.trafficLights, this.player);
     this.conveyors = createConveyors(this, this.levelDef.conveyors, this.player);
+    this.fichaClock = createFichaClock(this, this.levelDef.fichaClock);
 
     this.minions = spawnLevelMinions(this, this.levelDef, this.enemyShots, this.minionsGroup);
     this.boss = presentLevelBoss(this, this.levelDef, this.createBoss());
@@ -154,6 +157,7 @@ export class LevelScene extends Phaser.Scene {
     }
     if (this.status === 'playing' || this.status === 'boss') {
       this.elapsedMs += delta;
+      this.elapsedMs += this.fichaClock?.update(delta) ?? 0;
       setAutoShootActive(shouldAutoShoot(this.player, this.minions, this.boss));
       this.player.updatePlayer(delta);
       this.elapsedMs = Math.max(0, this.elapsedMs - this.copy.update(delta));
@@ -191,6 +195,10 @@ export class LevelScene extends Phaser.Scene {
       { group: this.enemyShots, ttlMs: 4000 }
     ]);
     this.emitHudAndDebug();
+    this.fichaClock?.publishDebug();
+    if (this.boss instanceof RecetaIlegibleBoss && window.__GAME_DEBUG__) {
+      window.__GAME_DEBUG__.recetaTeleports = this.boss.getTeleportCount();
+    }
   }
 
 
@@ -201,16 +209,7 @@ export class LevelScene extends Phaser.Scene {
       this.fullRunCompleted = outcome.fullRunCompleted;
       this.advanceTimer = outcome.advanceTimer;
     };
-    if (this.levelDef.boss.kind === 'registry_seal') {
-      return new RegistrySealBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
-    }
-    if (this.levelDef.boss.kind === 'traffic_radar') {
-      return new TrafficRadarBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
-    }
-    if (this.levelDef.boss.kind === 'customs_holder') {
-      return new CustomsHolderBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
-    }
-    return new TaxMonsterBoss(this, this.levelDef.boss, this.enemyShots, onDefeated);
+    return createLevelBoss(this, this.levelDef, this.enemyShots, onDefeated);
   }
 
   private activateBossArena(): void {
@@ -244,7 +243,10 @@ export class LevelScene extends Phaser.Scene {
       },
       onTokenPicked: (pickup) => {
         this.tokensCollected += 1;
-        if (pickup.golden) this.goldenTokensCollected += 1;
+        if (pickup.golden) {
+          this.goldenTokensCollected += 1;
+          this.fichaClock?.collectTurn();
+        }
         this.elapsedMs = Math.max(0, this.elapsedMs - pickup.bonusMs);
         this.player.dashCooldownTotalMs = Math.max(450, this.player.dashCooldownTotalMs - pickup.dashCutMs);
       }

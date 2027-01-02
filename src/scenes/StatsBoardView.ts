@@ -1,12 +1,13 @@
 import type Phaser from 'phaser';
 import { DIFFICULTIES, type DifficultyId } from '../stats/difficulty';
 import { countMedals, successRateLabel, tipsForSelection } from '../stats/statsQuery';
+import { createDefaultLeaderboards, mergeLeaderboards } from '../stats/leaderboardProvider';
 import type { StatsLevelKey, StatsRepository } from '../stats/statsTypes';
 import { formatSpeedrunTime } from '../utils/storage';
 
 const PAPER = '#ffedca';
 const GOLD = '#ffce78';
-const MUTED = '#9fb3c8';
+const MUTED = '#c5d4e4';
 
 export interface StatsBoardModel {
   repo: StatsRepository;
@@ -18,10 +19,15 @@ export function renderStatsBoard(scene: Phaser.Scene, model: StatsBoardModel): {
   headline: string;
   topMs: number | null;
   alias: string;
+  remoteLabel: string;
 } {
   const { repo, levelId, difficulty } = model;
   const alias = repo.getAlias();
-  const top = repo.getTopTimes(levelId, difficulty);
+  const boards = createDefaultLeaderboards(repo);
+  const top = mergeLeaderboards(
+    boards.local.listTop(levelId, difficulty),
+    boards.remote.listTop(levelId, difficulty)
+  );
   const summary = repo.getSummary({ levelId, difficulty });
   const medals = countMedals(repo, levelId, difficulty);
   const tips = tipsForSelection(repo, levelId, difficulty);
@@ -32,14 +38,14 @@ export function renderStatsBoard(scene: Phaser.Scene, model: StatsBoardModel): {
   aliasHit.setData('role', 'alias');
   scene.add.text(36, 156, `Alias: ${alias}   ·   toca para editar  [A]`, {
     fontFamily: 'Arial, sans-serif',
-    fontSize: '14px',
+    fontSize: '15px',
     fontStyle: 'bold',
     color: GOLD
   });
 
   scene.add.text(36, 184, `Mejores tiempos · ${DIFFICULTIES[difficulty].label}`, {
     fontFamily: 'Arial, sans-serif',
-    fontSize: '15px',
+    fontSize: '16px',
     fontStyle: 'bold',
     color: PAPER
   });
@@ -47,26 +53,26 @@ export function renderStatsBoard(scene: Phaser.Scene, model: StatsBoardModel): {
   if (top.length === 0) {
     scene.add.text(36, 214, 'Aún no hay victorias en este filtro.', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '13px',
+      fontSize: '14px',
       color: MUTED
     });
   } else {
     top.forEach((entry, index) => {
-      const y = 214 + index * 22;
+      const y = 212 + index * 22;
       scene.add.text(36, y, `#${entry.rank}`, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '13px',
+        fontSize: '14px',
         fontStyle: 'bold',
         color: GOLD
       });
       scene.add.text(78, y, formatSpeedrunTime(entry.elapsedMs), {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '13px',
+        fontSize: '14px',
         color: PAPER
       });
       scene.add.text(180, y, entry.playerAlias, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '13px',
+        fontSize: '14px',
         color: MUTED
       });
     });
@@ -83,32 +89,37 @@ export function renderStatsBoard(scene: Phaser.Scene, model: StatsBoardModel): {
   ];
   scene.add.text(520, 156, 'Estadísticas del jugador', {
     fontFamily: 'Arial, sans-serif',
-    fontSize: '15px',
+    fontSize: '16px',
     fontStyle: 'bold',
     color: PAPER
   });
   lines.forEach((line, index) => {
     scene.add.text(520, 184 + index * 22, line, {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '13px',
+      fontSize: '14px',
       color: PAPER
     });
   });
 
   scene.add.text(520, 330, 'Sugerencia', {
     fontFamily: 'Arial, sans-serif',
-    fontSize: '15px',
+    fontSize: '16px',
     fontStyle: 'bold',
     color: GOLD
   });
   scene.add
     .text(520, 356, tips.headline, {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '13px',
+      fontSize: '14px',
       color: PAPER,
       wordWrap: { width: 400 }
     })
     .setData('role', 'tip');
 
-  return { headline: tips.headline, topMs: top[0]?.elapsedMs ?? null, alias };
+  return {
+    headline: tips.headline,
+    topMs: top[0]?.elapsedMs ?? null,
+    alias,
+    remoteLabel: `${boards.local.label} + ${boards.remote.label}`
+  };
 }

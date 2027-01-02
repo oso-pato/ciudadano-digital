@@ -39,33 +39,33 @@ export function generateTransitTextures(scene: Phaser.Scene): void {
   });
 
   createTexture(scene, 'traffic_lamp_red', 24, 24, (g) => {
-    g.fillStyle(0xf85149, 0.28);
+    g.fillStyle(0xf85149, 0.45);
     g.fillCircle(12, 12, 12);
-    g.fillStyle(0xf85149, 0.7);
+    g.fillStyle(0xff6b63, 0.9);
     g.fillCircle(12, 12, 9);
-    g.fillStyle(0xffb3ad, 1);
+    g.fillStyle(0xfff1f0, 1);
     g.fillCircle(12, 12, 5);
     g.fillStyle(0xffffff, 0.85);
     g.fillCircle(9, 9, 2);
   });
 
   createTexture(scene, 'traffic_lamp_yellow', 24, 24, (g) => {
-    g.fillStyle(0xffd33d, 0.28);
+    g.fillStyle(0xffd33d, 0.45);
     g.fillCircle(12, 12, 12);
-    g.fillStyle(0xffd33d, 0.7);
+    g.fillStyle(0xffe566, 0.9);
     g.fillCircle(12, 12, 9);
-    g.fillStyle(0xfff5cc, 1);
+    g.fillStyle(0xfff8dc, 1);
     g.fillCircle(12, 12, 5);
     g.fillStyle(0xffffff, 0.85);
     g.fillCircle(9, 9, 2);
   });
 
   createTexture(scene, 'traffic_lamp_green', 24, 24, (g) => {
-    g.fillStyle(0x3fb950, 0.28);
+    g.fillStyle(0x3fb950, 0.45);
     g.fillCircle(12, 12, 12);
-    g.fillStyle(0x3fb950, 0.7);
+    g.fillStyle(0x56d364, 0.9);
     g.fillCircle(12, 12, 9);
-    g.fillStyle(0xb7f7c2, 1);
+    g.fillStyle(0xe6ffed, 1);
     g.fillCircle(12, 12, 5);
     g.fillStyle(0xffffff, 0.85);
     g.fillCircle(9, 9, 2);

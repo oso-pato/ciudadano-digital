@@ -152,16 +152,16 @@ export class TrafficLightManager {
       green: this.scene.add.image(def.x, housingY + 28, 'traffic_lamp_green').setDepth(16)
     };
     const zone = this.scene.add
-      .rectangle(def.x, def.floorY + 4, def.width ?? DEFAULT_WIDTH, 10, 0x3fb950, 0.18)
-      .setStrokeStyle(2, 0x3fb950, 0.85)
+      .rectangle(def.x, def.floorY + 2, def.width ?? DEFAULT_WIDTH, 16, 0x3fb950, 0.28)
+      .setStrokeStyle(3, 0x3fb950, 1)
       .setDepth(13);
     const label = this.scene.add
       .text(def.x, housingY - 62, def.label ?? 'SEMÁFORO', {
-        fontSize: '9px',
+        fontSize: '12px',
         fontStyle: 'bold',
-        color: '#c9d1d9',
+        color: '#f0f6fc',
         stroke: '#0d1117',
-        strokeThickness: 2
+        strokeThickness: 3
       })
       .setOrigin(0.5)
       .setDepth(16);
@@ -182,13 +182,15 @@ export class TrafficLightManager {
   private render(light: RuntimeLight, state: TrafficLightState): void {
     for (const key of Object.keys(light.lamps) as TrafficLightState[]) {
       const lamp = light.lamps[key];
-      lamp.setAlpha(key === state ? 1 : 0.16);
-      lamp.setScale(key === state ? 1 + 0.04 * Math.sin(this.elapsedMs / 120) : 1);
+      lamp.setAlpha(key === state ? 1 : 0.22);
+      lamp.setScale(key === state ? 1 + 0.08 * Math.sin(this.elapsedMs / 120) : 1);
     }
     const color = STATE_COLORS[state];
-    light.zone.setFillStyle(color, state === 'red' ? 0.26 : 0.14);
-    light.zone.setStrokeStyle(2, color, 0.85);
+    const pulse = 0.5 + 0.5 * Math.sin(this.elapsedMs / 140);
+    light.zone.setFillStyle(color, state === 'red' ? 0.38 + pulse * 0.16 : state === 'yellow' ? 0.3 : 0.2);
+    light.zone.setStrokeStyle(state === 'green' ? 3 : 4, color, 1);
     light.label.setText(`${light.def.label ?? 'SEMÁFORO'} • ${STATE_LABELS[state]}`);
+    light.label.setColor(state === 'red' ? '#ffd0cc' : state === 'yellow' ? '#ffe566' : '#b7f7c2');
   }
 
   private onStateChange(light: RuntimeLight, state: TrafficLightState): void {

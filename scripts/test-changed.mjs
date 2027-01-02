@@ -24,6 +24,7 @@ const DOMAIN_SPECS = [
   [/(nivel3|transit|traffic)/i, ['tests/nivel3-transito.spec.ts']],
   [/(nivel4|customs|aduana)/i, ['tests/nivel4-aduana.spec.ts']],
   [/(nivel5|minibus)/i, ['tests/nivel5-superficies.spec.ts']],
+  [/(nivel6|salud|ficha|receta)/i, ['tests/nivel6-salud.spec.ts']],
   [/(mobile|touch)/i, ['tests/mobile-controls.spec.ts']],
   [/boost/i, ['tests/boost-pad.spec.ts']],
   [/stamp/i, ['tests/stamp-press.spec.ts']],

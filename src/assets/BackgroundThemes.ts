@@ -143,6 +143,29 @@ export const LEVEL_BG_THEMES: Record<BuiltinLevelId, BackgroundTheme> = {
     horizonStyle: 'transit_viaduct',
     propStyle: 'cable_cars',
     signs: []
+  },
+  salud: {
+    skyStops: [0x0b1c22, 0x14343a, 0x1f5554, 0x3d7a6e],
+    glowColor: 0x7ee0c8,
+    glowY: 352,
+    cloudColor: 0xa7f3d0,
+    cloudAlpha: 0.12,
+    farSilhouette: 0x0d2428,
+    midSilhouette: 0x0b1c20,
+    nearArch: 0x081418,
+    windowLit: 0x6ee7d8,
+    rayColor: 0xccfbf1,
+    rayAlpha: 0.08,
+    moteColor: 0xd1fae5,
+    emberColor: 0x34d399,
+    paperLight: 0xecfdf5,
+    paperShade: 0x99f6e4,
+    arenaTint: 0x0f3d3a,
+    signBorder: 0x2dd4bf,
+    signText: '#ccfbf1',
+    horizonStyle: 'customs_harbor',
+    propStyle: 'pendulums',
+    signs: ['CAJA DE SALUD', 'FICHA ÚNICA', 'SALA DE ESPERA', 'RECETA ILEGIBLE']
   }
 };
 

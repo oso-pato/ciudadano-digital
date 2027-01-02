@@ -90,7 +90,7 @@ export function buildLevelGeometry(scene: Phaser.Scene, level: LevelDefinition):
         h.kind === 'fine_spikes' ? '#ff7b72' : h.kind === 'ink_puddle' ? '#d2a8ff' : '#ffd33d';
       scene.add
         .text(h.x + (h.labelOffsetX ?? 0), h.y + (h.labelOffsetY ?? -18), h.label, {
-          fontSize: '10px', fontStyle: 'bold', color,
+          fontSize: '12px', fontStyle: 'bold', color,
           stroke: '#0d1117', strokeThickness: 3
         })
         .setOrigin(0.5)

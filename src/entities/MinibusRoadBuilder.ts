@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { addAmbientDrift } from '../assets/BackgroundAtmosphereFX';
 import { LEVEL_BG_THEMES } from '../assets/BackgroundThemes';
+import { drawDistrictScenery } from '../assets/MinibusDistrictArt';
 import type { MinibusLevelConfig } from '../types/minibus';
 
 const ROADSIDE_SIGNS = [
@@ -19,6 +20,7 @@ export function buildRoad(scene: Phaser.Scene, config: MinibusLevelConfig): void
   const roadLeft = 110;
   const roadRight = 850;
   drawAsphalt(scene, config, roadLeft, roadRight);
+  drawDistrictScenery(scene, config, roadLeft, roadRight);
   const g = scene.add.graphics().setDepth(-20);
   for (const y of config.sectors.slice(1).map(s => s.startY)) {
     g.fillStyle(0xf8dfae, 0.3).fillRect(roadLeft, y, 740, 3);

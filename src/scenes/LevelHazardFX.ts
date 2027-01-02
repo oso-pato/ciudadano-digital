@@ -89,26 +89,26 @@ export class LevelHazardFX {
   }
 
   private drawSpikes(hazard: HazardDef, left: number, top: number, pulse: number): void {
-    this.graphics.lineStyle(2.5, 0xff5b55, 0.45 + pulse * 0.5);
-    this.graphics.strokeRoundedRect(left - 4, top - 5, hazard.width + 8, hazard.height + 8, 4);
-    this.graphics.fillStyle(0xff5b55, 0.08 + pulse * 0.1);
+    this.graphics.lineStyle(3.5, 0xffd0cc, 0.55 + pulse * 0.45);
+    this.graphics.strokeRoundedRect(left - 5, top - 6, hazard.width + 10, hazard.height + 10, 4);
+    this.graphics.fillStyle(0xff5b55, 0.12 + pulse * 0.14);
     this.graphics.fillRect(left, top, hazard.width, hazard.height);
-    const tipY = top - 2 - pulse * 3;
+    const tipY = top - 3 - pulse * 4;
     for (let x = left + 6; x < left + hazard.width - 4; x += 12) {
-      this.graphics.fillStyle(0xffd33d, 0.55 + pulse * 0.35);
-      this.graphics.fillTriangle(x - 3, tipY + 6, x, tipY, x + 3, tipY + 6);
+      this.graphics.fillStyle(0xffe566, 0.7 + pulse * 0.3);
+      this.graphics.fillTriangle(x - 4, tipY + 7, x, tipY, x + 4, tipY + 7);
     }
   }
 
   private drawInk(hazard: HazardDef, left: number, top: number, pulse: number): void {
-    this.graphics.lineStyle(2, 0xc084fc, 0.4 + pulse * 0.45);
-    this.graphics.strokeRoundedRect(left - 3, top - 3, hazard.width + 6, hazard.height + 6, 6);
-    this.graphics.fillStyle(0x9333ea, 0.08 + pulse * 0.1);
+    this.graphics.lineStyle(3.5, 0xf5d0fe, 0.6 + pulse * 0.4);
+    this.graphics.strokeRoundedRect(left - 4, top - 4, hazard.width + 8, hazard.height + 8, 6);
+    this.graphics.fillStyle(0x6d28d9, 0.14 + pulse * 0.12);
     this.graphics.fillRoundedRect(left, top, hazard.width, hazard.height, 4);
     const bob = Math.sin(this.elapsedMs * 0.01) * 2;
-    this.graphics.fillStyle(0xe9d5ff, 0.35 + pulse * 0.35);
-    this.graphics.fillCircle(hazard.x - hazard.width * 0.22, hazard.y + bob - 1, 2.2);
-    this.graphics.fillCircle(hazard.x + hazard.width * 0.28, hazard.y - bob, 1.6);
+    this.graphics.fillStyle(0xf5e9ff, 0.55 + pulse * 0.4);
+    this.graphics.fillCircle(hazard.x - hazard.width * 0.22, hazard.y + bob - 1, 2.8);
+    this.graphics.fillCircle(hazard.x + hazard.width * 0.28, hazard.y - bob, 2.1);
   }
 
   private drawSlow(
@@ -118,12 +118,12 @@ export class LevelHazardFX {
     pulse: number,
     scroll: number
   ): void {
-    this.graphics.lineStyle(2, 0xf2cc60, 0.4 + pulse * 0.45);
-    this.graphics.strokeRoundedRect(left - 3, top - 3, hazard.width + 6, hazard.height + 6, 4);
-    this.graphics.fillStyle(0xd29922, 0.07 + pulse * 0.08);
+    this.graphics.lineStyle(3.5, 0xfff3b0, 0.6 + pulse * 0.4);
+    this.graphics.strokeRoundedRect(left - 4, top - 4, hazard.width + 8, hazard.height + 8, 4);
+    this.graphics.fillStyle(0xf2cc60, 0.12 + pulse * 0.1);
     this.graphics.fillRect(left, top, hazard.width, hazard.height);
     for (let x = left - 18 + scroll; x < left + hazard.width + 4; x += 18) {
-      this.graphics.fillStyle(0x0d1117, 0.35);
+      this.graphics.fillStyle(0x0d1117, 0.5);
       this.graphics.fillTriangle(x, top + hazard.height, x + 9, top, x + 18, top + hazard.height);
     }
   }

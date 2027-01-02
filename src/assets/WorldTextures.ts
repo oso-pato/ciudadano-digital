@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { generateCustomsTextures } from './CustomsTextures';
+import { generateHealthTextures } from './HealthTextures';
 import { generateMinibusTextures } from './MinibusTextures';
 import { drawRegistrySeal, drawSealWax } from './RegistrySealTextures';
 import { generateTaxArenaTileTextures } from './TaxArenaTiles';
@@ -167,6 +168,7 @@ export function generateWorldAndFxTextures(scene: Phaser.Scene): void {
   generateTaxArenaTileTextures(scene);
   generateTransitTextures(scene);
   generateCustomsTextures(scene);
+  generateHealthTextures(scene);
   generateMinibusTextures(scene);
 }
 

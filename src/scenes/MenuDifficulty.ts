@@ -16,28 +16,35 @@ export interface MenuDifficultyControls {
 
 export function mountMenuDifficulty(
   scene: Phaser.Scene,
-  bind: (key: string, action: () => void) => void
+  bind: (key: string, action: () => void) => void,
+  layout: { y?: number; titleX?: number; chipX?: number; chipW?: number; chipH?: number; font?: number } = {}
 ): MenuDifficultyControls {
   hydrateSelectedDifficulty();
+  const y = layout.y ?? 418;
+  const titleX = layout.titleX ?? 461;
+  const chipX = layout.chipX ?? 620;
+  const chipW = layout.chipW ?? 92;
+  const chipH = layout.chipH ?? 26;
+  const font = layout.font ?? 12;
   const title = scene.add
-    .text(461, 418, 'Dificultad  [G]', {
+    .text(titleX, y, 'Dificultad  [G]', {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '13px',
+      fontSize: `${Math.max(13, font)}px`,
       fontStyle: 'bold',
       color: PAPER
     })
     .setOrigin(0, 0.5);
 
   const chips = DIFFICULTY_ORDER.map((id, index) => {
-    const x = 620 + index * 100;
+    const x = chipX + index * (chipW + 8);
     const bg = scene.add
-      .rectangle(x, 418, 92, 26, 0x192f40)
+      .rectangle(x, y, chipW, chipH, 0x192f40)
       .setStrokeStyle(1, 0x789798)
       .setInteractive({ useHandCursor: true });
     const label = scene.add
-      .text(x, 418, DIFFICULTIES[id].label, {
+      .text(x, y, DIFFICULTIES[id].label, {
         fontFamily: 'Arial, sans-serif',
-        fontSize: '12px',
+        fontSize: `${font}px`,
         fontStyle: 'bold',
         color: PAPER
       })
@@ -57,7 +64,7 @@ export function mountMenuDifficulty(
       chip.bg.setStrokeStyle(1, active ? 0xebbf80 : 0x789798);
       chip.label.setColor(active ? GOLD : PAPER);
     }
-    title.setText(`Dificultad  [G]  ${DIFFICULTIES[current].label}`);
+    title.setText('Dificultad  [G]');
     if (window.__GAME_DEBUG__) window.__GAME_DEBUG__.difficulty = current;
   };
 

@@ -6,6 +6,8 @@ import { formatSpeedrunTime } from '../utils/storage';
 import { HudOverlay } from './HudOverlay';
 import { publishRunResultDebug } from './HudResultView';
 import { openRankingFromPlay } from './openRanking';
+import { hudPortraitScale } from './HudPortrait';
+import { isPortraitViewport } from '../utils/mobile';
 
 export class HudScene extends Phaser.Scene {
   private hpText!: Phaser.GameObjects.Text;
@@ -36,29 +38,33 @@ export class HudScene extends Phaser.Scene {
 
   public create(): void {
     const { width, height } = this.scale;
+    const ui = hudPortraitScale();
 
     // Top translucent bar for crisp contrast over parallax background
-    this.add.rectangle(width / 2, 32, width, 64, 0x0d1117, 0.72).setDepth(0);
+    this.add.rectangle(width / 2, ui.portrait ? 40 : 32, width, ui.portrait ? 80 : 64, 0x0d1117, 0.72).setDepth(0);
 
     this.hpText = this.add.text(18, 12, '♥♥♥♥♥ 5/5', {
-      fontSize: '15px',
+      fontSize: `${ui.hp}px`,
       fontStyle: 'bold',
       color: '#58a6ff'
     });
 
-    this.meterLabel = this.add.text(18, 37, 'DASH', { fontSize: '11px', color: '#8b949e' });
-    this.add.rectangle(98, 43, 92, 10, 0x21262d).setStrokeStyle(1, 0x30363d);
-    this.dashBarFill = this.add.rectangle(52, 43, 92, 8, 0x00f5d4).setOrigin(0, 0.5);
+    this.meterLabel = this.add.text(18, ui.portrait ? 40 : 37, 'DASH', {
+      fontSize: ui.portrait ? '13px' : '11px',
+      color: '#8b949e'
+    });
+    this.add.rectangle(98, ui.portrait ? 46 : 43, 92, 10, 0x21262d).setStrokeStyle(1, 0x30363d);
+    this.dashBarFill = this.add.rectangle(52, ui.portrait ? 46 : 43, 92, 8, 0x00f5d4).setOrigin(0, 0.5);
 
-    this.qrText = this.add.text(162, 36, '', {
-      fontSize: '12px',
+    this.qrText = this.add.text(162, ui.portrait ? 38 : 36, '', {
+      fontSize: ui.portrait ? '14px' : '12px',
       fontStyle: 'bold',
       color: '#00f5d4'
     });
 
     this.goldenTokenText = this.add
-      .text(162, 51, '', {
-        fontSize: '10px',
+      .text(162, ui.portrait ? 54 : 51, '', {
+        fontSize: ui.portrait ? '12px' : '10px',
         fontStyle: 'bold',
         color: '#ffd33d',
         stroke: '#0d1117',
@@ -67,32 +73,36 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 0);
 
     this.levelText = this.add
-      .text(width / 2, 12, '', { fontSize: '14px', fontStyle: 'bold', color: '#f0f6fc' })
+      .text(width / 2, 12, '', { fontSize: `${ui.level}px`, fontStyle: 'bold', color: '#f0f6fc' })
       .setOrigin(0.5, 0);
 
     this.runBadgeText = this.add
-      .text(width / 2, 35, '', { fontSize: '12px', fontStyle: 'bold', color: '#00f5d4' })
+      .text(width / 2, ui.portrait ? 38 : 35, '', {
+        fontSize: ui.portrait ? '14px' : '12px',
+        fontStyle: 'bold',
+        color: '#00f5d4'
+      })
       .setOrigin(0.5, 0);
 
     this.timerText = this.add
       .text(width - 18, 10, '00:00.00', {
-        fontSize: '20px',
+        fontSize: `${ui.timer}px`,
         fontStyle: 'bold',
         color: '#00f5d4'
       })
       .setOrigin(1, 0);
 
     this.medalText = this.add
-      .text(width - 18, 36, '★ ORO', {
-        fontSize: '12px',
+      .text(width - 18, ui.portrait ? 40 : 36, '★ ORO', {
+        fontSize: `${ui.medal}px`,
         fontStyle: 'bold',
         color: '#ffd33d'
       })
       .setOrigin(1, 0);
 
     this.statusNotice = this.add
-      .text(width / 2, 72, '', {
-        fontSize: '15px',
+      .text(width / 2, ui.portrait ? 82 : 72, '', {
+        fontSize: `${ui.notice}px`,
         fontStyle: 'bold',
         color: '#7dd3fc',
         stroke: '#0d1117',
@@ -100,8 +110,8 @@ export class HudScene extends Phaser.Scene {
       })
       .setOrigin(0.5, 0);
     this.reshieldText = this.add
-      .text(width / 2, 92, '', {
-        fontSize: '12px',
+      .text(width / 2, ui.portrait ? 102 : 92, '', {
+        fontSize: ui.portrait ? '14px' : '12px',
         fontStyle: 'bold',
         color: '#7ee787',
         stroke: '#0d1117',
@@ -117,14 +127,14 @@ export class HudScene extends Phaser.Scene {
       .rectangle(0, 0, 272, 62, 0x0d1117, 0.8)
       .setStrokeStyle(1, 0x58a6ff, 0.65);
     this.tutorialHeader = this.add.text(-124, -20, 'GUÍA DE TRÁMITE', {
-      fontSize: '10px',
+      fontSize: ui.portrait ? '12px' : '10px',
       fontStyle: 'bold',
       color: '#ffd33d'
     });
     this.tutorialStepTexts = [0, 1, 2].map(
       () =>
         this.add.text(-124, 0, '', {
-          fontSize: '12px',
+          fontSize: ui.portrait ? '14px' : '12px',
           fontStyle: 'bold',
           color: '#ffdda0'
         })
@@ -154,10 +164,19 @@ export class HudScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-T', this.openRanking, this);
     this.game.events.on('hud:update', this.handleHudUpdate, this);
+    if (window.__GAME_DEBUG__) window.__GAME_DEBUG__.portraitUi = ui.portrait;
+    const onViewport = (): void => {
+      if (isPortraitViewport() !== ui.portrait) this.scene.restart();
+    };
+    this.scale.on('resize', onViewport);
+    window.addEventListener('orientationchange', onViewport);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.keyboard?.off('keydown-T', this.openRanking, this);
       this.game.events.off('hud:update', this.handleHudUpdate, this);
+      this.scale.off('resize', onViewport);
+      window.removeEventListener('orientationchange', onViewport);
       this.mobileControls.destroy();
+      this.overlay.destroy();
     });
   }
 
@@ -233,6 +252,7 @@ export class HudScene extends Phaser.Scene {
 
     this.overlay.render(s, badge.label, totalMs);
     publishRunResultDebug(this.overlay.getLastResult());
+    if (window.__GAME_DEBUG__) window.__GAME_DEBUG__.portraitUi = isPortraitViewport();
   }
 
   private openRanking(): void {

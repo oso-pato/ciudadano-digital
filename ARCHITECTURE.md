@@ -38,7 +38,9 @@ src/
 │   ├── WorldTextures.ts             # Tokens QR/dorado, boost pads, piezas de Boss 2 y orquestador
 │   ├── TransitTextures.ts           # Texturas procedurales de Nivel 3 (semáforos, conos, Radar Blindado)
 │   ├── CustomsTextures.ts           # Texturas procedurales de Nivel 4 (cintas, cajas, Retenedor de Carga)
+│   ├── HealthTextures.ts            # Texturas procedurales de Nivel 6 (recepcionista, camilla, receta, onda)
 │   ├── MinibusTextures.ts           # Texturas procedurales de Nivel 5 (minibús, luces, conos, retén, recibos)
+│   ├── MinibusDistrictArt.ts        # Fachadas, paradas y señalética de los tres barrios del minibús
 │   ├── MinibusPixelArt.ts           # Conductor, marcha, turbo, daño, derrape, taxi, baches y botellas
 │   ├── BackgroundThemes.ts          # Paletas pictóricas y configuraciones temáticas por nivel (Braid/SMB)
 │   ├── BackgroundAtmosphereFX.ts    # Nubes, rayos de luz, engranajes, péndulos, teleférico y deriva ambiental
@@ -57,7 +59,8 @@ src/
 │       ├── mapSchema.ts             # Validación compartida entre el editor y el juego
 │       ├── transito.ts              # Definición data-driven de Nivel 3 (Tránsito y Licencias)
 │       ├── aduana.ts                # Definición data-driven de Nivel 4 (Aduana e Importaciones)
-│       └── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)
+│       ├── minibus.ts               # Definición data-driven de Nivel 5 (Tránsito Vertical / Minibús)
+│       └── salud.ts                 # Definición data-driven de Nivel 6 (Caja de Salud / Ficha Agotada)
 ├── entities/
 │   ├── Player.ts                    # CiudadanoDigital: movimiento, coyote/jump buffer, dash, disparo, slow/hielo
 │   ├── PlayerAnims.ts               # Registro idempotente de animaciones player_sheet.png con fallback procedural
@@ -65,6 +68,8 @@ src/
 │   ├── MobileControls.ts            # Controles táctiles Mobile-First (≤3 controles) + botones rápidos ↻/☰
 │   ├── AutoAim.ts                   # Auto-Disparo Inteligente para modo móvil (esbirros, Folio Verde, bosses)
 │   ├── Minion.ts                    # Esbirros burocráticos (inspector, cajero, archivador, tramoyista escudo)
+│   ├── MinionLooks.ts               # Textura y velocidad de persecución por tipo de esbirro
+│   ├── FichaClock.ts                # Reloj de Ficha Agotada del Nivel 6; drena tiempo si no hay turno
 │   ├── BoostPad.ts                  # Impulsores "Trámite Express" (Nivel 1)
 │   ├── StampPress.ts                # Prensas rítmicas "Sello Denegado" (Nivel 2)
 │   ├── TrafficLight.ts              # Semáforos deterministas verde/amarillo/rojo (Nivel 3)
@@ -99,14 +104,18 @@ src/
 │       ├── RegistrySealBoss.ts      # Boss 2: Sello que a mitad de vida rompe la armadura y pelea como pulpo
 │       ├── SealTentacleFX.ts        # Cadena visual del tentáculo y limpieza de sus sprites
 │       ├── TrafficRadarBoss.ts      # Boss 3: Radar Blindado (fotomulta, conos, barrido Fase 2)
-│       └── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)
+│       ├── CustomsHolderBoss.ts     # Boss 4: Retenedor de Carga (slam, cajas, contenedores Fase 2)
+│       └── RecetaIlegibleBoss.ts    # Boss 6: La Receta Ilegible (camillas, teletransporte, ondas en espiral)
 ├── scenes/
 │   ├── BootScene.ts                 # Carga PNGs opcionales + texturas procedurales y arranca MenuScene
-│   ├── MenuScene.ts                 # Selección de nivel ([1]-[4]), Run Completo ([F]), récords y medallas
+│   ├── MenuScene.ts                 # Selección de nivel ([1]-[6]), Run Completo ([F]), récords y medallas
+│   ├── LevelBossFactory.ts          # Instancia el boss del nivel según `BossKind`
+│   ├── MenuPortrait.ts              # Layout del menú en retrato: tarjetas anchas y tipografía mayor
 │   ├── MenuDifficulty.ts            # Selector táctil y atajo [G] de dificultad en el menú
 │   ├── StatsScene.ts                # Ranking local, filtros, alias y sugerencia ([T] desde el menú)
 │   ├── StatsFiltersView.ts          # Chips de nivel y dificultad del ranking
 │   ├── StatsBoardView.ts            # Top 10, resumen del jugador y titular motivador
+│   ├── StatsBackupView.ts           # Botones de exportar/importar respaldo y aviso del stub remoto
 │   ├── LevelScene.ts                # Orquestador de nivel, arena de boss, ciclo de actualización y SHUTDOWN
 │   ├── LevelBuilders.ts             # Construcción de plataformas, trampas, zonas lentas y tokens QR/dorado
 │   ├── LevelHazardFX.ts             # Contornos pulsantes/partículas de peligros y plataformas temporales; limpieza SHUTDOWN
@@ -116,6 +125,7 @@ src/
 │   ├── MinibusScene.ts              # Escena del Nivel 5 (acceso con [5], cámara vertical, hotkeys, SHUTDOWN)
 │   ├── MinibusTelemetry.ts          # Telemetría aditiva y snapshot del HUD para Nivel 5
 │   ├── HudOverlay.ts                # Panel táctil de victoria/derrota (Repetir, Siguiente, Ranking, Menú)
+│   ├── HudPortrait.ts               # Tipografía y overlay más grandes cuando el viewport está en retrato
 │   ├── HudResultView.ts             # Comparativa post-partida: delta, puesto, medalla y sugerencia
 │   ├── openRanking.ts               # Abre StatsScene desde el resumen de un nivel o Run Completo
 │   └── HudScene.ts                  # HUD paralelo (HP, dash/turbo, avisos, cronómetro, boss, MobileControls, HudOverlay)
@@ -128,14 +138,16 @@ src/
 │   ├── statsSession.ts              # Apertura y cierre de cada intento hacia statsStore
 │   ├── improvementTips.ts           # Sugerencias motivadoras por corrida o resumen (brecha, medalla, hábitos)
 │   ├── statsQuery.ts                # Niveles del ranking, medallas, metas escaladas y sugerencias
-│   └── runResult.ts                 # Delta vs récord, puesto local y consejo al terminar un intento
+│   ├── runResult.ts                 # Delta vs récord, puesto local y consejo al terminar un intento
+│   ├── statsBackup.ts               # Exportar/importar snapshot JSON validado con Zod
+│   └── leaderboardProvider.ts       # Ranking local + stub remoto sin llamadas de red
 ├── multiplayer/
 │   ├── mpTypes.ts                   # Contratos y límites de salas multijugador (100 jugadores, 10 Hz, AOI)
 │   ├── mpProtocol.ts                # Esquemas Zod Cliente↔Servidor (hello/welcome/move/signal/finish/snapshot)
 │   └── identityStore.ts             # Identidad de navegador (deviceId, nick confirmado y sessionToken)
 └── utils/
     ├── fullRun.ts                   # Tiempos acumulados, progreso y récords del modo Run Completo
-    ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF y estado de entrada virtual
+    ├── mobile.ts                    # Detección táctil, preferencia AUTO/ON/OFF, retrato y estado de entrada virtual
     └── storage.ts                   # Lectura/escritura segura de récords speedrun en localStorage
 tests/
 ├── smoke.spec.ts                    # Flujo base Niveles 1-2, disparos, Boss 2 (Sello/Folio Verde/Tramoyista)
@@ -153,12 +165,16 @@ tests/
 ├── nivel5-minibus.spec.ts           # Nivel 5: carriles, turbo/bocina, luz roja, coima y victoria completa
 ├── nivel5-superficies.spec.ts       # Entrada lateral, turbo y patinaje con distintos pasos de simulación
 ├── nivel5-trafico.spec.ts           # Colisiones laterales y ruta de plata sin turbo ni coimas
+├── nivel5-arte.spec.ts              # 5F: fachadas, paradas, señalética de barrio y lectura móvil
+├── nivel6-salud.spec.ts             # Nivel 6: acceso [6], Ficha Agotada, Receta Ilegible y reinicio
 ├── mobile-controls.spec.ts          # Controles Mobile-First (≤3 botones), Auto-Disparo y botones HUD táctiles
 ├── stats-contracts.spec.ts          # ST1: dificultades, repositorio local, top-N y migración de récords
 ├── stats-tips.spec.ts               # ST2: sugerencias de primer récord, PB, medalla, empate y hábitos
 ├── stats-record.spec.ts             # ST3: dificultad persistida, registro al reiniciar con R y migración
 ├── stats-ranking.spec.ts            # ST4: ranking, filtros, alias, persistencia y vuelta al menú
-└── stats-result.spec.ts             # ST5: resumen post-partida, ranking desde el overlay y reinicio
+├── stats-result.spec.ts             # ST5: resumen post-partida, ranking desde el overlay y reinicio
+├── stats-backup.spec.ts             # ST6: exportar/importar JSON y stub de ranking remoto
+└── stats-audit.spec.ts              # ST7: tope de localStorage, viewports 960/640 y limpieza SHUTDOWN
 ```
 
 > **Alerta de límite de 300 líneas (refactorizar antes de ampliar):** `TrafficRadarBoss.ts` (300), `MinibusRun.ts` (288), `WorldTextures.ts` (284), `Player.ts` (286). Extraer lógica a helpers dedicados (`*FX.ts`, `*RoadBuilder.ts`, `*Traffic.ts`, `types/*.ts`) al modificarlos.
@@ -171,6 +187,7 @@ tests/
 2. **Estado de depuración (`window.__GAME_DEBUG__`):**
    - `LevelTelemetry.ts` actualiza `window.__GAME_DEBUG__` en cada frame/cambio importante (`scene`, `levelId`, `playerHp`, `playerX`, `playerY`, `bossActive`, `bossHp`, `elapsedMs`, `status`, más campos aditivos por mecánica).
    - El Nivel 5 usa `MinibusScene` + `MinibusTelemetry.ts` con `scene: 'MinibusScene'`, `levelId: 'minibus'` y campos opcionales `minibus*`; no forma parte de `LEVEL_ORDER` (Run Completo 1–4).
+   - El Nivel 6 usa `LevelScene` con `levelId: 'salud'`, reloj `fichaClock` y campos opcionales `fichaClockMs`, `fichaDraining` y `recetaTeleports`; tampoco forma parte de `LEVEL_ORDER`. El menú lo abre con `[6]`.
    - Nunca eliminar ni renombrar campos existentes; los tests en Playwright **deben validar comportamiento real** leyendo este estado y verificando cero `console.error` / `pageerror`.
 3. **Eventos entre `LevelScene` y `HudScene`:**
    - `LevelScene` (vía `LevelTelemetry.ts` y `LevelFlow.ts`) emite `hud:update` y `hud:result` sobre `this.game.events` para mantener desacoplada la lógica de juego de la interfaz. Todo listener debe desuscribirse en `SHUTDOWN`.

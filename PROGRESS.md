@@ -1059,3 +1059,70 @@ Verificación de la versión combinada completada con typecheck, build, 31 prueb
   - `tests/editor-route.spec.ts` comprueba un mapa original viable, sube una plataforma a Y 80, ve el aviso, salta al tramo y deshace sin tocar el JSON en disco.
 - **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests de los últimos cambios).
 - **Notas para el siguiente agente:** E12 puede recuperar el borrador local al reabrir el editor. El diagnóstico no escribe el mapa.
+
+## Stats — Iteración ST6 (Grok/grok-4.7)
+- **Tarea:** **ST6 · Exportar/importar datos y adaptador de ranking.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(stats): exportar e importar respaldo JSON con stub remoto`)
+- **Cambios clave:**
+  - `src/stats/statsBackup.ts`: exporta el snapshot y lo importa solo si Zod valida el contrato; un JSON inválido no pisa `localStorage`.
+  - `src/stats/leaderboardProvider.ts`: `LeaderboardProvider` local y `RemoteLeaderboardStub` (`remote-stub`, sin red) mezclados en el Top 10.
+  - `StatsScene` + `StatsBackupView.ts`: botones y atajos `[E]`/`[I]`; el ranking muestra «Ranking local + Remoto simulado · sin red».
+  - Telemetría aditiva `statsBackupStatus`, `statsLastExport` y `statsRemoteStub`. `tests/stats-backup.spec.ts` cubre exportación, importación válida e inválida.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 3/3 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** ST7 debe auditar ST1–ST6, contraste 960×540 y 640×360, tope de `localStorage` y limpieza en `SHUTDOWN`.
+
+## Stats — Iteración ST7 (Grok/grok-4.7)
+- **Tarea:** **ST7 · Auditoría ST1–ST6 y pulido UX.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] fix(stats): auditar ST1–ST6, tope local y lectura móvil`)
+- **Cambios clave:**
+  - El menú separa la fila de dificultad de la ayuda de controles; el ranking y el overlay suben contraste y cuerpo de letra para 960×540 y 640×360.
+  - `sanitizeStatsSnapshot` recorta el historial a 200 partidas y las rachas al persistir, migrar o recargar un `localStorage` inflado. El Top 10 sigue acotado.
+  - `LevelFlow` desuscribe `R`/`Esc`/`N`/`Enter` en `SHUTDOWN`; `HudScene` destruye el overlay al salir. `tests/stats-audit.spec.ts` cubre tope, viewports y reinicio sin duplicar intentos.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 4/4 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** la cola ST1–ST7 queda cerrada en revisión. El menú aún muestra el récord legado; conviene leer el mejor tiempo de la dificultad activa.
+
+## Reasignación de tareas OpenCode a Grok
+- Las tareas abiertas que estaban etiquetadas `[OC]` pasan a `[GROK]` por pedido del usuario: **5F · Arte de los tres barrios**, pulido portrait de `MenuScene`/`HudScene`, trampas de los primeros escenarios y **Nivel 6**.
+- Las entregas ya cerradas con `[OC]` se conservan como historial. Siguiente: 5F.
+
+## Nivel 5 — Iteración 5F (Grok/grok-4.7)
+- **Tarea:** **5F · Arte de los tres barrios.**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(nivel5): arte de barrios, paradas y señalética`)
+- **Cambios clave:**
+  - `src/assets/MinibusDistrictArt.ts`: pixel art de conos, patrullas, policías, semáforos con carcasa, recibos, fachadas, paradas y carteles `AV. FISCAL` / `ZONA DE OBRAS` / `HORA PICO`.
+  - Las fachadas se omiten junto a paradas, carteles y letreros laterales para no tapar la calzada ni la señalética. Etiquetas de semáforo y desvío suben a 11 px.
+  - Telemetría aditiva `minibusDistrictArt`. `tests/nivel5-arte.spec.ts` entra al Nivel 5, comprueba las texturas, mira 960×540 y 640×360 y reinicia con `R`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 30/30 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** 5G (Codex) puede calibrar medallas sobre estos barrios. Siguiente tarea Grok reasignada: pulido portrait de menú y HUD.
+
+## Móvil — Iteración portrait (Grok/grok-4.7)
+- **Tarea:** Pulir `MenuScene` y `HudScene` para pantallas móviles muy pequeñas en vertical/portrait (tarjetas y tipografía aún más grandes si se juega en retrato, además del *safe-area* y botones rápidos ya integrados)
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(movil): menú y HUD más legibles en retrato`)
+- **Cambios clave:**
+  - `MenuPortrait.ts` reacomoda el menú en retrato: título compacto, ranking, tarjetas a ancho completo y dificultad/ayuda debajo, sin solapes. El paisaje conserva el layout de dos columnas.
+  - `HudPortrait.ts` sube cuerpo de HP, cronómetro, avisos y botones del overlay. `MenuScene`/`HudScene` reinician al cambiar orientación y publican `portraitUi`.
+  - `tests/mobile-portrait.spec.ts` entra a un trámite desde 390×844 y comprueba que 960×540 sigue en layout horizontal.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** los controles táctiles siguen al tamaño de paisaje. Siguiente tarea Grok: trampas de los primeros escenarios.
+
+## Fase 6 — Iteración trampas (Grok/grok-4.7)
+- **Tarea:** Mejorar visualmente las trampas de los primeros escenarios (`fine_spikes`, `ink_puddle`, `slow_queue`, `StampPress`, `TrafficLight`, `ConveyorBelt`) con mayor contraste, telegrafiado legible en móvil y animación procedural sutil
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(trampas): más contraste y telegrafiado en niveles 1–4`)
+- **Cambios clave:**
+  - Texturas de púas, tinta, fila lenta, zona de prensa y cinta con bordes más claros; la tinta se separa del fondo violeta del Nivel 2.
+  - `LevelHazardFX` engrosa pulsos y destellos. Etiquetas de trampa, prensa, semáforo y cinta suben a 12 px. El semáforo agranda la franja y pulsa en amarillo/rojo; la prensa tiñe el cabezal en telegrafiado.
+  - Telemetría aditiva `trapVisuals`. `tests/traps-visual.spec.ts` recorre niveles 1–4, reinicia con `R` y comprueba 640×360.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 15/15 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** las hitboxes de púas y zonas lentas no cambiaron. Siguiente tarea Grok: Nivel 6 Caja de Salud.
+
+## Fase 7 — Iteración Nivel 6 (Grok/grok-4.7)
+- **Tarea:** Implementar **Nivel 6: Caja de Salud / Seguro** con reloj de "Ficha Agotada" y Boss **La Receta Ilegible**
+- **Rama / Commit:** `agent/grok/stats` (`[GROK/grok-4.7] feat(nivel6): Caja de Salud, Ficha Agotada y La Receta Ilegible`)
+- **Cambios clave:**
+  - `salud.ts` define el recorrido, tres fichas doradas, recepcionistas y La Receta Ilegible. El menú entra con `[6]`; `LEVEL_ORDER` sigue en 1–4 para la carrera completa. Las copias del editor pasan a `[7]`.
+  - `FichaClock` drena tiempo extra si no se recoge un turno en 9 s. El HUD muestra `FICHA AGOTADA`. Recoger una ficha reinicia la ventana.
+  - `RecetaIlegibleBoss` telegrafía la camilla, se teletransporta y dispara ondas en espiral. Fase 2 a mitad de vida.
+  - Telemetría aditiva `fichaClockMs`, `fichaDraining` y `recetaTeleports`. `tests/nivel6-salud.spec.ts` cubre acceso, drenaje, reinicio, teletransporte y `[R]`.
+- **Verificación:** `PLAYWRIGHT_PORT=4177 npm run verify` en verde (`tsc`, `vite build`, 5/5 tests E2E de los últimos cambios).
+- **Notas para el siguiente agente:** 5G/5H siguen en Codex/AG. E10–E13 siguen en el worktree del editor. El Nivel 6 no entra en Full Run.
+

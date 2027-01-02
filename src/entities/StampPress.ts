@@ -92,7 +92,7 @@ export class StampPressManager {
     const raisedY = def.floorY - travel;
 
     const zone = this.zones.create(def.x, def.floorY, 'stamp_press_zone') as Phaser.Physics.Arcade.Image;
-    zone.setDisplaySize(plateWidth, 30).setDepth(13).setAlpha(0.3);
+    zone.setDisplaySize(plateWidth, 30).setDepth(13).setAlpha(0.55);
     zone.refreshBody();
     zone.setData('pressIndex', index);
 
@@ -106,11 +106,11 @@ export class StampPressManager {
       .setDepth(22);
     const label = this.scene.add
       .text(def.x, raisedY - 164, def.label ?? DEFAULT_LABEL, {
-        fontSize: '9px',
+        fontSize: '12px',
         fontStyle: 'bold',
-        color: '#ff7b72',
+        color: '#ffd0cc',
         stroke: '#0d1117',
-        strokeThickness: 2
+        strokeThickness: 3
       })
       .setOrigin(0.5)
       .setDepth(19);
@@ -130,14 +130,20 @@ export class StampPressManager {
 
     if (phase === 'slam') {
       press.plate.setY(def.floorY - 20);
-      press.zone.setAlpha(0.95);
+      press.plate.setTint(0xffd0cc);
+      press.zone.setAlpha(1);
+      press.label?.setColor('#ffffff');
     } else if (phase === 'telegraph') {
       const progress = Phaser.Math.Clamp((t - telegraphStart) / Math.max(1, def.telegraphMs), 0, 1);
       const pulse = 0.5 + 0.5 * Math.sin(t / 55);
       press.plate.setY(raisedY - Math.sin(t / 35) * 2);
-      press.zone.setAlpha(0.3 + 0.55 * progress * (0.6 + 0.4 * pulse));
+      press.plate.setTint(0xffe566);
+      press.zone.setAlpha(0.55 + 0.4 * progress * (0.6 + 0.4 * pulse));
+      press.label?.setColor(pulse > 0.5 ? '#ffe566' : '#ffd0cc');
     } else {
-      press.zone.setAlpha(0.28);
+      press.plate.clearTint();
+      press.zone.setAlpha(0.5);
+      press.label?.setColor('#ffd0cc');
       press.plate.setY(Phaser.Math.Linear(press.plate.y, raisedY, 0.3));
     }
 
